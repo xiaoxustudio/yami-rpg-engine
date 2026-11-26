@@ -2,20 +2,24 @@ import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass } from '../../../utils/dom';
 import type { CustomBoxApi } from '../../business/YMCustomBox/custom-box-api';
+
+/** 变量框元素：能力在 api 上，`type` / `filter` / `isPluginInput` 仍按元素读写 */
+type VarBoxElement = HTMLElement & Pick<CustomBoxApi, 'type' | 'filter' | 'isPluginInput'>;
 import type { SelectBoxApi } from '../YMSelectBox/select-box-api';
+import type { ControlPair } from '../../../utils/control-pair';
 import { defVar } from '../YMNumberVar/number-var-api';
 
 export interface SelectVarApiOptions {
-	customBoxFactory?: () => CustomBoxApi;
-	selectBoxFactory?: () => SelectBoxApi;
+	customBoxFactory?: () => ControlPair<CustomBoxApi>;
+	selectBoxFactory?: () => ControlPair<SelectBoxApi>;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
-export interface SelectVarApi extends HTMLElement {
+export interface SelectVarApi {
 	mode: string | null;
-	selectBox: SelectBoxApi;
-	varBox: CustomBoxApi;
+	selectBox: HTMLElement | null;
+	varBox: VarBoxElement | null;
 	read(...args: unknown[]): unknown;
 	write(...args: unknown[]): void;
 	switch(mode?: string): void;
@@ -33,20 +37,24 @@ export function attachSelectVarApi(
 	el: HTMLElement,
 	options: SelectVarApiOptions = {}
 ): SelectVarApi {
-	const box = el as SelectVarApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<SelectVarApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as SelectVarApi;
 
-	elementDataOf<SelectVarApi>(box).mode = null;
-	box.selectBox = (options.selectBoxFactory ?? (() => null))() as SelectBoxApi;
 	const data = elementDataOf<SelectVarApi>(box);
-	data.varBox = (options.customBoxFactory ?? (() => null))() as CustomBoxApi;
-	data.varBox!.type = 'variable';
-	data.varBox!.filter = 'all';
+	data.mode = null;
+	data.selectBox = options.selectBoxFactory?.()?.root ?? null;
+	data.varBox = (options.customBoxFactory?.()?.root ?? null) as VarBoxElement | null;
+	if (data.varBox) {
+		data.varBox.type = 'variable';
+		data.varBox.filter = 'all';
+	}
 
 	const readValue = function (): unknown {
 		switch (data.mode) {
 			case 'constant':
-				return getElementApi<SelectBoxApi>(box.selectBox)?.read();
+				return getElementApi<SelectBoxApi>(data.selectBox)?.read();
 			case 'variable':
 				return getElementApi<CustomBoxApi>(data.varBox)?.read();
 		}
@@ -56,12 +64,12 @@ export function attachSelectVarApi(
 		switch (typeof value) {
 			case 'string':
 				switchMode('constant');
-				getElementApi<SelectBoxApi>(box.selectBox)?.write(value);
+				getElementApi<SelectBoxApi>(data.selectBox)?.write(value);
 				getElementApi<CustomBoxApi>(data.varBox)?.write(defVar);
 				break;
 			case 'object':
 				switchMode('variable');
-				getElementApi<SelectBoxApi>(box.selectBox)?.writeDefault();
+				getElementApi<SelectBoxApi>(data.selectBox)?.writeDefault();
 				getElementApi<CustomBoxApi>(data.varBox)?.write(value);
 				break;
 		}
@@ -86,14 +94,14 @@ export function attachSelectVarApi(
 			switch (mode) {
 				case 'constant':
 					data.varBox?.remove();
-					box.appendChild(box.selectBox!);
-					if (focus) {
-						box.selectBox.focus();
+					if (data.selectBox) {
+						if (data.selectBox) box.appendChild(data.selectBox);
+						if (focus) data.selectBox?.focus();
 					}
 					break;
 				case 'variable':
-					box.selectBox.remove();
-					box.appendChild(data.varBox!);
+					data.selectBox?.remove();
+					if (data.varBox) box.appendChild(data.varBox);
 					if (focus) {
 						data.varBox?.focus();
 					}
@@ -104,33 +112,33 @@ export function attachSelectVarApi(
 
 	const enable = function (): void {
 		if (removeClass(box, 'disabled')) {
-			getElementApi<SelectBoxApi>(box.selectBox)?.enable();
+			getElementApi<SelectBoxApi>(data.selectBox)?.enable();
 			getElementApi<CustomBoxApi>(data.varBox)?.enable();
 		}
 	};
 
 	const disable = function (): void {
 		if (addClass(box, 'disabled')) {
-			getElementApi<SelectBoxApi>(box.selectBox)?.disable();
+			getElementApi<SelectBoxApi>(data.selectBox)?.disable();
 			getElementApi<CustomBoxApi>(data.varBox)?.disable();
 		}
 	};
 
 	const loadItems = function (items: unknown): void {
-		getElementApi<SelectBoxApi>(box.selectBox)?.loadItems(items);
+		getElementApi<SelectBoxApi>(data.selectBox)?.loadItems(items);
 	};
 
 	const getFocus = function (_mode: unknown): void {
 		switch (data.mode) {
 			case 'constant':
-				return box.selectBox.focus();
+				data.selectBox?.focus();
 			case 'variable':
 				return data.varBox?.focus();
 		}
 	};
 
 	const clear = function (): void {
-		getElementApi<SelectBoxApi>(box.selectBox)?.clear();
+		getElementApi<SelectBoxApi>(data.selectBox)?.clear();
 	};
 
 	const keydown = function (event: KeyboardEvent): void {
@@ -167,7 +175,7 @@ export function attachSelectVarApi(
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read: readValue,
 		write: writeValue,
 		switch: switchMode,
@@ -180,6 +188,27 @@ export function attachSelectVarApi(
 		pointerdown,
 		on
 	});
+	Object.defineProperties(api, {
+		mode: {
+			get: () => data.mode,
+			set: (value: unknown) => {
+				data.mode = value as never;
+			}
+		},
+		selectBox: {
+			get: () => data.selectBox,
+			set: (value: unknown) => {
+				data.selectBox = value as never;
+			}
+		},
+		varBox: {
+			get: () => data.varBox,
+			set: (value: unknown) => {
+				data.varBox = value as never;
+			}
+		}
+	});
+	setElementApi(box, api);
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
 
@@ -190,11 +219,11 @@ export function attachSelectVarApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createSelectVarElement(options?: SelectVarApiOptions): SelectVarApi {
+export function createSelectVarElement(options?: SelectVarApiOptions): ControlPair<SelectVarApi> {
 	const el = document.createElement('div');
 	el.className = 'select-var';
-	return attachSelectVarApi(el, options);
+	return { root: el, api: attachSelectVarApi(el, options) };
 }

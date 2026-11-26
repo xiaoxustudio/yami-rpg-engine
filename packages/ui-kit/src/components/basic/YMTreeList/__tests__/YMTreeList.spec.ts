@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -62,10 +66,11 @@ interface TreeListElement extends HTMLElement {
 }
 
 describe('YMTreeList', () => {
-	it('attach exposes full api on root element', async () => {
+	it('api lives on the handle, not on the root element', async () => {
 		const wrapper = mount(YMTreeList, { attrs: { id: 'tl1' } });
-		const el = wrapper.element as unknown as TreeListElement;
+		const el = wrapper.element as HTMLElement;
 		expect(el.classList.contains('tree-list')).toBe(true);
+		const list = treeListHandleOf(el)!;
 		for (const name of [
 			'bind',
 			'read',
@@ -84,7 +89,13 @@ describe('YMTreeList', () => {
 			'dragstart',
 			'drop'
 		]) {
-			expect(typeof el[name], name).toBe('function');
+			expect(typeof (list as unknown as Record<string, unknown>)[name], name).toBe(
+				'function'
+			);
+		}
+		// 契约锁：元素上不再挂列表方法
+		for (const name of ['bind', 'update', 'select', 'searchNodes']) {
+			expect((el as unknown as Record<string, unknown>)[name], name).toBeUndefined();
 		}
 	});
 
@@ -93,16 +104,16 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(treeRowCount(el)).toBe(4);
 		const rendered = el.querySelectorAll<HTMLElement & { textIndent?: number }>('.node-item');
 		expect(rendered.length).toBe(4);
 		expect(rendered[0].textIndent).toBe(0);
 		expect(rendered[1].textIndent).toBe(12);
-		expect(data[0].parent).toBe(el.root);
+		expect(data[0].parent).toBe(api(el).root);
 		expect(data[0].children[0].parent).toBe(data[0]);
 	});
 
@@ -111,17 +122,17 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		expect((treeRowElement(data[1]) as HTMLElement).classList.contains('selected')).toBe(true);
-		el.unselect();
+		api(el).unselect();
 		await nextTick();
-		expect(el.read()).toBe(null);
+		expect(api(el).read()).toBe(null);
 		expect((treeRowElement(data[1]) as HTMLElement).classList.contains('selected')).toBe(false);
 	});
 
@@ -130,13 +141,13 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		let selected: unknown = null;
-		el.on('select', (e: Event & { value: unknown }) => (selected = e.value));
-		el.select(data[1]);
+		api(el).on('select', (e: Event & { value: unknown }) => (selected = e.value));
+		api(el).select(data[1]);
 		await nextTick();
 		expect(selected).toBe(data[1]);
 	});
@@ -146,17 +157,17 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(data[0].expanded).toBe(false);
 		expect(treeRowCount(el)).toBe(2);
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(data[0].expanded).toBe(true);
 		expect(treeRowCount(el)).toBe(4);
@@ -167,15 +178,15 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const node = { id: 'new', name: 'New Node', class: 'file', children: [] };
-		el.addNodeTo(node, data[0].children[0]);
+		api(el).addNodeTo(node, data[0].children[0]);
 		await nextTick();
 		expect(data[0].children[0].children).toContain(node);
-		expect(el.read()).toBe(node);
+		expect(api(el).read()).toBe(node);
 	});
 
 	it('deleteNode removes node', async () => {
@@ -183,11 +194,11 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
-		el.deleteNode(data[1]);
+		api(el).deleteNode(data[1]);
 		await nextTick();
 		expect(data).not.toContain(data[1]);
 		expect(treeRowCount(el)).toBe(3);
@@ -198,20 +209,20 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
-		el.searchNodes('Child');
+		api(el).searchNodes('Child');
 		await nextTick();
-		expect(el.display).toBe('search');
-		expect(el.searchResults.map((i: { name: string }) => i.name)).toEqual([
+		expect(api(el).display).toBe('search');
+		expect((api(el).searchResults ?? []).map((i: { name: string }) => i.name)).toEqual([
 			'Child A',
 			'Child B'
 		]);
-		el.searchNodes('');
+		api(el).searchNodes('');
 		await nextTick();
-		expect(el.display).toBe('normal');
+		expect(api(el).display).toBe('normal');
 	});
 
 	it('restore undo create removes node', async () => {
@@ -219,16 +230,16 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const node = { id: 'new', name: 'New Node', class: 'file', children: [] };
 		const response = { type: 'create', sItem: node, dItem: data[0], insertBefore: false };
-		el.restore('redo', response);
+		api(el).restore('redo', response);
 		await nextTick();
 		expect(data[0].children).toContain(node);
-		el.restore('undo', response);
+		api(el).restore('undo', response);
 		await nextTick();
 		expect(data[0].children).not.toContain(node);
 	});
@@ -238,16 +249,16 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		getListConfig(el).renamable = true;
 		el.focus();
 		const item = data[1];
-		el.select(item);
+		api(el).select(item);
 		await nextTick();
-		el.rename(item);
+		api(el).rename(item);
 		await nextTick();
 		const textBox = treeListStatics.textBox;
 		expect(textBox.parentNode).toBe(treeRowElement(item) as HTMLElement);
@@ -263,11 +274,11 @@ describe('YMTreeList', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
-		const found = el.getItemByProperties({ id: 'child2' });
+		const found = api(el).getItemByProperties({ id: 'child2' });
 		expect(found).toBe(data[0].children[1]);
 	});
 });
@@ -288,9 +299,9 @@ describe('renderNodeExtras', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const folders = el.querySelectorAll('.tree-node-extras');
 		expect(folders.length).toBe(4);
@@ -310,12 +321,12 @@ describe('renderNodeExtras', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		renderCount = 0;
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(renderCount).toBeGreaterThan(0);
 		wrapper.unmount();

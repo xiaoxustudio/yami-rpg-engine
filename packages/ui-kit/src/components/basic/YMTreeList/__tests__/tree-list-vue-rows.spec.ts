@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -67,8 +71,8 @@ const mountList = async (
 	const wrapper = mount(YMTreeList, { attachTo: document.body });
 	const el = wrapper.element as unknown as TreeListElement;
 	mockHeight(el);
-	el.bind(() => data);
-	el.update();
+	api(el).bind(() => data);
+	api(el).update();
 	await nextTick();
 	return { wrapper, el };
 };
@@ -110,15 +114,15 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		const folderElement = treeRowElement(data[0]) as HTMLElement;
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		expect(el.querySelectorAll('.node-item.selected')).toHaveLength(1);
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(el.querySelectorAll('.node-item')).toHaveLength(2);
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(el.querySelectorAll('.node-item')).toHaveLength(4);
 		expect(treeRowElement(data[0]) as HTMLElement).toBe(folderElement);
@@ -129,8 +133,8 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 		const data = makeFlat(200);
 		const { wrapper, el } = await mountList(data);
 		expect(treeRowCount(el)).toBe(200);
-		expect(el.renderState.start.value).toBe(0);
-		expect(el.renderState.end.value).toBe(21);
+		expect(api(el).renderState.start.value).toBe(0);
+		expect(api(el).renderState.end.value).toBe(21);
 		expect(el.querySelectorAll('.node-item')).toHaveLength(21);
 		const top = el.querySelector('.scroll-spacer.top') as HTMLElement;
 		const bottom = el.querySelector('.scroll-spacer.bottom') as HTMLElement;
@@ -140,8 +144,8 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 		el.scrollTop = 3000;
 		el.dispatchEvent(new Event('scroll'));
 		await nextTick();
-		expect(el.renderState.start.value).toBe(150);
-		expect(el.renderState.end.value).toBe(171);
+		expect(api(el).renderState.start.value).toBe(150);
+		expect(api(el).renderState.end.value).toBe(171);
 		expect(el.querySelectorAll('.node-item')).toHaveLength(21);
 		expect((el.querySelector('.scroll-spacer.top') as HTMLElement).style.height).toBe('3000px');
 		expect((el.querySelector('.scroll-spacer.bottom') as HTMLElement).style.height).toBe(
@@ -153,7 +157,7 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 	it('搜索模式：平铺派生行（indent=0）', async () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
-		el.searchNodes('Child');
+		api(el).searchNodes('Child');
 		await nextTick();
 		const rows = el.querySelectorAll('.node-item');
 		expect(rows).toHaveLength(2);
@@ -161,19 +165,17 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 			'Child 1',
 			'Child 2'
 		]);
-		expect((el.renderState.rows.value.length as number) ?? 0).toBeGreaterThan(0);
+		expect((api(el).renderState.rows.value.length as number) ?? 0).toBeGreaterThan(0);
 		wrapper.unmount();
 	});
 
 	it('消费方实例级 updateNodeElement 覆写仍是受支持扩展点（步骤 5 删除默认实现后）', async () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
-		(el as unknown as { updateNodeElement: (row: HTMLElement) => void }).updateNodeElement = (
-			row: HTMLElement
-		): void => {
+		api(el).updateNodeElement = (row: HTMLElement): void => {
 			row.dataset.decorated = 'yes';
 		};
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(el.querySelectorAll('.node-item[data-decorated="yes"]')).toHaveLength(4);
 		wrapper.unmount();
@@ -183,10 +185,7 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		expect(el.querySelectorAll('.node-item')[1].textContent?.trim()).toBe('Child 1');
-		(el as unknown as { renameNode: (item: unknown, name: string) => void }).renameNode(
-			data[0].children![0],
-			'Child 1 renamed'
-		);
+		api(el).renameNode(data[0].children![0], 'Child 1 renamed');
 		await nextTick();
 		expect(el.querySelectorAll('.node-item')[1].textContent?.trim()).toBe('Child 1 renamed');
 		wrapper.unmount();
@@ -239,8 +238,8 @@ describe('YMTreeList v-for 行渲染（步骤 2）', () => {
 		});
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await nextTick();
 		const extras = el.querySelector('.tree-node-extras') as HTMLElement;
 		const button = extras.querySelector('.extras-button') as HTMLElement;

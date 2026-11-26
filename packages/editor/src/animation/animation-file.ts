@@ -1,7 +1,8 @@
 import { Animation } from './animation-window.ts';
+import { clear } from '@app/utils/element-utils';
 import type { AnimationFileContext } from './animation-window.ts';
 import { Window } from '@app/tools/window-object.ts';
-import { clear, hide, show, write } from '@app/utils/element-utils.ts';
+import { hide, show, write } from '@app/utils/element-utils.ts';
 import { TreeList } from '@app/components/tree-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
@@ -129,8 +130,8 @@ Animation.close = function (this: typeof Animation) {
 		this.motions = null;
 		this.history = null!;
 		write(this.searcher, '');
-		clear(this.list);
-		clear(this.layerList);
+		this.list.clear();
+		this.layerList.clear();
 		clear(this.innerTimelineList);
 		hide(this.body);
 		this.stop!();

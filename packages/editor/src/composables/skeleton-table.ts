@@ -43,7 +43,14 @@ export const createSkeletonTable = <K extends string>(ids: Record<K, string>): S
 			if (element && nodes[key] === element) delete nodes[key];
 		},
 		get: (key) => nodes[key] ?? null,
-		pick: (key) => nodes[key] ?? queryElementsByIds([ids[key]])[0] ?? null,
+		pick: (key) => {
+			const node = nodes[key];
+			// 优先交**已挂载**的节点：懒挂载的页面会先 unmount 再 mount，期间表里还留着
+			// detached 元素（宽高 0）。没有挂载版本时退回表里的节点（引擎侧用
+			// isConnected 判断就绪，例如 ui-file.open / waitForUiElements）。
+			if (node?.isConnected) return node;
+			return queryElementsByIds([ids[key]])[0] ?? node ?? null;
+		},
 		scoped: () => {
 			const bound: Array<[K, HTMLElement]> = [];
 			return {

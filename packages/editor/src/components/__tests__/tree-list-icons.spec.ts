@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { h, nextTick, type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import TreeList from '@app/components/common/TreeList.vue';
@@ -69,9 +73,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(el.querySelectorAll('.tree-node-icon').length).toBe(3);
 		expect(iconClasses(el)).toEqual(['icon-folder', 'icon-number', 'icon-string']);
@@ -105,12 +109,12 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		(data[1] as IconsData & { type?: string }).type = 'boolean';
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(iconClasses(el)).toEqual(['icon-folder', 'icon-number', 'icon-boolean']);
 		wrapper.unmount();
@@ -133,9 +137,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(iconClasses(el)).toEqual(['icon-folder', 'icon-string', 'icon-string']);
 		wrapper.unmount();
@@ -171,9 +175,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(iconClasses(el)).toEqual(['icon-folder', 'icon-boolean', 'icon-object']);
 		wrapper.unmount();
@@ -189,15 +193,15 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 			createIcon: (item: unknown) => HTMLElement;
 		};
 		mockHeight(el);
-		el.createIcon = () => {
+		treeListOf(el)!.createIcon = () => {
 			const icon = document.createElement('span');
 			icon.className = 'node-icon icon-custom';
 			return icon;
 		};
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(el.querySelectorAll('.tree-node-icon').length).toBe(0);
 		expect(el.querySelectorAll('.node-item .node-icon').length).toBe(3);
@@ -222,9 +226,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(el.querySelectorAll('.tree-node-icon').length).toBe(3);
 		expect(iconClasses(el)).toEqual(['icon-folder', 'icon-string', 'icon-string']);
@@ -328,9 +332,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const icons = Array.from(
 			el.querySelectorAll('.tree-node-icon .node-icon')
@@ -380,12 +384,12 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		(data[0] as { teamId: string }).teamId = 't2';
-		el.update();
+		api(el).update();
 		await nextTick();
 		const icon = el.querySelector('.tree-node-icon .node-icon') as HTMLElement;
 		expect(icon.style.color).toBe('rgb(0, 255, 0)');
@@ -421,9 +425,9 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const icons = Array.from(
 			el.querySelectorAll('.tree-node-icon .node-icon')
@@ -462,12 +466,12 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as IconsListEl;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		(data[0] as { color: string }).color = '00ff00ff';
-		el.update();
+		api(el).update();
 		await nextTick();
 		const icon = el.querySelector('.tree-node-icon .node-icon') as HTMLElement;
 		expect(icon.style.backgroundColor).toBe('rgb(0, 255, 0)');
@@ -511,10 +515,10 @@ describe('TreeList nodeIconRenderer（节点图标 Vue 渲染回归保护）', (
 			await wrapper.vm.$nextTick();
 			const el = wrapper.element as unknown as IconsListEl;
 			mockHeight(el);
-			el.bind(() => data);
+			api(el).bind(() => data);
 			// oxlint-disable-next-line no-await-in-loop
 			await nextTick();
-			el.update();
+			api(el).update();
 			// oxlint-disable-next-line no-await-in-loop
 			await nextTick();
 			const icons = el.querySelectorAll('.tree-node-icon .node-icon');

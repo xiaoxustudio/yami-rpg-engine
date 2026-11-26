@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import Team from '@app/components/tools/Team.vue';
@@ -202,7 +203,7 @@ describe('useTeamWindow（队伍窗口 composable：数据加载 + 列表编辑 
 		const teamA = store.data![0];
 		const teamB = store.data![1];
 		const listEl = document.getElementById('team-list') as unknown as TeamListElement;
-		vi.spyOn(listEl, 'read').mockReturnValue(teamA);
+		vi.spyOn(treeListOf(listEl)!, 'read').mockReturnValue(teamA as never);
 		const nodeItem = document.createElement('div');
 		nodeItem.classList.add('node-item');
 		elementDataOf<{ item?: TeamData }>(nodeItem).item = teamB;
@@ -211,7 +212,7 @@ describe('useTeamWindow（队伍窗口 composable：数据加载 + 列表编辑 
 		nodeItem.appendChild(mark);
 		document.body.appendChild(nodeItem);
 		const event = { button: 0, target: mark } as unknown as PointerEvent;
-		team.listPointerdown.call(listEl, event);
+		team.listPointerdown.call(treeListOf(listEl) ?? listEl, event);
 		expect(teamA.relations.t2).toBe(1);
 		expect(teamB.relations.t1).toBe(1);
 		expect(team.changed).toBe(true);

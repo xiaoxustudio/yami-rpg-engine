@@ -2,20 +2,24 @@ import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass } from '../../../utils/dom';
 import type { CustomBoxApi } from '../../business/YMCustomBox/custom-box-api';
+
+/** 变量框元素：能力在 api 上，`type` / `filter` / `isPluginInput` 仍按元素读写 */
+type VarBoxElement = HTMLElement & Pick<CustomBoxApi, 'type' | 'filter' | 'isPluginInput'>;
 import type { TextAreaApi } from '../YMTextArea/text-area-api';
+import type { ControlPair } from '../../../utils/control-pair';
 import { defVar } from '../YMNumberVar/number-var-api';
 
 export interface TextAreaVarApiOptions {
-	customBoxFactory?: () => CustomBoxApi;
-	textAreaFactory?: () => TextAreaApi;
+	customBoxFactory?: () => ControlPair<CustomBoxApi>;
+	textAreaFactory?: () => ControlPair<TextAreaApi>;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
-export interface TextAreaVarApi extends HTMLElement {
+export interface TextAreaVarApi {
 	mode: string | null;
-	strBox?: TextAreaApi | null;
-	varBox?: CustomBoxApi | null;
+	strBox?: HTMLElement | null;
+	varBox?: VarBoxElement | null;
 	read(...args: unknown[]): unknown;
 	write(...args: unknown[]): void;
 	switch(...args: unknown[]): void;
@@ -31,19 +35,24 @@ export function attachTextAreaVarApi(
 	el: HTMLElement,
 	options: TextAreaVarApiOptions = {}
 ): TextAreaVarApi {
-	const box = el as TextAreaVarApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<TextAreaVarApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as TextAreaVarApi;
+	const data = elementDataOf<TextAreaVarApi>(box);
 
 	let currentMode: string | null = null;
 
-	const strBox = (options.textAreaFactory ?? (() => null))() as TextAreaApi;
-	const varBox = (options.customBoxFactory ?? (() => null))() as CustomBoxApi;
-	varBox.type = 'variable';
-	varBox.filter = 'string';
+	const strBox: HTMLElement | null = options.textAreaFactory?.()?.root ?? null;
+	const varBox = (options.customBoxFactory?.()?.root ?? null) as VarBoxElement | null;
+	if (varBox) {
+		varBox.type = 'variable';
+		varBox.filter = 'string';
+	}
 
-	elementDataOf<TextAreaVarApi>(box).mode = currentMode;
-	elementDataOf<TextAreaVarApi>(box).strBox = strBox;
-	elementDataOf<TextAreaVarApi>(box).varBox = varBox;
+	data.mode = currentMode;
+	data.strBox = strBox;
+	data.varBox = varBox;
 
 	const readValue = function (): unknown {
 		switch (currentMode) {
@@ -85,21 +94,22 @@ export function attachTextAreaVarApi(
 			removeClass(box, currentMode as string);
 			addClass(box, target as string);
 			currentMode = target as string;
-			elementDataOf<TextAreaVarApi>(box).mode = currentMode;
+			data.mode = currentMode;
 			switch (target) {
 				case 'constant':
-					varBox.remove();
-					box.appendChild(strBox);
-					if (focus && strBox.input) {
-						strBox.input.focus();
-						strBox.input.select();
+					varBox?.remove();
+					if (strBox) if (strBox) box.appendChild(strBox);
+					const strInput = getElementApi<TextAreaApi>(strBox)?.input;
+					if (focus && strInput) {
+						strInput?.focus();
+						strInput.select();
 					}
 					break;
 				case 'variable':
-					strBox.remove();
-					box.appendChild(varBox);
+					strBox?.remove();
+					if (varBox) box.appendChild(varBox);
 					if (focus) {
-						varBox.focus();
+						varBox?.focus();
 					}
 					break;
 			}
@@ -125,7 +135,7 @@ export function attachTextAreaVarApi(
 			case 'constant':
 				return getElementApi<TextAreaApi>(strBox)?.getFocus(mode);
 			case 'variable':
-				return varBox.focus();
+				return varBox?.focus();
 		}
 	};
 
@@ -163,7 +173,7 @@ export function attachTextAreaVarApi(
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read: readValue,
 		write: writeValue,
 		switch: switchMode,
@@ -174,6 +184,27 @@ export function attachTextAreaVarApi(
 		pointerdown,
 		on
 	});
+	Object.defineProperties(api, {
+		mode: {
+			get: () => data.mode,
+			set: (value: unknown) => {
+				data.mode = value as never;
+			}
+		},
+		strBox: {
+			get: () => data.strBox,
+			set: (value: unknown) => {
+				data.strBox = value as never;
+			}
+		},
+		varBox: {
+			get: () => data.varBox,
+			set: (value: unknown) => {
+				data.varBox = value as never;
+			}
+		}
+	});
+	setElementApi(box, api);
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
 
@@ -184,11 +215,13 @@ export function attachTextAreaVarApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createTextAreaVarElement(options?: TextAreaVarApiOptions): TextAreaVarApi {
+export function createTextAreaVarElement(
+	options?: TextAreaVarApiOptions
+): ControlPair<TextAreaVarApi> {
 	const el = document.createElement('div');
 	el.className = 'textarea-var';
-	return attachTextAreaVarApi(el, options);
+	return { root: el, api: attachTextAreaVarApi(el, options) };
 }

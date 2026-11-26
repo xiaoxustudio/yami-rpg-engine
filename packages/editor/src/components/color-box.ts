@@ -1,6 +1,6 @@
-import { createColorBoxElement, type ColorBoxApi } from '@ui-kit';
+import { createColorBoxElement, type ColorBoxApi, type ControlPair } from '@ui-kit';
 import { Color } from '@app/tools/color-picker-window';
 
-export function createColorBox(): ColorBoxApi {
+export function createColorBox(): ControlPair<ColorBoxApi> {
 	return createColorBoxElement({ colorPicker: (box) => Color.open(box) });
 }

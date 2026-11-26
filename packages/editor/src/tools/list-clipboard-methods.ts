@@ -4,7 +4,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { Window } from '@app/tools/window-object.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { TreeListRowApi } from '@ui-kit';
+import type { TreeListHost } from '@ui-kit';
 import { treeRowCount, treeRowIndexOf, treeRowItemAt } from '@ui-kit';
 
 const Clipboard = GlobalClipboard;
@@ -17,14 +17,13 @@ interface ListItem {
 	[k: string]: unknown;
 }
 
-interface ListWithElements extends Partial<TreeListRowApi<ListItem>> {
-	elements?: Array<HTMLElement & { item: ListItem }> & { count?: number };
-	addNodeTo?: (item: ListItem, dItem: unknown) => void;
+interface ListWithElements {
+	addNodeTo?: (item: ListItem, dItem?: object | null) => void;
 	deleteNode?: (item: ListItem) => void;
-	select?: (item: unknown) => void;
-	copy?: (item: ListItem) => void;
-	paste?: (dItem: unknown) => void;
-	delete?: (item: ListItem) => void;
+	select?: (item: object) => void;
+	copy?: (item: object) => void;
+	paste?: (dItem?: object | null) => void;
+	delete?: (item: object) => void;
 }
 
 interface IdModule {
@@ -39,7 +38,7 @@ interface ClosePanelModule {
 
 export interface ListClipboardConfig {
 	module: IdModule & ClosePanelModule;
-	list: ListWithElements;
+	list: TreeListHost & ListWithElements;
 	clipboardKey: string;
 }
 
@@ -50,13 +49,14 @@ export function bindListClipboardMethods(config: ListClipboardConfig) {
 		else if (module.closeContentPanel) module.closeContentPanel();
 	};
 
-	list.copy = function (item: ListItem) {
-		if (item && item.class !== 'folder') {
-			Clipboard.write(clipboardKey, item);
+	list.copy = function (item: object) {
+		const copy = item as ListItem;
+		if (copy && copy.class !== 'folder') {
+			Clipboard.write(clipboardKey, copy);
 		}
 	};
 
-	list.paste = function (dItem: unknown) {
+	list.paste = function (dItem?: object | null) {
 		const copy = Clipboard.read(clipboardKey) as ListItem;
 		if (copy) {
 			if (module.idMap[copy.id]) {
@@ -67,19 +67,20 @@ export function bindListClipboardMethods(config: ListClipboardConfig) {
 		}
 	};
 
-	list.delete = function (item: ListItem) {
-		if (item) {
+	list.delete = function (item: object) {
+		const target = item as ListItem;
+		if (target) {
 			const get = (key: string) => t('confirmation.' + key);
 			Window.confirm!(
 				{
-					message: t('confirmation.deleteSingleFile', { filename: item.name })
+					message: t('confirmation.deleteSingleFile', { filename: target.name })
 				},
 				[
 					{
 						label: get!('yes'),
 						click: () => {
-							const index = treeRowIndexOf(this, item);
-							this.deleteNode?.(item);
+							const index = treeRowIndexOf(this, target);
+							this.deleteNode?.(target);
 							closePanel();
 							const count = treeRowCount(this);
 							if (count !== 0) {

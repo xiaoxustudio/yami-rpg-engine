@@ -9,7 +9,7 @@
 		:localize="localize"
 		:file-classes="fileClasses"
 		:menu-state="menuState"
-		:create-text-box="createTextBoxFactory"
+		:create-text-box="createTextBox"
 		:data-api="dataApi"
 		:window-api="windowApi"
 		:gl-api="glApi"
@@ -37,8 +37,11 @@ import { File } from '@app/file/file-system-core.ts';
 import { FS, FSP } from '@app/services/file-system/fs-bridge.ts';
 import { FolderItem } from '@app/services/file-system/file-item.ts';
 import { getYamiI18n } from '@app/i18n';
+
+/** 文件浏览器只要元素（重命名输入框）；能力在 api 上，元素由 pair.root 取 */
+const createTextBox = (): HTMLElement => createTextBoxElement().root;
 import { Path } from '@app/utils/config';
-import { createTextBoxElement as createTextBoxFactory } from '@ui-kit';
+import { createTextBoxElement } from '@ui-kit';
 import { setIconClip } from '@app/utils/icon-clip';
 import { getBrowserStore, type FileBrowserInstance } from '@app/stores/browser.ts';
 import { getSelectorStore, type SelectorInstance } from '@app/stores/selector.ts';

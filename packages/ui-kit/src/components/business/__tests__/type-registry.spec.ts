@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { elementDataOf } from '../../../utils/element-data';
+import { setElementApi } from '../../../utils/element-apis';
 import { createTypeRegistry } from '../type-registry';
 
 function makeDataSource() {
@@ -11,29 +12,56 @@ function makeDataSource() {
 	};
 }
 
+/** 控件元素：能力挂旁表，元素只作 DOM（与真实工厂同构）。 */
+function controlElement(api: Record<string, unknown>) {
+	const el = document.createElement('div');
+	setElementApi(el, api as never);
+	return el;
+}
+
 function makePane() {
-	const withInput = (extra: Record<string, unknown> = {}) => ({
-		input: { loadItems: vi.fn(), setPlaceholder: vi.fn(), ...extra }
+	const withInput = (api: Record<string, unknown> = {}) => ({
+		tag: 'x',
+		label: document.createElement('div'),
+		input: controlElement({ loadItems: vi.fn(), setPlaceholder: vi.fn(), ...api })
 	});
+	const numberBoxInput = document.createElement('input');
+	const numberBox = Object.assign(controlElement({ setPlaceholder: vi.fn() }), {
+		input: numberBoxInput
+	});
+	const numBoxEl = Object.assign(controlElement({ setPlaceholder: vi.fn() }), {
+		input: document.createElement('input')
+	});
+	const selectApi = { loadItems: vi.fn() };
 	return {
 		createCheckBox: vi.fn(() => withInput()),
 		createColorBox: vi.fn(() => withInput()),
 		createCustomBox: vi.fn(() => withInput()),
 		createKeyboardBox: vi.fn(() => withInput()),
 		createNumberBox: vi.fn(() => ({
-			input: { input: {}, loadItems: vi.fn(), setPlaceholder: vi.fn() }
+			tag: 'number-box',
+			label: document.createElement('div'),
+			input: numberBox
 		})),
-		createNumberVar: vi.fn(() => ({
-			input: { numBox: { input: {}, setPlaceholder: vi.fn() }, varBox: {} }
-		})),
+		createNumberVar: vi.fn(() => {
+			const el = controlElement({});
+			elementDataOf<{ numBox?: HTMLElement; varBox?: object }>(el).numBox = numBoxEl;
+			elementDataOf<{ numBox?: HTMLElement; varBox?: object }>(el).varBox = {};
+			return { tag: 'number-var', label: document.createElement('div'), input: el };
+		}),
 		createRepeatableGroup: vi.fn(() => withInput()),
-		createSelectBox: vi.fn(() => withInput()),
-		createTextBox: vi.fn(() => withInput())
+		createSelectBox: vi.fn(() => ({
+			tag: 'select-box',
+			label: document.createElement('div'),
+			input: controlElement(selectApi)
+		})),
+		createTextBox: vi.fn(() => withInput()),
+		selectApi
 	};
 }
 
 describe('type-registry', () => {
-	it('registers 39 types and exposes get/has', () => {
+	it('registers types and exposes get/has', () => {
 		const registry = createTypeRegistry(makeDataSource());
 		expect(Object.keys(registry.types).length).toBe(38);
 		expect(registry.has('boolean')).toBe(true);
@@ -66,6 +94,7 @@ describe('type-registry', () => {
 		registry.get('easing').create(pane);
 		expect(dataSource.createEasingItems).toHaveBeenCalled();
 		expect(pane.createSelectBox).toHaveBeenCalled();
+		expect(pane.selectApi.loadItems).toHaveBeenCalled();
 	});
 
 	it('attribute with filter uses dataSource.getAttributeItems', () => {
@@ -74,6 +103,7 @@ describe('type-registry', () => {
 		const pane = makePane();
 		registry.get('attribute').create(pane, { filter: 'number' });
 		expect(dataSource.getAttributeItems).toHaveBeenCalledWith('number', '', true);
+		expect(pane.selectApi.loadItems).toHaveBeenCalled();
 	});
 
 	it('attribute with filter any uses custom box', () => {

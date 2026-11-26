@@ -3,7 +3,8 @@ import {
 	getAnimationDirList,
 	type AnimationDirListHandle
 } from '@app/composables/animation-nodes';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf, type TreeListHost } from '@ui-kit';
+import { treeListOf } from '@app/components/tree-list.ts';
 import type { YamiElement } from '@app/types/element-api';
 import type { Matrix } from '@app/engine/webgl/matrix2.ts';
 import type { ParticleEmitterShape } from '@app/particle/particle-window.ts';
@@ -33,13 +34,17 @@ export interface AnimationMarqueeExtensions {
 }
 
 export interface AnimationListExtensions {
-	expandToItem: (item: unknown) => void;
-	selectWithNoEvent: (item: unknown) => void;
-	restoreMotionAndLayer: (
-		motion: AnimationMotion | null,
-		direction: number,
-		layer: AnimationLayer
-	) => void;
+	/** 由 animation-list 补挂到列表上（方法语法：参数双变；调用端已按域类型收窄） */
+	copy?(item?: unknown): void;
+	paste?(dItem?: unknown, callback?: unknown): void;
+	delete?(item?: unknown): void;
+	create?(dItem?: unknown, type?: string): void;
+	updateHead?(): unknown;
+	cancelSearch?(): unknown;
+	searchNodesDebounced?(keyword: string | RegExp): void;
+	restoreRecursiveStates?(item: unknown, key: string, states: unknown[]): unknown;
+	setRecursiveStates?(item: unknown, key: string, state: boolean): unknown;
+	restoreMotionAndLayer?(motion: unknown, direction: number, layer: unknown): void;
 }
 
 export interface AnimationDirListExtensions {
@@ -47,10 +52,14 @@ export interface AnimationDirListExtensions {
 	setDirItems: (...args: unknown[]) => void;
 }
 
+export interface AnimationTimelineListExtensions {
+	restoreMotionAndLayer?(...args: unknown[]): unknown;
+}
+
 export interface AnimationTimelineCursorExtensions {
-	pointerevent: PointerEvent | null;
-	x: number;
-	y: number;
+	pointerevent?: PointerEvent | null;
+	x?: number;
+	y?: number;
 }
 
 export interface AnimationSearcherExtensions {
@@ -244,13 +253,13 @@ export interface AnimationShape {
 	marquee: AnimationElement & AnimationMarqueeExtensions & AnimationTimelineCursorExtensions;
 	dirList: AnimationDirListHandle & AnimationDirListExtensions;
 	searcher: AnimationElement & AnimationSearcherExtensions;
-	list: AnimationElement & AnimationListExtensions;
-	layerList: AnimationElement & AnimationListExtensions;
+	list: TreeListHost & AnimationListExtensions;
+	layerList: TreeListHost & AnimationListExtensions;
 	timeline: AnimationElement;
 	toolbar: AnimationElement;
 	outerRuler: AnimationElement;
 	innerRuler: AnimationElement;
-	outerTimelineList: AnimationElement & AnimationListExtensions;
+	outerTimelineList: AnimationElement & AnimationTimelineListExtensions;
 	innerTimelineList: AnimationElement & AnimationTimelineCursorExtensions;
 	timelineCursor: AnimationElement & AnimationTimelineCursorExtensions;
 	timelineMarquee: AnimationElement &
@@ -465,9 +474,11 @@ export const Animation = {
 	searcher:
 		(animationNodes.pick('searcher') as AnimationShape['searcher']) ??
 		({} as AnimationShape['searcher']),
-	list: (animationNodes.pick('list') as AnimationShape['list']) ?? ({} as AnimationShape['list']),
+	list:
+		(treeListOf(animationNodes.pick('list')) as AnimationShape['list']) ??
+		({} as AnimationShape['list']),
 	layerList:
-		(animationNodes.pick('layerList') as AnimationShape['layerList']) ??
+		(treeListOf(animationNodes.pick('layerList')) as AnimationShape['layerList']) ??
 		({} as AnimationShape['layerList']),
 	timeline:
 		(animationNodes.pick('timeline') as AnimationShape['timeline']) ??

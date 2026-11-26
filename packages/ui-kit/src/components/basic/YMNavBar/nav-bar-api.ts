@@ -1,4 +1,5 @@
 import { elementDataOf } from '../../../utils/element-data';
+import type { ControlPair } from '../../../utils/control-pair';
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { addClass, parseNumberOrString, removeClass, hasClass } from '../../../utils/dom';
 import { createPayloadEvent } from '../../../utils/payload-event';
@@ -150,9 +151,8 @@ export function attachNavBarApi(el: HTMLElement): NavBarApi {
 	return api;
 }
 
-export function createNavBarElement(): HTMLElement {
+export function createNavBarElement(): ControlPair<NavBarApi> {
 	const el = document.createElement('div');
 	el.className = 'nav-bar';
-	attachNavBarApi(el);
-	return el;
+	return { root: el, api: attachNavBarApi(el) };
 }

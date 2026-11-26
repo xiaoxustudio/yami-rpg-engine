@@ -1,4 +1,5 @@
 import { getListConfig, elementDataOf } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { dispatchChangeEvent, rect } from '@app/utils/element-utils.ts';
 import { Codec } from '@app/engine/codec/codec.ts';
 import { headNavOf, lastNavItemOf } from '@app/engine/layout/layout.ts';
@@ -112,7 +113,7 @@ Scene.list.toggle = function (this: typeof Scene, item: SceneItem) {
 Scene.list.cancelSearch = function (this: typeof Scene) {
 	if (this.display === 'search') {
 		const active = document.activeElement;
-		Scene.searcher.deleteInputContent!();
+		textBoxApiOf(Scene.searcher)?.deleteInputContent?.();
 		this.expandToSelection!();
 		this.scrollToSelection!();
 		(active as HTMLElement | null)?.focus();

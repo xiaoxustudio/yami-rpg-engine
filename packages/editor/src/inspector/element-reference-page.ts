@@ -61,7 +61,7 @@ import { UIOwner } from './ui-owner.ts';
 
 	UIReference.close = function (this: typeof UIReference) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();
@@ -83,7 +83,7 @@ import { UIOwner } from './ui-owner.ts';
 					node.instance.historyEnabled = true;
 					node.instances.setProperty(key, value);
 					node.instance.historyEnabled = false;
-					const uiList = getUIStore().elements.list;
+					const uiList = getUIStore().elements.listApi;
 					if (uiList) uiList.update();
 				}
 				break;

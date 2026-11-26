@@ -66,7 +66,7 @@ import { read } from '@app/utils/element-utils.ts';
 
 	UIImage.close = function (this: typeof UIImage) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

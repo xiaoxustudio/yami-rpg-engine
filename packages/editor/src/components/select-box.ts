@@ -1,7 +1,12 @@
-import { createSelectBoxElement, elementDataOf, type SelectBoxApi } from '@ui-kit';
+import {
+	createSelectBoxElement,
+	elementDataOf,
+	type ControlPair,
+	type SelectBoxApi
+} from '@ui-kit';
 import { Select } from '@app/components/select-list';
 
-export function createSelectBox(): SelectBoxApi {
+export function createSelectBox(): ControlPair<SelectBoxApi> {
 	return createSelectBoxElement({ popup: (box) => Select.open(box) });
 }
 

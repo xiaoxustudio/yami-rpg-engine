@@ -1,4 +1,4 @@
-import { getListConfig } from '@ui-kit';
+import { getListConfig, treeListHandleOf, type TreeListHost } from '@ui-kit';
 import { customCommandNodes } from '@app/composables/command-nodes';
 import { getSelectorInstance } from '@app/stores/selector.ts';
 import { Window } from '@app/tools/window-object.ts';
@@ -35,32 +35,18 @@ export const commandForm = reactive<{ alias: string; keywords: string }>({
 	keywords: ''
 });
 
-interface CustomCommandList {
-	removable: boolean;
-	creators: CustomCommandMethod[];
-	updaters: CustomCommandMethod[];
-	insert: ((dItem?: CustomCommandData | null) => void) | null;
-	toggle: ((item: CustomCommandData | null) => void) | null;
-	copy: ((item: CustomCommandData | null) => void) | null;
-	paste: ((dItem?: CustomCommandData | null) => void) | null;
+type CustomCommandList = TreeListHost & {
+	insert: (...args: unknown[]) => void;
+	toggle: (...args: unknown[]) => void;
+	copy: (...args: unknown[]) => void;
+	paste: (...args: unknown[]) => void;
 	delete: (item: CustomCommandData | null) => void;
-	saveSelection: (() => void) | null;
-	restoreSelection: (() => void) | null;
+	edit: (...args: unknown[]) => void;
+	saveSelection: () => void;
+	restoreSelection: () => void;
 	updateNodeElement: CustomCommandMethod;
 	updateTextNode: CustomCommandMethod;
-	edit: (item: CustomCommandData) => void;
-	bind(getter: () => CustomCommandData[] | null): void;
-	addEventListener(type: string, listener: (event: Event) => void): void;
-	on<E extends Event>(type: string, listener: (event: E) => void): void;
-	getFocus(): void;
-	read(): CustomCommandData | null;
-	clear(): void;
-	update(): void;
-	select(item: CustomCommandData): void;
-	scrollToSelection(): void;
-	addNodeTo(node: CustomCommandData, dItem?: unknown): void;
-	data: CustomCommandData[];
-}
+};
 
 // oxlint-disable-next-line no-explicit-any
 type CustomCommandMethod = ((...args: any[]) => any) | null;
@@ -172,7 +158,8 @@ export const CustomCommand = {
 
 function ensureDomBound() {
 	if (CustomCommand.list) return;
-	const list = customCommandNodes.pick('list') as CustomCommandList | null;
+	const listElement = customCommandNodes.pick('list');
+	const list = (treeListHandleOf(listElement) as CustomCommandList | null) ?? null;
 	if (!list) return;
 	CustomCommand.list = list;
 	CustomCommand.overviewPane = customCommandNodes.pick(
@@ -234,7 +221,7 @@ CustomCommand.load = async function (
 		this.symbol = null;
 		this.meta = meta;
 		this.loadOverview!();
-		const data = this.list.read();
+		const data = this.list.read() as CustomCommandData | null;
 		if (data) {
 			commandForm.alias = data.alias;
 			commandForm.keywords = data.keywords;
@@ -336,7 +323,7 @@ CustomCommand.listKeydown = function (
 				this.toggle!(item);
 				break;
 			case 'Delete':
-				this.delete(item);
+				this.delete(item as CustomCommandData | null);
 				break;
 		}
 	}
@@ -440,7 +427,7 @@ CustomCommand.paramInput = function (
 	_event: Event & { target?: EventTarget | null }
 ): void {
 	CustomCommand.changed = true;
-	const data = CustomCommand.list.read()!;
+	const data = (CustomCommand.list.read() as CustomCommandData | null)!;
 	data.alias = commandForm.alias;
 	data.keywords = commandForm.keywords;
 };
@@ -490,7 +477,10 @@ CustomCommand.list_insert = function (this: CustomCommandList, dItem?: unknown):
 			filter: 'script',
 			read: () => '',
 			input: (id: string) => {
-				this.addNodeTo(CustomCommand.createData!(id), dItem);
+				this.addNodeTo(
+					CustomCommand.createData!(id) as object,
+					dItem as object | null | undefined
+				);
 			}
 		},
 		false
@@ -517,7 +507,7 @@ CustomCommand.list_copy = function (item: CustomCommandData | null): void {
 CustomCommand.list_paste = function (this: CustomCommandList, dItem?: unknown): void {
 	const copy = Clipboard.read('yami.data.customCommand');
 	if (copy) {
-		this.addNodeTo(copy, dItem);
+		this.addNodeTo(copy as object, dItem as object | null | undefined);
 	}
 };
 

@@ -25,7 +25,10 @@ import { UIEngine } from '@app/engine/ui/ui-engine.ts';
 import TextBox from '@app/components/common/TextBox.vue';
 import TreeList from '@app/components/common/TreeList.vue';
 import { getLazyWindow } from '@app/tools/window-registry';
+import { rebindUiList } from '@app/engine/ui/ui-initialize.ts';
+import { updateListHead } from '@app/engine/ui/ui-list.ts';
 import { Data } from '@app/data/data-object.ts';
+import { callSetRecursiveStates, extrasListOf } from '@app/utils/tree-list-extras';
 
 const UI = getLazyWindow('ui', () => import('@app/engine/ui/ui-singleton.ts').then((m) => m.UI));
 
@@ -42,21 +45,14 @@ interface UiExtrasNode {
 	presetId?: string;
 }
 
-type ExtrasListElement = HTMLElement & {
-	canSwitchState: (item: unknown) => boolean;
-	setRecursiveStates: (item: unknown, key: string, value: boolean | undefined) => unknown[];
-	updateFolderState: (item: unknown, key: string) => void;
-	update: () => void;
-};
-
 const onUiVisibilityPointerdown =
 	(item: UiExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
+		const list = extrasListOf(container);
 		if (!list) return;
 		const { instance, hidden } = item;
-		const backups1 = list.setRecursiveStates(item, 'hidden', !hidden);
-		const backups2 = list.setRecursiveStates(instance, 'visible', hidden);
+		const backups1 = callSetRecursiveStates(list, item, 'hidden', !hidden);
+		const backups2 = callSetRecursiveStates(list, instance, 'visible', hidden);
 		const length = Math.max(backups1.length, backups2.length);
 		for (let i = 0; i < length; i++) {
 			if (backups1[i] === backups2[i]) {
@@ -78,10 +74,10 @@ const onUiVisibilityPointerdown =
 const onUiLockPointerdown =
 	(item: UiExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
+		const list = extrasListOf(container);
 		if (!list) return;
 		const { locked } = item;
-		const backups = list.setRecursiveStates(item, 'locked', !locked);
+		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
 		list.update();
 		list.dispatchEvent(new Event('change', { bubbles: true }));
 		UI.history!.save({
@@ -188,9 +184,27 @@ const onUiListChange = (event: Event) => {
 const { bind, dispose } = uiNodes.scoped();
 const listEl = ref<InstanceType<typeof TreeList> | null>(null);
 
+let pageObserver: ResizeObserver | null = null;
+
 onMounted(() => {
 	setUiNode('list', listEl.value?.root ?? null);
+	// UI 页是懒挂载的：引擎初始化可能早于本组件，列表句柄要在挂载后补一次绑定
+	rebindUiList.call(UI);
+	// 切页/Teleport 可能让列表晚一帧才可读，再补一帧
+	requestAnimationFrame(() => {
+		rebindUiList.call(UI);
+		updateListHead();
+		requestAnimationFrame(() => updateListHead());
+	});
+	// 搜索框宽度依赖布局尺寸：观察页面 frame，尺寸一变化就重算（懒挂载/切页/拖拽/窗口缩放）
+	const pageEl = uiNodes.pick('elementPage');
+	if (pageEl && typeof ResizeObserver !== 'undefined') {
+		pageObserver = new ResizeObserver(() => updateListHead());
+		pageObserver.observe(pageEl);
+	}
 	onUnmounted(() => {
+		pageObserver?.disconnect();
+		pageObserver = null;
 		dispose();
 		clearUiNode('list', listEl.value?.root ?? null);
 	});

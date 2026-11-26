@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { h, type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import TreeList from '@app/components/common/TreeList.vue';
@@ -89,8 +93,8 @@ describe('scene 列表图标渲染（事件/脚本/条件/可见性/锁定）', 
 		const el = wrapper.element as unknown as ExtrasListEl;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		expect(el.querySelector('.icon-eventEnabled')).toBeTruthy();
 		expect(el.querySelector('.icon-scriptEnabled')).toBeTruthy();
@@ -111,8 +115,8 @@ describe('scene 列表图标渲染（事件/脚本/条件/可见性/锁定）', 
 		const el = wrapper.element as unknown as ExtrasListEl;
 		mockHeight(el);
 		const data = [{ id: 'n2', name: 'Node2', class: 'file', events: [], children: [] }];
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		expect(el.querySelector('.icon-eventEnabled')).toBeNull();
 		wrapper.unmount();

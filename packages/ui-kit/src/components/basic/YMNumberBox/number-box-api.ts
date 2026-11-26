@@ -1,5 +1,6 @@
 import { elementDataOf } from '../../../utils/element-data';
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { addClass } from '../../../utils/dom';
 import { NumberHistory } from '../../../utils/history';
 import { createNumberBoxCore } from './number-box-core';
@@ -16,7 +17,7 @@ export interface NumberBoxApiOptions {
 	measureText?: ((text: string, font?: string) => { width: number }) | null;
 }
 
-export interface NumberBoxApi extends HTMLElement {
+export interface NumberBoxApi {
 	input?: HTMLInputElement;
 	focusEventEnabled: boolean;
 	blurEventEnabled: boolean;
@@ -40,8 +41,9 @@ export function attachNumberBoxApi(
 	el: HTMLElement,
 	options: NumberBoxApiOptions = {}
 ): NumberBoxApi {
-	const box = el as NumberBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<NumberBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
 	const data = elementDataOf<NumberBoxData>(box);
 
 	const input = document.createElement('input');
@@ -53,15 +55,13 @@ export function attachNumberBoxApi(
 	input.title = '';
 	(input as HistoryInputElement).history = new NumberHistory(input);
 
-	box.focusEventEnabled = false;
-	box.blurEventEnabled = false;
-
+	const api = {} as NumberBoxApi;
 	const core = createNumberBoxCore(
 		{
 			getRoot: () => el,
 			getInput: () => input
 		},
-		box
+		api
 	);
 	const { inputKeydown, readValue, enable, disable, getFocus, on } = core;
 
@@ -81,7 +81,6 @@ export function attachNumberBoxApi(
 	input.max = max;
 	input.step = step;
 
-	box.input = input;
 	data.decimals = decimals;
 
 	el.appendChild(input);
@@ -111,7 +110,28 @@ export function attachNumberBoxApi(
 		core.write(value, data.decimals);
 	};
 
-	setElementApi(box, { read, write, enable, disable, getFocus, on });
+	Object.assign(api, {
+		input,
+		focusEventEnabled: false,
+		blurEventEnabled: false,
+		read,
+		write,
+		enable,
+		disable,
+		getFocus,
+		on
+	});
+	// 元素上保留同名视图（既有读取方仍按元素读）
+	for (const key of ['input', 'focusEventEnabled', 'blurEventEnabled'] as const) {
+		Object.defineProperty(box, key, {
+			configurable: true,
+			get: () => api[key],
+			set: (value: unknown) => {
+				api[key] = value as never;
+			}
+		});
+	}
+	setElementApi(box, api);
 
 	if (options.modelValue !== undefined && options.modelValue !== null) {
 		write(options.modelValue);
@@ -120,11 +140,11 @@ export function attachNumberBoxApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createNumberBoxElement(options?: NumberBoxApiOptions): NumberBoxApi {
+export function createNumberBoxElement(options?: NumberBoxApiOptions): ControlPair<NumberBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'number-box';
-	return attachNumberBoxApi(el, options);
+	return { root: el, api: attachNumberBoxApi(el, options) };
 }

@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, hasClass, numberPattern } from '../../../utils/dom';
 import {
@@ -16,7 +17,7 @@ export interface RadioBoxApiOptions {
 	cancelable?: boolean;
 }
 
-export type RadioBoxApi = HTMLElement & {
+export type RadioBoxApi = {
 	name: string;
 	proxy: RadioProxyElement;
 	dataValue: number | string | boolean;
@@ -30,9 +31,11 @@ export type RadioBoxApi = HTMLElement & {
 };
 
 export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions = {}): RadioBoxApi {
-	const box = el as RadioBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<RadioBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
 	const data = elementDataOf<RadioBoxApi>(box);
+	const api = {} as RadioBoxApi;
 
 	if (options.name) box.setAttribute('name', options.name);
 	if (options.value) box.setAttribute('value', options.value);
@@ -48,14 +51,7 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 		isNewProxy = true;
 	}
 	data.proxy = proxy;
-	let dataValue: unknown = '';
-	Object.defineProperty(box, 'dataValue', {
-		configurable: true,
-		get: () => dataValue,
-		set: (value: unknown) => {
-			dataValue = value;
-		}
-	});
+	data.dataValue = '';
 
 	const string = box.getAttribute('value') ?? '';
 	const isNumber = numberPattern.test(string);
@@ -66,7 +62,7 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 			: string === 'true'
 				? true
 				: string;
-	dataValue = value;
+	data.dataValue = value;
 
 	if (boxName && data.proxy?.id !== boxName) {
 		const existing = radioProxyMap[boxName] as RadioProxyElement;
@@ -97,7 +93,7 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 					if (document.activeElement !== document.body) {
 						(document.activeElement as HTMLElement).blur();
 					}
-					data.proxy?.input(box.dataValue);
+					data.proxy?.input(data.dataValue);
 				} else if (data.proxy?.cancelable) {
 					if (document.activeElement !== document.body) {
 						(document.activeElement as HTMLElement).blur();
@@ -110,7 +106,7 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 
 	const mouseclick = (_event: Event): void => {
 		if (!hasClass(box, 'selected')) {
-			data.proxy?.input(box.dataValue);
+			data.proxy?.input(data.dataValue);
 		} else if (data.proxy?.cancelable) {
 			data.proxy?.reset();
 		}
@@ -151,9 +147,9 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 		box.insertBefore(mark, box.childNodes[0]);
 	}
 
-	const read = (): number | string | boolean => box.dataValue;
+	const read = (): number | string | boolean => data.dataValue as number | string | boolean;
 	const write = (v: number | string | boolean): void => {
-		box.dataValue = v;
+		data.dataValue = v;
 	};
 	const input = (v: unknown): void => {
 		data.proxy?.input(v);
@@ -175,18 +171,36 @@ export function attachRadioBoxApi(el: HTMLElement, options: RadioBoxApiOptions =
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, { read, write, input, enable, disable, relate, on });
+	Object.assign(api, { read, write, input, enable, disable, relate, on });
+	Object.defineProperties(api, {
+		name: {
+			get: () => box.getAttribute('name') ?? ''
+		},
+		proxy: {
+			get: () => data.proxy,
+			set: (value: RadioProxyElement) => {
+				data.proxy = value;
+			}
+		},
+		dataValue: {
+			get: () => data.dataValue,
+			set: (value: number | string | boolean) => {
+				data.dataValue = value;
+			}
+		}
+	});
+	setElementApi(box, api);
 
 	if (options.disabled) {
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createRadioBoxElement(options?: RadioBoxApiOptions): RadioBoxApi {
+export function createRadioBoxElement(options?: RadioBoxApiOptions): ControlPair<RadioBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'radio-box';
 	if (options?.standard) addClass(el, 'standard');
-	return attachRadioBoxApi(el, options);
+	return { root: el, api: attachRadioBoxApi(el, options) };
 }

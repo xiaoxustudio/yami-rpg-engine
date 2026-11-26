@@ -40,10 +40,17 @@ const readList = <T>(data: Record<string, unknown>, key: string): T[] => {
  * `onCreate` / `onDelete` / `onRemove` / `onResume` / `lockDirectory` / `multipleSelect` /
  * `padded` 都只能经本函数读写。
  */
+/** 句柄（带 `element`）与元素落到同一个 key：配置按元素存，句柄只是门面。 */
+const configKeyOf = (target: object): object => {
+	const element = (target as { element?: unknown }).element;
+	return element instanceof Element ? element : target;
+};
+
 export function getListConfig(el: object): ListConfig {
-	const existing = configMap.get(el);
+	const key = configKeyOf(el);
+	const existing = configMap.get(key);
 	if (existing) return existing;
-	const data = getElementData(el as HTMLElement);
+	const data = getElementData(key as HTMLElement);
 	const config: ListConfig = {
 		get creators() {
 			return readList<(item: unknown) => void>(data, 'creators');
@@ -124,6 +131,6 @@ export function getListConfig(el: object): ListConfig {
 			write(data, 'onResume', value);
 		}
 	};
-	configMap.set(el, config);
+	configMap.set(key, config);
 	return config;
 }

@@ -1,5 +1,5 @@
 import { h, render } from 'vue';
-import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { type YamiElementApi } from '../../../utils/element-contract';
 import { elementDataOf } from '../../../utils/element-data';
 import { getListConfig } from '../../../utils/list-config';
@@ -23,7 +23,7 @@ import { Timer } from '../../../utils/timer';
 import { type CommonListLike, commonListUpdateHeadAndFoot } from '../../../utils/common-list';
 import {
 	createDragAndDropHintElement,
-	type DragAndDropHintApi
+	type DragAndDropHintPair
 } from '../../business/YMDragAndDropHint/drag-and-drop-hint-api';
 import { createTreeCore, type NodeElement, type TreeItem, type TreeShapeNode } from './tree-core';
 import {
@@ -49,7 +49,14 @@ interface TreeListElementData {
 	dragging: TreeListDragEvent | null;
 	selections: TreeItem[];
 }
-const treeData = (el: unknown): TreeListElementData => elementDataOf<TreeListElementData>(el);
+const treeData = (el: unknown): TreeListElementData =>
+	elementDataOf<TreeListElementData>(elementOf(el));
+
+/** 句柄与元素都能取到同一份元素数据（数据按元素 key，句柄只是门面）。 */
+const elementOf = (target: unknown): unknown =>
+	target instanceof Element
+		? target
+		: ((target as { element?: unknown } | null)?.element ?? target);
 
 /** 行元素（`NodeElement`）上的字段同样走元素数据（`nodeIcon`/`textNode` 已从 DATA_FIELDS 摘除） */
 const rowData = (el: unknown): NodeElement => elementDataOf<NodeElement>(el);
@@ -116,14 +123,16 @@ export const treeItemOf = <T = unknown>(target: unknown): T | undefined => {
 export const treeListOfItem = (item: unknown): unknown => stateOfItem(item as TreeItem)?.owner;
 
 /** 渲染模式无关的行 API：走 `rowCount/rowItemAt/rowIndexOf`，覆盖窗口外行。 */
+const listHandleOrSelf = (target: unknown): unknown => treeListHandleOf(target) ?? target;
+
 export const treeRowCount = (list: unknown): number => {
-	const target = list as { rowCount?: () => number };
-	return typeof target.rowCount === 'function' ? target.rowCount() : 0;
+	const target = listHandleOrSelf(list) as { rowCount?: () => number };
+	return typeof target?.rowCount === 'function' ? target.rowCount() : 0;
 };
 
 export const treeRowItemAt = <T>(list: unknown, index: number): T | undefined => {
-	const target = list as { rowItemAt?: (i: number) => T | undefined };
-	return typeof target.rowItemAt === 'function' ? target.rowItemAt(index) : undefined;
+	const target = listHandleOrSelf(list) as { rowItemAt?: (i: number) => T | undefined };
+	return typeof target?.rowItemAt === 'function' ? target.rowItemAt(index) : undefined;
 };
 
 export const treeRowIndexOf = (list: unknown, item: unknown): number => {
@@ -241,7 +250,7 @@ const createTextBox = (): TextBox => {
 
 	textBox.addEventListener('blur', function (this: TextBox) {
 		const element = this.parentNode as HTMLElement;
-		const list = element.parentNode as TreeListHost;
+		const list = treeListHandleOf(element.parentNode);
 		const item = rowData(element).item!;
 		const name = this.read().trim();
 		const boxData = elementDataOf<{ hiddenNodes: HTMLElement[] | null; lastText: string }>(
@@ -255,8 +264,8 @@ const createTextBox = (): TextBox => {
 		const last = item.name;
 		if (last !== name) {
 			item.name = name;
-			list.updateItemName(item);
-			if (list.recordEventEnabled) {
+			list?.updateItemName(item);
+			if (list?.recordEventEnabled) {
 				const record: ValueEvent = new Event('record') as ValueEvent;
 				const response = {
 					type: 'rename',
@@ -267,7 +276,7 @@ const createTextBox = (): TextBox => {
 				record.value = response;
 				list.dispatchEvent(record);
 			}
-			dispatchChangeEvent(list);
+			dispatchChangeEvent(element.parentNode as HTMLElement);
 		} else {
 			rowData(element).textNode!.nodeValue = boxData.lastText;
 		}
@@ -330,27 +339,30 @@ type PopupEvent = Event & { value: unknown; clientX: number; clientY: number };
 
 type TreeListDragEvent = DragEvent & {
 	offsetY?: number;
-	hint?: DragAndDropHintApi;
+	hint?: DragAndDropHintPair;
 };
 
 /**
- * 树列表元素的**宿主契约**——`treeListPrototype` 的方法与装配代码里 `this` 的真实成员面。
+ * 树列表的**宿主句柄**：方法在这里，元素只作 `element` 字段。
  *
- * 这些方法过去一律写 `this: any`，于是每条都要配一句 `oxlint-disable-next-line no-explicit-any`
- * （本文件原有 48 处禁用，其中 40 余处正是这么来的）。把成员逐个写出来后：成员拼错、签名用错都会
- * 当场被 tsc 抓到，而"树列表元素上到底有什么"也第一次留在类型里。
+ * 方法体里仍写 `this.scrollTop` / `this.addEventListener` —— 这些成员在句柄原型上**转发到
+ * `element`**（见 `listHandleProto`），于是「元素当 this」的旧写法不用整段改写，而元素上
+ * 不再挂方法。元素数据与列表配置仍按 `element` 作 WeakMap key，消费方（spec、窗口模块）
+ * 拿元素读数据的行为不变。
  *
  * **刻意不继承 `TreeListElementApi`**：那个对外契约带 `[k: string]: unknown` 索引签名（消费方要的宽松兜底），
  * 继承它等于让"没声明的成员"继续静默通过——那份宽松正是这里要收窄掉的东西。
  */
-export interface TreeListHost extends HTMLElement {
+export interface TreeListHost {
+	/** 宿主根元素（DOM 只作宿主：方法不挂在它上面） */
+	readonly element: HTMLElement;
 	data: TreeItem[] | null;
 	root: TreeItem | null;
 	display: string;
 	searchResults: TreeItem[] | null;
 	renderState: TreeRenderState;
 	rowHeight: number;
-	innerHeight: number;
+	readonly innerHeight: number;
 	_searchNodesDebounced?: (keyword: string | RegExp) => void;
 	elements: CommonListLike['elements'];
 
@@ -361,52 +373,82 @@ export interface TreeListHost extends HTMLElement {
 	openEventEnabled: boolean;
 	updateEventEnabled: boolean;
 
+	// DOM 面：转发到 element（方法体沿用元素写法）
+	scrollTop: number;
+	readonly clientHeight: number;
+	readonly scrollHeight: number;
+	textContent: string | null;
+	readonly parentNode: ParentNode | null;
+	tabIndex: number;
+	contains(other: Node | null): boolean;
+	addEventListener<E extends Event = Event>(
+		type: string,
+		listener: (event: E) => void,
+		options?: boolean | AddEventListenerOptions
+	): void;
+	removeEventListener<E extends Event = Event>(
+		type: string,
+		listener: (event: E) => void,
+		options?: boolean | EventListenerOptions
+	): void;
+	scroll(options?: ScrollToOptions): void;
+	scroll(x: number, y: number): void;
+	dispatchEvent(event: Event): boolean;
+	focus(): void;
+	hasAttribute(name: string): boolean;
+	getAttribute(name: string): string | null;
+	setAttribute(name: string, value: string): void;
+
+	bind(getter: () => readonly unknown[] | null | undefined): TreeListHost;
 	read(): TreeItem | null;
 	update(): void;
 	refresh(): void;
 	resize(): void;
-	select(item: TreeItem | null | undefined): void;
-	selectWithNoEvent(item: TreeItem | null | undefined): void;
-	unselect(item?: TreeItem): void;
-	unselectIn(item: TreeItem): void;
+	select(item: object | null | undefined): void;
+	selectWithNoEvent(item: object | null | undefined): void;
+	unselect(item?: object): void;
+	unselectIn(item: object): void;
 	selectRelative(direction: string): void;
 	expandSelection(): void;
 	expandToSelection(update?: boolean): void;
-	expandToItem(item: TreeItem | null | undefined, update?: boolean): void;
-	open(item: TreeItem | null | undefined): void;
-	clear(): HTMLElement;
-	on(
+	expandToItem(item: object | null | undefined, update?: boolean): void;
+	open(item: object | null | undefined): void;
+	clear(): TreeListHost;
+	on<E extends Event = Event>(
 		type: string,
-		listener: (event: Event) => void,
+		listener: (event: E) => void,
 		options?: boolean | AddEventListenerOptions
 	): void;
 
-	addNodeTo(sItem: TreeItem, dItem: TreeItem | null | undefined, insertBefore?: boolean): void;
-	deleteNode(item: TreeItem): void;
-	removeItemTo(sItem: TreeItem, dItem: TreeItem | null | undefined): void;
-	removeItemToInsert(sItem: TreeItem, dItem: TreeItem | null | undefined): void;
-	contain(node: unknown, target: TreeItem | null | undefined): boolean;
+	addNodeTo(sItem: object, dItem?: object | null, insertBefore?: boolean): void;
+	deleteNode(item: object): void;
+	removeItemTo(sItem: object, dItem: object | null | undefined): void;
+	removeItemToInsert(sItem: object, dItem: object | null | undefined): void;
+	contain(node: unknown, target: object | null | undefined): boolean;
 	getItemByProperties(properties: object): TreeItem | undefined;
-	generateUniqueName(item: TreeItem): string;
-	generateCopyName(item: TreeItem): string;
-	updateItemName(item: TreeItem): void;
+	generateUniqueName(item: object): string;
+	generateCopyName(item: object): string;
+	updateItemName(item: object): void;
 	updateNodeElement(...args: unknown[]): unknown;
 	updateHeadAndFoot(): void;
 	initialize(): void;
 
-	rename(item: TreeItem): void;
+	rename(item: object): void;
+	renameNode(item: object | null, newName: string): void;
+	restore(operation: string, response: { type: string; [k: string]: unknown }): void;
+	duplicate(item: object): void;
 	cancelRenaming(): void;
-	parseName(item: TreeItem): string;
-	createIcon(item: TreeItem): HTMLElement;
+	parseName(item: object): string;
+	createIcon(item: object): HTMLElement;
 
 	searchNodes(keyword: string | RegExp): void;
-	searchNodesAlgorithm(data: TreeItem[], keyword: RegExp, list: TreeItem[]): void;
+	searchNodesAlgorithm(data: object[], keyword: RegExp, list: object[]): void;
 
 	syncRenderRows(overrideRows?: unknown): void;
 	syncRenderWindow(): void;
 	rowCount(): number;
 	rowItemAt(index: number): TreeItem | undefined;
-	rowIndexOf(item: TreeItem): number;
+	rowIndexOf(item: object): number;
 	scrollToSelection(mode?: string): void;
 	scrollToHome(): void;
 	scrollToEnd(): void;
@@ -414,10 +456,10 @@ export interface TreeListHost extends HTMLElement {
 	pageDown(select: boolean): void;
 	getElementIndexOfSelection(defIndex: number): number;
 
-	setItemClass(item: TreeItem, className: string, on?: boolean): void;
-	bindRow(item: TreeItem, el: unknown): void;
-	bindNodeIcon(item: TreeItem, el: HTMLElement): void;
-	bindNodeExtras(item: TreeItem, el: HTMLElement): void;
+	setItemClass(item: object, className: string, on?: boolean): void;
+	bindRow(item: object, el: unknown): void;
+	bindNodeIcon(item: object, el: HTMLElement): void;
+	bindNodeExtras(item: object, el: HTMLElement): void;
 	applyRowUpdaters(): void;
 
 	keydown(event: KeyboardEvent): void;
@@ -446,8 +488,11 @@ export interface TreeListHost extends HTMLElement {
 
 export const treeListPrototype: Record<string, (this: TreeListHost, ...args: never[]) => unknown> =
 	{
-		bind: function (this: TreeListHost, getter: () => TreeItem[]): HTMLElement {
-			return Object.defineProperty(this, 'data', { get: getter });
+		bind: function (this: TreeListHost, getter: () => TreeItem[]): TreeListHost {
+			return Object.defineProperty(this, 'data', {
+				get: getter,
+				configurable: true
+			}) as TreeListHost;
 		},
 
 		read: function (this: TreeListHost): TreeItem | null {
@@ -469,7 +514,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		update: function (this: TreeListHost): void {
 			this.syncRenderRows();
 			if (this.updateEventEnabled) {
-				dispatchUpdateEvent(this);
+				dispatchUpdateEvent(this.element);
 			}
 		},
 
@@ -665,11 +710,11 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					this.dispatchEvent(record);
 				}
 
-				if (!sItem.parent) getListConfig(this).onCreate?.(sItem);
+				if (!sItem.parent) getListConfig(this.element).onCreate?.(sItem);
 				this.update();
 				this.select(sItem);
 				this.scrollToSelection();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
@@ -692,9 +737,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				}
 
 				this.unselectIn(item);
-				getListConfig(this).onDelete?.(item);
+				getListConfig(this.element).onDelete?.(item);
 				this.update();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
@@ -703,7 +748,10 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			sItem: TreeItem,
 			dItem: TreeItem | null | undefined
 		): void {
-			if (sItem === dItem || (getListConfig(this).lockDirectory && dItem === this.root)) {
+			if (
+				sItem === dItem ||
+				(getListConfig(this.element).lockDirectory && dItem === this.root)
+			) {
 				return;
 			}
 			const sParent = sItem.parent;
@@ -739,9 +787,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					this.dispatchEvent(record);
 				}
 				this.update();
-				getListConfig(this).onRemove?.(sItem);
+				getListConfig(this.element).onRemove?.(sItem);
 				this.scrollToSelection();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
@@ -752,7 +800,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		): void {
 			if (
 				sItem === dItem ||
-				(getListConfig(this).lockDirectory && dItem!.parent === this.root)
+				(getListConfig(this.element).lockDirectory && dItem!.parent === this.root)
 			) {
 				return;
 			}
@@ -787,9 +835,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					this.dispatchEvent(record);
 				}
 				this.update();
-				getListConfig(this).onRemove?.(sItem);
+				getListConfig(this.element).onRemove?.(sItem);
 				this.scrollToSelection();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
@@ -821,7 +869,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					}
 					this.select(item);
 					this.scrollToSelection();
-					dispatchChangeEvent(this);
+					dispatchChangeEvent(this.element);
 					break;
 				}
 				case 'create': {
@@ -841,7 +889,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 						this.recordEventEnabled = false;
 						this.addNodeTo(sItem, dItem, insertBefore);
 						this.recordEventEnabled = enabled;
-						getListConfig(this).onResume?.(sItem);
+						getListConfig(this.element).onResume?.(sItem);
 					}
 					break;
 				}
@@ -857,20 +905,20 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 							items.splice(index, 0, item);
 							this.unselect();
 							this.expandToItem(item, false);
-							getListConfig(this).onResume?.(item);
+							getListConfig(this.element).onResume?.(item);
 						}
 					} else {
 						if (index < items.length) {
 							items.splice(index, 1);
 							this.unselectIn(item);
-							getListConfig(this).onDelete?.(item);
+							getListConfig(this.element).onDelete?.(item);
 						}
 					}
 
 					this.update();
 					if (operation === 'undo') this.select(item);
 					this.scrollToSelection();
-					dispatchChangeEvent(this);
+					dispatchChangeEvent(this.element);
 					break;
 				}
 				case 'remove': {
@@ -905,9 +953,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					}
 					this.update();
 					this.select(item);
-					getListConfig(this).onRemove?.(item);
+					getListConfig(this.element).onRemove?.(item);
 					this.scrollToSelection();
-					dispatchChangeEvent(this);
+					dispatchChangeEvent(this.element);
 					break;
 				}
 			}
@@ -1017,7 +1065,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			if (item !== null && item.expanded !== undefined && rowElementOf(item) !== undefined) {
 				item.expanded = !item.expanded;
 				this.update();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
@@ -1045,13 +1093,13 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			}
 			if (changed && update) {
 				this.update();
-				dispatchChangeEvent(this);
+				dispatchChangeEvent(this.element);
 			}
 		},
 
 		scrollToSelection: function (this: TreeListHost, mode = 'active'): void {
 			const selection = this.read();
-			if (selection && hasScrollBar(this)) {
+			if (selection && hasScrollBar(this.element)) {
 				const rows: { item: TreeItem }[] = this.renderState.rows.value;
 				for (let i = 0; i < rows.length; i++) {
 					const item = rows[i]?.item;
@@ -1142,12 +1190,12 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		},
 
 		rename: function (this: TreeListHost, item: TreeItem): void {
-			if (getListConfig(this).renamable) {
+			if (getListConfig(this.element).renamable) {
 				const element = rowElementOf(item);
 				const { textBox } = treeListStatics;
 				if (
 					element !== undefined &&
-					document.activeElement === this &&
+					document.activeElement === this.element &&
 					!textBox.parentNode &&
 					element.parentNode
 				) {
@@ -1187,7 +1235,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			}
 		},
 
-		clear: function (this: TreeListHost): HTMLElement {
+		clear: function (this: TreeListHost): TreeListHost {
 			if (this.display === 'search') {
 				this.display = 'normal';
 				treeData(this).keyword = null;
@@ -1309,7 +1357,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 						const { item } = rowData(target.parentNode);
 						item!.expanded = !item!.expanded;
 						this.update();
-						dispatchChangeEvent(this);
+						dispatchChangeEvent(this.element);
 					} else {
 						const element = rowTargetOf(event.target);
 						if (element !== null) {
@@ -1317,12 +1365,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 							if (item !== undefined && this.read() !== item) {
 								this.select(item);
 							} else if (
-								getListConfig(this).renamable &&
-								// 注入项在旁表里（元素只作 key）
-								getElementApi<{ getMenuState?: () => string }>(
-									this
-								)?.getMenuState?.() === 'closed' &&
-								document.activeElement === this &&
+								getListConfig(this.element).renamable &&
+								this.getMenuState() === 'closed' &&
+								document.activeElement === this.element &&
 								event.clientX > (rect(rowData(element).nodeIcon)?.right ?? 0)
 							) {
 								treeData(this).timer.target = event.target;
@@ -1352,7 +1397,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			}
 			switch (event.button) {
 				case 0:
-					if (document.activeElement === this) {
+					if (document.activeElement === this.element) {
 						const timer = treeData(this).timer;
 						if (timer.target === event.target) {
 							timer.running = true;
@@ -1362,7 +1407,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					}
 					break;
 				case 2:
-					if (this.popupEventEnabled && document.activeElement === this) {
+					if (this.popupEventEnabled && document.activeElement === this.element) {
 						const element = seek(event.target, '.node-item');
 						const item = rowData(element).item;
 						const isSelected = item !== undefined && this.read() === item;
@@ -1384,7 +1429,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				if (item.class === 'folder') {
 					item.expanded = !item.expanded;
 					this.update();
-					dispatchChangeEvent(this);
+					dispatchChangeEvent(this.element);
 				} else {
 					this.open(item);
 				}
@@ -1393,21 +1438,22 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 
 		dragstart: function (this: TreeListHost, event: TreeListDragEvent): void {
 			if (
-				getListConfig(this).removable &&
+				getListConfig(this.element).removable &&
 				!treeData(this).dragging &&
 				this.display === 'normal' &&
 				this.read() !== null &&
 				!treeListStatics.textBox.parentNode &&
-				(getListConfig(this).lockDirectory === false || this.read()!.class !== 'folder')
+				(getListConfig(this.element).lockDirectory === false ||
+					this.read()!.class !== 'folder')
 			) {
 				treeData(this).dragging = event;
 				Object.defineProperty(event, 'offsetY', { writable: true });
 				event.preventDefault = () => {};
 				hideDragImage(event.dataTransfer);
 				event.hint = createDragAndDropHintElement();
-				addClass(event.hint, 'for-list');
-				this.parentNode!.insertBefore(hide(event.hint), this);
-				addClass(this, 'dragging');
+				addClass(event.hint.root, 'for-list');
+				this.element.parentNode!.insertBefore(hide(event.hint.root), this.element);
+				addClass(this.element, 'dragging');
 				const listeners = this.dragListeners;
 				this.addEventListener('dragenter', listeners.dragenter);
 				this.addEventListener('dragleave', listeners.dragleave);
@@ -1419,8 +1465,8 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		dragend: function (this: TreeListHost, _event?: DragEvent): void {
 			const data = treeData(this);
 			if (data.dragging) {
-				removeClass(this, 'dragging');
-				this.parentNode!.removeChild(data.dragging.hint!);
+				removeClass(this.element, 'dragging');
+				this.element.parentNode!.removeChild(data.dragging.hint!.root);
 				data.dragging = null;
 				this.syncRenderRows();
 				const listeners = this.dragListeners;
@@ -1440,9 +1486,13 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 
 		dragleave: function (this: TreeListHost, event: DragEvent): void {
 			const data = treeData(this);
-			if (data.dragging && !this.contains(event.relatedTarget as Node)) {
+			if (
+				data.dragging &&
+				!this.contains(event.relatedTarget as Node) &&
+				data.dragging.hint
+			) {
 				data.dragging.offsetY = -1;
-				hide(data.dragging.hint);
+				hide(data.dragging.hint.root);
 			}
 		},
 
@@ -1456,7 +1506,8 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				}
 				dragging.offsetY = event.offsetY;
 				const element = seek(event.target, '.node-item');
-				const hint = show(dragging.hint) as DragAndDropHintApi;
+				const hint = show(dragging.hint!.root);
+				const hintApi = dragging.hint!.api;
 				const hintState = hintData(hint);
 				if (hasClass(element, 'node-item')) {
 					const sItem = rowData(dragging.target).item;
@@ -1480,33 +1531,33 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 							: 'after';
 					switch (position) {
 						case 'into':
-							if (hintState.target !== element || hint.position !== position) {
-								const r = hint.measure(element);
+							if (hintState.target !== element || hintApi.position !== position) {
+								const r = hintApi.measure(element);
 								hintState.target = element;
-								hint.position = position;
-								hint.moveDown().set(r);
+								hintApi.position = position;
+								hintApi.moveDown().set(r);
 								this.syncRenderRows();
 							}
 							break;
 						case 'before':
-							if (hintState.target !== element || hint.position !== position) {
-								const r = hint.measure(element);
+							if (hintState.target !== element || hintApi.position !== position) {
+								const r = hintApi.measure(element);
 								r.top -= 1;
 								r.height = 2;
 								hintState.target = element;
-								hint.position = position;
-								hint.moveUp().set(r);
+								hintApi.position = position;
+								hintApi.moveUp().set(r);
 								this.syncRenderRows();
 							}
 							break;
 						case 'after':
-							if (hintState.target !== element || hint.position !== position) {
-								const r = hint.measure(element);
+							if (hintState.target !== element || hintApi.position !== position) {
+								const r = hintApi.measure(element);
 								r.top += r.height - 1;
 								r.height = 2;
 								hintState.target = element;
-								hint.position = position;
-								hint.moveUp().set(r);
+								hintApi.position = position;
+								hintApi.moveUp().set(r);
 								this.syncRenderRows();
 							}
 							break;
@@ -1519,14 +1570,14 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 						lastRow === undefined ? undefined : state.rowElements.get(lastRow.key);
 					if (
 						element !== undefined &&
-						(hintState.target !== element || hint.position !== 'append')
+						(hintState.target !== element || hintApi.position !== 'append')
 					) {
-						const r = hint.measure(element);
+						const r = hintApi.measure(element);
 						r.top += r.height - 1;
 						r.height = 2;
 						hintState.target = element;
-						hint.position = 'append';
-						hint.moveUp().set(r);
+						hintApi.position = 'append';
+						hintApi.moveUp().set(r);
 						this.syncRenderRows();
 					}
 				}
@@ -1539,15 +1590,16 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				return;
 			}
 			event.stopPropagation();
-			const hint = dragging.hint!;
+			const hint = dragging.hint!.root;
+			const hintApi = dragging.hint!.api;
 			const hintState = hintData(hint);
 			if (!hasClass(hint, 'hidden')) {
 				const sItem = rowData(dragging.target).item!;
 				const dItem = rowData(hintState.target).item!;
-				if (hint.position !== 'append' && this.contain(sItem, dItem)) {
+				if (hintApi.position !== 'append' && this.contain(sItem, dItem)) {
 					return;
 				}
-				switch (hint.position) {
+				switch (hintApi.position) {
 					case 'into':
 						this.removeItemTo(sItem, dItem);
 						break;
@@ -1582,33 +1634,133 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		}
 	};
 
-export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions): HTMLElement {
-	const list = el as TreeListHost;
+/** 元素 → 句柄：窗口模块手里的常是元素（骨架表按 id），按元素反查走这一个入口。 */
+const treeListHandles = new WeakMap<Element, TreeListHost>();
+
+export const treeListHandleOf = (element: unknown): TreeListHost | null =>
+	element instanceof Element ? (treeListHandles.get(element) ?? null) : null;
+
+/**
+ * 句柄原型：`treeListPrototype` 的方法 + 转发到 `element` 的 DOM 面。
+ *
+ * 方法体沿用元素写法（`this.scrollTop` / `this.addEventListener` / `this.contains`），所以转发面必须
+ * 完整——少一个成员，运行期就是 undefined（tsc 会在方法体里抓到，测试会在行为上抓到）。
+ */
+const listHandleProto: object = (() => {
+	const proto: Record<string, unknown> = {};
+	Object.assign(proto, treeListPrototype);
+	Object.defineProperties(proto, {
+		scrollTop: {
+			get(this: TreeListHost): number {
+				return this.element.scrollTop;
+			},
+			set(this: TreeListHost, value: number): void {
+				this.element.scrollTop = value;
+			}
+		},
+		clientHeight: {
+			get(this: TreeListHost): number {
+				return this.element.clientHeight;
+			}
+		},
+		scrollHeight: {
+			get(this: TreeListHost): number {
+				return this.element.scrollHeight;
+			}
+		},
+		innerHeight: {
+			get(this: TreeListHost): number {
+				return this.element.clientHeight;
+			}
+		},
+		textContent: {
+			get(this: TreeListHost): string | null {
+				return this.element.textContent;
+			},
+			set(this: TreeListHost, value: string | null): void {
+				this.element.textContent = value;
+			}
+		},
+		parentNode: {
+			get(this: TreeListHost): ParentNode | null {
+				return this.element.parentNode;
+			}
+		},
+		tabIndex: {
+			get(this: TreeListHost): number {
+				return this.element.tabIndex;
+			},
+			set(this: TreeListHost, value: number): void {
+				this.element.tabIndex = value;
+			}
+		}
+	});
+	Object.assign(proto, {
+		contains(this: TreeListHost, node: Node | null): boolean {
+			return this.element.contains(node);
+		},
+		addEventListener(
+			this: TreeListHost,
+			type: string,
+			listener: EventListenerOrEventListenerObject,
+			options?: boolean | AddEventListenerOptions
+		): void {
+			this.element.addEventListener(type, listener, options);
+		},
+		removeEventListener(
+			this: TreeListHost,
+			type: string,
+			listener: EventListenerOrEventListenerObject,
+			options?: boolean | EventListenerOptions
+		): void {
+			this.element.removeEventListener(type, listener, options);
+		},
+		dispatchEvent(this: TreeListHost, event: Event): boolean {
+			return this.element.dispatchEvent(event);
+		},
+		focus(this: TreeListHost): void {
+			this.element.focus();
+		},
+		hasAttribute(this: TreeListHost, name: string): boolean {
+			return this.element.hasAttribute(name);
+		},
+		getAttribute(this: TreeListHost, name: string): string | null {
+			return this.element.getAttribute(name);
+		},
+		setAttribute(this: TreeListHost, name: string, value: string): void {
+			this.element.setAttribute(name, value);
+		}
+	});
+	return proto;
+})();
+
+export function createTreeListHandle(
+	element: HTMLElement,
+	options?: TreeListApiOptions
+): TreeListHost {
+	const handle = Object.create(listHandleProto) as TreeListHost;
+	(handle as { element: HTMLElement }).element = element;
 	const getMenuState = options?.getMenuState ?? (() => 'closed');
-	list.renderNodeExtras = options?.renderNodeExtras;
-	list.renderNodeIcon = options?.renderNodeIcon;
-	list.renderState = createTreeRenderState(list);
-	setElementApi(list, { getMenuState });
+	handle.getMenuState = getMenuState;
+	handle.renderNodeExtras = options?.renderNodeExtras;
+	handle.renderNodeIcon = options?.renderNodeIcon;
+	handle.renderState = createTreeRenderState(handle);
 
-	for (const name of Object.keys(treeListPrototype)) {
-		Reflect.set(list, name, Reflect.get(treeListPrototype, name));
-	}
-
-	elementDataOf<{ _initialized?: boolean }>(list)._initialized = false;
-	list.display = 'normal';
-	treeData(list).keyword = null;
-	list.searchResults = [];
-	const listConfig = getListConfig(list);
+	elementDataOf<{ _initialized?: boolean }>(element)._initialized = false;
+	handle.display = 'normal';
+	treeData(element).keyword = null;
+	handle.searchResults = [];
+	const listConfig = getListConfig(element);
 	listConfig.creators = [];
 	listConfig.updaters = [];
-	list.syncRenderRows = function (this: TreeListHost, overrideRows?: unknown): void {
+	handle.syncRenderRows = function (this: TreeListHost, overrideRows?: unknown): void {
 		const state = renderStateOf(this) as TreeRenderState;
 		this.initialize();
 		const listOwnerData = treeData(this);
 		const draggingHint = listOwnerData.dragging?.hint;
 		const hintItem =
-			draggingHint?.position === 'into'
-				? (rowDataOrUndefined(hintData(draggingHint).target)?.item ?? null)
+			draggingHint?.api.position === 'into'
+				? (rowDataOrUndefined(hintData(draggingHint.root).target)?.item ?? null)
 				: null;
 		const rows =
 			overrideRows !== undefined
@@ -1617,7 +1769,7 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 						display: this.display,
 						data: this.data ?? null,
 						searchResults: this.searchResults ?? [],
-						foldable: getListConfig(this).foldable === true,
+						foldable: getListConfig(this.element).foldable === true,
 						parseName: (item: TreeItem) => this.parseName(item),
 						selections: listOwnerData.selections ?? [],
 						hintItem,
@@ -1627,7 +1779,7 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 		state.bump();
 		this.syncRenderWindow();
 	};
-	list.syncRenderWindow = function (this: TreeListHost): void {
+	handle.syncRenderWindow = function (this: TreeListHost): void {
 		const state = renderStateOf(this) as TreeRenderState;
 		const rows = state.rows.value;
 		const { start, end } = computeWindow(
@@ -1638,7 +1790,7 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 		state.start.value = start;
 		state.end.value = end;
 	};
-	list.rowIndexOf = function (this: TreeListHost, item: TreeItem): number {
+	handle.rowIndexOf = function (this: TreeListHost, item: TreeItem): number {
 		const state = renderStateOf(this) as TreeRenderState;
 		const rows = state.rows.value;
 		for (let i = 0; i < rows.length; i++) {
@@ -1646,7 +1798,7 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 		}
 		return -1;
 	};
-	list.setItemClass = function (
+	handle.setItemClass = function (
 		this: TreeListHost,
 		item: TreeItem,
 		className: string,
@@ -1655,28 +1807,28 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 		const state = renderStateOf(this) as TreeRenderState;
 		setItemClass(state, item, className, on);
 	};
-	list.rowHeight = ROW_HEIGHT;
-	list.bindRow = function (this: TreeListHost, item: TreeItem, el: unknown): void {
+	handle.rowHeight = ROW_HEIGHT;
+	handle.bindRow = function (this: TreeListHost, item: TreeItem, el: unknown): void {
 		const state = renderStateOf(this);
 		if (state === undefined) return;
 		const firstBind = el instanceof HTMLElement && rowElementOf(item) !== el;
 		bindRowElement(state, item, el);
 		if (firstBind) {
-			for (const creator of getListConfig(this).creators) creator(item);
+			for (const creator of getListConfig(this.element).creators) creator(item);
 		}
 	};
-	list.bindNodeIcon = function (this: TreeListHost, item: TreeItem, el: HTMLElement): void {
+	handle.bindNodeIcon = function (this: TreeListHost, item: TreeItem, el: HTMLElement): void {
 		const row = rowElementOf(item);
 		if (row !== undefined) rowData(row).nodeIcon = el;
 	};
-	list.bindNodeExtras = function (this: TreeListHost, item: TreeItem, el: HTMLElement): void {
+	handle.bindNodeExtras = function (this: TreeListHost, item: TreeItem, el: HTMLElement): void {
 		const row = rowElementOf(item);
 		if (row !== undefined) row.extras = el;
 	};
-	list.applyRowUpdaters = function (this: TreeListHost): void {
+	handle.applyRowUpdaters = function (this: TreeListHost): void {
 		const state = renderStateOf(this);
 		if (state === undefined) return;
-		const updaters = getListConfig(this).updaters as ((item: TreeItem) => void)[];
+		const updaters = getListConfig(this.element).updaters as ((item: TreeItem) => void)[];
 		for (const el of state.rowElements.values()) {
 			const elData = rowData(el);
 			const item = elData.item;
@@ -1705,62 +1857,63 @@ export function createTreeListApi(el: HTMLElement, options?: TreeListApiOptions)
 			}
 		}
 	};
-	list.root = Object.defineProperty({}, 'children', {
-		get: () => list.data
+	handle.root = Object.defineProperty({}, 'children', {
+		get: () => handle.data
 	}) as TreeItem;
-	treeData(list).timer = new Timer({
+	treeData(element).timer = new Timer({
 		duration: 500,
 		callback: (timer: Timer) => {
-			const item = list.read();
+			const item = handle.read();
 			if (item instanceof Object) {
 				const target = timer.target;
-				const element = rowElementOf(item);
-				if (element !== undefined && element.contains(target as Node | null)) {
-					list.rename(item);
+				const row = rowElementOf(item);
+				if (row !== undefined && row.contains(target as Node | null)) {
+					handle.rename(item);
 				}
 			}
 			timer.target = null;
 			timer.running = false;
 		}
 	});
-	treeData(list).selections = [];
-	treeData(list).dragging = null;
-	listConfig.padded = el.hasAttribute('padded');
+	treeData(element).selections = [];
+	treeData(element).dragging = null;
+	listConfig.padded = element.hasAttribute('padded');
 	listConfig.removable = false;
 	listConfig.renamable = false;
 	listConfig.foldable = true;
 	listConfig.lockDirectory = false;
 	listConfig.multipleSelect = false;
-	list.selectEventEnabled = false;
-	list.unselectEventEnabled = false;
-	list.recordEventEnabled = false;
-	list.popupEventEnabled = false;
-	list.openEventEnabled = false;
-	list.updateEventEnabled = false;
-	list.tabIndex = 0;
+	handle.selectEventEnabled = false;
+	handle.unselectEventEnabled = false;
+	handle.recordEventEnabled = false;
+	handle.popupEventEnabled = false;
+	handle.openEventEnabled = false;
+	handle.updateEventEnabled = false;
+	element.tabIndex = 0;
 
-	list.dragListeners = {
-		dragenter: (event) => list.dragenter(event),
-		dragleave: (event) => list.dragleave(event),
-		dragover: (event) => list.dragover(event),
-		drop: (event) => list.drop(event)
+	handle.dragListeners = {
+		dragenter: (event) => handle.dragenter(event),
+		dragleave: (event) => handle.dragleave(event),
+		dragover: (event) => handle.dragover(event),
+		drop: (event) => handle.drop(event)
 	};
 
-	list.addEventListener('scroll', () => list.resize());
-	list.addEventListener('keydown', (event) => list.keydown(event));
-	list.addEventListener('pointerdown', (event) => list.pointerdown(event));
-	list.addEventListener('pointerup', (event) => list.pointerup(event));
-	attachDoubleclick(list, (event) => list.doubleclick(event));
-	list.addEventListener('dragstart', (event) => list.dragstart(event as TreeListDragEvent));
-	list.addEventListener('dragend', (event) => list.dragend(event));
-	list.addEventListener('change', (event) => list.dataChange(event));
+	element.addEventListener('scroll', () => handle.resize());
+	element.addEventListener('keydown', (event) => handle.keydown(event));
+	element.addEventListener('pointerdown', (event) => handle.pointerdown(event));
+	element.addEventListener('pointerup', (event) => handle.pointerup(event));
+	attachDoubleclick(element, (event) => handle.doubleclick(event));
+	element.addEventListener('dragstart', (event) => handle.dragstart(event as TreeListDragEvent));
+	element.addEventListener('dragend', (event) => handle.dragend(event));
+	element.addEventListener('change', (event) => handle.dataChange(event));
 
-	return el;
+	treeListHandles.set(element, handle);
+	return handle;
 }
 
-export function createTreeListElement(options?: TreeListApiOptions): HTMLElement {
-	const el = document.createElement('div');
-	el.classList.add('tree-list');
-	createTreeListApi(el, options);
-	return el;
+/** 造一棵树列表：返回 `{ root, api }`，元素只作 DOM，句柄在 `api` 上。 */
+export function createTreeListElement(options?: TreeListApiOptions): ControlPair<TreeListHost> {
+	const element = document.createElement('div');
+	element.classList.add('tree-list');
+	return { root: element, api: createTreeListHandle(element, options) };
 }

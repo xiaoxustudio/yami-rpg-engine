@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createNumberVarElement } from '../number-var-api';
 import { elementDataOf } from '../../../../utils/element-data';
-import { getElementApi, setElementApi } from '../../../../utils/element-apis';
+import { setElementApi } from '../../../../utils/element-apis';
 import { createCustomBoxElement } from '../../../business/YMCustomBox/custom-box-api';
 import { createNumberBoxElement } from '../../YMNumberBox/number-box-api';
 import { createSelectVarElement } from '../../YMSelectVar/select-var-api';
-import type { SelectVarApi } from '../../YMSelectVar/select-var-api';
 import { createStringVarElement } from '../../YMStringVar/string-var-api';
-import type { StringVarApi } from '../../YMStringVar/string-var-api';
 import { createKeyboardBoxElement } from '../../YMKeyboardBox/keyboard-box-api';
-import type { KeyboardBoxApi } from '../../YMKeyboardBox/keyboard-box-api';
 import type { SelectBoxApi, SelectItem } from '../../YMSelectBox/select-box-api';
 import type { TextBoxApi } from '../../YMTextBox/text-box-api';
 import type { NumberVarApi } from '../number-var-api';
@@ -20,22 +17,20 @@ const numberBoxFactory = (dom?: HTMLElement | null) =>
 
 describe('createNumberVarElement', () => {
 	it('writes constant number and reads back', () => {
-		const el = createNumberVarElement({
+		const { root: el, api } = createNumberVarElement({
 			customBoxFactory,
 			numberBoxFactory
-		}) as unknown as NumberVarApi;
-		const api = getElementApi<NumberVarApi>(el)!;
+		});
 		api.write(42);
 		expect(elementDataOf<NumberVarApi>(el).mode).toBe('constant');
 		expect(api.read()).toBe(42);
 	});
 
 	it('writes variable object and switches mode', () => {
-		const el = createNumberVarElement({
+		const { root: el, api } = createNumberVarElement({
 			customBoxFactory,
 			numberBoxFactory
-		}) as unknown as NumberVarApi;
-		const api = getElementApi<NumberVarApi>(el)!;
+		});
 		const v = { type: 'local', key: 'x' };
 		api.write(v);
 		expect(elementDataOf<NumberVarApi>(el).mode).toBe('variable');
@@ -43,11 +38,10 @@ describe('createNumberVarElement', () => {
 	});
 
 	it('Slash keydown switches mode', () => {
-		const el = createNumberVarElement({
+		const { root: el, api } = createNumberVarElement({
 			customBoxFactory,
 			numberBoxFactory
-		}) as unknown as NumberVarApi;
-		const api = getElementApi<NumberVarApi>(el)!;
+		});
 		api.write(1);
 		el.dispatchEvent(
 			new KeyboardEvent('keydown', { code: 'Slash', bubbles: true, cancelable: true })
@@ -58,10 +52,10 @@ describe('createNumberVarElement', () => {
 
 describe('createSelectVarElement', () => {
 	it('writes constant and reads back', () => {
-		const sb = createSelectVarElement({
+		const { api } = createSelectVarElement({
 			customBoxFactory,
-			selectBoxFactory: (): SelectBoxApi => {
-				const el = document.createElement('div') as unknown as SelectBoxApi;
+			selectBoxFactory: () => {
+				const el = document.createElement('div');
 				const data = elementDataOf<SelectBoxApi>(el);
 				el.classList.add('select-box');
 				data.dataValue = null;
@@ -80,11 +74,9 @@ describe('createSelectVarElement', () => {
 					},
 					clear: () => {}
 				});
-				(el as unknown as { focus: () => void }).focus = () => {};
-				return el;
+				return { root: el, api: {} as SelectBoxApi };
 			}
-		}) as unknown as SelectVarApi;
-		const api = getElementApi<SelectVarApi>(sb)!;
+		});
 		api.write('a');
 		expect(api.read()).toBe('a');
 	});
@@ -92,14 +84,14 @@ describe('createSelectVarElement', () => {
 
 describe('createStringVarElement', () => {
 	it('writes constant string', () => {
-		const el = createStringVarElement({
+		const { root: el, api } = createStringVarElement({
 			customBoxFactory,
-			textBoxFactory: (): TextBoxApi => {
-				const el = document.createElement('div') as unknown as TextBoxApi;
+			textBoxFactory: () => {
+				const el = document.createElement('div');
 				el.classList.add('text-box');
 				const input = document.createElement('input');
 				el.appendChild(input);
-				el.input = input;
+				const api = { input } as TextBoxApi;
 				setElementApi(el, {
 					read: () => input.value,
 					write: (v: string) => {
@@ -109,23 +101,21 @@ describe('createStringVarElement', () => {
 					disable: () => {},
 					getFocus: () => {}
 				});
-				return el;
+				return { root: el, api };
 			}
-		}) as unknown as StringVarApi;
-		const api = getElementApi<StringVarApi>(el)!;
+		});
 		api.write('hello');
 		expect(api.read()).toBe('hello');
-		expect(elementDataOf<StringVarApi>(el).mode).toBe('constant');
+		expect(elementDataOf<{ mode?: string }>(el).mode).toBe('constant');
 	});
 });
 
 describe('createKeyboardBoxElement', () => {
 	it('write/read/inputCode', () => {
-		const el = createKeyboardBoxElement() as unknown as KeyboardBoxApi;
-		const api = getElementApi<KeyboardBoxApi>(el)!;
+		const { api } = createKeyboardBoxElement();
 		api.write(65);
 		expect(api.read()).toBe(65);
-		expect(el.input!.value).toBe('65');
+		expect(api.input!.value).toBe('65');
 		api.inputCode(75);
 		expect(api.read()).toBe(75);
 	});

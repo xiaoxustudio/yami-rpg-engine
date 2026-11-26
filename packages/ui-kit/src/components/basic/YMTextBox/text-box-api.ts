@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { elementDataOf } from '../../../utils/element-data';
 import { createTextBoxCore } from './text-box-core';
 import { onLocalize } from '../../../utils/localize-event';
@@ -9,7 +10,7 @@ export interface TextBoxApiOptions {
 	disabled?: boolean;
 }
 
-export interface TextBoxApi extends HTMLElement {
+export interface TextBoxApi {
 	input?: HTMLInputElement;
 	lastText: string;
 	hiddenNodes: HTMLElement[];
@@ -30,14 +31,24 @@ export interface TextBoxApi extends HTMLElement {
 }
 
 export function attachTextBoxApi(el: HTMLElement, options: TextBoxApiOptions = {}): TextBoxApi {
-	const box = el as TextBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<TextBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as TextBoxApi;
 
 	const input = document.createElement('input');
 	input.className = 'text-box-input';
 	input.type = 'text';
 	box.appendChild(input);
-	box.input = input;
+	api.input = input;
+	// 元素上保留同名视图：选择器 / 动画 / 属性窗口等 DOM 消费者按元素读 input
+	Object.defineProperty(box, 'input', {
+		configurable: true,
+		get: () => api.input,
+		set: (value: HTMLInputElement | undefined) => {
+			api.input = value;
+		}
+	});
 
 	const data = elementDataOf<TextBoxApi>(box);
 	data.lastText = '';
@@ -127,7 +138,7 @@ export function attachTextBoxApi(el: HTMLElement, options: TextBoxApiOptions = {
 		if (detail.kind === 'placeholder' && detail.text !== undefined) setPlaceholder(detail.text);
 	});
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read,
 		write,
 		insert,
@@ -143,6 +154,21 @@ export function attachTextBoxApi(el: HTMLElement, options: TextBoxApiOptions = {
 		addKeydownFilter,
 		on
 	});
+	Object.defineProperties(api, {
+		lastText: {
+			get: () => data.lastText,
+			set: (value: string) => {
+				data.lastText = value;
+			}
+		},
+		hiddenNodes: {
+			get: () => data.hiddenNodes,
+			set: (value: HTMLElement[]) => {
+				data.hiddenNodes = value;
+			}
+		}
+	});
+	setElementApi(box, api);
 
 	if (options.modelValue !== undefined) {
 		write(options.modelValue);
@@ -151,12 +177,12 @@ export function attachTextBoxApi(el: HTMLElement, options: TextBoxApiOptions = {
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createTextBoxElement(options?: TextBoxApiOptions): TextBoxApi {
+export function createTextBoxElement(options?: TextBoxApiOptions): ControlPair<TextBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'text-box';
 	if (options?.id) el.id = options.id;
-	return attachTextBoxApi(el, options);
+	return { root: el, api: attachTextBoxApi(el, options) };
 }

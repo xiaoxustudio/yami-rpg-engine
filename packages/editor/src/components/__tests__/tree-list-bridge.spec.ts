@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import TreeList from '@app/components/common/TreeList.vue';
@@ -22,9 +26,9 @@ describe('TreeList 事件转发（列表事件 Vue 化回归保护）', () => {
 		});
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as TreeListBridgeEl;
-		expect(el.selectEventEnabled).toBe(true);
+		expect(treeListOf(el)?.selectEventEnabled).toBe(true);
 		const item = { name: 'ItemA', children: [] };
-		el.select(item);
+		api(el).select(item);
 		await nextTick();
 		await wrapper.vm.$nextTick();
 		const emitted = wrapper.emitted('select');
@@ -53,10 +57,10 @@ describe('TreeList 事件转发（列表事件 Vue 化回归保护）', () => {
 		});
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as TreeListBridgeEl;
-		expect(el.selectEventEnabled).toBe(true);
-		expect(el.recordEventEnabled).toBe(true);
-		expect(el.popupEventEnabled).toBe(true);
-		expect(el.openEventEnabled).toBe(true);
+		expect(treeListOf(el)?.selectEventEnabled).toBe(true);
+		expect(treeListOf(el)?.recordEventEnabled).toBe(true);
+		expect(treeListOf(el)?.popupEventEnabled).toBe(true);
+		expect(treeListOf(el)?.openEventEnabled).toBe(true);
 		wrapper.unmount();
 	});
 
@@ -68,9 +72,9 @@ describe('TreeList 事件转发（列表事件 Vue 化回归保护）', () => {
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as TreeListBridgeEl;
 		const item = { name: 'A', children: [] };
-		el.bind(() => [item]);
+		api(el).bind(() => [item]);
 		await nextTick();
-		el.initialize();
+		api(el).initialize();
 		const record = new Event('record');
 		(
 			record as unknown as {
@@ -93,10 +97,10 @@ describe('TreeList 事件转发（列表事件 Vue 化回归保护）', () => {
 		await wrapper.vm.$nextTick();
 		const el = wrapper.element as unknown as TreeListBridgeEl;
 		const item = { name: 'B', children: [] };
-		el.bind(() => [item]);
+		api(el).bind(() => [item]);
 		await nextTick();
-		el.initialize();
-		el.open(item);
+		api(el).initialize();
+		api(el).open(item);
 		await wrapper.vm.$nextTick();
 		const emitted = wrapper.emitted('open');
 		expect(emitted).toBeTruthy();

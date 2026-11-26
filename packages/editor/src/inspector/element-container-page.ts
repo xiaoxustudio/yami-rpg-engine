@@ -66,7 +66,7 @@ import { UIOwner, type UIOwnerShape } from './ui-owner.ts';
 
 	UIContainer.close = function (this: typeof UIContainer) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

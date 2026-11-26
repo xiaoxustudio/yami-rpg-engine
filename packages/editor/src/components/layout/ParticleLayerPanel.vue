@@ -13,6 +13,7 @@
 <script setup lang="ts">
 import { h, type VNode, onUnmounted } from 'vue';
 import TreeList from '@app/components/common/TreeList.vue';
+import { extrasListOf } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { File } from '@app/file/file-system-core.ts';
 import { setIconClip } from '@app/utils/icon-clip';
@@ -29,17 +30,10 @@ interface LayerExtrasNode {
 	locked?: boolean;
 }
 
-type ExtrasListElement = HTMLElement & {
-	canSwitchState: (item: unknown) => boolean;
-	setRecursiveStates: (item: unknown, key: string, value: boolean | undefined) => unknown[];
-	updateFolderState: (item: unknown, key: string) => void;
-	update: () => void;
-};
-
 const onParticleVisibilityPointerdown =
 	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
+		const list = extrasListOf(container);
 		if (!list) return;
 		const { hidden } = item;
 		item.hidden = !hidden;

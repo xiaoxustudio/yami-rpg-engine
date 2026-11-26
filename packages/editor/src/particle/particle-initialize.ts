@@ -1,4 +1,5 @@
 import { particleNodes } from '@app/composables/engine-nodes';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { particlePanelNodes } from '@app/composables/particle-nodes';
 import { Particle } from './particle-window.ts';
 import type { ParticleHistoryData } from './particle-window.ts';
@@ -32,7 +33,7 @@ Particle.initialize = function () {
 		Object.assign(this.marquee, oldMarquee);
 	}
 	const oldList = this.list;
-	this.list = particleNodes.pick('list') as never;
+	this.list = (treeListOf(particleNodes.pick('list')) ?? null) as never;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}

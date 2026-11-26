@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { addClass, removeClass, hasClass, dispatchChangeEvent } from '../../../utils/dom';
 import { createPayloadEvent } from '../../../utils/payload-event';
 
@@ -8,7 +9,7 @@ export interface CheckBoxApiOptions {
 	disabled?: boolean;
 }
 
-export interface CheckBoxApi extends HTMLElement {
+export interface CheckBoxApi {
 	dataValue: boolean | null;
 	relations: HTMLElement[];
 	read(...args: unknown[]): boolean;
@@ -40,8 +41,9 @@ const disableElement = (element: HTMLElement & { disable?: () => void }): void =
 };
 
 export function attachCheckBoxApi(el: HTMLElement, options: CheckBoxApiOptions = {}): CheckBoxApi {
-	const box = el as CheckBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<CheckBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
 
 	const standard = options.standard ?? hasClass(box, 'standard');
 	let dataValue = false;
@@ -157,7 +159,19 @@ export function attachCheckBoxApi(el: HTMLElement, options: CheckBoxApiOptions =
 		input(!read());
 	};
 
-	setElementApi(box, {
+	const api: CheckBoxApi = {
+		get dataValue() {
+			return dataValue;
+		},
+		set dataValue(value: boolean | null) {
+			dataValue = !!value;
+		},
+		get relations() {
+			return relations;
+		},
+		set relations(value: HTMLElement[]) {
+			relations = value;
+		},
 		write,
 		read,
 		input,
@@ -168,7 +182,8 @@ export function attachCheckBoxApi(el: HTMLElement, options: CheckBoxApiOptions =
 		keydown,
 		pointerdown,
 		mouseclick
-	});
+	};
+	setElementApi(box, api);
 
 	box.addEventListener('keydown', keydown as EventListener);
 	if (standard) {
@@ -188,11 +203,11 @@ export function attachCheckBoxApi(el: HTMLElement, options: CheckBoxApiOptions =
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createCheckBoxElement(options?: CheckBoxApiOptions): CheckBoxApi {
+export function createCheckBoxElement(options?: CheckBoxApiOptions): ControlPair<CheckBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'check-box';
-	return attachCheckBoxApi(el, options);
+	return { root: el, api: attachCheckBoxApi(el, options) };
 }

@@ -5,10 +5,11 @@ import {
 	treeItemOf,
 	treeRowCount,
 	treeRowElement,
-	treeRowIndexOf,
-	type TreeListRowApi
+	treeRowIndexOf
 } from '@ui-kit';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf, type TreeListHost } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { commandSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { Window } from '@app/tools/window-object.ts';
 import { getWindowStore } from '@app/stores/window';
@@ -48,45 +49,23 @@ export interface CommandSuggestionItem {
 // oxlint-disable-next-line no-explicit-any
 type ListMethod = ((...args: any[]) => any) | null;
 
-interface CommandSuggestionList extends TreeListRowApi<CommandSuggestionItem> {
-	searchNodesAlgorithm: ListMethod;
-	updateCommandNames: ListMethod;
-	createCommandTip: ListMethod;
-	selectDefaultCommand: ListMethod;
-	creators: ListMethod[];
-	initialized: boolean;
-	pressing: ((event: PointerEvent) => void) | null;
-	bind(getter: () => CommandSuggestionItem[] | Promise<CommandSuggestionItem[]> | null): void;
-	scrollAndResize(): void;
-	getSelectionPosition(): { x: number; y: number } | null;
-	update(): void;
-	dispatchUpdateEvent(): void;
-	resize(): void;
-	hide(): HTMLElement | void;
-	show(): HTMLElement | void;
-	scrollToSelection(mode?: string): void;
-	syncRenderRows(): void;
-	searchNodes(text: string): void;
-	selectRelative(direction: string): void;
-	pageUp(select: boolean): void;
-	pageDown(select: boolean): void;
-	scrollToHome(): void;
-	scrollToEnd(): void;
-	read(): CommandSuggestionItem | null;
-	hasClass(name: string): boolean;
-	open(item: CommandSuggestionItem): void;
-	select(item: CommandSuggestionItem): void;
-	appendChild<T extends Node>(node: T): T;
-	insertBefore<T extends Node>(node: T, ref: T | null): T;
-	contains(node: Node | null): boolean;
-	on(...args: unknown[]): unknown;
-	textContent: string;
-	style: CSSStyleDeclaration;
-	data: CommandSuggestionItem[] | Promise<CommandSuggestionItem[]> | null;
-	item: CommandSuggestionItem;
-	class: string;
-	parentNode: Node & { item?: CommandSuggestionItem };
-}
+type CommandSuggestionList = TreeListHost & {
+	/** 以下都由 bindListMethods / initialize 补挂，句柄本身没有 */
+	searchNodesAlgorithm?(
+		data: CommandSuggestionItem[],
+		keyword: RegExp,
+		list: CommandSuggestionItem[]
+	): void;
+	updateCommandNames?(): void;
+	createCommandTip?(item?: CommandSuggestionItem): void;
+	selectDefaultCommand?(): void;
+	creators?: ListMethod[];
+	initialized?: boolean;
+	pressing?: ((event: PointerEvent) => void) | null;
+	scrollAndResize?(): void;
+	getSelectionPosition?(): { x: number; y: number } | null;
+	dispatchUpdateEvent?(): void;
+};
 
 interface CommandSuggestionWidget extends HTMLElement {
 	enableAmbient: boolean;
@@ -96,19 +75,18 @@ interface CommandSuggestionWidget extends HTMLElement {
 
 interface CommandSuggestionSearcher extends HTMLElement {
 	input: HTMLInputElement & { id: string };
-	addCloseButton(): void;
-	deleteInputContent(): void;
-	on(...args: unknown[]): unknown;
-	getFocus(...args: unknown[]): unknown;
-	read(...args: unknown[]): unknown;
 }
 
 interface CommandSuggestionShape {
 	widget: CommandSuggestionWidget;
 	searcher: CommandSuggestionSearcher;
-	list: HTMLElement & CommandSuggestionList;
-	data: CommandSuggestionItem[] | Promise<CommandSuggestionItem[]> | null;
+	list: CommandSuggestionList;
+	data: CommandSuggestionItem[] | null;
+	/** 首次加载中的 commands.json；落地后 data 才是数组 */
+	loading: Promise<CommandSuggestionItem[]> | null;
 	initialize: (() => void) | null;
+	/** 建议会话是否激活（widget 打开到关闭之间）：列表只在会话内可见 */
+	active: boolean;
 	open: (() => void) | null;
 	select: ((item: CommandSuggestionItem) => void) | null;
 	windowLocalize: ((event: Event) => void) | null;
@@ -127,6 +105,7 @@ interface CommandSuggestionShape {
 export const CommandSuggestion = {
 	data: null,
 	initialize: null,
+	active: false,
 	open: null,
 	select: null,
 	windowLocalize: null,
@@ -148,8 +127,9 @@ function ensureDomBound() {
 	CommandSuggestion.searcher = commandSuggestionNodes.pick(
 		'searcher'
 	) as CommandSuggestionSearcher;
-	CommandSuggestion.list = commandSuggestionNodes.pick('suggestions') as HTMLElement &
-		CommandSuggestionList;
+	CommandSuggestion.list = treeListOf(
+		commandSuggestionNodes.pick('suggestions')
+	) as CommandSuggestionList;
 	bindListMethods();
 }
 
@@ -210,7 +190,9 @@ function bindListMethods() {
 			}
 		};
 		return function (this: CommandSuggestionList): void {
-			update(this.data as CommandSuggestionItem[], (key: string) => t('command.' + key));
+			update(this.data as object[] as CommandSuggestionItem[], (key: string) =>
+				t('command.' + key)
+			);
 		};
 	})();
 
@@ -251,20 +233,23 @@ CommandSuggestion.initialize = function (): void {
 	if (!this.widget) return;
 	this.widget.enableAmbient = false;
 
-	this.searcher.addCloseButton();
+	textBoxApiOf(this.searcher)?.addCloseButton();
 	const input = this.searcher.input;
 	input.id = 'command-searcher-input';
 
 	const { list } = this;
 	list.bind(() => this.data);
 
-	getListConfig(list).creators.push(list.createCommandTip!);
+	// oxlint-disable-next-line unbound-method -- 补挂函数的 this 由树列表在调用时绑定
+	getListConfig(list).creators.push(list.createCommandTip! as (item: unknown) => void);
 
-	this.data = File.get!({
+	this.loading = File.get!({
 		local: 'commands.json',
 		type: 'json'
 	}).then((data: CommandSuggestionItem[]) => {
 		this.data = data;
+		list.update();
+		return data;
 	});
 
 	window.addEventListener('localize', this.windowLocalize!);
@@ -279,9 +264,10 @@ CommandSuggestion.initialize = function (): void {
 };
 
 CommandSuggestion.open = function (): void {
+	this.active = true;
 	const list = Command.target as CommandSuggestionList;
-	list.scrollAndResize();
-	const point = list.getSelectionPosition();
+	list.scrollAndResize!();
+	const point = list.getSelectionPosition!();
 	const rect = (Command.target as HTMLElement).getBoundingClientRect?.();
 	const x = (point?.x ?? rect?.x ?? 0) - 5;
 	const y = point?.y ?? rect?.y ?? 0;
@@ -297,7 +283,7 @@ CommandSuggestion.open = function (): void {
 		suggestionList.update();
 		suggestionList.selectDefaultCommand!();
 	} else {
-		dispatchUpdateEvent(suggestionList);
+		dispatchUpdateEvent(suggestionList.element);
 		suggestionList.resize();
 	}
 	getFocus(searcher);
@@ -318,7 +304,8 @@ CommandSuggestion.windowLocalize = function (_event: Event): void {
 };
 
 CommandSuggestion.windowClose = function (_event: Event): void {
-	CommandSuggestion.searcher.deleteInputContent();
+	CommandSuggestion.active = false;
+	textBoxApiOf(CommandSuggestion.searcher)?.deleteInputContent?.();
 	hide(CommandSuggestion.list);
 	window.removeEventListener('pointerdown', CommandSuggestion.pointerdown!, {
 		capture: true
@@ -415,7 +402,9 @@ CommandSuggestion.listUpdate = function (_event: Event): void {
 	const capacity = below ? Math.floor(space / ROW_HEIGHT) : Math.floor(y / ROW_HEIGHT);
 	const lines = Math.min(treeRowCount(this), capacity, TIP_MAX_LINES);
 	const top = below ? y + ROW_HEIGHT : y - lines * ROW_HEIGHT;
-	if (lines !== 0) {
+	// 建议列表只在建议会话内可见。初始化时 commands.json 的加载会触发一次 `update`；
+	// 只按行数判断就会把列表 show 在默认坐标上（首次进入项目即出现）。
+	if (lines !== 0 && CommandSuggestion.active) {
 		this.style.left = `${x}px`;
 		this.style.top = `${top}px`;
 		this.style.height = `${lines * ROW_HEIGHT}px`;

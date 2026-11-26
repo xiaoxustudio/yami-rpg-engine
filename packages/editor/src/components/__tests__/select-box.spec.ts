@@ -1,14 +1,12 @@
-import { elementDataOf, getElementApi } from '@ui-kit';
+import { elementDataOf } from '@ui-kit';
 import { describe, expect, it } from 'vitest';
-import type { SelectBoxApi } from '@ui-kit';
 import { createSelectBox, selectBoxSetItemNames } from '@app/components/select-box';
 
 describe('select-box 转发层（9.32 递归修复 + 9.35 popup 回归保护）', () => {
 	it('createSelectBox returns select-box with api', () => {
-		const el = createSelectBox() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBox();
 		expect(el.classList.contains('select-box')).toBe(true);
-		// 契约锁：能力在旁表里，元素上不再挂方法
+		// 契约锁：元素上不再挂方法
 		expect(typeof (el as unknown as Record<string, unknown>).loadItems).toBe('undefined');
 		expect(typeof api.loadItems).toBe('function');
 		expect(typeof api.write).toBe('function');
@@ -17,10 +15,11 @@ describe('select-box 转发层（9.32 递归修复 + 9.35 popup 回归保护）'
 	});
 
 	it('selectBoxSetItemNames rewrite mode does not recurse（9.32 回归）', () => {
-		const el = createSelectBox() as unknown as SelectBoxApi & {
+		const pair = createSelectBox();
+		const el = pair.root as HTMLElement & {
 			lightItems: { all: Array<{ name: string; value: string }> };
 		};
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const api = pair.api;
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -50,8 +49,7 @@ describe('select-box 转发层（9.32 递归修复 + 9.35 popup 回归保护）'
 	});
 
 	it('write/read roundtrip with loadItems', () => {
-		const el = createSelectBox() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBox();
 		api.loadItems([
 			{ name: 'False', value: false },
 			{ name: 'True', value: true }

@@ -2,22 +2,18 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass, hide, show, rect } from '../../../utils/dom';
-import { createDragAndDropHintElement } from '../YMDragAndDropHint/drag-and-drop-hint-api';
+import {
+	createDragAndDropHintElement,
+	type DragAndDropHintPair
+} from '../YMDragAndDropHint/drag-and-drop-hint-api';
 import { createTabBarCore, type TabItem, type TabItemMeta } from './tab-bar-core';
 import { createPayloadEvent } from '../../../utils/payload-event';
 import { useEventListener } from '../../../composables/useEventListener';
 
 const core = createTabBarCore();
 
-interface TabHint extends HTMLElement {
-	target: HTMLElement;
-	position: 'before' | 'after';
-	measure(item: HTMLElement): { left: number; top: number; width: number; height: number };
-	set(coords: { left: number; top: number; width: number; height: number }): void;
-}
-
 interface TabDraggingEvent {
-	hint: TabHint | null;
+	hint: DragAndDropHintPair | null;
 	target: HTMLElement;
 	offsetX: number;
 	mode?: 'close' | 'popup';
@@ -323,7 +319,7 @@ const on = (
  */
 const clearGesture = (el: TabBarElement): void => {
 	const data = tabBarData(el);
-	data.dragging?.hint?.remove();
+	data.dragging?.hint?.root.remove();
 	data.dragging = null;
 	gestureActive.value = false;
 	removeClass(el, 'dragging');
@@ -389,9 +385,9 @@ const dragstart = (event: DragEvent): void => {
 	if (!el || !el.parentNode) return;
 	const data = tabBarData(el);
 	if (!data.dragging) {
-		const hint = createDragAndDropHintElement() as TabHint;
+		const { root: hint, api: hintApi } = createDragAndDropHintElement();
 		const dragging: TabDraggingEvent = {
-			hint,
+			hint: { root: hint, api: hintApi },
 			target: event.target as HTMLElement,
 			offsetX: event.offsetX
 		};
@@ -419,7 +415,7 @@ const dragleave = (event: DragEvent): void => {
 	const data = tabBarData(el);
 	if (data.dragging && !el.contains(event.relatedTarget as Node)) {
 		data.dragging.offsetX = -1;
-		hide(data.dragging.hint!);
+		hide(data.dragging.hint!.root);
 	}
 };
 
@@ -436,7 +432,8 @@ const dragover = (event: DragEvent): void => {
 	}
 	dragging.offsetX = event.offsetX;
 	const element = (event.target as HTMLElement).closest('.tab-item') as HTMLElement | null;
-	const hint = dragging.hint!;
+	const hintApi = dragging.hint!.api;
+	const hint = dragging.hint!.root;
 	const hintState = hintData(hint);
 	show(hint);
 	if (element && hasClass(element, 'tab-item')) {
@@ -450,25 +447,25 @@ const dragover = (event: DragEvent): void => {
 		const position = core.computeDropPosition(event.clientX, box);
 		switch (position) {
 			case 'before':
-				if (hintState.target !== element || hint.position !== position) {
+				if (hintState.target !== element || hintApi.position !== position) {
 					if (element.previousSibling === dragging.target) {
 						hide(hint);
 						return;
 					}
 					hintState.target = element;
-					hint.position = position;
-					hint.set(core.computeHintRect(hint.measure(element), position));
+					hintApi.position = position;
+					hintApi.set(core.computeHintRect(hintApi.measure(element), position));
 				}
 				break;
 			case 'after':
-				if (hintState.target !== element || hint.position !== position) {
+				if (hintState.target !== element || hintApi.position !== position) {
 					if (element.nextSibling === dragging.target) {
 						hide(hint);
 						return;
 					}
 					hintState.target = element;
-					hint.position = position;
-					hint.set(core.computeHintRect(hint.measure(element), position));
+					hintApi.position = position;
+					hintApi.set(core.computeHintRect(hintApi.measure(element), position));
 				}
 				break;
 		}
@@ -480,13 +477,13 @@ const dragover = (event: DragEvent): void => {
 			hide(hint);
 			return;
 		}
-		if (last !== undefined && (hintState.target !== last || hint.position !== 'after')) {
-			const r = hint.measure(last);
+		if (last !== undefined && (hintState.target !== last || hintApi.position !== 'after')) {
+			const r = hintApi.measure(last);
 			r.left += r.width - 1;
 			r.width = 2;
 			hintState.target = last;
-			hint.position = 'after';
-			hint.set(r);
+			hintApi.position = 'after';
+			hintApi.set(r);
 		}
 	}
 };
@@ -498,12 +495,14 @@ const drop = (event: DragEvent): void => {
 	const dragging = data.dragging;
 	if (!dragging) return;
 	event.stopPropagation();
-	const hint = dragging.hint!;
+	const hint = dragging.hint!.root;
+	const hintApi = dragging.hint!.api;
 	if (!hasClass(hint, 'hidden')) {
 		const items = el.data!;
 		const sItem = tabData(dragging.target).item;
 		const dItem = tabData(hintData(hint).target).item;
-		const dIndex = core.moveTabItem(items, sItem, dItem, hint.position);
+		const dropPosition = hintApi.position === 'before' ? 'before' : 'after';
+		const dIndex = core.moveTabItem(items, sItem, dItem, dropPosition);
 		if (dIndex !== null) {
 			selectionIndex = dIndex;
 			update();

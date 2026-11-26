@@ -1,5 +1,5 @@
-import { createCheckBoxElement, type CheckBoxApi } from '@ui-kit';
+import { createCheckBoxElement, type CheckBoxApi, type ControlPair } from '@ui-kit';
 
-export function createCheckBox(standard?: boolean): CheckBoxApi {
+export function createCheckBox(standard?: boolean): ControlPair<CheckBoxApi> {
 	return createCheckBoxElement({ standard });
 }

@@ -1,5 +1,6 @@
 import { localizationNodes } from '@app/composables/tool-window-nodes';
-import { createTextAreaElement, elementDataOf, getListConfig } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
+import { treeListHandleOf, createTextAreaElement, elementDataOf, getListConfig } from '@ui-kit';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { Window } from '@app/tools/window-object.ts';
 import {
@@ -73,7 +74,7 @@ interface UndoableEditor {
 interface LocalizationShape {
 	list: TreeListElement | null;
 	panel: (HTMLElement & { item: LocalizationItem | null }) | null;
-	searcher: (HTMLElement & { addCloseButton(): void; deleteInputContent(): void }) | null;
+	searcher: HTMLElement | null;
 	inputs: Record<string, HTMLElement> | null;
 	target: LocalizationTarget | null;
 	data: LocalizationItem[] | null;
@@ -146,15 +147,12 @@ function ensureDomBound() {
 	if (Localization.list) return;
 	const list = localizationNodes.pick('list') as YamiElement;
 	if (!list) return;
-	Localization.list = list as TreeListElement;
+	Localization.list = treeListHandleOf(list) as TreeListElement;
 	Localization.panel = localizationNodes.pick('inspector') as HTMLElement & {
 		item: LocalizationItem | null;
 	};
 	hide(Localization.panel);
-	Localization.searcher = localizationNodes.pick('searcher') as HTMLElement & {
-		addCloseButton(): void;
-		deleteInputContent(): void;
-	};
+	Localization.searcher = localizationNodes.pick('searcher') as HTMLElement;
 	list.saveScroll = Localization.list_saveScroll;
 	list.restoreScroll = Localization.list_restoreScroll;
 	list.cancelSearch = Localization.list_cancelSearch;
@@ -166,7 +164,7 @@ function ensureDomBound() {
 	getListConfig(list).onResume = Localization.list_onResume as (item: unknown) => void;
 	bindListClipboardMethods({
 		module: { ...Localization, idMap: Localization.idMap! },
-		list,
+		list: Localization.list,
 		clipboardKey: 'yami.data.localization'
 	});
 }
@@ -181,7 +179,7 @@ Localization.initialize = function () {
 
 	if (this.panel) panelData(this.panel).item = null;
 
-	this.searcher?.addCloseButton?.();
+	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	History.processors['localization-list-operation'] = (
 		operation: string,
@@ -235,10 +233,10 @@ Localization.initialize = function () {
 Localization.createInputs = function () {
 	const inputs: Record<string, HTMLElement> = (this.inputs = {});
 	for (const language of this.languages!) {
-		const detailBox = createDetailBox();
-		const detailSummary = createDetailSummary();
+		const { root: detailBox } = createDetailBox();
+		const { root: detailSummary } = createDetailSummary();
 		detailSummary.textContent = t('languages.' + language);
-		const textarea = createTextAreaElement();
+		const { root: textarea } = createTextAreaElement();
 		(textarea as HTMLElement & { language: string }).language = language;
 		textarea.setAttribute('menu', 'tag-global tag-dynamic-global-var');
 		addClass(textarea, 'localization-text-area');
@@ -273,7 +271,7 @@ Localization.open = function (target: LocalizationTarget | null | undefined = nu
 		list.update();
 		list.restoreScroll();
 		if (target instanceof Object) {
-			list.select(list.data[0]);
+			list.select(list.data?.[0]);
 		}
 	}
 
@@ -489,7 +487,7 @@ Localization.windowClosed = function (this: LocalizationShape, _event: YamiEvent
 	this.history = null;
 	this.languages = null;
 	write(this.searcher, '');
-	clear(this.list);
+	clear(this.list!.element);
 	clear(this.panel);
 	this.closeContentPanel();
 	window.removeEventListener('keydown', this.keydown as EventListener);
@@ -783,7 +781,7 @@ Localization.list_restoreScroll = function (this: TreeListElement) {
 Localization.list_cancelSearch = function (this: TreeListElement) {
 	if (this.display === 'search') {
 		const active = document.activeElement;
-		Localization.searcher!.deleteInputContent();
+		textBoxApiOf(Localization.searcher)?.deleteInputContent?.();
 		this.expandToSelection();
 		this.scrollToSelection();
 		(active as HTMLElement | null)?.focus();

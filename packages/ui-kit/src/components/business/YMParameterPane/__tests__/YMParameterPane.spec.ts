@@ -39,17 +39,18 @@ const makeInput = (): MockInputElement => {
 	return el;
 };
 
+type MockControl = { root: HTMLElement; api: Record<string, unknown> };
 type MockControls = {
-	checkBox(): HTMLElement;
-	colorBox(): HTMLElement;
-	keyboardBox(): HTMLElement;
-	customBox(): HTMLElement;
-	detailBox(): HTMLElement;
-	detailSummary(): HTMLElement;
-	numberBox(): HTMLElement;
-	numberVar(): HTMLElement;
-	selectBox(): HTMLElement;
-	textBox(): HTMLElement;
+	checkBox(): MockControl;
+	colorBox(): MockControl;
+	keyboardBox(): MockControl;
+	customBox(): MockControl;
+	detailBox(): MockControl;
+	detailSummary(): MockControl;
+	numberBox(): MockControl;
+	numberVar(): MockControl;
+	selectBox(): MockControl;
+	textBox(): MockControl;
 };
 
 type MockScriptList = HTMLElement & {
@@ -74,63 +75,66 @@ interface ParameterPaneElement extends HTMLElement {
 	getData: () => unknown;
 }
 
-const makeControls = (): MockControls => ({
-	checkBox: () => {
-		const input = makeInput();
-		input.classList.add('check-box');
-		return input;
-	},
-	colorBox: () => {
-		const input = makeInput();
-		input.classList.add('color-box');
-		return input;
-	},
-	keyboardBox: () => {
-		const input = makeInput();
-		input.classList.add('keyboard-box');
-		return input;
-	},
-	customBox: () => {
-		const input = makeInput();
-		input.classList.add('custom-box');
-		return input;
-	},
-	detailBox: () => {
-		const box = document.createElement('div') as unknown as HTMLElement & {
-			meta: unknown;
-			data: unknown;
-		};
-		box.classList.add('detail-box');
-		box.meta = null;
-		box.data = null;
-		return box;
-	},
-	detailSummary: () => {
-		const s = document.createElement('div');
-		s.classList.add('detail-summary');
-		return s;
-	},
-	numberBox: () => {
-		const input = makeInput();
-		input.classList.add('number-box');
-		return input;
-	},
-	numberVar: () => {
-		const input = makeInput();
-		input.classList.add('number-var');
-		return input;
-	},
-	selectBox: () => {
-		const input = makeInput();
-		input.classList.add('select-box');
-		return input;
-	},
-	textBox: () => {
-		const input = makeInput();
-		input.classList.add('text-box');
-		return input;
-	}
-});
+const makeControls = (): MockControls => {
+	const pair = (root: HTMLElement): MockControl => ({ root, api: {} });
+	return {
+		checkBox: () => {
+			const input = makeInput();
+			input.classList.add('check-box');
+			return pair(input);
+		},
+		colorBox: () => {
+			const input = makeInput();
+			input.classList.add('color-box');
+			return pair(input);
+		},
+		keyboardBox: () => {
+			const input = makeInput();
+			input.classList.add('keyboard-box');
+			return pair(input);
+		},
+		customBox: () => {
+			const input = makeInput();
+			input.classList.add('custom-box');
+			return pair(input);
+		},
+		detailBox: () => {
+			const box = document.createElement('div') as unknown as HTMLElement & {
+				meta: unknown;
+				data: unknown;
+			};
+			box.classList.add('detail-box');
+			box.meta = null;
+			box.data = null;
+			return pair(box);
+		},
+		detailSummary: () => {
+			const node = document.createElement('div');
+			node.classList.add('detail-summary');
+			return pair(node);
+		},
+		numberBox: () => {
+			const input = makeInput();
+			input.classList.add('number-box');
+			return pair(input);
+		},
+		numberVar: () => {
+			const input = makeInput();
+			input.classList.add('number-var');
+			return pair(input);
+		},
+		selectBox: () => {
+			const input = makeInput();
+			input.classList.add('select-box');
+			return pair(input);
+		},
+		textBox: () => {
+			const input = makeInput();
+			input.classList.add('text-box');
+			return pair(input);
+		}
+	};
+};
 
 const makeTypeRegistry = (): {
 	get(type: string): {

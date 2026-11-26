@@ -204,7 +204,7 @@ const pathUtil = {
 
 const localize = { createGetter: () => () => '' };
 
-const createTextBox = () => createTextBoxElement();
+const createTextBox = () => createTextBoxElement().root;
 
 onMounted(() => {
 	bodyRef.value?.setViewIndex(0);

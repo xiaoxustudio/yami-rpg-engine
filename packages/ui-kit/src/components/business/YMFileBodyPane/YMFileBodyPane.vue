@@ -1753,9 +1753,10 @@ function windowPointermove(event: PointerEvent): void {
 function createTextBox(): FileBodyTextBox {
 	const tb = props.createTextBox?.();
 	if (!tb) return tb;
-	getElementApi<TextBoxApi>(tb)?.setMaxLength(64);
+	const tbApi = getElementApi<TextBoxApi>(tb);
+	tbApi?.setMaxLength(64);
 	addClass(tb, 'file-body-text-box');
-	addClass(tb.input, 'file-body-text-box-input');
+	if (tbApi?.input) addClass(tbApi.input, 'file-body-text-box-input');
 
 	// oxlint-disable-next-line no-explicit-any
 	tb.addEventListener('keydown', function (this: any, event: KeyboardEvent) {
@@ -1766,7 +1767,7 @@ function createTextBox(): FileBodyTextBox {
 			case 'Escape': {
 				const item = this.parentNode;
 				const content = item.parentNode as HTMLElement;
-				this.input.blur();
+				(tbApi?.input as HTMLInputElement | undefined)?.blur();
 				focusWithOptions(content, { preventScroll: true });
 				break;
 			}
@@ -1794,7 +1795,7 @@ function createTextBox(): FileBodyTextBox {
 		event.stopPropagation();
 	});
 
-	tb.input.addEventListener('blur', function () {
+	tbApi?.input?.addEventListener('blur', function () {
 		const item = tb.parentNode;
 		const file = item.file;
 		const name = (getElementApi<TextBoxApi>(tb)?.read() ?? '').trim();

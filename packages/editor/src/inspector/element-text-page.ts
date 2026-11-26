@@ -83,7 +83,7 @@ import type { YamiEvent } from '@app/types/editor-event';
 
 	UIText.close = function (this: typeof UIText) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

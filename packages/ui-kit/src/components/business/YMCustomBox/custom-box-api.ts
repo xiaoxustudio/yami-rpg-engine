@@ -1,6 +1,7 @@
 import { elementDataOf } from '../../../utils/element-data';
 import { createPayloadEvent } from '../../../utils/payload-event';
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 
 export interface CustomBoxParseResult {
 	text: string;
@@ -23,14 +24,14 @@ export interface CustomBoxApiOptions {
 	filter?: string;
 	disabled?: boolean;
 	modelValue?: unknown;
-	getters?: Record<string, (el: CustomBoxApi) => void> | null;
+	getters?: Record<string, (el: never) => void> | null;
 	parsers?: Record<string, (value: unknown) => CustomBoxParseResult> | null;
 	fileDialog?: ((defaultPath: unknown) => Promise<{ filePaths: string[] }>) | null;
 	browser?: (() => CustomBoxBrowserState) | null;
 	localize?: ((key: string) => string) | null;
 }
 
-export type CustomBoxApi = HTMLElement & {
+export type CustomBoxApi = {
 	dataValue: unknown;
 	writeEventEnabled: boolean;
 	inputEventEnabled: boolean;
@@ -79,8 +80,10 @@ export function attachCustomBoxApi(
 	el: HTMLElement,
 	options: CustomBoxApiOptions = {}
 ): CustomBoxApi {
-	const box = el as CustomBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<CustomBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as CustomBoxApi;
 
 	const props = {
 		getters: options.getters ?? null,
@@ -216,7 +219,7 @@ export function attachCustomBoxApi(
 		if (!type) return;
 		const getter = props.getters?.[type];
 		if (!getter) return;
-		getter(box);
+		(getter as (el: HTMLElement) => void)(box);
 	};
 
 	const keydown = (event: KeyboardEvent): void => {
@@ -266,19 +269,64 @@ export function attachCustomBoxApi(
 		}
 	};
 
-	Object.defineProperty(box, 'dataValue', {
-		configurable: true,
-		get: () => state.dataValue,
-		set: (value: unknown) => {
+	Object.assign(api, {
+		isPluginInput: false,
+		get dataValue() {
+			return state.dataValue;
+		},
+		set dataValue(value: unknown) {
 			state.dataValue = value;
+		},
+		get writeEventEnabled() {
+			return state.writeEventEnabled;
+		},
+		set writeEventEnabled(value: boolean) {
+			state.writeEventEnabled = value;
+		},
+		get inputEventEnabled() {
+			return state.inputEventEnabled;
+		},
+		set inputEventEnabled(value: boolean) {
+			state.inputEventEnabled = value;
 		}
 	});
-	box.writeEventEnabled = false;
-	box.inputEventEnabled = false;
+	// type / filter 仍以元素属性为准（选择器与变量框族按属性读）
+	Object.defineProperties(api, {
+		type: {
+			get: (): string | null => box.getAttribute('type'),
+			set: (value: string | null) => {
+				if (value == null) box.removeAttribute('type');
+				else box.setAttribute('type', value);
+			}
+		},
+		filter: {
+			get: (): string | null => box.getAttribute('filter'),
+			set: (value: string | null) => {
+				if (value == null) box.removeAttribute('filter');
+				else box.setAttribute('filter', value);
+			}
+		}
+	});
+	// 元素上保留同名视图：变量框族与选择器仍按元素读这些字段
+	// type / filter 已有自己的属性定义（读写元素 attribute），这里只镜像状态字段
+	for (const key of [
+		'dataValue',
+		'writeEventEnabled',
+		'inputEventEnabled',
+		'isPluginInput'
+	] as const) {
+		Object.defineProperty(box, key, {
+			configurable: true,
+			get: () => api[key],
+			set: (value: unknown) => {
+				api[key] = value as never;
+			}
+		});
+	}
 
 	const read = (): unknown => state.dataValue;
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read,
 		write,
 		input,
@@ -293,6 +341,7 @@ export function attachCustomBoxApi(
 		dragover,
 		drop
 	});
+	setElementApi(box, api);
 
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('click', click as EventListener);
@@ -308,12 +357,12 @@ export function attachCustomBoxApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createCustomBoxElement(options?: CustomBoxApiOptions): CustomBoxApi {
+export function createCustomBoxElement(options?: CustomBoxApiOptions): ControlPair<CustomBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'custom-box';
 	if (options?.id) el.id = options.id;
-	return attachCustomBoxApi(el, options);
+	return { root: el, api: attachCustomBoxApi(el, options) };
 }

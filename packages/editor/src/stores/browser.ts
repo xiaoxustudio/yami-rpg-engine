@@ -49,7 +49,7 @@ export interface FileBrowserInstance {
 	el?: FileBrowserHostElement | null;
 	links?: FileBrowserLinks;
 	page?: HTMLElement;
-	searcher?: (HTMLElement & { addKeydownFilter?(): void }) | null;
+	searcher?: { root: HTMLElement; input?: HTMLInputElement } | null;
 	head?: FileBrowserHeadHandle | null;
 	nav?: FileBrowserNavHandle | null;
 	body?: FileBrowserBodyHandle | null;
@@ -367,7 +367,6 @@ export const useBrowserStore = defineStore('browser', () => {
 		initRetryCount = 0;
 		Browser.page = projectNodes.pick('page') as HTMLElement;
 		Browser.searcher = Browser.links?.head?.searcher ?? null;
-		Browser.searcher?.addKeydownFilter?.();
 		Browser.page?.addEventListener('resize', pageResize);
 		Browser.body?.on?.('keydown', bodyKeydown as (event: unknown) => void);
 		Browser.body?.on?.('open', bodyOpen as (event: unknown) => void);

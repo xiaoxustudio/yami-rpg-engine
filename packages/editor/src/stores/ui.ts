@@ -3,7 +3,7 @@ import { queryElementsByIds } from '@app/utils/dom';
 import { defineStore } from 'pinia';
 import { getLazyWindow, loadWindow } from '@app/tools/window-registry';
 import { editorDomainsReady } from '@app/bootstrap';
-import { computed, markRaw, shallowRef } from 'vue';
+import { computed, markRaw, nextTick, shallowRef } from 'vue';
 import { pinia } from './pinia';
 import { Matrix } from '@app/engine/webgl/matrix2.ts';
 import { StageColor, safeHex } from '@app/utils/stage-color';
@@ -12,6 +12,8 @@ import type { History } from '@app/tools/history.ts';
 import type { UIElementInstance, UINodeShape } from '@app/engine/ui/element-classes.ts';
 import type { UIShape } from '@app/engine/ui/ui-singleton.ts';
 import type { YamiElement } from '@app/types/element-api';
+import { treeListHandleOf } from '@ui-kit';
+import type { UIListNodeShape } from '@app/engine/ui/ui-singleton.ts';
 
 /**
  * 惰加载 UI 窗口单例。
@@ -103,7 +105,7 @@ export const useUIStore = defineStore('ui', () => {
 	const controlPointTexture = shallowRef<ImageTexture | null>(null);
 	const inspectorTypeMap = shallowRef<Record<string, string> | null>(null);
 	/**
-	 * `elements.list` / `.head` / `.body` / `.screen` 一律从**骨架节点表**读取，而不是靠桥接写入。
+	 * `elements.list` / `.listApi` / `.head` / `.body` / `.screen` 一律从**骨架节点表**读取，而不是靠桥接写入。
 	 *
 	 * 必须是每次读都重新求值且只读的 getter：`uiNodes` 底层是普通对象、无响应性，用 `computed`
 	 * 会永久缓存首次读到的 `null`；用 `reactive` 会破坏元素同一性；`elements`
@@ -113,6 +115,11 @@ export const useUIStore = defineStore('ui', () => {
 		(getUiNode('list') ??
 			queryElementsByIds([UI_NODE_IDS.list])[0] ??
 			null) as YamiElement | null;
+	/** 列表的**能力面**是句柄（元素只作 DOM）；每次读都重新解析，页面懒挂载后也能拿到。 */
+	const listHandle = (): UIListNodeShape | null => {
+		const el = listEl();
+		return el ? (treeListHandleOf(el) as UIListNodeShape | null) : null;
+	};
 	const headEl = (): YamiElement | null =>
 		(getUiNode('head') ??
 			queryElementsByIds([UI_NODE_IDS.head])[0] ??
@@ -133,6 +140,10 @@ export const useUIStore = defineStore('ui', () => {
 	const elements = markRaw({
 		get list() {
 			return listEl();
+		},
+		/** 列表的**能力面**（句柄）：元素只作 DOM，方法都在这里。 */
+		get listApi() {
+			return listHandle();
 		},
 		get head() {
 			return headEl();
@@ -165,10 +176,11 @@ export const useUIStore = defineStore('ui', () => {
 			const list = getUiNode('list') ?? queryElementsByIds([UI_NODE_IDS.list])[0] ?? null;
 			const screen =
 				getUiNode('screen') ?? queryElementsByIds([UI_NODE_IDS.screen])[0] ?? null;
-			if (list && screen) return;
+			if (list?.isConnected && screen?.isConnected) return;
 			// oxlint-disable-next-line no-await-in-loop
 			await new Promise<void>((resolve) => setTimeout(resolve, 16));
 		}
+		console.warn('[ui] waitForUiElements: ui-list / ui-screen 未在超时内挂载');
 	}
 
 	function initialize(): Promise<void> {
@@ -185,6 +197,15 @@ export const useUIStore = defineStore('ui', () => {
 	async function open(context: UIContextShape) {
 		await initialize();
 		await editorDomainsReady;
+		// 切页签时 UI 页可能刚被挂载：initialize 早在启动时就已 resolve（当时页面未激活、
+		// 只等到超时），这里再等一次，否则 UI.open 拿到的 screen/list 还是 null。
+		// 先等布局的 Vue teleport 完成（页签切换是异步挂载），再等一帧让 ref/骨架表落定。
+		const { awaitVueLayoutLoad } = await import('@app/engine/layout/layout.ts');
+		await awaitVueLayoutLoad();
+		await nextTick();
+		await waitForUiElements();
+		// 页面刚挂载时引擎可能还没初始化（启动时页面未激活）：补一次（initialize 幂等）
+		await loadWindow('ui', loadUI).then((u) => u?.initialize?.());
 		UI?.open?.(context);
 	}
 

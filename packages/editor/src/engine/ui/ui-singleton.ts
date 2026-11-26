@@ -1,6 +1,6 @@
 import { getUiNode, UI_NODE_IDS } from '@app/composables/ui-nodes';
 import { queryElementsByIds } from '@app/utils/dom';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf, treeListHandleOf } from '@ui-kit';
 import { hide } from '@app/utils/element-utils.ts';
 import { EventBus } from '@app/utils/event-bus.ts';
 import { Scene } from '@app/scene/scene-window.ts';
@@ -157,7 +157,8 @@ export const UI = {
 	screen: getUiNode('screen') as YamiElement,
 	marquee: ((getUiNode('marquee') as YamiElement) || ({} as YamiElement)) as UIShape['marquee'],
 	searcher: getUiNode('searcher') as UIShape['searcher'],
-	list: (getUiNode('list') as UIListNodeShape) ?? ({} as UIListNodeShape),
+	list:
+		(treeListHandleOf(getUiNode('list')) as UIListNodeShape | null) ?? ({} as UIListNodeShape),
 	dragging: null as UIDragEvent | null,
 	hover: null as HoverNode | null,
 	translationKey: 0b0000,
@@ -165,10 +166,13 @@ export const UI = {
 	zoomTimer: null as Timer | null
 } satisfies Partial<UIShape> as Partial<UIShape> as UIShape;
 
-elementDataOf<{ page?: HTMLElement | null }>(UI.list).page = getUiNode(
-	'elementPage'
-) as YamiElement;
-elementDataOf<{ head: HTMLElement }>(UI.list).head = getUiNode('listHead') as YamiElement;
+const uiListElement = getUiNode('list');
+if (uiListElement) {
+	elementDataOf<{ page?: HTMLElement | null }>(uiListElement).page = getUiNode(
+		'elementPage'
+	) as YamiElement;
+	elementDataOf<{ head: HTMLElement }>(uiListElement).head = getUiNode('listHead') as YamiElement;
+}
 EventBus.once('editor_loaded', () => {
 	UI.list.restoreRecursiveStates = Scene.list
 		.restoreRecursiveStates as UIShape['list']['restoreRecursiveStates'];

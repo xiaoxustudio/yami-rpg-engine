@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -54,7 +58,7 @@ const mountHuge = async (data: PerfItem[]): Promise<PerfListElement> => {
 	const wrapper = mount(YMTreeList, { attachTo: document.body });
 	const el = wrapper.element as unknown as PerfListElement;
 	mockHeight(el);
-	el.bind(() => data);
+	api(el).bind(() => data);
 	await nextTick();
 	return el;
 };
@@ -69,7 +73,7 @@ describe('YMTreeList 大数据性能基准（1000 节点）', () => {
 		const data = makeHugeData();
 		const el = await mountHuge(data);
 		const start = performance.now();
-		el.update();
+		api(el).update();
 		await nextTick();
 		const elapsed = ms(start);
 		report(
@@ -82,10 +86,10 @@ describe('YMTreeList 大数据性能基准（1000 节点）', () => {
 	it('连续 update × 20（bump + 重派生热路径）', async () => {
 		const data = makeHugeData();
 		const el = await mountHuge(data);
-		el.update();
+		api(el).update();
 		await nextTick();
 		const start = performance.now();
-		for (let i = 0; i < 20; i++) el.update();
+		for (let i = 0; i < 20; i++) api(el).update();
 		const elapsed = ms(start);
 		await nextTick();
 		report(
@@ -98,31 +102,29 @@ describe('YMTreeList 大数据性能基准（1000 节点）', () => {
 	it('键盘导航 × 200（selectRelative）', async () => {
 		const data = makeHugeData();
 		const el = await mountHuge(data);
-		el.update();
+		api(el).update();
 		await nextTick();
-		el.select(
-			el.read() ?? (el as unknown as { rowItemAt: (i: number) => PerfItem }).rowItemAt(0)
-		);
+		api(el).select(api(el).read() ?? api(el).rowItemAt(0));
 		const start = performance.now();
-		for (let i = 0; i < 200; i++) el.selectRelative('down');
+		for (let i = 0; i < 200; i++) api(el).selectRelative('down');
 		const elapsed = ms(start);
 		await nextTick();
 		report(
 			`[perf] 200 次 selectRelative: ${elapsed} ms（平均 ${Math.round((elapsed / 200) * 100) / 100} ms）`
 		);
-		expect(el.read()).not.toBeNull();
+		expect(api(el).read()).not.toBeNull();
 		expect(elapsed).toBeLessThan(5000);
 	});
 
 	it('滚动窗口迁移（改 scrollTop 后重派生 + patch）', async () => {
 		const data = makeHugeData();
 		const el = await mountHuge(data);
-		el.update();
+		api(el).update();
 		await nextTick();
 		const start = performance.now();
 		for (let i = 1; i <= 20; i++) {
 			el.scrollTop = i * 200;
-			el.refresh();
+			api(el).refresh();
 		}
 		const elapsed = ms(start);
 		await nextTick();

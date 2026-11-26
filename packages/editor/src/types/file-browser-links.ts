@@ -26,10 +26,12 @@ export interface FileBrowserHeadHandle {
 	el?: HTMLElement;
 	/** 地址栏容器（选择器窗口关闭时按它清空） */
 	address?: HTMLElement;
-	searcher?: HTMLElement & {
-		on?(type: string, listener: (event: never) => void): void;
-		getFocus?(): void;
-		read?(): unknown;
+	searcher?: {
+		root: HTMLElement;
+		input?: HTMLInputElement;
+		addCloseButton?(): void;
+		write?(value: string): void;
+		deleteInputContent?(): void;
 	};
 	updateAddress?(): void;
 	view?: { write?(index: number): void };

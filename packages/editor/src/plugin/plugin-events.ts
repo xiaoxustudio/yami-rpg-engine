@@ -7,7 +7,7 @@ import { getYamiI18n } from '@app/i18n';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
-import type { TreeListElement } from '@app/components/tree-list.ts';
+import { treeListOf } from '@app/components/tree-list.ts';
 
 PluginManager.checkValidate = function (
 	this: typeof PluginManager,
@@ -60,7 +60,7 @@ PluginManager.windowClose = function (this: typeof PluginManager, event: Event) 
 }.bind(PluginManager) as ((...args: unknown[]) => void) | null;
 
 PluginManager.windowClosed = function (this: typeof PluginManager, _event: Event) {
-	(this.list as TreeListElement).saveSelection();
+	treeListOf(this.list)?.saveSelection();
 	this.data = null;
 	clear(this.list);
 	window.removeEventListener('keydown', this.keydown!);

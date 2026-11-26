@@ -1,9 +1,11 @@
 import { sceneNodes } from '@app/composables/scene-nodes';
+import { textBoxApiOf } from '@app/utils/text-box-api';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { elementDataOf } from '@ui-kit';
 import type { MenuItem } from '@ui-kit';
 import { Window } from '@app/tools/window-object.ts';
-import { addScrollbars, hide, show, on, write, clear, rect } from '@app/utils/element-utils.ts';
-import { getListConfig } from '@ui-kit';
+import { addScrollbars, hide, show, on, write, rect } from '@app/utils/element-utils.ts';
+import { getListConfig, type TreeListHost } from '@ui-kit';
 import { Timer } from '@app/utils/timer';
 import { File } from '@app/file/file-system-core.ts';
 
@@ -37,9 +39,7 @@ interface SceneListItem {
 }
 
 interface SceneSearcherExtensions {
-	deleteInputContent?(): void;
 	addCloseButton?(): void;
-	addKeydownFilter?(): void;
 }
 
 export type SceneMarqueeSaveData = {
@@ -154,7 +154,7 @@ export interface SceneShape {
 	// oxlint-disable-next-line no-explicit-any
 	marquee: HTMLElement & SceneMarqueeExtensions;
 	searcher: HTMLElement & SceneSearcherExtensions;
-	list: HTMLElement & SceneListExtensions;
+	list: TreeListHost & SceneListExtensions;
 	initialize: (() => void) | null;
 	open: ((context: SceneContextShape) => void) | null;
 	close: (() => void) | null;
@@ -504,10 +504,15 @@ const marqueeData = (el: unknown): SceneMarqueeData => elementDataOf<SceneMarque
 Scene.marquee.pointerevent = null;
 Scene.marquee.previewTiles = false;
 
-elementDataOf<{ page?: HTMLElement | null }>(Scene.list).page = sceneNodes.pick(
-	'objectPage'
-) as YamiElement;
-elementDataOf<{ head: HTMLElement }>(Scene.list).head = sceneNodes.pick('listHead') as YamiElement;
+const sceneListElement = sceneNodes.pick('list');
+if (sceneListElement) {
+	elementDataOf<{ page?: HTMLElement | null }>(sceneListElement).page = sceneNodes.pick(
+		'objectPage'
+	) as YamiElement;
+	elementDataOf<{ head: HTMLElement }>(sceneListElement).head = sceneNodes.pick(
+		'listHead'
+	) as YamiElement;
+}
 
 Scene.initialize = function (this: SceneShape) {
 	this.page = sceneNodes.pick('page') as YamiElement;
@@ -522,14 +527,14 @@ Scene.initialize = function (this: SceneShape) {
 	}
 	this.searcher = sceneNodes.pick('searcher') as YamiElement;
 	const oldList = this.list;
-	this.list = sceneNodes.pick('list') as never;
+	this.list = treeListOf(sceneNodes.pick('list')) as never;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
-	elementDataOf<{ page?: HTMLElement | null }>(this.list).page = sceneNodes.pick(
+	elementDataOf<{ page?: HTMLElement | null }>(this.list.element).page = sceneNodes.pick(
 		'objectPage'
 	) as YamiElement;
-	elementDataOf<{ head: HTMLElement }>(this.list).head = sceneNodes.pick(
+	elementDataOf<{ head: HTMLElement }>(this.list.element).head = sceneNodes.pick(
 		'listHead'
 	) as YamiElement;
 	if (this.screen) addScrollbars(this.screen);
@@ -648,8 +653,7 @@ Scene.initialize = function (this: SceneShape) {
 
 	this.sharedPoint = new Scene.Point!();
 
-	this.searcher?.addCloseButton?.();
-	this.searcher?.addKeydownFilter?.();
+	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	const { list } = this;
 	getListConfig(list).removable = true;
@@ -957,10 +961,17 @@ Scene.initialize = function (this: SceneShape) {
 	on(this.searcher, 'compositionend', this.searcherInput);
 	on(list, 'keydown', this.listKeydown);
 	on(list, 'pointerdown', this.listPointerdown);
-	on(list, 'pointerdown', Reference.getPointerdownListener!(list), {
-		capture: true
-	});
-	on(elementDataOf<{ page?: HTMLElement | null }>(list).page, 'resize', this.listPageResize);
+	const listElement = list.element ?? sceneNodes.pick('list');
+	if (listElement) {
+		on(list, 'pointerdown', Reference.getPointerdownListener!(listElement), {
+			capture: true
+		});
+	}
+	on(
+		elementDataOf<{ page?: HTMLElement | null }>(listElement ?? list.element).page,
+		'resize',
+		this.listPageResize
+	);
 
 	ObjectFolder.initialize!();
 	SceneShift.initialize!();
@@ -1182,7 +1193,7 @@ Scene.close = function (this: SceneShape) {
 		if (typeof this.marquee?.clear === 'function') {
 			this.marquee.clear();
 		}
-		clear(this.list);
+		this.list.clear();
 		hide(this.body);
 		this.stopAnimation!();
 		this.stopRendering!();

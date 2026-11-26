@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { addClass, removeClass, dispatchChangeEvent } from '../../../utils/dom';
 
 export interface KeyboardBoxApiOptions {
@@ -6,7 +7,7 @@ export interface KeyboardBoxApiOptions {
 	disabled?: boolean;
 }
 
-export interface KeyboardBoxApi extends HTMLElement {
+export interface KeyboardBoxApi {
 	input?: HTMLInputElement;
 	dataValue: number | null;
 	inputEventEnabled: boolean;
@@ -45,8 +46,10 @@ export function attachKeyboardBoxApi(
 	el: HTMLElement,
 	options: KeyboardBoxApiOptions = {}
 ): KeyboardBoxApi {
-	const box = el as KeyboardBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<KeyboardBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as KeyboardBoxApi;
 
 	const input = document.createElement('input');
 	addClass(input, 'keyboard-box-input');
@@ -69,37 +72,56 @@ export function attachKeyboardBoxApi(
 		}
 	});
 
-	box.input = input;
+	api.input = input;
 	let dataValue = 0;
-	Object.defineProperty(box, 'dataValue', {
+	Object.assign(api, {
+		dataValue: 0,
+		inputEventEnabled: false,
+		focusEventEnabled: false,
+		blurEventEnabled: false
+	});
+	Object.defineProperty(api, 'dataValue', {
 		configurable: true,
 		get: () => dataValue,
 		set: (value: number) => {
 			dataValue = value;
 		}
 	});
-	box.inputEventEnabled = false;
-	box.focusEventEnabled = false;
-	box.blurEventEnabled = false;
+	// 元素上保留同名视图（既有读取方仍按元素读）
+	for (const key of [
+		'input',
+		'dataValue',
+		'inputEventEnabled',
+		'focusEventEnabled',
+		'blurEventEnabled'
+	] as const) {
+		Object.defineProperty(box, key, {
+			configurable: true,
+			get: () => api[key],
+			set: (value: unknown) => {
+				api[key] = value as never;
+			}
+		});
+	}
 	el.appendChild(input);
 
 	const read = function (): number {
-		return box.dataValue ?? 0;
+		return api.dataValue ?? 0;
 	};
 
 	const write = function (code: number): void {
-		box.dataValue = code;
-		box.input!.value = String(code);
+		api.dataValue = code;
+		api.input!.value = String(code);
 	};
 
 	const inputCode = function (code: number): void {
-		if (box.dataValue !== code) {
+		if (api.dataValue !== code) {
 			write(code);
-			if (box.inputEventEnabled) {
+			if (api.inputEventEnabled) {
 				const inputEvent = new InputEvent('input') as InputEvent & {
 					value: number;
 				};
-				inputEvent.value = box.dataValue ?? 0;
+				inputEvent.value = api.dataValue ?? 0;
 				box.dispatchEvent(inputEvent);
 			}
 			dispatchChangeEvent(box);
@@ -143,19 +165,19 @@ export function attachKeyboardBoxApi(
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 		switch (type) {
 			case 'input':
-				box.inputEventEnabled = true;
+				api.inputEventEnabled = true;
 				break;
 			case 'focus':
-				if (!box.focusEventEnabled) {
-					box.focusEventEnabled = true;
+				if (!api.focusEventEnabled) {
+					api.focusEventEnabled = true;
 					input.addEventListener('focus', () => {
 						box.dispatchEvent(new FocusEvent('focus'));
 					});
 				}
 				break;
 			case 'blur':
-				if (!box.blurEventEnabled) {
-					box.blurEventEnabled = true;
+				if (!api.blurEventEnabled) {
+					api.blurEventEnabled = true;
 					input.addEventListener('blur', () => {
 						box.dispatchEvent(new FocusEvent('blur'));
 					});
@@ -164,7 +186,8 @@ export function attachKeyboardBoxApi(
 		}
 	};
 
-	setElementApi(box, { read, write, inputCode, enable, disable, getFocus, on });
+	Object.assign(api, { read, write, inputCode, enable, disable, getFocus, on });
+	setElementApi(box, api);
 
 	if (options.modelValue) {
 		write(options.modelValue);
@@ -173,11 +196,13 @@ export function attachKeyboardBoxApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createKeyboardBoxElement(options?: KeyboardBoxApiOptions): KeyboardBoxApi {
+export function createKeyboardBoxElement(
+	options?: KeyboardBoxApiOptions
+): ControlPair<KeyboardBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'keyboard-box';
-	return attachKeyboardBoxApi(el, options);
+	return { root: el, api: attachKeyboardBoxApi(el, options) };
 }

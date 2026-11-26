@@ -29,7 +29,7 @@ Variable.open = function (this: typeof Variable, target: unknown = null) {
 		list.update();
 		list.restoreScroll();
 		if (target instanceof Object) {
-			list.select(list.data[0]);
+			list.select(list.data?.[0]);
 		}
 	}
 

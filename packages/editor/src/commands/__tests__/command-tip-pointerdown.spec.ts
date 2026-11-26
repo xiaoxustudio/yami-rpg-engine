@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { YMTreeList } from '@ui-kit';
@@ -23,8 +27,8 @@ const mountRows = async (
 	const el = wrapper.element as unknown as TreeListEl;
 	Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });
 	Object.defineProperty(el, 'innerHeight', { value: 400, configurable: true });
-	el.bind(() => rows);
-	el.update();
+	api(el).bind(() => rows);
+	api(el).update();
 	await nextTick();
 	return { wrapper, rows: Array.from(el.querySelectorAll<HTMLElement>('.node-item')) };
 };

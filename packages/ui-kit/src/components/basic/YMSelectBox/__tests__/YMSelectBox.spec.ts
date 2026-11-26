@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import YMSelectBox from '../YMSelectBox.vue';
 import type { SelectBoxApi } from '../select-box-api';
 
+type SelectBoxVm = Pick<
+	SelectBoxApi,
+	'input' | 'write' | 'read' | 'reselect' | 'writeDefault' | 'enable' | 'disable' | 'loadItems'
+>;
+
 const items = [
 	{ value: 'a', name: 'Alpha' },
 	{ value: 'b', name: 'Beta' }
@@ -11,7 +16,7 @@ const items = [
 describe('YMSelectBox', () => {
 	it('read/write roundtrip and update text', () => {
 		const wrapper = mount(YMSelectBox, { props: { items } });
-		const vm = wrapper.vm as unknown as SelectBoxApi;
+		const vm = wrapper.vm as unknown as SelectBoxVm;
 		vm.write('b');
 		expect(vm.read()).toBe('b');
 		expect(wrapper.find('.select-box-text').text()).toBe('Beta');
@@ -27,7 +32,7 @@ describe('YMSelectBox', () => {
 	it('input emits change and input events', async () => {
 		const wrapper = mount(YMSelectBox, { props: { items } });
 		const vm = wrapper.vm as unknown as SelectBoxApi;
-		const el = wrapper.element as unknown as SelectBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
 		const changes: unknown[] = [];
 		el.addEventListener('change', () => changes.push(1));
 		vm.input('b');

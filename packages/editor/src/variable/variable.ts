@@ -1,4 +1,5 @@
 import { variableNodes } from '@app/composables/variable-nodes';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { getListConfig } from '@ui-kit';
 import { on, hide, read, write } from '@app/utils/element-utils.ts';
 import { RadioProxy } from '@ui-kit';
@@ -9,10 +10,11 @@ import type { PageManagerApi } from '@ui-kit';
 import { getVariableStore, variableStateKeys } from '@app/stores/variable';
 import type { VariableItemShape } from '@app/stores/variable';
 import type { YamiElement } from '@app/types/element-api';
+import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 import type { YamiMouseEvent } from '@app/types/editor-event';
 
 interface VariableModule {
-	list: YamiElement;
+	list: TreeListElement;
 	panel: YamiElement;
 	manager: PageManagerApi;
 	searcher: YamiElement;
@@ -63,8 +65,8 @@ interface VariableModule {
 	list_saveScroll: () => void;
 	list_restoreScroll: () => void;
 	list_cancelSearch: () => void;
-	list_createFolder: () => unknown;
-	list_createVariable: () => unknown;
+	list_createFolder: () => VariableItemShape;
+	list_createVariable: () => VariableItemShape;
 	list_onCreate: (item: unknown) => void;
 	list_onDelete: (item: unknown) => void;
 	list_onResume: (item: unknown) => void;
@@ -120,7 +122,7 @@ function ensureDomBound() {
 	if (Variable.list) return;
 	const list = variableNodes.pick('list') as YamiElement;
 	if (!list) return;
-	Variable.list = list;
+	Variable.list = treeListOf(list)!;
 	Variable.panel = variableNodes.pick('properties') as YamiElement;
 	hide(Variable.panel);
 	Variable.manager = variableNodes.pick('valueManager') as unknown as PageManagerApi;
@@ -140,7 +142,7 @@ function ensureDomBound() {
 	getListConfig(Variable.list).onResume = Variable.list_onResume;
 	bindListClipboardMethods({
 		module: Variable as Parameters<typeof bindListClipboardMethods>[0]['module'],
-		list,
+		list: Variable.list,
 		clipboardKey: 'yami.data.variable'
 	});
 }
@@ -198,7 +200,7 @@ Variable.initialize = function () {
 	list.bind(() => getVariableStore().state.data);
 
 	if (this.panel) getVariableStore().state.selected = null;
-	this.searcher?.addCloseButton?.();
+	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	History.processors['variable-list-operation'] = (
 		operation: string,

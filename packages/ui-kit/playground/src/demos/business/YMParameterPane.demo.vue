@@ -43,7 +43,7 @@ interface PaneElement extends HTMLElement {
 const paneRef = ref<{ root: HTMLElement | null; update(): void; clear(): void } | null>(null);
 
 const controls = {
-	checkBox: () => createCheckBoxElement({ standard: true }),
+	checkBox: () => createCheckBoxElement(),
 	colorBox: () => createColorBoxElement(),
 	keyboardBox: () => createKeyboardBoxElement(),
 	customBox: () => createCustomBoxElement(),

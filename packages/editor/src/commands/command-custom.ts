@@ -330,7 +330,7 @@ export async function loadCustomCommandList(): Promise<void> {
 		if (list.data instanceof Promise) {
 			list.data = await list.data;
 		}
-		(list.data as CommandSuggestionItem[]).push(
+		(list.data as object[] as CommandSuggestionItem[]).push(
 			(Command.custom.customFolder = {
 				class: 'folder',
 				value: 'custom',

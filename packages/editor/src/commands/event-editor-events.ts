@@ -83,7 +83,7 @@ EventEditor.windowClosed = function (this: EventEditorShape, _event: YamiMouseEv
 	this.clearAllEventClasses!(...(this.data ?? []));
 	this.packOpenEvents!();
 	this.data = null;
-	clear(this.list);
+	this.list.clear();
 	clear(this.commandList);
 	this.clearCommandBuffers!();
 	window.removeEventListener('keydown', this.windowKeydown!);

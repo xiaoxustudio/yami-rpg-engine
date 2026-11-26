@@ -36,9 +36,12 @@ export {
 	type MenuOptions
 } from './components/basic/YMMenuList/menu-api';
 export { default as YMTreeList } from './components/basic/YMTreeList/YMTreeList.vue';
+export type { TreeItem } from './components/basic/YMTreeList/tree-core';
+export { type ControlPair } from './utils/control-pair';
 export {
-	createTreeListApi,
 	createTreeListElement,
+	createTreeListHandle,
+	treeListHandleOf,
 	treeListPrototype,
 	treeListStatics,
 	setTreeItemClass,
@@ -53,7 +56,8 @@ export {
 	treeOwnerListOf,
 	type TreeListRowApi,
 	type TreeListApiOptions,
-	type TreeListElementApi
+	type TreeListElementApi,
+	type TreeListHost
 } from './components/basic/YMTreeList/tree-api';
 export { default as YMSelectList } from './components/basic/YMSelectList/YMSelectList.vue';
 export {
@@ -70,7 +74,8 @@ export {
 	attachDragAndDropHintApi,
 	createDragAndDropHintElement,
 	type DragAndDropHintApi,
-	type DragAndDropHintCoords
+	type DragAndDropHintCoords,
+	type DragAndDropHintPair
 } from './components/business/YMDragAndDropHint/drag-and-drop-hint-api';
 export { default as YMTitleBar } from './components/business/YMTitleBar/YMTitleBar.vue';
 export { default as YMWindowFrame } from './components/business/YMWindowFrame/YMWindowFrame.vue';

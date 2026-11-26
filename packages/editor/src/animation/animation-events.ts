@@ -12,7 +12,7 @@ import { roundTo } from '@app/utils/math';
 Animation.requestRefreshingList = function (this: typeof Animation) {
 	if (getAnimationStore().state === 'open') {
 		const list = this.list;
-		const data = getElementData(list as HTMLElement);
+		const data = getElementData(list.element);
 		if (!data.refreshing) {
 			data.refreshing = true;
 			void Promise.resolve().then(() => {

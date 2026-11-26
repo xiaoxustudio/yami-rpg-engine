@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createTextAreaElement } from '../text-area-api';
-import type { TextAreaApi } from '../text-area-api';
-import { getElementApi } from '../../../../utils/element-apis';
 
 describe('createTextAreaElement', () => {
 	it('creates text-area with textarea', () => {
-		const el = createTextAreaElement() as unknown as TextAreaApi;
-		const api = getElementApi<TextAreaApi>(el)!;
-		expect(el.classList.contains('text-area')).toBe(true);
-		expect(el.input!.tagName).toBe('TEXTAREA');
-		// 契约锁：能力在旁表里，元素上不再挂方法
-		expect(typeof (el as unknown as Record<string, unknown>).read).toBe('undefined');
+		const { root, api } = createTextAreaElement();
+		expect(root.classList.contains('text-area')).toBe(true);
+		expect(api.input!.tagName).toBe('TEXTAREA');
+		// 契约锁：元素上不再挂方法
+		expect(typeof (root as unknown as Record<string, unknown>).read).toBe('undefined');
 		expect(typeof api.read).toBe('function');
 		expect(typeof api.write).toBe('function');
 		expect(typeof api.insert).toBe('function');
@@ -19,19 +16,17 @@ describe('createTextAreaElement', () => {
 	});
 
 	it('write/read roundtrip', () => {
-		const el = createTextAreaElement() as unknown as TextAreaApi;
-		const api = getElementApi<TextAreaApi>(el)!;
+		const { api } = createTextAreaElement();
 		api.write('hello\nworld');
 		expect(api.read()).toBe('hello\nworld');
-		expect(el.input!.value).toBe('hello\nworld');
+		expect(api.input!.value).toBe('hello\nworld');
 	});
 
 	it('enable/disable toggles disabled class', () => {
-		const el = createTextAreaElement() as unknown as TextAreaApi;
-		const api = getElementApi<TextAreaApi>(el)!;
+		const { root, api } = createTextAreaElement();
 		api.disable();
-		expect(el.classList.contains('disabled')).toBe(true);
+		expect(root.classList.contains('disabled')).toBe(true);
 		api.enable();
-		expect(el.classList.contains('disabled')).toBe(false);
+		expect(root.classList.contains('disabled')).toBe(false);
 	});
 });

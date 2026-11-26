@@ -77,7 +77,7 @@ describe('事件编辑器节点表', () => {
 
 		EventEditor.initialize!();
 
-		expect(EventEditor.list).toBe(eventEditorNodes.get('openList'));
+		expect(EventEditor.list?.element).toBe(eventEditorNodes.get('openList'));
 		expect(EventEditor.commandList).toBe(eventEditorNodes.get('commands'));
 		expect(EventEditor.outerGutter).toBe(eventEditorNodes.get('gutterOuter'));
 		expect(EventEditor.innerGutter).toBe(eventEditorNodes.get('gutterInner'));
@@ -95,7 +95,8 @@ describe('事件编辑器节点表', () => {
 			createLocalEventItem?: unknown;
 			createGlobalEventItem?: unknown;
 		};
-		expect(list).toBeInstanceOf(HTMLElement);
+		// 列表能力在句柄上（元素只作 DOM）：能建项就说明 initialize 拿对了对象
+		expect(list).toBeTruthy();
 		expect(typeof list.createLocalEventItem).toBe('function');
 		expect(typeof list.createGlobalEventItem).toBe('function');
 

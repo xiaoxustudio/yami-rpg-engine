@@ -1,4 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { CommandList } from '@app/components/command-list.ts';
@@ -338,7 +342,7 @@ describe('eslints + CommandList 集成（Block 块最后一行折叠线）', () 
 			{ id: 'wait', params: {} },
 			{ id: 'repeat', params: {} }
 		]);
-		el.update();
+		api(el).update();
 		el.dispatchEvent(new Event('update'));
 
 		await nextTick();

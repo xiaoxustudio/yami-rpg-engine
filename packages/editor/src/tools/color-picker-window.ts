@@ -1,4 +1,5 @@
 import { colorNodes } from '@app/composables/color-nodes';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { useColorWindow, type ColorForm } from '@app/composables/useColorWindow';
 import { radioProxyMap, type RadioProxyElement } from '@ui-kit';
 import { elementDataOf } from '@ui-kit';
@@ -78,9 +79,7 @@ interface ColorSlots {
 
 Color.initialize = function (this: typeof Color) {
 	if (!colorNodes.pick('hex')) return;
-	(
-		colorNodes.pick('hex') as (HTMLElement & { setMaxLength?: (n: number) => void }) | null
-	)?.setMaxLength?.(8);
+	textBoxApiOf(colorNodes.pick('hex'))?.setMaxLength?.(8);
 
 	const colorIndex = radioProxyMap['color-index'] as RadioProxyElement | undefined;
 	if (colorIndex) colorIndex.cancelable = true;

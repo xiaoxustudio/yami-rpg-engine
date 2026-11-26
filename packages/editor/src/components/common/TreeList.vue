@@ -13,6 +13,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Fragment, h, render, type VNode } from 'vue';
 import { YMTreeList } from '@ui-kit';
 import { on } from '@app/utils/element-utils';
+import { treeListOf } from '@app/components/tree-list.ts';
 
 interface Props {
 	id?: string;
@@ -59,10 +60,12 @@ defineExpose({ root });
 onMounted(() => {
 	const el = root.value;
 	if (!el) return;
-	on(el, 'select', (event: Event & { value?: unknown }) => emit('select', event));
-	on(el, 'record', (event: Event & { value?: unknown }) => emit('record', event));
-	on(el, 'popup', (event: Event & { value?: unknown }) => emit('popup', event));
-	on(el, 'open', (event: Event & { value?: unknown }) => emit('open', event));
-	on(el, 'change', (event: Event & { value?: unknown }) => emit('change', event));
+	const list = treeListOf(el);
+	if (!list) return;
+	on(list, 'select', (event: Event & { value?: unknown }) => emit('select', event));
+	on(list, 'record', (event: Event & { value?: unknown }) => emit('record', event));
+	on(list, 'popup', (event: Event & { value?: unknown }) => emit('popup', event));
+	on(list, 'open', (event: Event & { value?: unknown }) => emit('open', event));
+	on(list, 'change', (event: Event & { value?: unknown }) => emit('change', event));
 });
 </script>

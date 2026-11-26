@@ -2,20 +2,24 @@ import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass } from '../../../utils/dom';
 import type { CustomBoxApi } from '../../business/YMCustomBox/custom-box-api';
+
+/** 变量框元素：能力在 api 上，`type` / `filter` / `isPluginInput` 仍按元素读写 */
+type VarBoxElement = HTMLElement & Pick<CustomBoxApi, 'type' | 'filter' | 'isPluginInput'>;
 import type { TextBoxApi } from '../YMTextBox/text-box-api';
+import type { ControlPair } from '../../../utils/control-pair';
 import { defVar } from '../YMNumberVar/number-var-api';
 
 export interface StringVarApiOptions {
-	customBoxFactory?: () => CustomBoxApi;
-	textBoxFactory?: () => TextBoxApi;
+	customBoxFactory?: () => ControlPair<CustomBoxApi>;
+	textBoxFactory?: () => ControlPair<TextBoxApi>;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
-export interface StringVarApi extends HTMLElement {
+export interface StringVarApi {
 	mode: string | null;
-	strBox?: TextBoxApi | null;
-	varBox?: CustomBoxApi | null;
+	strBox?: HTMLElement | null;
+	varBox?: VarBoxElement | null;
 	read(...args: unknown[]): unknown;
 	write(...args: unknown[]): void;
 	switch(...args: unknown[]): void;
@@ -31,19 +35,24 @@ export function attachStringVarApi(
 	el: HTMLElement,
 	options: StringVarApiOptions = {}
 ): StringVarApi {
-	const box = el as StringVarApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<StringVarApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as StringVarApi;
+	const data = elementDataOf<StringVarApi>(box);
 
 	let currentMode: string | null = null;
 
-	const strBox = (options.textBoxFactory ?? (() => null))() as TextBoxApi;
-	const varBox = (options.customBoxFactory ?? (() => null))() as CustomBoxApi;
-	varBox.type = 'variable';
-	varBox.filter = 'string';
+	const strBox: HTMLElement | null = options.textBoxFactory?.()?.root ?? null;
+	const varBox = (options.customBoxFactory?.()?.root ?? null) as VarBoxElement | null;
+	if (varBox) {
+		varBox.type = 'variable';
+		varBox.filter = 'string';
+	}
 
-	elementDataOf<StringVarApi>(box).mode = currentMode;
-	elementDataOf<StringVarApi>(box).strBox = strBox;
-	elementDataOf<StringVarApi>(box).varBox = varBox;
+	data.mode = currentMode;
+	data.strBox = strBox;
+	data.varBox = varBox;
 
 	const readValue = function (): unknown {
 		switch (currentMode) {
@@ -85,21 +94,22 @@ export function attachStringVarApi(
 			removeClass(box, currentMode as string);
 			addClass(box, target as string);
 			currentMode = target as string;
-			elementDataOf<StringVarApi>(box).mode = currentMode;
+			data.mode = currentMode;
 			switch (target) {
 				case 'constant':
-					varBox.remove();
-					box.appendChild(strBox);
-					if (focus && strBox.input) {
-						strBox.input.focus();
-						strBox.input.select();
+					varBox?.remove();
+					if (strBox) if (strBox) box.appendChild(strBox);
+					const strInput = getElementApi<TextBoxApi>(strBox)?.input;
+					if (focus && strInput) {
+						strInput?.focus();
+						strInput.select();
 					}
 					break;
 				case 'variable':
-					strBox.remove();
-					box.appendChild(varBox);
+					strBox?.remove();
+					if (varBox) box.appendChild(varBox);
 					if (focus) {
-						varBox.focus();
+						varBox?.focus();
 					}
 					break;
 			}
@@ -125,7 +135,7 @@ export function attachStringVarApi(
 			case 'constant':
 				return getElementApi<TextBoxApi>(strBox)?.getFocus(mode);
 			case 'variable':
-				return varBox.focus();
+				return varBox?.focus();
 		}
 	};
 
@@ -163,7 +173,7 @@ export function attachStringVarApi(
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read: readValue,
 		write: writeValue,
 		switch: switchMode,
@@ -174,6 +184,27 @@ export function attachStringVarApi(
 		pointerdown,
 		on
 	});
+	Object.defineProperties(api, {
+		mode: {
+			get: () => data.mode,
+			set: (value: unknown) => {
+				data.mode = value as never;
+			}
+		},
+		strBox: {
+			get: () => data.strBox,
+			set: (value: unknown) => {
+				data.strBox = value as never;
+			}
+		},
+		varBox: {
+			get: () => data.varBox,
+			set: (value: unknown) => {
+				data.varBox = value as never;
+			}
+		}
+	});
+	setElementApi(box, api);
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
 
@@ -184,11 +215,11 @@ export function attachStringVarApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createStringVarElement(options?: StringVarApiOptions): StringVarApi {
+export function createStringVarElement(options?: StringVarApiOptions): ControlPair<StringVarApi> {
 	const el = document.createElement('div');
 	el.className = 'string-var';
-	return attachStringVarApi(el, options);
+	return { root: el, api: attachStringVarApi(el, options) };
 }

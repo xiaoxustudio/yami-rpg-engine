@@ -1,10 +1,11 @@
-import { treeRowCount, treeRowItemAt, type TreeListRowApi } from '@ui-kit';
+import { treeRowCount, treeRowItemAt, type TreeListHost } from '@ui-kit';
 import { presetElementNodes } from '@app/composables/window-nodes';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, write } from '@app/utils/element-utils';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getUIStore } from '@app/stores/ui';
-import type { YamiElement, YamiElementApi } from '@app/types/element-api';
+import type { YamiElement } from '@app/types/element-api';
 
 export type PresetElementNode = {
 	class: string;
@@ -19,23 +20,7 @@ export interface PresetElementListItem {
 	presetId?: string;
 }
 
-export interface PresetElementList
-	extends HTMLElement, YamiElementApi, TreeListRowApi<PresetElementListItem> {
-	elements: Array<{ item: PresetElementListItem }>;
-	bind(getter: () => PresetElementNode[] | null): void;
-	clear(): void;
-	update(): void;
-	unselect(): void;
-	select(item: PresetElementListItem): void;
-	selectRelative(direction: string): void;
-	pageUp(select: boolean): void;
-	pageDown(select: boolean): void;
-	scrollToSelection(mode: string): void;
-	expandToSelection(): void;
-	getItemByProperties(properties: Record<string, unknown>): PresetElementListItem | undefined;
-	searchNodes(text: string): void;
-	read(): PresetElementNode | null;
-}
+export type PresetElementList = TreeListHost;
 
 export type PresetElementTarget = {
 	input?: (presetId: string) => void;
@@ -70,9 +55,9 @@ function initialize(): void {
 	const current = presetElementNodes.pick('list') as PresetElementList | null;
 	if (!current) return;
 	if (initializedElement === current) return;
-	initializedElement = current;
+	initializedElement = treeListOf(current);
 	ui = presetElementNodes.pick('ui') as YamiElement;
-	list = current;
+	list = treeListOf(current)!;
 	searcher = presetElementNodes.pick('searcher') as YamiElement;
 	list.bind(() => nodes);
 	on(searcher, 'keydown', searcherKeydown);
@@ -174,10 +159,10 @@ function confirm(_event?: Event): void {
 	if (!uiId) {
 		return getFocus(ui);
 	}
-	const node = list.read();
+	const node = list.read() as PresetElementNode | null;
 	const presetId = node?.presetId;
 	if (!presetId) {
-		return getFocus(list);
+		return getFocus(list.element);
 	}
 	target?.input?.(presetId);
 	getWindowStore().close('presetElement');

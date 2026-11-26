@@ -1,5 +1,5 @@
-﻿import { createKeyboardBoxElement, type KeyboardBoxApi } from '@ui-kit';
+﻿import { createKeyboardBoxElement, type ControlPair, type KeyboardBoxApi } from '@ui-kit';
 
-export function createKeyboardBox(): KeyboardBoxApi {
+export function createKeyboardBox(): ControlPair<KeyboardBoxApi> {
 	return createKeyboardBoxElement();
 }

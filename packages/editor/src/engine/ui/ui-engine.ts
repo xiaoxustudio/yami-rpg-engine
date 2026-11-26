@@ -1,4 +1,5 @@
 import { screenScrollData } from '../screen-scroll-data';
+import { Matrix } from '@app/engine/webgl/matrix2.ts';
 import { getUIStore, loadUI, registerUIEngine } from '@app/stores/ui';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { uiNodes } from '@app/composables/ui-nodes';
@@ -79,8 +80,8 @@ UIEngine.setZoom = (function IIFE() {
 			}
 			getUIStore().zoom = zoom;
 			if (slider) write(slider, zoom);
-			if (getUIStore().state === 'open') {
-				const timer = this.zoomTimer!;
+			const timer = this.zoomTimer;
+			if (getUIStore().state === 'open' && timer) {
 				timer.start = this.scale;
 				timer.end = scale;
 				timer.elapsed = 0;
@@ -386,6 +387,11 @@ UIEngine.updateCamera = function (this: UIShape, x = this.centerX, y = this.cent
 };
 
 UIEngine.updateTransform = function (this: UIShape) {
+	// 矩阵在 initialize 里创建；HMR / 懒挂载时序下可能还没建（resize 早于 initialize 完成）
+	if (!this.matrix) {
+		this.matrix = new Matrix();
+		getUIStore().matrix = this.matrix;
+	}
 	const dpr = window.devicePixelRatio;
 	const screen = this.screen;
 	const left = roundTo(screen.scrollLeft * dpr - this.paddingLeft, 4);

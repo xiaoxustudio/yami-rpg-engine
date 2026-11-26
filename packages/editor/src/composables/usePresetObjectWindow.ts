@@ -1,11 +1,13 @@
-import { treeRowCount, treeRowItemAt, type TreeListRowApi } from '@ui-kit';
+import { treeRowCount, treeRowItemAt } from '@ui-kit';
 import { presetObjectNodes } from '@app/composables/window-nodes';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, write } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
+import { treeListOf } from '@app/components/tree-list.ts';
+import type { TreeListHost } from '@ui-kit';
 import { Data } from '@app/data/data-object.ts';
 import { Scene } from '@app/scene/scene-window.ts';
-import type { YamiElement, YamiElementApi } from '@app/types/element-api';
+import type { YamiElement } from '@app/types/element-api';
 
 export type PresetObjectNode = {
 	class: string;
@@ -27,23 +29,7 @@ export interface PresetObjectListItem {
 	teamId?: string;
 }
 
-export interface PresetObjectListElement
-	extends HTMLElement, YamiElementApi, TreeListRowApi<PresetObjectListItem> {
-	elements: Array<{ item: PresetObjectListItem }>;
-	bind(getter: () => PresetObjectNode[] | null): void;
-	clear(): void;
-	update(): void;
-	unselect(): void;
-	select(item: PresetObjectListItem): void;
-	selectRelative(direction: string): void;
-	pageUp(select: boolean): void;
-	pageDown(select: boolean): void;
-	scrollToSelection(mode: string): void;
-	expandToSelection(): void;
-	getItemByProperties(properties: Record<string, unknown>): PresetObjectListItem | undefined;
-	searchNodes(text: string): void;
-	read(): PresetObjectNode | null;
-}
+export type PresetObjectListElement = TreeListHost;
 
 export type PresetObjectTarget = {
 	filter: string;
@@ -79,9 +65,9 @@ function initialize(): void {
 	const current = presetObjectNodes.pick('list') as PresetObjectListElement | null;
 	if (!current) return;
 	if (initializedElement === current) return;
-	initializedElement = current;
+	initializedElement = treeListOf(current);
 	scene = presetObjectNodes.pick('scene') as YamiElement;
-	list = current;
+	list = treeListOf(current)!;
 	searcher = presetObjectNodes.pick('searcher') as YamiElement;
 	list.bind(() => nodes);
 	// 按钮能力在实例上（元素只剩 DOM）
@@ -198,10 +184,10 @@ function searcherInput(event: { value?: string }): void {
 }
 
 function confirm(_event?: Event): void {
-	const node = list.read();
+	const node = list.read() as PresetObjectNode | null;
 	const presetId = node?.presetId;
 	if (!presetId) {
-		return getFocus(list);
+		return getFocus(list.element);
 	}
 	target?.input?.(presetId);
 	getWindowStore().close('presetObject');

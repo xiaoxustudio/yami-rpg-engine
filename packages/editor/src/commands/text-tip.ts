@@ -5,14 +5,13 @@ import {
 	treeRowCount,
 	treeRowElement,
 	treeRowIndexOf,
-	treeRowItemAt,
-	type TreeListRowApi
+	treeRowItemAt
 } from '@ui-kit';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf, type TreeListHost } from '@ui-kit';
+import { createTreeList, treeListOf } from '@app/components/tree-list.ts';
 import { textSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { getWindowStore } from '@app/stores/window';
 import { hasClass, hide, on, rect, show } from '@app/utils/element-utils';
-import { createDetachedElement } from '@app/utils/dom';
 import { Fragment, h, render, type VNode } from 'vue';
 import { ROW_HEIGHT, TIP_MAX_LINES, TIP_MIN_BELOW_LINES } from '@app/constants/editor.ts';
 
@@ -28,38 +27,19 @@ interface TextSuggestionItem {
 // oxlint-disable-next-line no-explicit-any
 type ListMethod = ((...args: any[]) => any) | null;
 
-interface TextSuggestionList extends Partial<TreeListRowApi<TextSuggestionItem>> {
-	selectDefaultCommand: ListMethod;
-	updateNodeElement: ListMethod;
-	pressing: ((event: PointerEvent) => void) | null;
-	style: CSSStyleDeclaration;
+type TextSuggestionList = Omit<
+	TreeListHost,
+	'read' | 'select' | 'open' | 'bind' | 'updateNodeElement'
+> & {
+	selectDefaultCommand?: ListMethod;
+	updateNodeElement?: ListMethod;
+	pressing?: ((event: PointerEvent) => void) | null;
+	/** 空列表占位时也必须是句柄：`createTreeList()` 不挂到 DOM，方法照样能用 */
 	bind(getter: () => TextSuggestionItem[] | null): void;
-	addEventListener(
-		type: string,
-		listener: (event: Event) => void,
-		options?: Record<string, unknown>
-	): void;
-	on(type: string, listener: (event: Event) => void): void;
-	removeEventListener(
-		type: string,
-		listener: (event: Event) => void,
-		options?: Record<string, unknown>
-	): void;
-	update(): HTMLElement | void;
-	clear(): void;
-	hide(): HTMLElement | void;
-	show(): HTMLElement | void;
-	hasClass(name: string): boolean;
-	searchNodes(text: string): void;
-	selectRelative(direction: string): void;
-	pageUp(select: boolean): void;
-	pageDown(select: boolean): void;
 	read(): TextSuggestionItem | null;
-	scrollToSelection(mode?: string): void;
 	select(item: TextSuggestionItem): void;
 	open(item: TextSuggestionItem): void;
-	textContent: string;
-}
+};
 
 export interface TextSuggestionTarget {
 	generator?: () => TextSuggestionItem[];
@@ -105,31 +85,7 @@ interface TextSuggestionShape {
 }
 
 function createEmptyList(): TextSuggestionList {
-	const noop = () => {};
-	return {
-		selectDefaultCommand: null,
-		updateNodeElement: null,
-		pressing: null,
-		style: createDetachedElement().style,
-		bind: noop,
-		addEventListener: noop,
-		on: noop,
-		removeEventListener: noop,
-		update: () => {},
-		clear: noop,
-		hide: () => {},
-		show: () => {},
-		hasClass: () => false,
-		searchNodes: noop,
-		selectRelative: noop,
-		pageUp: noop,
-		pageDown: noop,
-		read: () => null,
-		scrollToSelection: noop,
-		select: noop,
-		open: noop,
-		textContent: ''
-	};
+	return createTreeList();
 }
 
 export const TextSuggestion: TextSuggestionShape = {
@@ -158,7 +114,9 @@ TextSuggestion.list.updateNodeElement = null;
 TextSuggestion.list.selectDefaultCommand = null;
 
 TextSuggestion.initialize = function (this: TextSuggestionShape): void {
-	const element = textSuggestionNodes.pick('suggestions') as unknown as TextSuggestionList;
+	const element = treeListOf(
+		textSuggestionNodes.pick('suggestions')
+	) as TextSuggestionList | null;
 	if (element && element !== this.list) {
 		element.updateNodeElement = this.list.updateNodeElement;
 		element.selectDefaultCommand = this.list.selectDefaultCommand;
@@ -198,7 +156,7 @@ TextSuggestion.close = function (this: TextSuggestionShape): void {
 	this.target = null;
 	this.data = null;
 	this.list.clear();
-	hide(this.list);
+	hide(this.list.element);
 };
 
 TextSuggestion.select = function (this: TextSuggestionShape, item: TextSuggestionItem): void {
@@ -233,7 +191,7 @@ TextSuggestion.textBoxBlur = function (this: TextSuggestionTarget, _event: Event
 };
 
 TextSuggestion.textBoxKeydown = function (this: TextSuggestionTarget, event: KeyboardEvent): void {
-	if (!hasClass(TextSuggestion.list, 'hidden')) {
+	if (!hasClass(TextSuggestion.list.element, 'hidden')) {
 		switch (event.code) {
 			case 'ArrowUp':
 			case 'ArrowDown':
@@ -313,14 +271,14 @@ TextSuggestion.listUpdate = function (this: TextSuggestionList, _event: Event): 
 			treeRowItemAt<TextSuggestionItem>(this, 0)?.name === TextSuggestion.target!.read?.()
 		)
 	) {
-		this.style.left = `${rl}px`;
-		this.style.top = `${top}px`;
-		this.style.width = `calc(${rw}px - var(--2dpx))`;
-		this.style.height = `${lines * ROW_HEIGHT}px`;
-		this.style.zIndex = (getWindowStore().stack.length + 1).toString();
-		show(this);
+		this.element.style.left = `${rl}px`;
+		this.element.style.top = `${top}px`;
+		this.element.style.width = `calc(${rw}px - var(--2dpx))`;
+		this.element.style.height = `${lines * ROW_HEIGHT}px`;
+		this.element.style.zIndex = (getWindowStore().stack.length + 1).toString();
+		show(this.element);
 	} else {
-		hide(this);
+		hide(this.element);
 	}
 };
 

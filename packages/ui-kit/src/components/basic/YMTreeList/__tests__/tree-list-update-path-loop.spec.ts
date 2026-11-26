@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -37,8 +41,8 @@ const mountList = async (
 	const wrapper = mount(YMTreeList, { attachTo: document.body });
 	const el = wrapper.element as unknown as TreeListElement;
 	mockHeight(el);
-	el.bind(() => data);
-	el.update();
+	api(el).bind(() => data);
+	api(el).update();
 	await nextTick();
 	return { el, unmount: () => wrapper.unmount() };
 };
@@ -70,7 +74,7 @@ describe('YMTreeList 更新路径幂等性', () => {
 
 		getListConfig(el).updaters.push((item) => setTreeItemClass(item, 'marked', true));
 
-		el.update();
+		api(el).update();
 		await nextTick();
 		await nextTick();
 
@@ -83,9 +87,9 @@ describe('YMTreeList 更新路径幂等性', () => {
 		const data = makeData();
 		const { el, unmount } = await mountList(data);
 
-		getListConfig(el).updaters.push((item) => el.updateItemName(item));
+		getListConfig(el).updaters.push((item) => api(el).updateItemName(item as object));
 
-		el.update();
+		api(el).update();
 		await nextTick();
 		await nextTick();
 
@@ -103,7 +107,7 @@ describe('YMTreeList 更新路径幂等性', () => {
 		const { el, unmount } = await mountList(data);
 
 		data[0].name = 'Renamed 0';
-		el.updateItemName(data[0]);
+		api(el).updateItemName(data[0]);
 		await nextTick();
 
 		expect(recursionWarnings()).toEqual([]);
@@ -117,13 +121,13 @@ describe('YMTreeList 更新路径幂等性', () => {
 		const wrapper = mount(YMTreeList, { attachTo: document.body });
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
-		el.bind(() => data);
+		api(el).bind(() => data);
 		getListConfig(el).creators.push((item) => {
 			creatorCalls += 1;
 			setTreeItemClass(item, 'command-suggestion-item', true);
 		});
 
-		el.update();
+		api(el).update();
 		await nextTick();
 		await nextTick();
 
@@ -138,7 +142,7 @@ describe('YMTreeList 更新路径幂等性', () => {
 		const { el, unmount } = await mountList(data);
 
 		for (let i = 0; i < 5; i++) {
-			el.update();
+			api(el).update();
 			// oxlint-disable-next-line no-await-in-loop
 			await nextTick();
 		}

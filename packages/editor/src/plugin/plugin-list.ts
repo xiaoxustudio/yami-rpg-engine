@@ -13,7 +13,7 @@ import { Command } from '@app/commands/command-object.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { Data } from '@app/data/data-object.ts';
-import type { TreeListElement } from '@app/components/tree-list.ts';
+import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 
 PluginManager.listKeydown = function (this: TreeListElement, event: KeyboardEvent) {
 	const item = read(this);
@@ -62,7 +62,7 @@ PluginManager.listPopup = function (
 	this: typeof PluginManager,
 	event: PointerEvent & { value?: PluginItemShape | null }
 ) {
-	const list = PluginManager.list as TreeListElement;
+	const list = treeListOf(PluginManager.list)!;
 	const item = event.value;
 	const selected = !!item;
 	const pastable = GlobalClipboard.has('yami.data.plugin');
@@ -129,7 +129,7 @@ PluginManager.listOpen = function (
 	this: typeof PluginManager,
 	event: Event & { value?: PluginItemShape }
 ) {
-	(PluginManager.list as TreeListElement).edit(event.value);
+	treeListOf(PluginManager.list)?.edit(event.value);
 } as ((...args: unknown[]) => void) | null;
 
 PluginManager.list_edit = function (this: TreeListElement, item: PluginItemShape) {
@@ -142,7 +142,7 @@ PluginManager.list_edit = function (this: TreeListElement, item: PluginItemShape
 					item.id = id;
 					item.parameters = {};
 					PluginManager.changed = true;
-					(PluginManager.parameterPane as TreeListElement).update();
+					PluginManager.parameterPane?.update();
 				}
 				this.update();
 			}
@@ -196,7 +196,7 @@ PluginManager.list_delete = function (this: TreeListElement, item: PluginItemSha
 			{
 				label: get('yes'),
 				click: () => {
-					const items = this.data;
+					const items = (this.data ?? []) as readonly object[];
 					const index = items.indexOf(item);
 					this.deleteNode(item);
 					const last = items.length - 1;

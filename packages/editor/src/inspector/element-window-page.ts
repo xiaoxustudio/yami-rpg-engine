@@ -70,7 +70,7 @@ import { UIOwner } from './ui-owner.ts';
 
 	UIWindow.close = function (this: typeof UIWindow) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

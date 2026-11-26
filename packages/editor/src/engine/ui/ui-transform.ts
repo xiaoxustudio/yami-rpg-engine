@@ -133,7 +133,7 @@ const updateHover = function (this: UIShape) {
 };
 
 const updateTarget = function (this: UIShape) {
-	const item = read(getUIStore().elements.list) ?? null;
+	const item = read(getUIStore().elements.listApi) ?? null;
 	if (item !== getUIStore().target) {
 		this.setTarget!(item);
 	}
@@ -142,7 +142,7 @@ const updateTarget = function (this: UIShape) {
 const updateTargetItem = function (this: UIShape) {
 	const target = getUIStore().elements.target;
 	if (target !== null) {
-		const list = getUIStore().elements.list as (YamiElement & UIListApi) | null;
+		const list = getUIStore().elements.listApi as (YamiElement & UIListApi) | null;
 		if (list && read(list) !== target) {
 			list.selectWithNoEvent(target);
 			list.expandToSelection();
@@ -317,6 +317,8 @@ const deleteElement = function (this: UIShape, target: UINodeShape) {
 
 const updateHead = function (this: UIShape) {
 	const { page, head } = this;
+	// 页面懒挂载时 page/head 还是 null
+	if (!page || !head) return;
 	if (page.clientWidth !== 0) {
 		const nav = headNavOf(head);
 		const item = lastNavItemOf(nav);
@@ -329,7 +331,12 @@ const updateHead = function (this: UIShape) {
 };
 
 const resize = function (this: UIShape) {
-	if (getUIStore().state === 'open' && this.screen.clientWidth !== 0) {
+	if (
+		getUIStore().state === 'open' &&
+		this.screen &&
+		this.marquee &&
+		this.screen.clientWidth !== 0
+	) {
 		const scale = this.scale;
 		const width = getUIStore().width!;
 		const height = getUIStore().height!;

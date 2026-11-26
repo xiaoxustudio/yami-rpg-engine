@@ -1,4 +1,5 @@
-import { getListConfig } from '@ui-kit';
+import { treeListHandleOf, getListConfig } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 
 import { Window } from '@app/tools/window-object.ts';
 import { clear, getFocus, hide, on, read, show, write } from '@app/utils/element-utils.ts';
@@ -146,7 +147,7 @@ function ensureDomBound() {
 	const handles = getAttributeHandles();
 	if (!handles) return;
 	const list = handles.list;
-	Attribute.list = list as TreeListElement;
+	Attribute.list = treeListHandleOf(list) as TreeListElement;
 	Attribute.panel = handles.panel;
 	hide(Attribute.panel);
 	Attribute.searcher = handles.searcher;
@@ -166,7 +167,7 @@ function ensureDomBound() {
 	getListConfig(list).onResume = Attribute.list_onResume as (item: unknown) => void;
 	bindListClipboardMethods({
 		module: Attribute as Parameters<typeof bindListClipboardMethods>[0]['module'],
-		list,
+		list: Attribute.list,
 		clipboardKey: 'yami.data.attribute'
 	});
 }
@@ -189,7 +190,7 @@ Attribute.initialize = function (this: typeof Attribute) {
 
 	if (this.panel) getAttributeStore().state.selected = null;
 
-	this.searcher?.addCloseButton?.();
+	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	History.processors['attribute-list-operation'] = (
 		operation: string,
@@ -342,7 +343,7 @@ Attribute.open = function (
 		list.update();
 		list.restoreScroll();
 		if (target instanceof Object) {
-			list.select(list.data[0]);
+			list.select(list.data?.[0]);
 		}
 	}
 
@@ -561,10 +562,10 @@ Attribute.windowClose = function (this: typeof Attribute, event: YamiEvent) {
 Attribute.windowClosed = function (this: typeof Attribute, _event: YamiEvent) {
 	getAttributeStore().close();
 	write(this.searcher, '');
-	clear(this.list);
+	clear(this.list!.element);
 	this.closePropertyPanel();
 	window.removeEventListener('keydown', this.keydown as EventListener);
-	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list));
+	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list!.element));
 }.bind(Attribute);
 
 Attribute.keydown = Shortcuts.createUndoRedo(Attribute);
@@ -932,7 +933,7 @@ Attribute.list_restoreScroll = function (this: TreeListElement) {
 Attribute.list_cancelSearch = function (this: TreeListElement) {
 	if (this.display === 'search') {
 		const active = document.activeElement;
-		Attribute.searcher!.deleteInputContent();
+		textBoxApiOf(Attribute.searcher)?.deleteInputContent?.();
 		this.expandToSelection();
 		this.scrollToSelection();
 		(active as HTMLElement | null)?.focus();

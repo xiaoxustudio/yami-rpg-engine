@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"generatedAt": "2026-11-19T17:11:12.178Z",
+	"generatedAt": "2026-11-26T08:39:44.186Z",
 	"scan": {
 		"dirs": [
 			"packages/editor/src",
@@ -35,7 +35,7 @@
 			"label": "class 当状态（classList 增删、hasClass）",
 			"target": "stable",
 			"value": {
-				"total": 342,
+				"total": 340,
 				"files": 85
 			}
 		},
@@ -43,8 +43,8 @@
 			"label": "布局测量（client*/offset*/getComputedStyle）",
 			"target": "stable",
 			"value": {
-				"total": 155,
-				"files": 42
+				"total": 156,
+				"files": 41
 			}
 		},
 		"dom-on-exempted": {
@@ -75,7 +75,7 @@
 			"label": "文本直写 .textContent =（应改模板插值）",
 			"target": "stable",
 			"value": {
-				"total": 111,
+				"total": 112,
 				"files": 42
 			}
 		},
@@ -83,8 +83,8 @@
 			"label": "DOM 结构反查（parentElement/closest/兄弟）",
 			"target": "stable",
 			"value": {
-				"total": 94,
-				"files": 69
+				"total": 88,
+				"files": 66
 			}
 		},
 		"dom-whitelist-drift": {
@@ -223,8 +223,8 @@
 			"label": "双重断言 as unknown as",
 			"target": "zero",
 			"value": {
-				"total": 13,
-				"files": 9
+				"total": 11,
+				"files": 8
 			}
 		},
 		"unremovable-listeners": {
@@ -263,8 +263,8 @@
 			"label": "YamiElement 类型引用（元素契约存量）",
 			"target": "zero",
 			"value": {
-				"total": 443,
-				"files": 77
+				"total": 434,
+				"files": 74
 			}
 		}
 	}

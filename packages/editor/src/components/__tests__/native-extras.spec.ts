@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import TreeList from '@app/components/common/TreeList.vue';
@@ -38,8 +42,8 @@ describe('tree-api 原生 updateNodeElement（默认路径）', () => {
 		mockHeight(el);
 		getListConfig(el).foldable = false;
 		const data: ItemLike[] = [{ id: 'p1', name: 'Plugin A', children: [] }];
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		const itemEl = treeRowElement(data[0]) as HTMLElement | undefined;
 		expect(itemEl?.querySelector('.tree-node-extras')).toBeTruthy();

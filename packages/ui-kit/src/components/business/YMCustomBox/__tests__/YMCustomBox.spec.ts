@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMCustomBox from '../YMCustomBox.vue';
-import type { CustomBoxApi } from '../custom-box-api';
+
+type CustomBoxVm = {
+	write(value: unknown): void;
+	read(): unknown;
+	input(value: unknown): void;
+	enable(): void;
+	disable(): void;
+};
 
 const testWindow = window as unknown as { __opened?: unknown };
 
@@ -28,18 +35,19 @@ const makeProps = (overrides: Record<string, unknown> = {}) => ({
 describe('YMCustomBox', () => {
 	it('mounts and exposes api', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps() });
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
+		const exposed = vm as unknown as Record<string, unknown>;
 		for (const name of ['read', 'write', 'input', 'enable', 'disable', 'focus', 'on']) {
-			expect(typeof vm[name as keyof CustomBoxApi], name).toBe('function');
+			expect(typeof exposed[name], name).toBe('function');
 		}
 	});
 
 	it('write displays parsed text', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'actor' }) });
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		vm.write({ name: 'Hero' });
@@ -49,8 +57,8 @@ describe('YMCustomBox', () => {
 
 	it('write with invalid marks error class', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'file' }) });
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		vm.write('bad');
@@ -61,7 +69,7 @@ describe('YMCustomBox', () => {
 
 	it('click opens getter for type', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'actor' }) });
-		const el = wrapper.element as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -71,8 +79,8 @@ describe('YMCustomBox', () => {
 
 	it('unknown type renders raw value', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'unknown-type' }) });
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		vm.write('raw-value');
@@ -81,8 +89,8 @@ describe('YMCustomBox', () => {
 
 	it('input dispatches change and events', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'actor' }) });
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		let changed = 0;
@@ -94,8 +102,8 @@ describe('YMCustomBox', () => {
 
 	it('enable and disable toggle class', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps() });
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		vm.disable();
@@ -114,8 +122,8 @@ describe('YMCustomBox', () => {
 				})
 			})
 		});
-		const el = wrapper.element as unknown as CustomBoxApi;
-		const vm = wrapper.vm as unknown as CustomBoxApi;
+		const el = wrapper.element as unknown as HTMLElement;
+		const vm = wrapper.vm as unknown as CustomBoxVm;
 		// 方法只在实例上（元素只剩 DOM）
 		expect(typeof (wrapper.element as unknown as { write?: unknown }).write).toBe('undefined');
 		const makeDrag = (type: string): Event => {

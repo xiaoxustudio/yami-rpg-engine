@@ -2,10 +2,9 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { createSelectListElement } from '../select-list-api';
 import type { SelectListApi } from '../select-list-api';
 import { elementDataOf } from '../../../../utils/element-data';
-import { getElementApi } from '../../../../utils/element-apis';
 
-function makeBox(): SelectListApi {
-	return createSelectListElement() as unknown as SelectListApi;
+function makeBox(): { root: HTMLElement; api: SelectListApi } {
+	return createSelectListElement();
 }
 
 function makeTarget() {
@@ -30,8 +29,7 @@ describe('YMSelectList scroll 监听（回归保护）', () => {
 	});
 
 	it('open 后绑定 scroll 事件监听', () => {
-		const box = makeBox();
-		const api = getElementApi<SelectListApi>(box)!;
+		const { root: box, api } = makeBox();
 		const addSpy = vi.spyOn(box, 'addEventListener');
 		api.open(makeTarget() as any);
 		expect(addSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
@@ -43,8 +41,7 @@ describe('YMSelectList scroll 监听（回归保护）', () => {
 	});
 
 	it('close 后移除 scroll 事件监听', () => {
-		const box = makeBox();
-		const api = getElementApi<SelectListApi>(box)!;
+		const { root: box, api } = makeBox();
 		const removeSpy = vi.spyOn(box, 'removeEventListener');
 		api.open(makeTarget() as any);
 		api.close();

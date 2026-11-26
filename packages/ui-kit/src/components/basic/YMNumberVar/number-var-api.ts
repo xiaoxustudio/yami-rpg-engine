@@ -2,19 +2,23 @@ import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass, dispatchChangeEvent } from '../../../utils/dom';
 import type { CustomBoxApi } from '../../business/YMCustomBox/custom-box-api';
+
+/** 变量框元素：能力在 api 上，`type` / `filter` / `isPluginInput` 仍按元素读写 */
+type VarBoxElement = HTMLElement & Pick<CustomBoxApi, 'type' | 'filter' | 'isPluginInput'>;
 import type { NumberBoxApi } from '../YMNumberBox/number-box-api';
+import type { ControlPair } from '../../../utils/control-pair';
 
 export interface NumberVarApiOptions {
-	customBoxFactory?: () => CustomBoxApi;
-	numberBoxFactory?: (dom?: HTMLElement | null) => NumberBoxApi;
+	customBoxFactory?: () => ControlPair<CustomBoxApi>;
+	numberBoxFactory?: (dom?: HTMLElement | null) => ControlPair<NumberBoxApi>;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
-export interface NumberVarApi extends HTMLElement {
+export interface NumberVarApi {
 	mode: string | null;
-	numBox: NumberBoxApi;
-	varBox?: CustomBoxApi | null;
+	numBox: HTMLElement | null;
+	varBox?: VarBoxElement | null;
 	read(...args: unknown[]): unknown;
 	write(...args: unknown[]): void;
 	switch(...args: unknown[]): void;
@@ -33,19 +37,24 @@ export function attachNumberVarApi(
 	el: HTMLElement,
 	options: NumberVarApiOptions = {}
 ): NumberVarApi {
-	const box = el as NumberVarApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<NumberVarApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as NumberVarApi;
+	const data = elementDataOf<NumberVarApi>(box);
 
 	let currentMode: string | null = null;
 
-	const numBox = (options.numberBoxFactory ?? (() => null))(el) as NumberBoxApi;
-	const varBox = (options.customBoxFactory ?? (() => null))() as CustomBoxApi;
-	varBox.type = 'variable';
-	varBox.filter = 'number';
+	const numBox: HTMLElement | null = options.numberBoxFactory?.(el)?.root ?? null;
+	const varBox = (options.customBoxFactory?.()?.root ?? null) as VarBoxElement | null;
+	if (varBox) {
+		varBox.type = 'variable';
+		varBox.filter = 'number';
+	}
 
-	elementDataOf<NumberVarApi>(box).mode = currentMode;
-	elementDataOf<NumberVarApi>(box).numBox = numBox;
-	elementDataOf<NumberVarApi>(box).varBox = varBox;
+	data.mode = currentMode;
+	data.numBox = numBox;
+	data.varBox = varBox;
 
 	const readValue = function (): unknown {
 		switch (currentMode) {
@@ -62,7 +71,7 @@ export function attachNumberVarApi(
 				switchMode('constant');
 				getElementApi<NumberBoxApi>(numBox)?.write(value);
 				getElementApi<CustomBoxApi>(varBox)?.write(
-					varBox.isPluginInput ? defVarForPlugin : defVar
+					varBox?.isPluginInput ? defVarForPlugin : defVar
 				);
 				break;
 			case 'string': {
@@ -71,7 +80,7 @@ export function attachNumberVarApi(
 					switchMode('constant');
 					getElementApi<NumberBoxApi>(numBox)?.write(n);
 					getElementApi<CustomBoxApi>(varBox)?.write(
-						varBox.isPluginInput ? defVarForPlugin : defVar
+						varBox?.isPluginInput ? defVarForPlugin : defVar
 					);
 				}
 				break;
@@ -100,21 +109,22 @@ export function attachNumberVarApi(
 			removeClass(box, currentMode as string);
 			addClass(box, target as string);
 			currentMode = target as string;
-			elementDataOf<NumberVarApi>(box).mode = currentMode;
+			data.mode = currentMode;
 			switch (target) {
 				case 'constant':
-					varBox.remove();
-					box.appendChild(numBox);
-					if (focus && numBox.input) {
-						numBox.input.focus();
-						numBox.input.select();
+					varBox?.remove();
+					if (numBox) if (numBox) box.appendChild(numBox);
+					const numInput = getElementApi<NumberBoxApi>(numBox)?.input;
+					if (focus && numInput) {
+						numInput?.focus();
+						numInput.select();
 					}
 					break;
 				case 'variable':
-					numBox.remove();
-					box.appendChild(varBox);
+					numBox?.remove();
+					if (varBox) box.appendChild(varBox);
 					if (focus) {
-						varBox.focus();
+						varBox?.focus();
 					}
 					break;
 			}
@@ -141,7 +151,7 @@ export function attachNumberVarApi(
 			case 'constant':
 				return getElementApi<NumberBoxApi>(numBox)?.getFocus(mode);
 			case 'variable':
-				return varBox.focus();
+				return varBox?.focus();
 		}
 	};
 
@@ -179,7 +189,7 @@ export function attachNumberVarApi(
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read: readValue,
 		write: writeValue,
 		switch: switchMode,
@@ -190,6 +200,16 @@ export function attachNumberVarApi(
 		pointerdown,
 		on
 	});
+	for (const key of ['mode', 'numBox', 'varBox'] as const) {
+		Object.defineProperty(api, key, {
+			configurable: true,
+			get: () => data[key],
+			set: (value: unknown) => {
+				data[key] = value as never;
+			}
+		});
+	}
+	setElementApi(box, api);
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
 
@@ -200,11 +220,11 @@ export function attachNumberVarApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createNumberVarElement(options?: NumberVarApiOptions): NumberVarApi {
+export function createNumberVarElement(options?: NumberVarApiOptions): ControlPair<NumberVarApi> {
 	const el = document.createElement('div');
 	el.className = 'number-var';
-	return attachNumberVarApi(el, options);
+	return { root: el, api: attachNumberVarApi(el, options) };
 }

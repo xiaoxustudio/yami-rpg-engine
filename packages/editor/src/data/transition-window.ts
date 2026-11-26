@@ -1,4 +1,11 @@
-import { getListConfig, setTreeItemText, radioProxyMap, type RadioProxyElement } from '@ui-kit';
+import {
+	getListConfig,
+	setTreeItemText,
+	radioProxyMap,
+	type RadioProxyElement,
+	type TreeListHost
+} from '@ui-kit';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { getEasingPointsHandles, getEasingWindowHandles } from '@app/composables/easing-handles';
 import { getRelativeCoords, relate } from '@app/utils/element-utils';
 import { Window } from '@app/tools/window-object.ts';
@@ -77,17 +84,12 @@ const EasingBase = {
 interface EasingSlots {
 	data: EasingData[] | null;
 	list:
-		| (YamiElement & {
-				// oxlint-disable-next-line no-explicit-any
-				read: () => Record<string, unknown>;
+		| (TreeListHost & {
+				read: () => EasingData | null;
 				rename: (item: EasingData | null) => void;
 				restoreSelection: () => void;
-				addNodeTo: (data: EasingData, dItem?: unknown) => void;
-				deleteNode: (item: EasingData) => void;
-				select: (item: EasingData) => void;
-				update: () => void;
 				saveSelection: () => void;
-				clear: () => void;
+				updateTextNode: (item: EasingListItem) => void;
 		  })
 		| null;
 	curve: EasingCanvasShape | null;
@@ -174,13 +176,14 @@ function ensureDomBound() {
 	const handles = getEasingWindowHandles();
 	if (!handles) return;
 	const list = handles.list;
-	Easing.list = list as NonNullable<typeof Easing.list>;
+	const host = treeListOf(list) as NonNullable<EasingSlots['list']>;
+	Easing.list = host;
 	Easing.curve = handles.curve as unknown as EasingCanvasShape;
 	Easing.preview = handles.preview as unknown as EasingCanvasShape;
-	list.saveSelection = Easing.list_saveSelection;
-	list.restoreSelection = Easing.list_restoreSelection;
-	list.updateItemName = Easing.list_updateItemName as (item: unknown) => unknown;
-	list.updateTextNode = Easing.list_updateTextNode;
+	host.saveSelection = Easing.list_saveSelection;
+	host.restoreSelection = Easing.list_restoreSelection;
+	host.updateItemName = Easing.list_updateItemName as (item: object) => void;
+	host.updateTextNode = Easing.list_updateTextNode;
 }
 
 /**
@@ -211,7 +214,7 @@ Easing.initialize = () => {
 	getListConfig(list).renamable = true;
 	list.bind(() => getEasingStore().data);
 	// oxlint-disable-next-line unbound-method
-	getListConfig(list).updaters.push(list.updateTextNode);
+	getListConfig(list).updaters.push(list.updateTextNode as (item: unknown) => void);
 
 	applyLocalizedItems('easing-mode', [2, 5, 8], (items) =>
 		getEasingPointsHandles()?.mode?.loadItems?.(items)
@@ -949,7 +952,7 @@ Easing.listPopup = function (
 				accelerator: 'F2',
 				enabled: selected,
 				click: () => {
-					list.rename(item);
+					list.rename(item as EasingListItem);
 				}
 			},
 			{
@@ -1033,13 +1036,13 @@ Easing.pointInput = function (this: YamiElement, _event: YamiEvent) {
 	const value = read(this);
 	const keys = key.split('-');
 	const end = keys.length - 1;
-	let node = Easing.list!.read();
+	let node = Easing.list!.read() as Record<string, unknown> | null;
 	for (let i = 0; i < end; i++) {
-		node = node[keys[i]] as Record<string, unknown>;
+		node = node![keys[i]] as Record<string, unknown>;
 	}
 	const property = keys[end];
-	if (node[property] !== value) {
-		node[property] = value;
+	if (node![property] !== value) {
+		node![property] = value;
 	}
 	Easing.updateMaps();
 	Easing.requestRendering();

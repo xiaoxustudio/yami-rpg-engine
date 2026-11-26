@@ -108,7 +108,7 @@ const pathUtil = {
 	dirname: (p: string) => p.slice(0, p.lastIndexOf('/'))
 };
 
-const createTextBox = () => createTextBoxElement();
+const createTextBox = () => createTextBoxElement().root;
 
 const init = () => {
 	const wrap = navWrap.value as (HTMLElement & { directory?: unknown }) | null;

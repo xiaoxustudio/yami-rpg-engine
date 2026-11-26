@@ -29,6 +29,11 @@ export type ParameterShape = {
 	[k: string]: unknown;
 };
 
+export interface ParameterPaneHost extends HTMLElement {
+	bind(list: unknown): void;
+	update(): void;
+}
+
 export type OverviewShape = {
 	requires: { plugin: string; version: string }[];
 	plugin?: string;
@@ -77,7 +82,8 @@ export interface PluginManagerShape {
 	list: HTMLElement | null;
 	overviewPane: HTMLElement | null;
 	overview: HTMLElement | null;
-	parameterPane: HTMLElement | null;
+	/** 参数面板宿主：`bind`/`update` 由 YMParameterPane 挂在根元素上（拆工厂前） */
+	parameterPane: ParameterPaneHost | null;
 	data: PluginItemShape[] | null;
 	meta: PluginMetaShape | null;
 	symbol: symbol | null;

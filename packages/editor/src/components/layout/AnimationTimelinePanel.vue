@@ -155,6 +155,7 @@ import { animationNodes } from '@app/composables/animation-nodes';
 import { useI18n } from 'vue-i18n';
 import { h, type VNode, onUnmounted } from 'vue';
 import TreeList from '@app/components/common/TreeList.vue';
+import { callSetRecursiveStates, extrasListOf } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { getAnimationStore } from '@app/stores/animation';
 
@@ -170,20 +171,13 @@ interface LayerExtrasNode {
 	locked?: boolean;
 }
 
-type ExtrasListElement = HTMLElement & {
-	canSwitchState: (item: unknown) => boolean;
-	setRecursiveStates: (item: unknown, key: string, value: boolean | undefined) => unknown[];
-	updateFolderState: (item: unknown, key: string) => void;
-	update: () => void;
-};
-
 const onLayerVisibilityPointerdown =
 	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
+		const list = extrasListOf(container);
 		if (!list) return;
 		const { hidden } = item;
-		const backups = list.setRecursiveStates(item, 'hidden', !hidden);
+		const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
 		list.update();
 		list.dispatchEvent(new Event('change', { bubbles: true }));
 		Animation.requestRendering?.();
@@ -200,10 +194,10 @@ const onLayerVisibilityPointerdown =
 const onLayerLockPointerdown =
 	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
-		if (!list) return;
+		const list = extrasListOf(container);
+		if (!list?.setRecursiveStates) return;
 		const { locked } = item;
-		const backups = list.setRecursiveStates(item, 'locked', !locked);
+		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
 		list.update();
 		list.dispatchEvent(new Event('change', { bubbles: true }));
 		Animation.history.save({

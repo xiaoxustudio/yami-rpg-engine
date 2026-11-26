@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { h, type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
@@ -61,8 +65,8 @@ describe('script-edit-button 完整点击链（handler → getPath → openScrip
 		const el = wrapper.element as unknown as ExtrasListEl;
 		mockHeight(el);
 		const data: ItemLike[] = [{ id: 'guid-1', name: 'Plugin A', children: [] }];
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		const button = el.querySelector('.script-edit-button') as HTMLElement;
 		button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
@@ -88,8 +92,8 @@ describe('script-edit-button 完整点击链（handler → getPath → openScrip
 		const el = wrapper.element as unknown as ExtrasListEl;
 		mockHeight(el);
 		const data: ItemLike[] = [{ id: 'guid-x', name: 'Plugin B', children: [] }];
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		const button = el.querySelector('.script-edit-button') as HTMLElement;
 		button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));

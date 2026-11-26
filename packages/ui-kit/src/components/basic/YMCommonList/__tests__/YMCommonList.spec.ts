@@ -85,7 +85,7 @@ describe('YMCommonList', () => {
 		expect(wrapper.element.children.length).toBe(0);
 	});
 
-	// 契约锁：能力只在实例上，元素上不再挂方法（`attachApi` 已从组件里删除）
+	// 契约锁：能力只在实例上，元素上不再挂方法
 	it('能力只在组件实例上，元素上不再挂方法', () => {
 		const el = wrapper.element as unknown as Record<string, unknown>;
 		expect(el.read).toBeUndefined();

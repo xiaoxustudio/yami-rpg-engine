@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { addClass, relate, removeClass, rect, roundTo } from '../../../utils/dom';
 import { elementDataOf } from '../../../utils/element-data';
 
@@ -37,7 +38,7 @@ interface ScrollTimer {
 	remove(): void;
 }
 
-export interface ScrollBarApi extends HTMLElement {
+export interface ScrollBarApi {
 	target: HTMLElement | null;
 	type: string | null;
 	dragging: ScrollDragging | null;
@@ -60,8 +61,10 @@ export function attachScrollBarApi(
 	el: HTMLElement,
 	options: ScrollBarApiOptions = {}
 ): ScrollBarApi {
-	const bar = el as ScrollBarApi;
-	if (getElementApi(bar)) return bar;
+	const existing = getElementApi<ScrollBarApi>(el);
+	if (existing) return existing;
+	const bar = el as HTMLElement & { type?: string | null };
+	const api = {} as ScrollBarApi;
 	const data = elementDataOf<ScrollBarData>(bar);
 
 	data.target = options.target ?? null;
@@ -159,7 +162,34 @@ export function attachScrollBarApi(
 		}
 	};
 
-	setElementApi(bar, { updateDisplay, updateHorizontalBar, updateVerticalBar, bind });
+	Object.assign(api, { updateDisplay, updateHorizontalBar, updateVerticalBar, bind });
+	Object.defineProperties(api, {
+		target: {
+			get: () => data.target,
+			set: (value: HTMLElement | null) => {
+				data.target = value;
+			}
+		},
+		type: {
+			get: () => bar.type ?? null,
+			set: (value: string | null) => {
+				bar.type = value;
+			}
+		},
+		dragging: {
+			get: () => data.dragging,
+			set: (value: ScrollDragging | null) => {
+				data.dragging = value;
+			}
+		},
+		visible: {
+			get: () => data.visible,
+			set: (value: boolean) => {
+				data.visible = value;
+			}
+		}
+	});
+	setElementApi(bar, api);
 
 	const scrollRelative = (sign: number): void => {
 		const { target } = data;
@@ -367,11 +397,11 @@ export function attachScrollBarApi(
 	};
 	el.addEventListener('pointerdown', pointerdown);
 
-	return bar;
+	return api;
 }
 
-export function createScrollBarElement(options?: ScrollBarApiOptions): ScrollBarApi {
+export function createScrollBarElement(options?: ScrollBarApiOptions): ControlPair<ScrollBarApi> {
 	const el = document.createElement('div');
 	el.className = 'scroll-bar';
-	return attachScrollBarApi(el, options);
+	return { root: el, api: attachScrollBarApi(el, options) };
 }

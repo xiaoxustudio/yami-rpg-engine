@@ -343,20 +343,20 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 		let input: HTMLElement & CallEventInputApi;
 		switch (type) {
 			case 'boolean':
-				input = createSelectBox();
+				input = createSelectBox().root;
 				getElementApi<CallEventInputApi>(input)?.loadItems?.([
 					{ name: 'False', value: false },
 					{ name: 'True', value: true }
 				]);
 				break;
 			case 'number':
-				input = createNumberVar();
+				input = createNumberVar().root;
 				numBoxOf(input).input!.min = '-1000000000';
 				numBoxOf(input).input!.max = '1000000000';
 				elementDataOf<{ decimals?: number }>(numBoxOf(input)).decimals = 10;
 				break;
 			case 'string':
-				input = createTextAreaVar();
+				input = createTextAreaVar().root;
 				strBoxOf(input)!.setAttribute(
 					'menu',
 					'tag-local-var tag-global-var tag-dynamic-global-var tag-localization'
@@ -366,40 +366,40 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 				Selection.addEventListeners!(strBoxOf(input)!);
 				break;
 			case 'object':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'object';
 				break;
 			case 'actor':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'actor';
 				break;
 			case 'skill':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'skill';
 				break;
 			case 'state':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'state';
 				break;
 			case 'equipment':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'equipment';
 				break;
 			case 'item':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'item';
 				break;
 			case 'trigger':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'trigger';
 				break;
 			case 'light':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'light';
 				break;
 			case 'element':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'element';
 				break;
 			default:
@@ -421,22 +421,22 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			case 'none':
 				return;
 			case 'boolean':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'boolean';
 				break;
 			case 'number':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'number';
 				break;
 			case 'string':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'string';
 				break;
 			case 'object':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'object';
 				break;
@@ -448,7 +448,7 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			case 'trigger':
 			case 'light':
 			case 'element':
-				input = createCustomBox() as HTMLElement & CallEventInputApi;
+				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';
 				input.filter = 'object';
 				break;

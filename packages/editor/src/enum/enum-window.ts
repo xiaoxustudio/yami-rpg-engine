@@ -1,4 +1,5 @@
-import { getListConfig } from '@ui-kit';
+import { treeListHandleOf, getListConfig } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 
 import { Window } from '@app/tools/window-object.ts';
 import { clear, getFocus, hide, on, read, show, write } from '@app/utils/element-utils.ts';
@@ -127,7 +128,7 @@ function ensureDomBound() {
 	if (Enum.list) return;
 	const handles = getEnumHandles();
 	if (!handles) return;
-	Enum.list = handles.list as TreeListElement;
+	Enum.list = treeListHandleOf(handles.list) as TreeListElement;
 	Enum.panel = handles.panel;
 	hide(Enum.panel!);
 	Enum.searcher = handles.searcher;
@@ -155,7 +156,7 @@ function ensureDomBound() {
 	Enum.list.cancelSearch = function (this: TreeListElement) {
 		if (this.display === 'search') {
 			const active = document.activeElement;
-			Enum.searcher!.deleteInputContent();
+			textBoxApiOf(Enum.searcher)?.deleteInputContent?.();
 			this.expandToSelection();
 			this.scrollToSelection();
 			(active as HTMLElement | null)?.focus();
@@ -202,7 +203,7 @@ Enum.initialize = function (this: typeof Enum) {
 
 	if (this.panel) getEnumStore().state.selected = null;
 
-	this.searcher?.addCloseButton?.();
+	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	History.processors['enum-list-operation'] = (operation: string, data: EnumHistoryData) => {
 		const { response } = data;
@@ -305,7 +306,7 @@ Enum.open = function (
 		list.update();
 		list.restoreScroll();
 		if (target instanceof Object) {
-			list.select(list.data[0]);
+			list.select(list.data?.[0]);
 		}
 	}
 
@@ -515,10 +516,10 @@ Enum.windowClose = function (this: typeof Enum, event: YamiEvent) {
 Enum.windowClosed = function (this: typeof Enum, _event: YamiEvent) {
 	getEnumStore().close();
 	write(this.searcher, '');
-	clear(this.list);
+	clear(this.list!.element);
 	this.closePropertyPanel();
 	window.removeEventListener('keydown', this.keydown);
-	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list));
+	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list!.element));
 }.bind(Enum);
 
 Enum.keydown = Shortcuts.createUndoRedo(Enum);

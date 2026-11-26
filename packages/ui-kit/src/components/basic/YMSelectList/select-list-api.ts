@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { elementDataOf, elementDataValueOf } from '../../../utils/element-data';
 import {
 	clamp,
@@ -15,7 +16,6 @@ import {
 	commonListResize,
 	ROW_HEIGHT
 } from '../../../utils/common-list';
-import type { CommonListLike } from '../../../utils/common-list';
 export interface SelectItem {
 	value: unknown;
 	name: string;
@@ -59,7 +59,7 @@ const itemDataOrUndefined = (el: unknown): SelectItemElement | undefined =>
 /**
  * 把选中值提交回宿主（select-box）。
  *
- * 工厂件的 `input` 在旁表里；组件实例/测试夹具仍可能把方法直挂在元素上，两处都认。
+ * 工厂件的 `input`/`loadItems` 在旁表里；组件实例是 api 对象本身，测试夹具按元素经旁表取。
  */
 const commitTargetInput = (target: SelectTarget | null, value: unknown): void => {
 	if (target === null || target === undefined) return;
@@ -72,7 +72,7 @@ const commitTargetInput = (target: SelectTarget | null, value: unknown): void =>
 	if (typeof target.input === 'function') target.input(value);
 };
 
-export type SelectListApi = HTMLElement & {
+export type SelectListApi = {
 	state: 'open' | 'closed';
 	target: SelectTarget | null;
 	elements: HTMLElement[] & {
@@ -113,7 +113,30 @@ export function createSelectListApi(
 	el: HTMLElement,
 	options?: SelectListApiOptions
 ): SelectListApi {
-	const box = el as SelectListApi;
+	const box = el;
+	const api = {} as SelectListApi;
+	const view = {
+		state: 'closed' as 'open' | 'closed',
+		elements: Object.assign([] as HTMLElement[], {
+			versionId: 0,
+			count: 0,
+			start: -1,
+			end: -1,
+			head: null as HTMLElement | null,
+			foot: null as HTMLElement | null
+		})
+	};
+	/** 元素视图：旁表 helper（common-list）按元素读 elements / updateOnResize */
+	Object.defineProperties(el, {
+		elements: {
+			configurable: true,
+			get: () => view.elements
+		}
+	});
+	const host = el as HTMLElement & {
+		elements: SelectListApi['elements'];
+		updateOnResize(element: HTMLElement): void;
+	};
 	const data = listData(box);
 	const setTooltip =
 		options?.setTooltip ??
@@ -121,22 +144,13 @@ export function createSelectListApi(
 			targetEl.title = tip;
 		});
 
-	box.state = 'closed';
 	data.target = null;
-	box.elements = Object.assign([], {
-		versionId: 0,
-		count: 0,
-		start: -1,
-		end: -1,
-		head: null,
-		foot: null
-	});
 	data.selection = null;
 
 	const read = (): unknown => itemDataOrUndefined(data.selection)?.dataValue;
 
 	const write = (value: unknown): void => {
-		const elements = box.elements;
+		const elements = view.elements;
 		const count = elements.count;
 		if (count !== 0) {
 			let target = elements[0];
@@ -166,7 +180,7 @@ export function createSelectListApi(
 	};
 
 	const reselect = (offset: number): void => {
-		const elements = box.elements;
+		const elements = view.elements;
 		const selection = data.selection!;
 		const index = elements.indexOf(selection) + offset;
 		if (index >= 0 && index < elements.count) {
@@ -176,7 +190,7 @@ export function createSelectListApi(
 
 	const open = (target: SelectTarget): void => {
 		close();
-		box.state = 'open';
+		view.state = 'open';
 
 		data.target = target;
 
@@ -200,11 +214,11 @@ export function createSelectListApi(
 	};
 
 	const close = (): void => {
-		if (box.state === 'closed') {
+		if (view.state === 'closed') {
 			return;
 		}
 
-		box.state = 'closed';
+		view.state = 'closed';
 		data.target = null;
 		clear();
 		document.body.removeChild(box);
@@ -218,17 +232,17 @@ export function createSelectListApi(
 	};
 
 	const resize = (): void => {
-		commonListResize(box as CommonListLike);
+		commonListResize(host);
 	};
 
 	const updateHeadAndFoot = (): void => {
-		commonListUpdateHeadAndFoot(box as CommonListLike);
+		commonListUpdateHeadAndFoot(host);
 	};
 
 	const updateOnResize = (): void => {};
 
 	const createItems = (items: SelectItem[]): void => {
-		const { elements } = box;
+		const { elements } = view;
 		elements.start = -1;
 		elements.count = 0;
 
@@ -243,7 +257,7 @@ export function createSelectListApi(
 			elements[elements.count++] = li;
 		}
 
-		commonListClearElements(box as CommonListLike, elements.count);
+		commonListClearElements(host, elements.count);
 	};
 
 	const pageUp = (selectFlag: boolean): void => {
@@ -254,7 +268,7 @@ export function createSelectListApi(
 			let index = getElementIndexOfSelection(Infinity);
 			index = Math.min(index, bottomIndex) - scrollLines;
 			index = Math.max(index, 0);
-			select(box.elements[index]);
+			select(view.elements[index]);
 		}
 		box.scrollBy(0, -scrollLines * ROW_HEIGHT);
 	};
@@ -262,12 +276,12 @@ export function createSelectListApi(
 	const pageDown = (selectFlag: boolean): void => {
 		const scrollLines = Math.floor(box.clientHeight / ROW_HEIGHT) - 1;
 		if (selectFlag) {
-			const count = box.elements.count;
+			const count = view.elements.count;
 			const topIndex = Math.floor(box.scrollTop / ROW_HEIGHT);
 			let index = getElementIndexOfSelection(0);
 			index = Math.max(index, topIndex) + scrollLines;
 			index = Math.min(index, count - 1);
-			select(box.elements[index]);
+			select(view.elements[index]);
 		}
 		box.scrollBy(0, +scrollLines * ROW_HEIGHT);
 	};
@@ -275,20 +289,22 @@ export function createSelectListApi(
 	const getElementIndexOfSelection = (defIndex: number): number => {
 		const selection = data.selection;
 		if (selection instanceof HTMLElement) {
-			return box.elements.indexOf(selection);
+			return view.elements.indexOf(selection);
 		}
 		return defIndex;
 	};
 
 	const scrollToSelection = (): void => {
 		if (hasScrollBar(box)) {
-			const elements = box.elements;
+			const elements = view.elements;
 			const selection = data.selection!;
 			const index = elements.indexOf(selection);
 			if (index !== -1) {
 				const scrollTop = clamp(
 					box.scrollTop,
-					index * ROW_HEIGHT + ROW_HEIGHT - box.innerHeight,
+					index * ROW_HEIGHT +
+						ROW_HEIGHT -
+						(el as HTMLElement & { innerHeight?: number }).innerHeight!,
 					index * ROW_HEIGHT
 				);
 				if (box.scrollTop !== scrollTop) {
@@ -299,16 +315,16 @@ export function createSelectListApi(
 	};
 
 	const clearElements = (start: number): void => {
-		commonListClearElements(box as CommonListLike, start);
+		commonListClearElements(host, start);
 	};
 
 	const clear = (): HTMLElement => {
 		unselect();
 		box.textContent = '';
-		commonListClearElements(box as CommonListLike, 0);
-		box.elements.count = 0;
-		box.elements.start = -1;
-		box.elements.end = -1;
+		commonListClearElements(host, 0);
+		view.elements.count = 0;
+		view.elements.start = -1;
+		view.elements.end = -1;
 		updateHeadAndFoot();
 		return box;
 	};
@@ -345,13 +361,13 @@ export function createSelectListApi(
 				scrollToSelection();
 				break;
 			case 'Home': {
-				const elements = box.elements;
+				const elements = view.elements;
 				box.scroll(0, 0);
 				select(elements[0]);
 				break;
 			}
 			case 'End': {
-				const elements = box.elements;
+				const elements = view.elements;
 				const last = elements.count - 1;
 				box.scroll(0, box.scrollHeight);
 				select(elements[last]);
@@ -404,7 +420,7 @@ export function createSelectListApi(
 		const rt = r.top;
 		const rb = r.bottom;
 		const rw = r.width;
-		const count = box.elements.count;
+		const count = view.elements.count;
 		const space = window.innerHeight - rb;
 		const below = space >= Math.min(count, 10) * ROW_HEIGHT;
 		const capacity = below ? Math.floor(space / ROW_HEIGHT) : Math.floor(rt / ROW_HEIGHT);
@@ -421,7 +437,7 @@ export function createSelectListApi(
 		close();
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read,
 		write,
 		select,
@@ -445,13 +461,47 @@ export function createSelectListApi(
 		windowResize,
 		windowBlur
 	});
+	Object.defineProperties(api, {
+		state: {
+			get: () => view.state,
+			set: (value: 'open' | 'closed') => {
+				view.state = value;
+			}
+		},
+		elements: {
+			get: () => view.elements,
+			set: (value: SelectListApi['elements']) => {
+				view.elements = value;
+			}
+		},
+		target: {
+			get: () => data.target,
+			set: (value: SelectTarget | null) => {
+				data.target = value;
+			}
+		},
+		selection: {
+			get: () => data.selection,
+			set: (value: HTMLElement | null) => {
+				data.selection = value;
+			}
+		},
+		innerHeight: {
+			get: () => (el as HTMLElement & { innerHeight?: number }).innerHeight,
+			set: (value: number) => {
+				(el as HTMLElement & { innerHeight?: number }).innerHeight = value;
+			}
+		}
+	});
+	setElementApi(el, api);
 
-	return box;
+	return api;
 }
 
-export function createSelectListElement(options?: SelectListApiOptions): HTMLElement {
+export function createSelectListElement(
+	options?: SelectListApiOptions
+): ControlPair<SelectListApi> {
 	const el = document.createElement('div');
 	el.classList.add('select-list');
-	createSelectListApi(el, options);
-	return el;
+	return { root: el, api: createSelectListApi(el, options) };
 }

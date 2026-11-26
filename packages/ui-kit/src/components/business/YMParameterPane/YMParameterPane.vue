@@ -12,6 +12,7 @@ import {
 } from '../../../utils/dom';
 import { elementDataOf } from '../../../utils/element-data';
 import { getElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
 import { useEventListener } from '../../../composables/useEventListener';
 import type { ManifestEntry } from './manifest-entry';
@@ -20,16 +21,17 @@ import { readPayload } from '../../../utils/payload-event';
 const core = createParamPaneCore();
 
 interface PaneControlFactory {
-	checkBox(): HTMLElement;
-	colorBox(): HTMLElement;
-	keyboardBox(): HTMLElement;
-	customBox(): HTMLElement;
-	detailBox(): HTMLElement;
-	detailSummary(): HTMLElement;
-	numberBox(): HTMLElement;
-	numberVar(): HTMLElement;
-	selectBox(): HTMLElement;
-	textBox(): HTMLElement;
+	/** 每个控件都返回 pair：元素只作 DOM，方法从 api 取 */
+	checkBox(): ControlPair;
+	colorBox(): ControlPair;
+	keyboardBox(): ControlPair;
+	customBox(): ControlPair;
+	detailBox(): ControlPair;
+	detailSummary(): ControlPair;
+	numberBox(): ControlPair;
+	numberVar(): ControlPair;
+	selectBox(): ControlPair;
+	textBox(): ControlPair;
 }
 
 interface ScriptDef {
@@ -39,7 +41,7 @@ interface ScriptDef {
 }
 
 interface TypeRegistryConfig {
-	create(pane: HTMLElement, parameter: ParamDef): ParamWrap | null;
+	create(pane: ParameterPaneSelf, parameter: ParamDef): ParamWrap | null;
 }
 
 interface SelectionAdapter {
@@ -234,16 +236,21 @@ interface ParameterPaneApi {
 	onResize?: () => void;
 }
 
-type ParameterPaneElement = HTMLElement & PaneStateAccessors & ParameterPaneApi;
+/** 控件能力对象（self）：状态与方法都在这里，元素只作 DOM。 */
+type ParameterPaneSelf = PaneStateAccessors &
+	ParameterPaneApi & {
+		/** 根元素：editor 包装层与窗口节点表从这里取 host */
+		root: HTMLElement | null;
+	};
 
-let el: ParameterPaneElement | null = null;
+/** 根元素（DOM）；能力在 api 上，两者不再混成一个对象 */
+let el: HTMLElement | null = null;
 
-/** 控件能力对象：元素只做 DOM，方法/状态都挂在这里。 */
-const api = {} as ParameterPaneElement;
+const api = { root: null } as ParameterPaneSelf;
 
 const scriptChangeActive = ref(false);
 
-const attachStateAccessors = (self: ParameterPaneElement): void => {
+const attachStateAccessors = (self: ParameterPaneSelf): void => {
 	for (const key of paneStateFields) {
 		Object.defineProperty(self, key, {
 			configurable: true,
@@ -258,29 +265,8 @@ const attachStateAccessors = (self: ParameterPaneElement): void => {
 const createControl = (kind: keyof PaneControlFactory): HTMLElement | null => {
 	const factory = props.controls as PaneControlFactory | null;
 	if (!factory) return null;
-	switch (kind) {
-		case 'checkBox':
-			return factory.checkBox();
-		case 'colorBox':
-			return factory.colorBox();
-		case 'keyboardBox':
-			return factory.keyboardBox();
-		case 'customBox':
-			return factory.customBox();
-		case 'detailBox':
-			return factory.detailBox();
-		case 'detailSummary':
-			return factory.detailSummary();
-		case 'numberBox':
-			return factory.numberBox();
-		case 'numberVar':
-			return factory.numberVar();
-		case 'selectBox':
-			return factory.selectBox();
-		case 'textBox':
-			return factory.textBox();
-	}
-	return null;
+	// 面板内部只按元素用控件（append / 测量）；能力在 pair.api 上
+	return factory[kind]?.()?.root ?? null;
 };
 
 const getTypeConfig = (type: string): TypeRegistryConfig | undefined =>
@@ -467,7 +453,7 @@ const enableInput = (el: ParamInput): void => {
 		el.enable();
 		return;
 	}
-	// 工厂件的 enable 在旁表里
+	// 工厂件的 enable 经旁表取
 	const api = getElementApi<{ enable?(): void }>(el);
 	if (typeof api?.enable === 'function') {
 		api.enable();
@@ -526,7 +512,7 @@ const createDetailBox = (): DetailWrap => {
 const createParamInput = (parameter: ParamDef): ParamWrap | null | undefined => {
 	const config = getTypeConfig(parameter.type);
 	if (config) {
-		return config.create(el!, parameter);
+		return config.create(api, parameter);
 	}
 	return undefined;
 };
@@ -754,7 +740,7 @@ const createRepeatableGroup = (parameter: ParamDef): ParamWrap => {
 	const data = inputData(input);
 	data.parameters = null;
 	data.key = null;
-	const pane = el!;
+	const pane = api;
 	input.read = function () {
 		const result: Array<Record<string, unknown>> = [];
 		for (const rowEl of rowsEl.children) {
@@ -907,7 +893,7 @@ const on = (
 ): void => {
 	el!.addEventListener(type, listener, options);
 	if (type === 'update') {
-		el!.updateEventEnabled = true;
+		api.updateEventEnabled = true;
 	}
 };
 
@@ -1021,11 +1007,11 @@ const onSelfUpdate = (event: Event): void => {
 };
 
 onMounted(() => {
-	const host = root.value as ParameterPaneElement;
+	const host = root.value;
 	if (!host) return;
 	el = host;
 	// 暴露对象补上根元素：editor 包装层与窗口节点表都从这里取 host（defineExpose 捕获的是引用）
-	(api as ParameterPaneElement & { root: HTMLElement | null }).root = host;
+	api.root = host;
 
 	attachStateAccessors(api);
 	api.scriptList = null;

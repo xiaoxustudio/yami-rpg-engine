@@ -1,7 +1,8 @@
 import { render, type VNode } from 'vue';
-import { createPayloadEvent } from '@ui-kit';
+import { createPayloadEvent, getElementApi } from '@ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import { append, remove } from '@app/utils/array';
+import { controlApiOfElement } from './control-instance';
 
 /**
  * **唯一的「离屏节点」创建缝隙**。
@@ -202,6 +203,9 @@ export const getElementReader = function (prefix: string) {
 			console.warn(`[reader] element not found: #${prefix}-${suffix}`);
 			return undefined;
 		}
+		const api =
+			getElementApi<{ read?: () => unknown }>(element) ?? controlApiOfElement(element);
+		if (typeof api?.read === 'function') return api.read();
 		return typeof element.read === 'function' ? element.read() : undefined;
 	};
 };
@@ -220,7 +224,12 @@ export const getElementWriter = function (prefix: string, bindingObject?: Record
 			console.warn(`[writer] element not found: #${prefix}-${suffix}`);
 			return;
 		}
-		if (typeof element.write === 'function') {
+		const api =
+			getElementApi<{ write?: (value: unknown) => void }>(element) ??
+			controlApiOfElement(element);
+		if (typeof api?.write === 'function') {
+			api.write(value);
+		} else if (typeof element.write === 'function') {
 			element.write(value);
 		} else {
 			console.warn(`[writer] element has no write(): #${prefix}-${suffix}`);

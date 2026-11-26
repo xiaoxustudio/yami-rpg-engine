@@ -1,7 +1,7 @@
 import { getListConfig, elementDataOf } from '@ui-kit';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { UI } from './ui-singleton.ts';
 import type { UIShape, UINodeShape, UIPointerEvent } from './ui-singleton.ts';
-import type { YamiElement } from '@app/types/element-api';
 import { UIEngine } from './ui-engine.ts';
 import type { MenuItem } from '@ui-kit';
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
@@ -11,7 +11,7 @@ import { getYamiI18n } from '@app/i18n';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { ctrl } from '@app/utils/event-accessors';
-import { dispatchChangeEvent, read, rect, write } from '@app/utils/element-utils.ts';
+import { dispatchChangeEvent, rect, write } from '@app/utils/element-utils.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { headNavOf, lastNavItemOf } from '@app/engine/layout/layout.ts';
 import { Menu } from '@app/components/menu-list.ts';
@@ -31,39 +31,40 @@ const searcherInput = function (this: UIShape['searcher'], event: InputEvent) {
 	}
 };
 
-const listKeydown = function (this: YamiElement, event: KeyboardEvent) {
-	if (!this.data) {
+const listKeydown = function (event: KeyboardEvent): void {
+	const list = UI.list;
+	if (!list?.data) {
 		return;
 	}
-	const item = read(this);
+	const item = list.read?.();
 	if (event.ctrlKey || event.metaKey) {
 		switch (event.code) {
 			case 'KeyX':
 				if (item) {
-					this.copy!(item);
-					this.delete!(item);
+					list.copy!(item);
+					list.delete!(item);
 				}
 				break;
 			case 'KeyC':
-				this.copy!(item);
+				list.copy!(item);
 				break;
 			case 'KeyV':
-				this.paste!(null);
+				list.paste!(null);
 				break;
 			case 'KeyD':
-				this.duplicate!(item);
+				list.duplicate!(item);
 				break;
 		}
 	} else {
 		switch (event.code) {
 			case 'Slash':
-				this.toggle!(item);
+				list.toggle!(item);
 				break;
 			case 'Delete':
-				this.delete!(item);
+				list.delete!(item);
 				break;
 			case 'Backspace':
-				this.cancelSearch!();
+				list.cancelSearch!();
 				break;
 			case 'Escape':
 				UI.setTarget!(null);
@@ -75,13 +76,13 @@ const listKeydown = function (this: YamiElement, event: KeyboardEvent) {
 /**
  * 列表上的 pointerdown 处理器。
  *
- * 同 `searcherInput`：`ui-initialize.ts` 用 `on(list, 'pointerdown', …)` 注册 ⇒ `this` 是**列表元素**，
- * 而体内调的 `this.cancelSearch` 正是列表元素自己的方法（下面 `UI.list.cancelSearch = …` 装的）。
+ * `ui-initialize.ts` 用 `on(list, 'pointerdown', …)` 注册 ⇒ `this` 是**列表元素**，
+ * 而 `cancelSearch` 是句柄上的补挂方法：一律从 `UI.list` 取，不依赖 `this`。
  */
-const listPointerdown = function (this: UIListNodeShape, event: PointerEvent) {
+const listPointerdown = function (event: PointerEvent): void {
 	switch (event.button) {
 		case 3:
-			this.cancelSearch!();
+			UI.list.cancelSearch!();
 			break;
 	}
 };
@@ -365,92 +366,110 @@ UI.marquee.resize = function (this: HTMLElement & { pointerevent?: UIPointerEven
 	}
 };
 
-UI.list.copy = function (this: UIListNodeShape, item: UINodeShape) {
-	if (item) {
-		(GlobalClipboard as GlobalClipboardHost).write('yami.ui.object', item);
-	}
-};
+export function bindUiListMembers(list: UIListNodeShape): void {
+	list.copy = function (this: UIListNodeShape, item: UINodeShape) {
+		if (item) {
+			(GlobalClipboard as GlobalClipboardHost).write('yami.ui.object', item);
+		}
+	};
 
-UI.list.paste = function (
-	this: UIListNodeShape,
-	dItem: UINodeShape | null,
-	callback?: (data: unknown) => void
-) {
-	const copy = (GlobalClipboard as GlobalClipboardHost).read('yami.ui.object');
-	if (copy && this.data) {
-		callback?.(copy);
-		this.addNodeTo!(copy, dItem);
-		UIEngine.requestRendering!.call(UI);
-	}
-};
+	list.paste = function (
+		this: UIListNodeShape,
+		dItem: UINodeShape | null,
+		callback?: (data: unknown) => void
+	) {
+		const copy = (GlobalClipboard as GlobalClipboardHost).read('yami.ui.object');
+		if (copy && this.data) {
+			callback?.(copy);
+			this.addNodeTo!(copy, dItem);
+			UIEngine.requestRendering!.call(UI);
+		}
+	};
 
-UI.list.delete = function (this: UIListNodeShape, item: UINodeShape) {
-	if (item) {
-		this.deleteNode!(item);
-		UIEngine.requestRendering!.call(UI);
-	}
-};
+	list.delete = function (this: UIListNodeShape, item: UINodeShape) {
+		if (item) {
+			this.deleteNode!(item);
+			UIEngine.requestRendering!.call(UI);
+		}
+	};
 
-UI.list.toggle = function (this: UIListNodeShape, item: UINodeShape) {
-	if (item) {
-		UI.history!.save({
-			type: 'ui-object-toggle',
-			item: item,
-			oldValue: item.enabled,
-			newValue: !item.enabled
-		});
-		item.enabled = !item.enabled;
-		this.update();
-		dispatchChangeEvent(this);
-	}
-};
+	list.toggle = function (this: UIListNodeShape, item: UINodeShape) {
+		if (item) {
+			UI.history!.save({
+				type: 'ui-object-toggle',
+				item: item,
+				oldValue: item.enabled,
+				newValue: !item.enabled
+			});
+			item.enabled = !item.enabled;
+			this.update();
+			dispatchChangeEvent(this);
+		}
+	};
 
-UI.list.cancelSearch = function (this: UIListNodeShape) {
-	if (this.display === 'search') {
-		const active = document.activeElement;
-		UI.searcher.deleteInputContent();
-		this.expandToSelection!();
-		this.scrollToSelection!();
-		(active as HTMLElement | null)?.focus();
-	}
-};
+	list.cancelSearch = function (this: UIListNodeShape) {
+		if (this.display === 'search') {
+			const active = document.activeElement;
+			textBoxApiOf(UI.searcher)?.deleteInputContent();
+			this.expandToSelection!();
+			this.scrollToSelection!();
+			(active as HTMLElement | null)?.focus();
+		}
+	};
 
-UI.list.updateHead = function (this: UIListNodeShape) {
-	const { page, head } = elementDataOf<{ page: HTMLElement; head: HTMLElement }>(this);
-	if (page.clientWidth !== 0) {
+	list.updateHead = function (this: UIListNodeShape) {
+		const { page, head } = elementDataOf<{ page: HTMLElement; head: HTMLElement }>(
+			this.element
+		);
+		if (!page || !head) return;
+		const pageRect = rect(page);
+		if (pageRect.width === 0) return;
 		const nav = headNavOf(head);
 		const item = lastNavItemOf(nav);
-		if (!nav || !item) return;
-		const nRect = rect(nav);
-		const iRect = rect(item);
-		const left = iRect.right - nRect.left;
-		head.style.left = `${left}px`;
-	}
+		let left = 0;
+		if (nav && item) {
+			const nRect = rect(nav);
+			const iRect = rect(item);
+			left = iRect.right - nRect.left;
+		}
+		// 紧跟最后一枚标签右侧，宽度 = 剩余空间（不能强制更宽，否则会盖住标签）。
+		const available = Math.max(pageRect.width - left, 0);
+		head.style.cssText = `left:${left}px;width:${available}px`;
+	};
+}
+
+/** 列表配置回调：同样必须挂在真实元素上（初始化时可能还没挂载）。 */
+export function bindUiListConfig(list: UIListNodeShape): void {
+	const element = list.element;
+	getListConfig(element).onCreate = function (this: UIShape, item: UINodeShape) {
+		UI.registerPreset!(item);
+		UI.loadElement!(item);
+		UI.updateElement!(item);
+	} as (item: unknown) => void;
+
+	getListConfig(element).onRemove = function (this: UIShape, item: UINodeShape) {
+		UI.updateElement!(item);
+	} as (item: unknown) => void;
+
+	getListConfig(element).onDelete = function (this: UIShape, item: UINodeShape) {
+		UI.unregisterPreset!(item);
+		UI.deleteElement!(item);
+		UI.updateHover!();
+		UI.updateTarget!();
+		UIEngine.requestRendering!.call(UI);
+	} as (item: unknown) => void;
+
+	getListConfig(element).onResume = function (this: UIShape, item: UINodeShape) {
+		UI.registerPreset!(item);
+		UI.loadElement!(item);
+		UI.updateElement!(item);
+	} as (item: unknown) => void;
+}
+
+/** 列表头上方搜索框的定位（窗口 resize / 打开文件 / 面板尺寸变化后都要跑一次）。 */
+export const updateListHead = function (): void {
+	UI.list.updateHead?.();
 };
-
-getListConfig(UI.list).onCreate = function (this: UIShape, item: UINodeShape) {
-	UI.registerPreset!(item);
-	UI.loadElement!(item);
-	UI.updateElement!(item);
-} as (item: unknown) => void;
-
-getListConfig(UI.list).onRemove = function (this: UIShape, item: UINodeShape) {
-	UI.updateElement!(item);
-} as (item: unknown) => void;
-
-getListConfig(UI.list).onDelete = function (this: UIShape, item: UINodeShape) {
-	UI.unregisterPreset!(item);
-	UI.deleteElement!(item);
-	UI.updateHover!();
-	UI.updateTarget!();
-	UIEngine.requestRendering!.call(UI);
-} as (item: unknown) => void;
-
-getListConfig(UI.list).onResume = function (this: UIShape, item: UINodeShape) {
-	UI.registerPreset!(item);
-	UI.loadElement!(item);
-	UI.updateElement!(item);
-} as (item: unknown) => void;
 
 export const uiListMembers = {
 	searcherInput,
@@ -464,3 +483,10 @@ export const uiListMembers = {
 	listChange,
 	listPageResize
 };
+
+// 模块加载时列表可能还没挂载（UI 页懒挂载）：有真实句柄就先补挂，页面挂载后由
+// `ui-initialize` 的 rebindUiList 再补一次。
+if (UI.list?.element) {
+	bindUiListMembers(UI.list);
+	bindUiListConfig(UI.list);
+}

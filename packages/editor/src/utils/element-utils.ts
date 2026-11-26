@@ -4,9 +4,7 @@ import { Cursor } from '../composables/usePointerObjectWindow';
 import {
 	createScrollBarElement as createScrollBar,
 	elementDataOf,
-	elementDataValueOf,
-	getElementApi,
-	type ScrollBarApi
+	elementDataValueOf
 } from '@ui-kit';
 import { attachDoubleclick, detachDoubleclick } from '@app/utils/doubleclick';
 import { controlApiOfElement } from './control-instance';
@@ -51,10 +49,9 @@ export function on(
 	listener: (event: any) => void,
 	options?: AddEventListenerOptions
 ): void {
-	if (!el) {
-		console.error('[on] el is null/undefined, type:', type, 'stack:', new Error().stack);
-		return;
-	}
+	// 引擎初始化早于懒挂载的页面（`PaletteNode` 用 v-if，未激活的页不挂）：
+	// 此时节点确实是 null，属预期；页面激活后由各自的组件挂监听，这里不报错。
+	if (!el) return;
 	if (typeof el.on === 'function') {
 		el.on(type, listener, options);
 		return;
@@ -70,10 +67,7 @@ export function on(
 		return;
 	}
 	const target = elementOf(el);
-	if (!target) {
-		console.error('[on] el is not a DOM element or control, type:', type, 'el:', el);
-		return;
-	}
+	if (!target) return;
 	if (type === 'doubleclick') {
 		attachDoubleclick(target, listener, options);
 		return;
@@ -481,8 +475,10 @@ function renderElement(vnode: VNode): HTMLElement {
 
 export function addScrollbars(el: HTMLElement): void {
 	const host = el as ScrollableElement;
-	const hBar = createScrollBar();
-	const vBar = createScrollBar();
+	const hBarPair = createScrollBar();
+	const vBarPair = createScrollBar();
+	const hBar = hBarPair.root;
+	const vBar = vBarPair.root;
 	const corner = renderElement(h('div', { class: 'scroll-corner' }));
 	const parent = el.parentNode as Node;
 	const next = el.nextSibling;
@@ -495,9 +491,9 @@ export function addScrollbars(el: HTMLElement): void {
 		parent.appendChild(vBar);
 		parent.appendChild(corner);
 	}
-	// 滚动条是工厂件：能力在旁表里，元素只作 key
-	const hBarApi = getElementApi<ScrollBarApi>(hBar);
-	const vBarApi = getElementApi<ScrollBarApi>(vBar);
+	// 滚动条是工厂件：能力在 pair.api 上，元素只作 DOM
+	const hBarApi = hBarPair.api;
+	const vBarApi = vBarPair.api;
 	hBarApi?.bind(el, 'horizontal');
 	vBarApi?.bind(el, 'vertical');
 

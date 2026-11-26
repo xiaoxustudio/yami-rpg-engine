@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { controlApi } from '@app/__tests__/control-api';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
@@ -114,7 +115,7 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		const { wrapper, presetElement } = await mountAndInit();
 		const input = vi.fn();
 		presetElement.open({ input });
-		vi.spyOn(getList(), 'read').mockReturnValue({
+		vi.spyOn(treeListOf(getList())!, 'read').mockReturnValue({
 			class: 'text',
 			name: 'Label',
 			presetId: 'preset-9'
@@ -142,7 +143,7 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		const { wrapper, presetElement } = await mountAndInit();
 		const input = vi.fn();
 		presetElement.open({ input });
-		vi.spyOn(getList(), 'read').mockReturnValue(null);
+		vi.spyOn(treeListOf(getList())!, 'read').mockReturnValue(null);
 		presetElement.confirm();
 		expect(input).not.toHaveBeenCalled();
 		expect(Window.close).not.toHaveBeenCalled();
@@ -154,8 +155,8 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		presetElement.open({ input: vi.fn() });
 		vi.mocked(Data).ui = { 'ui-1': { nodes: makeNodes() } };
 		const list = getList();
-		const update = vi.spyOn(list, 'update').mockImplementation(() => undefined);
-		const select = vi.spyOn(list, 'select').mockImplementation(() => undefined);
+		const update = vi.spyOn(treeListOf(list)!, 'update').mockImplementation(() => undefined);
+		const select = vi.spyOn(treeListOf(list)!, 'select').mockImplementation(() => undefined);
 		presetElement.uiIdWrite({ value: 'ui-1' } as Event & { value?: string });
 		expect(presetElement.nodes).toEqual([
 			builtFolder({
@@ -177,7 +178,7 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		presetElement.open({ input: vi.fn() });
 		const list = getList();
 		const unselect = vi
-			.spyOn(list as unknown as Record<'unselect', () => void>, 'unselect')
+			.spyOn(treeListOf(list)!, 'unselect')
 			.mockImplementation(() => undefined);
 		presetElement.uiIdWrite({ value: 'missing-ui' } as Event & { value?: string });
 		expect(presetElement.nodes).toHaveLength(0);
@@ -188,7 +189,9 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 	it('uiIdWrite 无值时不更新列表', async () => {
 		const { wrapper, presetElement } = await mountAndInit();
 		presetElement.open({ input: vi.fn() });
-		const update = vi.spyOn(getList(), 'update').mockImplementation(() => undefined);
+		const update = vi
+			.spyOn(treeListOf(getList())!, 'update')
+			.mockImplementation(() => undefined);
 		presetElement.uiIdWrite({ value: '' } as Event & { value?: string });
 		presetElement.uiIdWrite({} as Event & { value?: string });
 		expect(update).not.toHaveBeenCalled();
@@ -199,7 +202,7 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		const { wrapper, presetElement } = await mountAndInit();
 		presetElement.open({ input: vi.fn() });
 		const list = getList();
-		const clear = vi.spyOn(list, 'clear').mockImplementation(() => undefined);
+		const clear = vi.spyOn(treeListOf(list)!, 'clear').mockReturnValue({} as never);
 		presetElement.windowClosed(new Event('closed'));
 		expect(presetElement.target).toBeNull();
 		expect(presetElement.nodes).toBeNull();
@@ -231,10 +234,12 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		const { wrapper, presetElement } = await mountAndInit();
 		presetElement.open({ input: vi.fn() });
 		const list = getList();
-		const searchNodes = vi.spyOn(list, 'searchNodes').mockImplementation(() => undefined);
-		const select = vi.spyOn(list, 'select').mockImplementation(() => undefined);
-		vi.spyOn(list, 'rowCount').mockImplementation(() => 2);
-		vi.spyOn(list, 'rowItemAt').mockImplementation(
+		const searchNodes = vi
+			.spyOn(treeListOf(list)!, 'searchNodes')
+			.mockImplementation(() => undefined);
+		const select = vi.spyOn(treeListOf(list)!, 'select').mockImplementation(() => undefined);
+		vi.spyOn(treeListOf(list)!, 'rowCount').mockImplementation(() => 2);
+		vi.spyOn(treeListOf(list)!, 'rowItemAt').mockImplementation(
 			(i: number) => [{ class: 'folder' }, { class: 'text' }][i] as never
 		);
 		presetElement.searcherInput({ value: 'label' });
@@ -247,9 +252,13 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		const { wrapper, presetElement } = await mountAndInit();
 		presetElement.open({ input: vi.fn() });
 		const list = getList();
-		const selectRelative = vi.spyOn(list, 'selectRelative').mockImplementation(() => undefined);
-		const pageUp = vi.spyOn(list, 'pageUp').mockImplementation(() => undefined);
-		const pageDown = vi.spyOn(list, 'pageDown').mockImplementation(() => undefined);
+		const selectRelative = vi
+			.spyOn(treeListOf(list)!, 'selectRelative')
+			.mockImplementation(() => undefined);
+		const pageUp = vi.spyOn(treeListOf(list)!, 'pageUp').mockImplementation(() => undefined);
+		const pageDown = vi
+			.spyOn(treeListOf(list)!, 'pageDown')
+			.mockImplementation(() => undefined);
 		presetElement.searcherKeydown({
 			code: 'ArrowDown',
 			preventDefault: vi.fn()
@@ -285,7 +294,7 @@ describe('usePresetElementWindow（UI 元素预设窗口 composable：列表构�
 		} as unknown as Parameters<NonNullable<typeof PresetElementController.open>>[0]);
 		expect(Window.open).toHaveBeenCalledWith('presetElement');
 		expect((controlApi('presetElement-uiId') as { read(): string }).read()).toBe('ui-1');
-		vi.spyOn(getList(), 'read').mockReturnValue({
+		vi.spyOn(treeListOf(getList())!, 'read').mockReturnValue({
 			class: 'text',
 			name: 'Label',
 			presetId: 'preset-7'

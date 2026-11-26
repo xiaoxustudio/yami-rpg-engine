@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -6,6 +10,7 @@ import { treeRowCount, treeRowElement } from '../tree-api';
 import { elementDataOf } from '../../../../utils/element-data';
 import { getListConfig } from '../../../../utils/list-config';
 import { readPayload } from '../../../../utils/payload-event';
+import type { DragAndDropHintApi } from '../../../business/YMDragAndDropHint/drag-and-drop-hint-api';
 
 const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });
@@ -43,13 +48,15 @@ interface TreeListElement extends HTMLElement {
 interface TreeListElementData {
 	dragging:
 		| null
-		| (MouseEvent & { target: HTMLElement; hint: HTMLElement & { [k: string]: unknown } });
+		| (MouseEvent & {
+				target: HTMLElement;
+				hint: { root: HTMLElement; api: DragAndDropHintApi };
+		  });
 }
 const listData = (el: unknown): TreeListElementData => elementDataOf<TreeListElementData>(el);
 
-/** 拖拽指示器元素数据里的 `target`（当前命中的行元素） */
-const hintTarget = (el: unknown): HTMLElement | null =>
-	elementDataOf<{ target: HTMLElement | null }>(el).target;
+const draggingHint = (el: unknown): { root: HTMLElement; api: DragAndDropHintApi } =>
+	listData(el).dragging!.hint;
 
 const makeData = (): TreeData[] => [
 	{
@@ -98,9 +105,9 @@ const mountList = async (): Promise<{
 	const el = wrapper.element as unknown as TreeListElement;
 	mockHeight(el);
 	const data = makeData();
-	el.bind(() => data);
+	api(el).bind(() => data);
 	await nextTick();
-	el.update();
+	api(el).update();
 	await nextTick();
 	return { wrapper, el, data };
 };
@@ -109,17 +116,17 @@ describe('YMTreeList 拖拽交互', () => {
 	it('dragstart 建立 dragging、hint 与 dragging class', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		expect(listData(el).dragging).not.toBe(null);
-		const hint = listData(el).dragging!.hint;
-		expect(hint.classList.contains('drag-and-drop-hint')).toBe(true);
-		expect(hint.classList.contains('for-list')).toBe(true);
-		expect(hint.classList.contains('hidden')).toBe(true);
-		expect(hint.parentNode).toBe(el.parentNode);
+		const hint = draggingHint(el);
+		expect(hint.root.classList.contains('drag-and-drop-hint')).toBe(true);
+		expect(hint.root.classList.contains('for-list')).toBe(true);
+		expect(hint.root.classList.contains('hidden')).toBe(true);
+		expect(hint.root.parentNode).toBe(el.parentNode);
 		expect(el.classList.contains('dragging')).toBe(true);
 		expect(Object.getOwnPropertyDescriptor(listData(el).dragging!, 'offsetY')).toMatchObject({
 			writable: true
@@ -131,13 +138,13 @@ describe('YMTreeList 拖拽交互', () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
 		getListConfig(el).lockDirectory = true;
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		fireMouse(treeRowElement(data[0]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		expect(listData(el).dragging).toBe(null);
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -150,8 +157,8 @@ describe('YMTreeList 拖拽交互', () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
 		const row = treeRowElement(data[0]) as HTMLElement;
-		el.display = 'search';
-		el.select(data[0]);
+		api(el).display = 'search';
+		api(el).select(data[0]);
 		await nextTick();
 		fireMouse(row, 'dragstart', { dataTransfer: makeDataTransfer() });
 		expect(listData(el).dragging).toBe(null);
@@ -161,21 +168,21 @@ describe('YMTreeList 拖拽交互', () => {
 	it('dragover 按 offsetY 计算 before/into/after 并命中 node-item', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		const folder = treeRowElement(data[0]) as HTMLElement;
 		fireMouse(folder, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 2 });
-		expect(listData(el).dragging!.hint.position).toBe('before');
-		expect(hintTarget(listData(el).dragging!.hint)).toBe(folder);
+		expect(draggingHint(el).api.position).toBe('before');
+		expect(draggingHint(el).api.target).toBe(folder);
 		fireMouse(folder, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 8 });
-		expect(listData(el).dragging!.hint.position).toBe('into');
+		expect(draggingHint(el).api.position).toBe('into');
 		await nextTick();
 		expect(folder.classList.contains('hint')).toBe(true);
 		fireMouse(folder, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 20 });
-		expect(listData(el).dragging!.hint.position).toBe('after');
+		expect(draggingHint(el).api.position).toBe('after');
 		fireMouse(el, 'dragend', {});
 		wrapper.unmount();
 	});
@@ -183,16 +190,16 @@ describe('YMTreeList 拖拽交互', () => {
 	it('dragover 无子节点目标按 10px 阈值切分 before/after', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		const child = treeRowElement(data[0].children![0]) as HTMLElement;
 		fireMouse(child, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 5 });
-		expect(listData(el).dragging!.hint.position).toBe('before');
+		expect(draggingHint(el).api.position).toBe('before');
 		fireMouse(child, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 12 });
-		expect(listData(el).dragging!.hint.position).toBe('after');
+		expect(draggingHint(el).api.position).toBe('after');
 		fireMouse(el, 'dragend', {});
 		wrapper.unmount();
 	});
@@ -200,15 +207,15 @@ describe('YMTreeList 拖拽交互', () => {
 	it('dragover 空白区域产生 append 指示器', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		fireMouse(el, 'dragover', { dataTransfer: makeDataTransfer(), offsetY: 100 });
-		const hint = listData(el).dragging!.hint;
-		expect(hint.position).toBe('append');
-		expect(hintTarget(hint)).toBe(treeRowElement(data[1]) as HTMLElement);
+		const hint = draggingHint(el);
+		expect(hint.api.position).toBe('append');
+		expect(hint.api.target).toBe(treeRowElement(data[1]) as HTMLElement);
 		fireMouse(el, 'dragend', {});
 		wrapper.unmount();
 	});
@@ -218,8 +225,8 @@ describe('YMTreeList 拖拽交互', () => {
 		getListConfig(el).removable = true;
 		const source = data[1];
 		const records: { value: unknown }[] = [];
-		el.on('record', (e: Event & { value: unknown }) => records.push({ value: e.value }));
-		el.select(source);
+		api(el).on('record', (e: Event & { value: unknown }) => records.push({ value: e.value }));
+		api(el).select(source);
 		await nextTick();
 		fireMouse(treeRowElement(source) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -235,7 +242,7 @@ describe('YMTreeList 拖拽交互', () => {
 				value: {
 					type: 'remove',
 					item: source,
-					source: { parent: el.root, index: 1 },
+					source: { parent: api(el).root, index: 1 },
 					destination: { parent: data[0], index: 2 }
 				}
 			}
@@ -248,7 +255,7 @@ describe('YMTreeList 拖拽交互', () => {
 	it('drop before 插入到目标节点前', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -266,7 +273,7 @@ describe('YMTreeList 拖拽交互', () => {
 	it('drop after 将 folder 内节点移出到 root 末尾', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[0].children![1]);
+		api(el).select(data[0].children![1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[0].children![1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -284,7 +291,7 @@ describe('YMTreeList 拖拽交互', () => {
 	it('drop 空白区域 append 到 root 末尾', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[0].children![0]);
+		api(el).select(data[0].children![0]);
 		await nextTick();
 		fireMouse(treeRowElement(data[0].children![0]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -299,7 +306,7 @@ describe('YMTreeList 拖拽交互', () => {
 	it('禁止 folder 拖入自身子孙：hint 隐藏、drop 为空操作', async () => {
 		const { wrapper, el, data } = await mountList();
 		getListConfig(el).removable = true;
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		fireMouse(treeRowElement(data[0]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -308,7 +315,7 @@ describe('YMTreeList 拖拽交互', () => {
 			dataTransfer: makeDataTransfer(),
 			offsetY: 3
 		});
-		expect(listData(el).dragging!.hint.classList.contains('hidden')).toBe(true);
+		expect(draggingHint(el).root.classList.contains('hidden')).toBe(true);
 		fireMouse(el, 'drop', { dataTransfer: makeDataTransfer() });
 		expect(data[0].children!.map((c: TreeData) => c.id)).toEqual(['child1', 'child2']);
 		expect(data.map((i: TreeData) => i.id)).toEqual(['folder1', 'item1']);
@@ -321,40 +328,40 @@ describe('YMTreeList 键盘导航', () => {
 	it('ArrowDown/ArrowUp 移动选择且在边界不越界', async () => {
 		const { wrapper, el, data } = await mountList();
 		fireKey(el, { code: 'ArrowDown' });
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		fireKey(el, { code: 'ArrowDown' });
-		expect(el.read()).toBe(data[0].children![0]);
+		expect(api(el).read()).toBe(data[0].children![0]);
 		fireKey(el, { code: 'ArrowUp' });
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		fireKey(el, { code: 'ArrowUp' });
 		fireKey(el, { code: 'ArrowUp' });
 		fireKey(el, { code: 'ArrowUp' });
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		fireKey(el, { code: 'ArrowDown' });
 		fireKey(el, { code: 'ArrowDown' });
 		fireKey(el, { code: 'ArrowDown' });
 		fireKey(el, { code: 'ArrowDown' });
 		fireKey(el, { code: 'ArrowDown' });
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 
 	it('ArrowDown 无选中从首节点开始、ArrowUp 无选中落到末节点', async () => {
 		const { wrapper, el, data } = await mountList();
 		fireKey(el, { code: 'ArrowUp' });
-		expect(el.read()).toBe(data[1]);
-		el.unselect();
+		expect(api(el).read()).toBe(data[1]);
+		api(el).unselect();
 		await nextTick();
 		fireKey(el, { code: 'ArrowDown' });
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		wrapper.unmount();
 	});
 
 	it('Enter 对选中节点派发 open 事件', async () => {
 		const { wrapper, el, data } = await mountList();
 		let opened: unknown = null;
-		el.on('open', (e: Event & { value: unknown }) => (opened = e.value));
-		el.select(data[1]);
+		api(el).on('open', (e: Event & { value: unknown }) => (opened = e.value));
+		api(el).select(data[1]);
 		await nextTick();
 		fireKey(el, { code: 'Enter' });
 		expect(opened).toBe(data[1]);
@@ -363,10 +370,10 @@ describe('YMTreeList 键盘导航', () => {
 
 	it('ArrowRight 展开选中 folder', async () => {
 		const { wrapper, el, data } = await mountList();
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		data[0].expanded = false;
-		el.update();
+		api(el).update();
 		await nextTick();
 		expect(treeRowCount(el)).toBe(2);
 		fireKey(el, { code: 'ArrowRight' });
@@ -377,13 +384,13 @@ describe('YMTreeList 键盘导航', () => {
 
 	it('无关按键与 altKey 不改变选择', async () => {
 		const { wrapper, el, data } = await mountList();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireKey(el, { code: 'KeyA' });
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		fireKey(el, { code: 'ArrowUp', altKey: true });
 		fireKey(el, { code: 'ArrowDown', altKey: true });
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 });
@@ -393,10 +400,10 @@ describe('YMTreeList 右键 popup', () => {
 		const { wrapper, el, data } = await mountList();
 		el.focus();
 		let popup: (Event & { value: unknown; clientX: number; clientY: number }) | null = null;
-		el.on('popup', (e) => {
+		api(el).on('popup', (e) => {
 			popup = readPayload<{ value: unknown; clientX: number; clientY: number }>(e);
 		});
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'pointerdown', {
 			button: 2,
@@ -418,7 +425,7 @@ describe('YMTreeList 右键 popup', () => {
 		const { wrapper, el } = await mountList();
 		el.focus();
 		let popup: (Event & { value: unknown }) | null = null;
-		el.on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
+		api(el).on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
 		fireMouse(el, 'pointerup', { button: 2, clientX: 10, clientY: 300 });
 		expect(popup!.value).toBe(null);
 		wrapper.unmount();
@@ -428,13 +435,13 @@ describe('YMTreeList 右键 popup', () => {
 		const { wrapper, el, data } = await mountList();
 		el.focus();
 		let popup: (Event & { value: unknown }) | null = null;
-		el.on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
+		api(el).on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'pointerdown', {
 			button: 2,
 			clientX: 100,
 			clientY: 40
 		});
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'pointerup', {
 			button: 2,
 			clientX: 100,
@@ -447,8 +454,8 @@ describe('YMTreeList 右键 popup', () => {
 	it('列表未聚焦时不派发 popup', async () => {
 		const { wrapper, el, data } = await mountList();
 		let popup: (Event & { value: unknown }) | null = null;
-		el.on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
-		el.select(data[1]);
+		api(el).on('popup', (e) => (popup = readPayload<{ value: unknown }>(e)));
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'pointerup', {
 			button: 2,
@@ -463,31 +470,31 @@ describe('YMTreeList 右键 popup', () => {
 describe('YMTreeList unselectIn 与空白点击', () => {
 	it('unselectIn 取消子树内选中项', async () => {
 		const { wrapper, el, data } = await mountList();
-		el.select(data[0].children![1]);
+		api(el).select(data[0].children![1]);
 		await nextTick();
-		el.unselectIn(data[0]);
+		api(el).unselectIn(data[0]);
 		await nextTick();
-		expect(el.read()).toBe(null);
+		expect(api(el).read()).toBe(null);
 		wrapper.unmount();
 	});
 
 	it('unselectIn 不影响子树外选中项', async () => {
 		const { wrapper, el, data } = await mountList();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
-		el.unselectIn(data[0]);
+		api(el).unselectIn(data[0]);
 		await nextTick();
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 
 	it('unselectIn 派发 unselect 事件且 value 为被移除项', async () => {
 		const { wrapper, el, data } = await mountList();
 		const removed: unknown[] = [];
-		el.on('unselect', (e: Event & { value: unknown }) => removed.push(e.value));
-		el.select(data[0].children![1]);
+		api(el).on('unselect', (e: Event & { value: unknown }) => removed.push(e.value));
+		api(el).select(data[0].children![1]);
 		await nextTick();
-		el.unselectIn(data[0]);
+		api(el).unselectIn(data[0]);
 		await nextTick();
 		expect(removed).toEqual([[data[0].children![1]]]);
 		wrapper.unmount();
@@ -495,11 +502,11 @@ describe('YMTreeList unselectIn 与空白点击', () => {
 
 	it('点击空白区域不清除当前选择', async () => {
 		const { wrapper, el, data } = await mountList();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(el, 'pointerdown', { button: 0, clientX: 5, clientY: 300 });
 		fireMouse(el, 'pointerup', { button: 0, clientX: 5, clientY: 300 });
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 });
@@ -515,7 +522,7 @@ describe('YMTreeList 行点击选中', () => {
 			clientX: 60
 		});
 		await nextTick();
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		wrapper.unmount();
 	});
 
@@ -526,7 +533,7 @@ describe('YMTreeList 行点击选中', () => {
 			clientX: 60
 		});
 		await nextTick();
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 
@@ -539,7 +546,7 @@ describe('YMTreeList 行点击选中', () => {
 		});
 		await nextTick();
 		expect(data[0].expanded).toBe(false);
-		expect(el.read()).toBe(null);
+		expect(api(el).read()).toBe(null);
 		wrapper.unmount();
 	});
 
@@ -548,14 +555,14 @@ describe('YMTreeList 行点击选中', () => {
 		const row = treeRowElement(data[0]) as HTMLElement;
 		fireMouse(row, 'pointerdown', { button: 0, clientX: 60 });
 		await nextTick();
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		wrapper.unmount();
 	});
 
 	it('双击标签文字同样命中行：文件派发 open、folder 切换展开', async () => {
 		const { wrapper, el, data } = await mountList();
 		let opened: unknown = null;
-		el.on('open', (e: Event & { value: unknown }) => (opened = e.value));
+		api(el).on('open', (e: Event & { value: unknown }) => (opened = e.value));
 		el.focus();
 
 		const doubleClick = (target: HTMLElement): void => {
@@ -589,12 +596,12 @@ describe('YMTreeList 行点击选中', () => {
 		const el = wrapper.element as unknown as TreeListElement;
 		mockHeight(el);
 		const data = makeData();
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		const icon = (treeRowElement(data[0]) as HTMLElement).querySelector(
 			'.visibility-icon'
@@ -602,7 +609,7 @@ describe('YMTreeList 行点击选中', () => {
 		expect(icon).not.toBe(null);
 		fireMouse(icon, 'pointerdown', { button: 0, clientX: 60 });
 		await nextTick();
-		expect(el.read()).toBe(data[1]);
+		expect(api(el).read()).toBe(data[1]);
 		wrapper.unmount();
 	});
 });
@@ -611,9 +618,9 @@ describe('YMTreeList duplicate', () => {
 	it('duplicate 复制节点到原位后并生成副本后缀名', async () => {
 		const { wrapper, el, data } = await mountList();
 		const target = data[0].children![0];
-		el.select(target);
+		api(el).select(target);
 		await nextTick();
-		el.duplicate(target);
+		api(el).duplicate(target);
 		await nextTick();
 		expect(data[0].children!.length).toBe(3);
 		const copy = data[0].children![1];
@@ -622,7 +629,7 @@ describe('YMTreeList duplicate', () => {
 		expect(copy.name).toBe('Child 3');
 		expect(treeRowElement(copy) as HTMLElement).toBeDefined();
 		expect(treeRowElement(copy) as HTMLElement).not.toBe(target.element);
-		expect(el.read()).toBe(copy);
+		expect(api(el).read()).toBe(copy);
 		wrapper.unmount();
 	});
 
@@ -636,7 +643,7 @@ describe('YMTreeList duplicate', () => {
 			dItem: TreeData;
 			insertBefore: boolean;
 		} | null = null;
-		el.on('record', (e) => {
+		api(el).on<Event & { value: unknown }>('record', (e) => {
 			const r = e.value as {
 				type: string;
 				sItem: TreeData;
@@ -645,9 +652,9 @@ describe('YMTreeList duplicate', () => {
 			};
 			if (r.type === 'create') record = r;
 		});
-		el.select(target);
+		api(el).select(target);
 		await nextTick();
-		el.duplicate(target);
+		api(el).duplicate(target);
 		await nextTick();
 		const copy = data[0].children![1];
 		expect(record).toEqual({
@@ -657,7 +664,7 @@ describe('YMTreeList duplicate', () => {
 			insertBefore: true
 		});
 		expect(copy).not.toBe(target);
-		expect(el.read()).toBe(copy);
+		expect(api(el).read()).toBe(copy);
 		wrapper.unmount();
 	});
 });

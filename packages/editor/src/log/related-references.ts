@@ -1,4 +1,8 @@
 import { elementDataOf } from '@ui-kit';
+
+/** 列表参数可能是句柄（B1 迁移后能力在句柄上），class 操作要落到元素。 */
+const listElementOf = (list: HTMLElement): HTMLElement =>
+	(list as HTMLElement & { element?: HTMLElement }).element ?? list;
 import { GlobalClipboard } from '@app/utils/clipboard';
 import { getReference } from '@app/composables/tool-window-bridges';
 import { Window } from '@app/tools/window-object.ts';
@@ -855,7 +859,7 @@ Reference.getKeydownListener = function (this: typeof Reference, list: HTMLEleme
 						if (
 							winId ? Window.getTopWindow!()?.id === winId : !Window.getTopWindow!()
 						) {
-							addClass(list, 'alt');
+							addClass(listElementOf(list), 'alt');
 							window.addEventListener('keyup', this.getKeyupListener!(list));
 							window.addEventListener(
 								'pointermove',
@@ -877,7 +881,7 @@ Reference.getKeyupListener = function (this: typeof Reference, list: HTMLElement
 			if (!event.altKey) {
 				switch (event.code) {
 					case 'AltLeft':
-						removeClass(list, 'alt');
+						removeClass(listElementOf(list), 'alt');
 						(window as Window).removeEventListener('keyup', listener!);
 						window.removeEventListener(
 							'pointermove',
@@ -919,7 +923,7 @@ Reference.getPointermoveListener = function (this: typeof Reference, list: HTMLE
 	if (listener === undefined) {
 		listener = (event: PointerEvent) => {
 			if (!event.altKey) {
-				removeClass(list, 'alt');
+				removeClass(listElementOf(list), 'alt');
 				window.removeEventListener('keyup', this.getKeyupListener!(list));
 				(window as Window).removeEventListener('pointermove', listener!);
 			}

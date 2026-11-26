@@ -41,10 +41,7 @@ export interface AutoTileListHandle {
 export interface AutoTileHandles {
 	root: YamiElement;
 	canvas: HTMLCanvasElement;
-	/**
-	 * 模板树仍是**根元素**：`YMTreeList` 尚未迁实例（`bind` / `addNodeTo` / `rename` 都还挂
-	 * 在元素上），且 `module/monkey-patches.ts` 要改写它的 `update`。等树列表迁移时随批替换。
-	 */
+	/** 模板树只存元素：能力经 `treeListOf(handles.templates)` 取句柄（见 `TreeListHost`）。 */
 	templates: YamiElement;
 	nodes: AutoTileListHandle;
 	frames: AutoTileListHandle;

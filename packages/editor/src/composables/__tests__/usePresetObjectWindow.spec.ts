@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { controlApi } from '@app/__tests__/control-api';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
@@ -129,7 +130,7 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		const input = vi.fn();
 		presetObject.open({ filter: 'actor', input });
 		const list = getList();
-		vi.spyOn(list, 'read').mockReturnValue({
+		vi.spyOn(treeListOf(list)!, 'read').mockReturnValue({
 			class: 'actor',
 			name: 'Hero',
 			presetId: 'preset-9'
@@ -144,7 +145,7 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		const { wrapper, presetObject } = await mountAndInit();
 		const input = vi.fn();
 		presetObject.open({ filter: 'actor', input });
-		vi.spyOn(getList(), 'read').mockReturnValue(null);
+		vi.spyOn(treeListOf(getList())!, 'read').mockReturnValue(null);
 		presetObject.confirm();
 		expect(input).not.toHaveBeenCalled();
 		expect(Window.close).not.toHaveBeenCalled();
@@ -156,8 +157,8 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		presetObject.open({ filter: 'actor', input: vi.fn() });
 		vi.mocked(Data).scenes = { 'scene-1': { objects: makeNodes() } };
 		const list = getList();
-		const update = vi.spyOn(list, 'update').mockImplementation(() => undefined);
-		const select = vi.spyOn(list, 'select').mockImplementation(() => undefined);
+		const update = vi.spyOn(treeListOf(list)!, 'update').mockImplementation(() => undefined);
+		const select = vi.spyOn(treeListOf(list)!, 'select').mockImplementation(() => undefined);
 		presetObject.sceneIdWrite({ value: 'scene-1' } as Event & { value?: string });
 		expect(presetObject.nodes).toEqual([
 			{
@@ -180,7 +181,7 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		vi.mocked(Data).scenes = { 'scene-1': { objects: makeNodes() } };
 		const list = getList();
 		const unselect = vi
-			.spyOn(list as unknown as Record<'unselect', () => void>, 'unselect')
+			.spyOn(treeListOf(list)!, 'unselect')
 			.mockImplementation(() => undefined);
 		presetObject.sceneIdWrite({ value: 'scene-1' } as Event & { value?: string });
 		expect(presetObject.nodes).toEqual([
@@ -193,7 +194,9 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 	it('sceneIdWrite 无值时不更新列表', async () => {
 		const { wrapper, presetObject } = await mountAndInit();
 		presetObject.open({ filter: 'actor', input: vi.fn() });
-		const update = vi.spyOn(getList(), 'update').mockImplementation(() => undefined);
+		const update = vi
+			.spyOn(treeListOf(getList())!, 'update')
+			.mockImplementation(() => undefined);
 		presetObject.sceneIdWrite({ value: '' } as Event & { value?: string });
 		presetObject.sceneIdWrite({} as Event & { value?: string });
 		expect(update).not.toHaveBeenCalled();
@@ -204,7 +207,7 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		const { wrapper, presetObject } = await mountAndInit();
 		presetObject.open({ filter: 'actor', input: vi.fn() });
 		const list = getList();
-		const clear = vi.spyOn(list, 'clear').mockImplementation(() => undefined);
+		const clear = vi.spyOn(treeListOf(list)!, 'clear').mockReturnValue({} as never);
 		const write = vi.spyOn(getSearcher(), 'write').mockImplementation(() => undefined);
 		presetObject.windowClosed(new Event('closed'));
 		expect(presetObject.target).toBeNull();
@@ -241,10 +244,12 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		const { wrapper, presetObject } = await mountAndInit();
 		presetObject.open({ filter: 'any', input: vi.fn() });
 		const list = getList();
-		const searchNodes = vi.spyOn(list, 'searchNodes').mockImplementation(() => undefined);
-		const select = vi.spyOn(list, 'select').mockImplementation(() => undefined);
-		vi.spyOn(list, 'rowCount').mockImplementation(() => 3);
-		vi.spyOn(list, 'rowItemAt').mockImplementation(
+		const searchNodes = vi
+			.spyOn(treeListOf(list)!, 'searchNodes')
+			.mockImplementation(() => undefined);
+		const select = vi.spyOn(treeListOf(list)!, 'select').mockImplementation(() => undefined);
+		vi.spyOn(treeListOf(list)!, 'rowCount').mockImplementation(() => 3);
+		vi.spyOn(treeListOf(list)!, 'rowItemAt').mockImplementation(
 			(i: number) => [{ class: 'folder' }, { class: 'actor' }, { class: 'light' }][i] as never
 		);
 		presetObject.searcherInput({ value: 'hero' });
@@ -257,9 +262,13 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		const { wrapper, presetObject } = await mountAndInit();
 		presetObject.open({ filter: 'any', input: vi.fn() });
 		const list = getList();
-		const selectRelative = vi.spyOn(list, 'selectRelative').mockImplementation(() => undefined);
-		const pageUp = vi.spyOn(list, 'pageUp').mockImplementation(() => undefined);
-		const pageDown = vi.spyOn(list, 'pageDown').mockImplementation(() => undefined);
+		const selectRelative = vi
+			.spyOn(treeListOf(list)!, 'selectRelative')
+			.mockImplementation(() => undefined);
+		const pageUp = vi.spyOn(treeListOf(list)!, 'pageUp').mockImplementation(() => undefined);
+		const pageDown = vi
+			.spyOn(treeListOf(list)!, 'pageDown')
+			.mockImplementation(() => undefined);
 		presetObject.searcherKeydown({
 			code: 'ArrowDown',
 			preventDefault: vi.fn()
@@ -296,7 +305,7 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		} as unknown as Parameters<NonNullable<typeof PresetObjectController.open>>[0]);
 		expect(Window.open).toHaveBeenCalledWith('presetObject');
 		expect((controlApi('presetObject-sceneId') as { read(): string }).read()).toBe('scene-1');
-		vi.spyOn(getList(), 'read').mockReturnValue({
+		vi.spyOn(treeListOf(getList())!, 'read').mockReturnValue({
 			class: 'actor',
 			name: 'Hero',
 			presetId: 'preset-7'

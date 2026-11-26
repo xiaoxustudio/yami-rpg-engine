@@ -23,6 +23,11 @@ import { h, type VNode, onUnmounted } from 'vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import { sceneNodes } from '@app/composables/scene-nodes';
 import TreeList from '@app/components/common/TreeList.vue';
+import {
+	callSetRecursiveStates,
+	callUpdateFolderState,
+	extrasListOf
+} from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { getSceneStore } from '@app/stores/scene';
 import { Data } from '@app/data/data-object.ts';
@@ -52,21 +57,14 @@ interface SceneExtrasNode {
 	image?: string;
 }
 
-type ExtrasListElement = HTMLElement & {
-	canSwitchState: (item: unknown) => boolean;
-	setRecursiveStates: (item: unknown, key: string, value: boolean | undefined) => unknown[];
-	updateFolderState: (item: unknown, key: string) => void;
-	update: () => void;
-};
-
 const onSceneVisibilityPointerdown =
 	(item: SceneExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
-		if (!list || !list.canSwitchState(item)) return;
+		const list = extrasListOf(container);
+		if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
 		const { hidden } = item;
-		const backups = list.setRecursiveStates(item, 'hidden', !hidden);
-		list.updateFolderState(item.parent, 'hidden');
+		const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
+		callUpdateFolderState(list, item.parent, 'hidden');
 		list.update();
 		list.dispatchEvent(new Event('change', { bubbles: true }));
 		Scene.requestRendering?.();
@@ -81,11 +79,11 @@ const onSceneVisibilityPointerdown =
 const onSceneLockPointerdown =
 	(item: SceneExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		const list = container.closest('.tree-list') as ExtrasListElement | null;
-		if (!list || !list.canSwitchState(item)) return;
+		const list = extrasListOf(container);
+		if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
 		const { locked } = item;
-		const backups = list.setRecursiveStates(item, 'locked', !locked);
-		list.updateFolderState(item.parent, 'hidden');
+		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
+		list.updateFolderState!(item.parent, 'hidden');
 		list.update();
 		list.dispatchEvent(new Event('change', { bubbles: true }));
 		Scene.history.save({

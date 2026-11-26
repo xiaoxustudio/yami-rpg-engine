@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createScrollBarElement } from '../scroll-bar-api';
-import type { ScrollBarApi } from '../scroll-bar-api';
 import { elementDataOf } from '../../../../utils/element-data';
-import { getElementApi } from '../../../../utils/element-apis';
 
 describe('createScrollBarElement', () => {
 	it('creates scroll-bar and binds', () => {
-		const el = createScrollBarElement() as unknown as ScrollBarApi;
-		const api = getElementApi<ScrollBarApi>(el)!;
+		const { root: el, api } = createScrollBarElement();
 		expect(el.classList.contains('scroll-bar')).toBe(true);
 		const target = document.createElement('div');
 		api.bind(target, 'vertical');
 		expect(elementDataOf<{ target: HTMLElement | null }>(el).target).toBe(target);
-		expect(el.type).toBe('vertical');
+		expect(api.type).toBe('vertical');
 		expect(elementDataOf<{ thumb: HTMLElement | null }>(el).thumb).toBeTruthy();
 		// 契约锁：能力在旁表里，元素上不再挂方法
 		expect(typeof (el as unknown as Record<string, unknown>).updateVerticalBar).toBe(
@@ -23,8 +20,7 @@ describe('createScrollBarElement', () => {
 	});
 
 	it('drag dispatches userscroll on target（9.48 回归——marquee 同步链）', () => {
-		const el = createScrollBarElement() as unknown as ScrollBarApi;
-		const api = getElementApi<ScrollBarApi>(el)!;
+		const { root: el, api } = createScrollBarElement();
 		const target = document.createElement('div');
 		target.style.cssText = 'width:100px;height:100px;overflow-y:auto;';
 		const content = document.createElement('div');
@@ -64,8 +60,7 @@ describe('createScrollBarElement', () => {
 	});
 
 	it('drag works when bar size is 0 (denom fallback——9.46 回归)', () => {
-		const el = createScrollBarElement() as unknown as ScrollBarApi;
-		const api = getElementApi<ScrollBarApi>(el)!;
+		const { root: el, api } = createScrollBarElement();
 		const target = document.createElement('div');
 		target.style.cssText = 'width:100px;height:100px;overflow-y:auto;';
 		const content = document.createElement('div');
@@ -102,8 +97,7 @@ describe('createScrollBarElement', () => {
 	});
 
 	it('updateDisplay toggles visible class', () => {
-		const el = createScrollBarElement() as unknown as ScrollBarApi;
-		const api = getElementApi<ScrollBarApi>(el)!;
+		const { root: el, api } = createScrollBarElement();
 		api.updateDisplay(true);
 		expect(el.classList.contains('visible')).toBe(true);
 		api.updateDisplay(false);
@@ -111,8 +105,7 @@ describe('createScrollBarElement', () => {
 	});
 
 	it('updateVerticalBar shows/hides based on scroll', () => {
-		const el = createScrollBarElement() as unknown as ScrollBarApi;
-		const api = getElementApi<ScrollBarApi>(el)!;
+		const { root: el, api } = createScrollBarElement();
 		const target = document.createElement('div');
 		target.style.cssText = 'width:100px;height:100px;overflow-y:auto;';
 		const content = document.createElement('div');

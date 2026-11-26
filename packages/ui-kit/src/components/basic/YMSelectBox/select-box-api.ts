@@ -1,5 +1,6 @@
 import { elementDataOf } from '../../../utils/element-data';
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { onLocalize } from '../../../utils/localize-event';
 import {
 	createSelectBoxCore,
@@ -16,10 +17,10 @@ export interface SelectBoxApiOptions {
 	modelValue?: unknown;
 	items?: unknown[];
 	disabled?: boolean;
-	popup?: boolean | ((box: SelectBoxApi) => void);
+	popup?: boolean | ((box: HTMLElement) => void);
 }
 
-export type SelectBoxApi = HTMLElement & {
+export type SelectBoxApi = {
 	dataItems: SelectItem[];
 	dataValue: unknown;
 	relations: RelationEntry[];
@@ -56,8 +57,10 @@ export function attachSelectBoxApi(
 	el: HTMLElement,
 	options: SelectBoxApiOptions = {}
 ): SelectBoxApi {
-	const box = el as SelectBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<SelectBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as SelectBoxApi;
 
 	const popupEnabled = options.popup ?? true;
 	const popupHandler = typeof options.popup === 'function' ? options.popup : null;
@@ -175,7 +178,7 @@ export function attachSelectBoxApi(
 
 	const enableHiddenMode = (): SelectBoxApi => {
 		core.enableHiddenMode();
-		return box;
+		return api;
 	};
 
 	const keydown = (event: KeyboardEvent): void => {
@@ -206,17 +209,71 @@ export function attachSelectBoxApi(
 	};
 
 	elementDataOf<SelectBoxApi>(box).dataItems = state.dataItems as SelectItem[];
-	Object.defineProperty(box, 'dataValue', {
-		configurable: true,
-		get: () => state.dataValue,
-		set: (value: unknown) => {
+	elementDataOf<{ invalid?: boolean }>(box).invalid = state.invalid;
+	Object.assign(api, {
+		get dataItems() {
+			return state.dataItems as SelectItem[];
+		},
+		set dataItems(value: SelectItem[]) {
+			state.dataItems = value;
+			elementDataOf<SelectBoxApi>(box).dataItems = value;
+		},
+		get dataValue() {
+			return state.dataValue;
+		},
+		set dataValue(value: unknown) {
 			state.dataValue = value;
+		},
+		get relations() {
+			return state.relations;
+		},
+		set relations(value: RelationEntry[]) {
+			state.relations = value;
+		},
+		get invalid() {
+			return state.invalid;
+		},
+		set invalid(value: boolean) {
+			state.invalid = value;
+			elementDataOf<{ invalid?: boolean }>(box).invalid = value;
+		},
+		get hideUnrelated() {
+			return state.hideUnrelated;
+		},
+		set hideUnrelated(value: boolean) {
+			state.hideUnrelated = value;
+		},
+		get writeEventEnabled() {
+			return state.writeEventEnabled;
+		},
+		set writeEventEnabled(value: boolean) {
+			state.writeEventEnabled = value;
+		},
+		get inputEventEnabled() {
+			return state.inputEventEnabled;
+		},
+		set inputEventEnabled(value: boolean) {
+			state.inputEventEnabled = value;
 		}
 	});
-	elementDataOf<{ invalid?: boolean }>(box).invalid = state.invalid;
-	box.hideUnrelated = state.hideUnrelated;
-	box.writeEventEnabled = state.writeEventEnabled;
-	box.inputEventEnabled = state.inputEventEnabled;
+	// 元素上保留同名访问器（既有读取方仍按元素读）
+	for (const key of [
+		'dataItems',
+		'dataValue',
+		'relations',
+		'invalid',
+		'hideUnrelated',
+		'writeEventEnabled',
+		'inputEventEnabled'
+	] as const) {
+		Object.defineProperty(box, key, {
+			configurable: true,
+			get: () => api[key],
+			set: (value: unknown) => {
+				api[key] = value as never;
+			}
+		});
+	}
 
 	// 本地化：选项名由控件自己应用，元素上不再需要 setItemNames 方法
 	onLocalize(box, (detail) => {
@@ -227,7 +284,7 @@ export function attachSelectBoxApi(
 		}
 	});
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read,
 		write,
 		write2,
@@ -252,6 +309,7 @@ export function attachSelectBoxApi(
 		pointerdown,
 		closePopup
 	});
+	setElementApi(box, api);
 
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
@@ -266,12 +324,12 @@ export function attachSelectBoxApi(
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createSelectBoxElement(options?: SelectBoxApiOptions): SelectBoxApi {
+export function createSelectBoxElement(options?: SelectBoxApiOptions): ControlPair<SelectBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'select-box';
 	if (options?.id) el.id = options.id;
-	return attachSelectBoxApi(el, options);
+	return { root: el, api: attachSelectBoxApi(el, options) };
 }

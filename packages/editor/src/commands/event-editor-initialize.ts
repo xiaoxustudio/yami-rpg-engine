@@ -1,4 +1,5 @@
 import { eventEditorNodes } from '@app/composables/editor-window-nodes';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { EventEditor } from './event-editor.ts';
 import type {
 	EventCommandListShape,
@@ -7,7 +8,7 @@ import type {
 	EventEditorShape,
 	EventListItem
 } from './event-editor.ts';
-import { getListConfig, treeRowCount, treeRowItemAt } from '@ui-kit';
+import { getListConfig, treeRowCount, treeRowItemAt, type TreeListHost } from '@ui-kit';
 import { Window } from '@app/tools/window-object.ts';
 import { on, read } from '@app/utils/element-utils.ts';
 import { getElementData } from '@app/utils/element-data';
@@ -26,13 +27,15 @@ function ensureDomBound() {
 	// `Event.vue` 挂载时才把节点交给 `eventEditorNodes`：表里取不到就是窗口还没挂载，
 	// 调用方必须走 `Window.openWith('event', …)` 的 prepare（旧代码读的是已无人写入的
 	// 注册表，`list` 恒为 undefined，运行期在 `unpackOpenEvents` 的 `createGlobalEventItem` 上崩）。
-	const list = eventEditorNodes.pick('openList') as (HTMLElement & EventEditorList) | null;
+	const list = treeListOf(eventEditorNodes.pick('openList')) as
+		| (EventEditorList & TreeListHost)
+		| null;
 	if (!list) return;
 	EventEditor.list = list;
 	EventEditor.commandList = eventEditorNodes.pick('commands') as EventCommandListShape;
 	EventEditor.outerGutter = eventEditorNodes.pick('gutterOuter') as YamiElement;
 	EventEditor.innerGutter = eventEditorNodes.pick('gutterInner') as YamiElement;
-	getElementData(list).lastScrollTop = 0;
+	getElementData(list.element).lastScrollTop = 0;
 	EventEditor.list.close = null;
 	EventEditor.list.closeMultiple = null;
 	EventEditor.list.closeBelow = null;

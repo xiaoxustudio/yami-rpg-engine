@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
 import { treeListStatics, treeRowCount, treeRowElement } from '../tree-api';
 import { elementDataOf } from '../../../../utils/element-data';
 import { getListConfig } from '../../../../utils/list-config';
+import type { DragAndDropHintApi } from '../../../business/YMDragAndDropHint/drag-and-drop-hint-api';
 
 const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });
@@ -52,9 +57,15 @@ interface TreeListElement extends HTMLElement {
 interface TreeListElementData {
 	dragging:
 		| null
-		| (MouseEvent & { target: HTMLElement; hint: HTMLElement & { [k: string]: unknown } });
+		| (MouseEvent & {
+				target: HTMLElement;
+				hint: { root: HTMLElement; api: DragAndDropHintApi };
+		  });
 }
 const listData = (el: unknown): TreeListElementData => elementDataOf<TreeListElementData>(el);
+
+const draggingHint = (el: unknown): { root: HTMLElement; api: DragAndDropHintApi } =>
+	listData(el).dragging!.hint;
 
 const makeDataTransfer = (): DataTransfer => {
 	return {
@@ -86,9 +97,9 @@ const mountList = async (
 	const wrapper = mount(YMTreeList, { attachTo: document.body });
 	const el = wrapper.element as unknown as TreeListElement;
 	mockHeight(el);
-	el.bind(() => data);
+	api(el).bind(() => data);
 	await nextTick();
-	el.update();
+	api(el).update();
 	await nextTick();
 	return { wrapper, el };
 };
@@ -124,18 +135,18 @@ describe('YMTreeList 拖拽取消收尾（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
 		});
 		expect(listData(el).dragging).not.toBe(null);
-		const hint = listData(el).dragging!.hint;
+		const hint = draggingHint(el);
 		expect(el.classList.contains('dragging')).toBe(true);
 		fireMouse(el, 'dragend', {});
 		expect(listData(el).dragging).toBe(null);
 		expect(el.classList.contains('dragging')).toBe(false);
-		expect(hint.parentNode).toBe(null);
+		expect(hint.root.parentNode).toBe(null);
 		expect(el.classList.contains('dragenter')).toBe(false);
 		wrapper.unmount();
 	});
@@ -144,7 +155,7 @@ describe('YMTreeList 拖拽取消收尾（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		getListConfig(el).removable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -169,8 +180,8 @@ describe('YMTreeList 键盘 F2 重命名全链路（金标准）', () => {
 		getListConfig(el).renamable = true;
 		el.focus();
 		const records: unknown[] = [];
-		el.on('record', (e: Event & { value: unknown }) => records.push(e.value));
-		el.select(data[1]);
+		api(el).on('record', (e: Event & { value: unknown }) => records.push(e.value));
+		api(el).select(data[1]);
 		await nextTick();
 		fireKey(el, { code: 'F2' });
 		const textBox = treeListStatics.textBox;
@@ -195,7 +206,7 @@ describe('YMTreeList 键盘 F2 重命名全链路（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		getListConfig(el).renamable = true;
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		fireKey(el, { code: 'F2' });
 		expect(treeListStatics.textBox.parentNode).toBe(null);
@@ -212,14 +223,14 @@ describe('YMTreeList 删除级联取消选中（金标准）', () => {
 		const item1 = data[1];
 		const selected = data[0].children![1];
 		const removed: unknown[] = [];
-		el.on('unselect', (e: Event & { value: unknown }) => removed.push(e.value));
-		el.select(selected);
+		api(el).on('unselect', (e: Event & { value: unknown }) => removed.push(e.value));
+		api(el).select(selected);
 		await nextTick();
-		expect(el.read()).toBe(selected);
-		el.deleteNode(folder);
+		expect(api(el).read()).toBe(selected);
+		api(el).deleteNode(folder);
 		await nextTick();
 		expect(data).toEqual([item1]);
-		expect(el.read()).toBe(null);
+		expect(api(el).read()).toBe(null);
 		expect(removed).toEqual([[selected]]);
 		wrapper.unmount();
 	});
@@ -228,11 +239,11 @@ describe('YMTreeList 删除级联取消选中（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		const item = data[1];
-		el.select(item);
+		api(el).select(item);
 		await nextTick();
-		el.deleteNode(data[0]);
+		api(el).deleteNode(data[0]);
 		await nextTick();
-		expect(el.read()).toBe(item);
+		expect(api(el).read()).toBe(item);
 		expect(data).toEqual([item]);
 		wrapper.unmount();
 	});
@@ -244,16 +255,16 @@ describe('YMTreeList restore undo/redo 全类型（金标准）', () => {
 		const { wrapper, el } = await mountList(data);
 		const item = data[1];
 		const record = { type: 'rename', item, oldValue: 'Item 1', newValue: 'Renamed' };
-		el.restore('redo', record);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(item.name).toBe('Renamed');
 		expect(textOf(treeRowElement(item) as HTMLElement)).toBe('Renamed');
-		el.restore('undo', record);
+		api(el).restore('undo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(item.name).toBe('Item 1');
 		expect(textOf(treeRowElement(item) as HTMLElement)).toBe('Item 1');
-		expect(el.read()).toBe(item);
-		el.restore('redo', record);
+		expect(api(el).read()).toBe(item);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(item.name).toBe('Renamed');
 		wrapper.unmount();
@@ -264,13 +275,13 @@ describe('YMTreeList restore undo/redo 全类型（金标准）', () => {
 		const { wrapper, el } = await mountList(data);
 		const node = { id: 'new', name: 'New Node', class: 'file' };
 		const record = { type: 'create', sItem: node, dItem: data[0], insertBefore: false };
-		el.restore('redo', record);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data[0].children).toContain(node);
-		el.restore('undo', record);
+		api(el).restore('undo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data[0].children).not.toContain(node);
-		el.restore('redo', record);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data[0].children).toContain(node);
 		expect(data[0].children!.length).toBe(3);
@@ -283,22 +294,22 @@ describe('YMTreeList restore undo/redo 全类型（金标准）', () => {
 		const folder = data[0];
 		const item1 = data[1];
 		const captured: unknown[] = [];
-		el.on('record', (e: Event & { value: unknown }) => captured.push(e.value));
-		el.select(folder);
+		api(el).on('record', (e: Event & { value: unknown }) => captured.push(e.value));
+		api(el).select(folder);
 		await nextTick();
-		el.deleteNode(folder);
+		api(el).deleteNode(folder);
 		await nextTick();
 		expect(data).toEqual([item1]);
 		const record = captured.find((r) => (r as { type: string }).type === 'delete');
 		expect(record).toBeDefined();
-		el.restore('undo', record);
+		api(el).restore('undo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data).toEqual([folder, item1]);
-		expect(el.read()).toBe(folder);
-		el.restore('redo', record);
+		expect(api(el).read()).toBe(folder);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data).toEqual([item1]);
-		expect(el.read()).toBe(null);
+		expect(api(el).read()).toBe(null);
 		wrapper.unmount();
 	});
 
@@ -319,9 +330,9 @@ describe('YMTreeList restore undo/redo 全类型（金标准）', () => {
 		const { wrapper, el } = await mountList(data);
 		const source = data[0].children![1];
 		const captured: unknown[] = [];
-		el.on('record', (e: Event & { value: unknown }) => captured.push(e.value));
+		api(el).on('record', (e: Event & { value: unknown }) => captured.push(e.value));
 		getListConfig(el).removable = true;
-		el.select(source);
+		api(el).select(source);
 		await nextTick();
 		fireMouse(treeRowElement(source) as HTMLElement, 'dragstart', {
 			dataTransfer: makeDataTransfer()
@@ -335,16 +346,16 @@ describe('YMTreeList restore undo/redo 全类型（金标准）', () => {
 		expect(data[1].children!.map((c) => c.id)).toEqual(['a2']);
 		const record = captured.find((r) => (r as { type: string }).type === 'remove');
 		expect(record).toBeDefined();
-		el.restore('undo', record);
+		api(el).restore('undo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data[0].children!.map((c) => c.id)).toEqual(['a1', 'a2']);
 		expect(data[1].children).toEqual([]);
-		expect(el.read()).toBe(source);
-		el.restore('redo', record);
+		expect(api(el).read()).toBe(source);
+		api(el).restore('redo', record as { type: string; [k: string]: unknown });
 		await nextTick();
 		expect(data[0].children!.map((c) => c.id)).toEqual(['a1']);
 		expect(data[1].children!.map((c) => c.id)).toEqual(['a2']);
-		expect(el.read()).toBe(source);
+		expect(api(el).read()).toBe(source);
 		wrapper.unmount();
 	});
 });
@@ -364,7 +375,7 @@ describe('YMTreeList element 契约（金标准）', () => {
 		const { wrapper, el } = await mountList(data);
 		const folder = treeRowElement(data[0]) as HTMLElement;
 		const child = treeRowElement(data[0].children![0]) as HTMLElement;
-		el.refresh();
+		api(el).refresh();
 		await nextTick();
 		expect(folder!.isConnected).toBe(true);
 		expect(child!.isConnected).toBe(true);
@@ -378,14 +389,14 @@ describe('YMTreeList element 契约（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		const childEl = treeRowElement(data[0].children![0]) as HTMLElement;
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(treeRowCount(el)).toBe(2);
 		expect(childEl!.isConnected).toBe(false);
 		expect(treeRowElement(data[0].children![0]) as HTMLElement).toBeUndefined();
-		el.expandSelection();
+		api(el).expandSelection();
 		await nextTick();
 		expect(treeRowCount(el)).toBe(4);
 		expect(treeRowElement(data[0].children![0]) as HTMLElement).toBeDefined();
@@ -410,16 +421,16 @@ describe('YMTreeList duplicate 唯一名序列（金标准）', () => {
 		];
 		const { wrapper, el } = await mountList(data);
 		const first = data[0].children![0];
-		el.select(first);
+		api(el).select(first);
 		await nextTick();
-		el.duplicate(first);
+		api(el).duplicate(first);
 		await nextTick();
 		const copy1 = data[0].children![1];
 		expect(copy1.name).toBe('Actor 3');
 		expect(data[0].children!.map((c) => c.name)).toEqual(['Actor 1', 'Actor 3', 'Actor 2']);
-		el.select(copy1);
+		api(el).select(copy1);
 		await nextTick();
-		el.duplicate(copy1);
+		api(el).duplicate(copy1);
 		await nextTick();
 		const copy2 = data[0].children![2];
 		expect(copy2.name).toBe('Actor 4');
@@ -431,7 +442,7 @@ describe('YMTreeList duplicate 唯一名序列（金标准）', () => {
 		]);
 		expect(treeRowElement(copy2) as HTMLElement).toBeDefined();
 		expect(treeRowElement(copy2) as HTMLElement).not.toBe(copy1.element);
-		expect(el.read()).toBe(copy2);
+		expect(api(el).read()).toBe(copy2);
 		wrapper.unmount();
 	});
 
@@ -449,7 +460,7 @@ describe('YMTreeList duplicate 唯一名序列（金标准）', () => {
 			}
 		];
 		const { wrapper, el } = await mountList(data);
-		el.duplicate(data[0]);
+		api(el).duplicate(data[0]);
 		await nextTick();
 		const copy = data[1];
 		expect(copy.name).toBe('Folder 1');
@@ -469,8 +480,8 @@ describe('YMTreeList 虚拟滚动窗口（金标准）', () => {
 		const data = makeFlatData(200);
 		const { wrapper, el } = await mountList(data);
 		expect(treeRowCount(el)).toBe(200);
-		expect(el.renderState.start.value).toBe(0);
-		expect(el.renderState.end.value).toBe(21);
+		expect(api(el).renderState.start.value).toBe(0);
+		expect(api(el).renderState.end.value).toBe(21);
 		const rendered = el.querySelectorAll<HTMLElement>('.node-item');
 		expect(rendered.length).toBe(21);
 		expect(rendered[0].parentNode).toBe(el);
@@ -485,8 +496,8 @@ describe('YMTreeList 虚拟滚动窗口（金标准）', () => {
 		el.scrollTop = 3000;
 		el.dispatchEvent(new Event('scroll'));
 		await nextTick();
-		expect(el.renderState.start.value).toBe(150);
-		expect(el.renderState.end.value).toBe(171);
+		expect(api(el).renderState.start.value).toBe(150);
+		expect(api(el).renderState.end.value).toBe(171);
 		const rendered = el.querySelectorAll<HTMLElement>('.node-item');
 		expect(rendered.length).toBe(21);
 		expect(rendered[0].parentNode).toBe(el);
@@ -507,9 +518,9 @@ describe('YMTreeList scrollToSelection（金标准）', () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
 		mockScrollable(el);
-		el.select(data[80]);
+		api(el).select(data[80]);
 		await nextTick();
-		el.scrollToSelection('active');
+		api(el).scrollToSelection('active');
 		const min = 80 * 20 + 20 - 400;
 		const max = 80 * 20;
 		expect(el.scrollTop).toBe(Math.min(Math.max(0, min), max));
@@ -521,9 +532,9 @@ describe('YMTreeList scrollToSelection（金标准）', () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
 		mockScrollable(el);
-		el.select(data[80]);
+		api(el).select(data[80]);
 		await nextTick();
-		el.scrollToSelection('middle');
+		api(el).scrollToSelection('middle');
 		expect(el.scrollTop).toBe(Math.round((80 * 20 + 10 - 200) / 20) * 20);
 		wrapper.unmount();
 	});
@@ -532,22 +543,22 @@ describe('YMTreeList scrollToSelection（金标准）', () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
 		mockScrollable(el);
-		el.select(data[80]);
+		api(el).select(data[80]);
 		await nextTick();
-		el.scrollToSelection('middle');
+		api(el).scrollToSelection('middle');
 		const settled = el.scrollTop;
-		el.scrollToSelection('middle');
+		api(el).scrollToSelection('middle');
 		expect(el.scrollTop).toBe(settled);
 		const wrapper2 = mount(YMTreeList, { attachTo: document.body });
 		const el2 = wrapper2.element as unknown as TreeListElement;
 		mockHeight(el2);
-		el2.bind(() => data);
-		el2.update();
-		el2.select(data[5]);
+		api(el2).bind(() => data);
+		api(el2).update();
+		api(el2).select(data[5]);
 		el2.scrollTop = 1200;
-		el2.scrollToSelection('active');
+		api(el2).scrollToSelection('active');
 		expect(el2.scrollTop).toBe(1200);
-		el2.scrollToSelection('middle');
+		api(el2).scrollToSelection('middle');
 		expect(el2.scrollTop).toBe(1200);
 		wrapper2.unmount();
 		wrapper.unmount();
@@ -558,28 +569,28 @@ describe('YMTreeList Ctrl+Arrow 纯滚动（金标准）', () => {
 	it('Ctrl+ArrowDown/Up 只滚动 20px 行距、不改变选中', async () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[5]);
+		api(el).select(data[5]);
 		await nextTick();
 		el.scrollTop = 100;
 		fireKey(el, { cmdOrCtrlKey: true, code: 'ArrowDown' });
 		expect(el.scrollTop).toBe(120);
-		expect(el.read()).toBe(data[5]);
+		expect(api(el).read()).toBe(data[5]);
 		fireKey(el, { cmdOrCtrlKey: true, code: 'ArrowUp' });
 		fireKey(el, { cmdOrCtrlKey: true, code: 'ArrowUp' });
 		expect(el.scrollTop).toBe(80);
-		expect(el.read()).toBe(data[5]);
+		expect(api(el).read()).toBe(data[5]);
 		wrapper.unmount();
 	});
 
 	it('Ctrl+ 非方向键不滚动也不改选中', async () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[5]);
+		api(el).select(data[5]);
 		await nextTick();
 		el.scrollTop = 100;
 		fireKey(el, { cmdOrCtrlKey: true, code: 'KeyA' });
 		expect(el.scrollTop).toBe(100);
-		expect(el.read()).toBe(data[5]);
+		expect(api(el).read()).toBe(data[5]);
 		wrapper.unmount();
 	});
 });
@@ -588,12 +599,12 @@ describe('YMTreeList PageUp/PageDown 分页（金标准）', () => {
 	it('PageDown：选中下移一页并滚动联动', async () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		el.scrollTop = 0;
 		fireKey(el, { code: 'PageDown' });
 		await nextTick();
-		expect(el.read()).toBe(data[19]);
+		expect(api(el).read()).toBe(data[19]);
 		expect(el.scrollTop).toBe(380);
 		wrapper.unmount();
 	});
@@ -601,12 +612,12 @@ describe('YMTreeList PageUp/PageDown 分页（金标准）', () => {
 	it('PageUp：选中上移一页并滚动联动', async () => {
 		const data = makeFlatData(100);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[50]);
+		api(el).select(data[50]);
 		await nextTick();
 		el.scrollTop = 800;
 		fireKey(el, { code: 'PageUp' });
 		await nextTick();
-		expect(el.read()).toBe(data[31]);
+		expect(api(el).read()).toBe(data[31]);
 		expect(el.scrollTop).toBe(420);
 		wrapper.unmount();
 	});
@@ -614,25 +625,25 @@ describe('YMTreeList PageUp/PageDown 分页（金标准）', () => {
 	it('边界：PageDown 停在最后一行、PageUp 停在首行', async () => {
 		const data = makeFlatData(30);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[20]);
+		api(el).select(data[20]);
 		await nextTick();
 		el.scrollTop = 400;
 		fireKey(el, { code: 'PageDown' });
 		await nextTick();
-		expect(el.read()).toBe(data[29]);
-		el.select(data[5]);
+		expect(api(el).read()).toBe(data[29]);
+		api(el).select(data[5]);
 		await nextTick();
 		el.scrollTop = 400;
 		fireKey(el, { code: 'PageUp' });
 		await nextTick();
-		expect(el.read()).toBe(data[0]);
+		expect(api(el).read()).toBe(data[0]);
 		wrapper.unmount();
 	});
 
 	it('分页键被列表消费（阻止浏览器默认滚动）且不改动数据', async () => {
 		const data = makeFlatData(50);
 		const { wrapper, el } = await mountList(data);
-		el.select(data[3]);
+		api(el).select(data[3]);
 		await nextTick();
 		const event = new KeyboardEvent('keydown', {
 			bubbles: true,
@@ -643,7 +654,7 @@ describe('YMTreeList PageUp/PageDown 分页（金标准）', () => {
 		await nextTick();
 		expect(event.defaultPrevented).toBe(true);
 		expect(data).toHaveLength(50);
-		expect(el.read()).toBe(data[22]);
+		expect(api(el).read()).toBe(data[22]);
 		wrapper.unmount();
 	});
 });
@@ -656,7 +667,7 @@ describe('YMTreeList 快/慢双击语义（金标准）', () => {
 		const { wrapper, el } = await mountList(data);
 		getListConfig(el).renamable = true;
 		el.focus();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		const row = treeRowElement(data[1]) as HTMLElement;
 		fireMouse(row, 'pointerdown', { button: 0, clientX: 300, clientY: 10 });
@@ -676,9 +687,9 @@ describe('YMTreeList 快/慢双击语义（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		let opened: unknown = null;
-		el.on('open', (e: Event & { value: unknown }) => (opened = e.value));
+		api(el).on('open', (e: Event & { value: unknown }) => (opened = e.value));
 		el.focus();
-		el.select(data[1]);
+		api(el).select(data[1]);
 		await nextTick();
 		const row = treeRowElement(data[1]) as HTMLElement;
 		fireMouse(row, 'pointerdown', { button: 0, clientX: 200, clientY: 10 });
@@ -694,9 +705,9 @@ describe('YMTreeList 快/慢双击语义（金标准）', () => {
 		const data = makeData();
 		const { wrapper, el } = await mountList(data);
 		let opened: unknown = null;
-		el.on('open', (e: Event & { value: unknown }) => (opened = e.value));
+		api(el).on('open', (e: Event & { value: unknown }) => (opened = e.value));
 		el.focus();
-		el.select(data[0]);
+		api(el).select(data[0]);
 		await nextTick();
 		const row = treeRowElement(data[0]) as HTMLElement;
 		fireMouse(row, 'pointerdown', { button: 0, clientX: 200, clientY: 10 });

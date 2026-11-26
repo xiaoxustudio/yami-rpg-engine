@@ -52,7 +52,7 @@ describe('属性/枚举窗口：句柄表接缝', () => {
 		const handles = getAttributeHandles()!;
 		Attribute.initialize!();
 
-		expect(Attribute.list).toBe(handles.list);
+		expect(Attribute.list?.element).toBe(handles.list);
 		expect(Attribute.panel).toBe(handles.panel);
 		expect(Attribute.searcher).toBe(handles.searcher);
 		expect(Attribute.inputs.name).toBe(handles.name);
@@ -82,7 +82,7 @@ describe('属性/枚举窗口：句柄表接缝', () => {
 		}
 
 		Enum.initialize!();
-		expect(Enum.list).toBe(handles?.list);
+		expect(Enum.list?.element).toBe(handles?.list);
 		expect(Enum.panel).toBe(handles?.panel);
 		expect(Enum.inputs.name).toBe(handles?.name);
 

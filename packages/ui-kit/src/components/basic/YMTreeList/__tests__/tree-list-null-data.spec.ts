@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { treeListHandleOf } from '../tree-api';
+
+/** 元素只作 DOM；列表方法在句柄上。 */
+const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMTreeList from '../YMTreeList.vue';
@@ -19,9 +23,9 @@ describe('YMTreeList data 为空时的 update 健壮性（unpackOpenEvents 时�
 		const wrapper = mount(YMTreeList);
 		const el = wrapper.element as unknown as ListEl;
 		mockHeight(el);
-		el.bind(() => null);
+		api(el).bind(() => null);
 		await nextTick();
-		expect(() => el.update()).not.toThrow();
+		expect(() => api(el).update()).not.toThrow();
 		wrapper.unmount();
 	});
 
@@ -30,12 +34,12 @@ describe('YMTreeList data 为空时的 update 健壮性（unpackOpenEvents 时�
 		const el = wrapper.element as unknown as ListEl;
 		mockHeight(el);
 		let data: unknown[] | null = null;
-		el.bind(() => data);
+		api(el).bind(() => data);
 		await nextTick();
-		el.update();
+		api(el).update();
 		await nextTick();
 		data = [{ id: 'a1', name: 'Event A', children: [] }];
-		expect(() => el.update()).not.toThrow();
+		expect(() => api(el).update()).not.toThrow();
 		await nextTick();
 		expect(el.querySelectorAll('.node-item').length).toBe(1);
 		wrapper.unmount();

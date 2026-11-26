@@ -1,6 +1,6 @@
-﻿import { createCustomBoxElement, type CustomBoxApi } from '@ui-kit';
+﻿import { createCustomBoxElement, type ControlPair, type CustomBoxApi } from '@ui-kit';
 import { customBoxOptions } from './custom-box-opts';
 
-export function createCustomBox(): CustomBoxApi {
+export function createCustomBox(): ControlPair<CustomBoxApi> {
 	return createCustomBoxElement(customBoxOptions);
 }

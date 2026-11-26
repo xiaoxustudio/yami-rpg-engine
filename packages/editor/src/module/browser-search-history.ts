@@ -41,7 +41,7 @@ BrowserSearchHistory.initialize = function (this: BrowserSearchHistoryShape) {
 	const initialize = browser.initialize;
 	browser.initialize = function () {
 		initialize?.call(this);
-		BrowserSearchHistory.bind!(this.searcher!);
+		BrowserSearchHistory.bind!(this.searcher!.root);
 	};
 };
 

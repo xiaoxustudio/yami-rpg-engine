@@ -262,7 +262,7 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 			case 'name':
 				if (node.name !== value) {
 					node.name = value;
-					const uiList = getUIStore().elements.list;
+					const uiList = getUIStore().elements.listApi;
 					if (uiList) uiList.updateItemName(node);
 				}
 				break;

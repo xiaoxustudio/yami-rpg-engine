@@ -1,8 +1,9 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
 import { show, hide } from '../../../utils/dom';
 import { createPayloadEvent } from '../../../utils/payload-event';
+import type { ControlPair } from '../../../utils/control-pair';
 
-export interface DetailBoxApi extends HTMLElement {
+export interface DetailBoxApi {
 	toggle(): void;
 	open(...args: unknown[]): void;
 	close(...args: unknown[]): void;
@@ -10,8 +11,9 @@ export interface DetailBoxApi extends HTMLElement {
 }
 
 export function attachDetailBoxApi(el: HTMLElement): DetailBoxApi {
-	const box = el as DetailBoxApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<DetailBoxApi>(el);
+	if (existing) return existing;
+	const box = el;
 	let toggleEventEnabled = false;
 
 	const isSummary = (node: Element): boolean =>
@@ -73,7 +75,8 @@ export function attachDetailBoxApi(el: HTMLElement): DetailBoxApi {
 	};
 
 	// 能力对象放旁表（元素只作 key）：元素上不再挂方法
-	setElementApi(box, { open, close, toggle, on });
+	const api: DetailBoxApi = { open, close, toggle, on };
+	setElementApi(box, api);
 
 	if (box.hasAttribute('open')) {
 		apply(true);
@@ -81,12 +84,12 @@ export function attachDetailBoxApi(el: HTMLElement): DetailBoxApi {
 		apply(false);
 	}
 
-	return box;
+	return api;
 }
 
-export function createDetailBoxElement(): DetailBoxApi {
+export function createDetailBoxElement(): ControlPair<DetailBoxApi> {
 	const el = document.createElement('div');
 	el.className = 'detail-box';
 	el.setAttribute('open', '');
-	return attachDetailBoxApi(el);
+	return { root: el, api: attachDetailBoxApi(el) };
 }

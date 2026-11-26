@@ -713,10 +713,12 @@ function dirchange(_event: Event): void {
 
 function createTextBox(): TextBoxElement {
 	const tb = props.createTextBox?.();
+	// 输入框能力在 api 上，元素只作 DOM：input / focus 都从旁表取
+	const tbApi = getElementApi<TextBoxApi>(tb);
 	if (!tb) return tb!;
 	getElementApi<TextBoxApi>(tb)?.setMaxLength(64);
 	addClass(tb, 'file-nav-text-box');
-	addClass(tb.input, 'file-nav-text-box-input');
+	if (tbApi?.input) addClass(tbApi.input, 'file-nav-text-box-input');
 
 	tb.addEventListener('keydown', function (this: HTMLElement, event: KeyboardEvent) {
 		event.stopPropagation();
@@ -726,7 +728,7 @@ function createTextBox(): TextBoxElement {
 			case 'Escape': {
 				const item = this.parentNode as HTMLElement & { parentNode: HTMLElement };
 				const nav = item.parentNode;
-				tb.input.blur();
+				tbApi?.input?.blur();
 				nav.focus();
 				break;
 			}
@@ -750,7 +752,7 @@ function createTextBox(): TextBoxElement {
 		event.stopPropagation();
 	});
 
-	tb.input.addEventListener('blur', function () {
+	tbApi?.input?.addEventListener('blur', function () {
 		const item = tb.parentNode as HTMLElement & { file: FileItem; textNode: Text };
 		const file = item.file;
 		const name = (getElementApi<TextBoxApi>(tb)?.read() ?? '').trim();

@@ -6,18 +6,9 @@ import type {
 	AnimationMotion,
 	AnimationContext
 } from './animation-window.ts';
-import { getRelativeCoords } from '@app/utils/element-utils';
+import { getRelativeCoords, clear } from '@app/utils/element-utils';
 import { ANIM_GRID_X, ANIM_GRID_Y } from '@app/constants/editor.ts';
-import {
-	addClass,
-	clear,
-	hide,
-	read,
-	rect,
-	removeClass,
-	show,
-	write
-} from '@app/utils/element-utils.ts';
+import { addClass, hide, read, rect, removeClass, show, write } from '@app/utils/element-utils.ts';
 import { Timer } from '@app/utils/timer';
 import { Command } from '@app/commands/command-object.ts';
 import { Curve } from './curve-window.ts';
@@ -91,13 +82,13 @@ Animation.stop = function (this: typeof Animation) {
 
 Animation.copy = function (this: typeof Animation) {
 	if (getAnimationStore().state === 'open' && getAnimationStore().motion !== null) {
-		this.list.copy(getAnimationStore().motion);
+		this.list.copy!(getAnimationStore().motion);
 	}
 };
 
 Animation.paste = function (this: typeof Animation) {
 	if (getAnimationStore().state === 'open' && this.dragging === null) {
-		this.list.paste(null);
+		this.list.paste!(null);
 	}
 };
 
@@ -107,7 +98,7 @@ Animation.delete = function (this: typeof Animation) {
 		getAnimationStore().motion !== null &&
 		this.dragging === null
 	) {
-		this.list.delete(getAnimationStore().motion);
+		this.list.delete!(getAnimationStore().motion);
 	}
 };
 
@@ -341,7 +332,7 @@ Animation.setMotion = function (this: typeof Animation, motion: AnimationMotionD
 		} else {
 			this.layers = null;
 			hide(this.timeline);
-			clear(this.layerList);
+			this.layerList.clear();
 			clear(this.innerTimelineList);
 			this.updatePlayerMotion!();
 			this.unselectMarquee!();

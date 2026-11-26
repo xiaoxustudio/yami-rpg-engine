@@ -1,14 +1,11 @@
 import { elementDataOf } from '../../../../utils/element-data';
 import { describe, expect, it } from 'vitest';
 import { createSelectBoxElement } from '../select-box-api';
-import type { SelectBoxApi } from '../select-box-api';
 import { readPayload } from '../../../../utils/payload-event';
-import { getElementApi } from '../../../../utils/element-apis';
 
 describe('createSelectBoxElement', () => {
 	it('creates a select-box element with api attached', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBoxElement();
 		expect(el.classList.contains('select-box')).toBe(true);
 		// 契约锁：能力在旁表里，元素上不再挂方法
 		expect(typeof (el as unknown as Record<string, unknown>).read).toBe('undefined');
@@ -23,8 +20,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('loadItems + write + read roundtrip with names', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'False', value: false },
 			{ name: 'True', value: true }
@@ -35,8 +31,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('write2 falls back to first item when value unknown', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -45,16 +40,13 @@ describe('createSelectBoxElement', () => {
 		expect(api.read()).toBe('a');
 	});
 
-	it('enableHiddenMode returns element for chaining', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
-		const result = api.enableHiddenMode();
-		expect(result).toBe(el);
+	it('enableHiddenMode returns the api for chaining', () => {
+		const { api } = createSelectBoxElement();
+		expect(api.enableHiddenMode()).toBe(api);
 	});
 
 	it('relate + enableHiddenMode toggles sibling .text labels and targets across writes', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -110,8 +102,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('relate array case matches multiple values and keeps shared targets enabled', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -140,8 +131,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('input dispatches input event with last/value and bubbling change only on change', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -169,8 +159,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('write event carries written value', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([{ name: 'A', value: 'a' }]);
 		const values: unknown[] = [];
 		api.on('write', (event: Event) => {
@@ -181,8 +170,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('reselect clamps at boundaries and jumps to first/last when value missing', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' },
@@ -206,8 +194,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('write unknown value marks invalid and recovers on valid write', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { root: el, api } = createSelectBoxElement();
 		api.loadItems([{ name: 'A', value: 'a' }]);
 		api.write('nope');
 		expect(elementDataOf<{ invalid?: boolean }>(el).invalid).toBe(true);
@@ -224,8 +211,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('save/restore roundtrip restores saved value exactly once', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }
@@ -241,8 +227,7 @@ describe('createSelectBoxElement', () => {
 	});
 
 	it('relate 立即按当前值同步显隐（不再依赖之后的 write）', () => {
-		const el = createSelectBoxElement() as unknown as SelectBoxApi;
-		const api = getElementApi<SelectBoxApi>(el)!;
+		const { api } = createSelectBoxElement();
 		api.loadItems([
 			{ name: 'A', value: 'a' },
 			{ name: 'B', value: 'b' }

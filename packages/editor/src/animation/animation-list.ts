@@ -1,4 +1,5 @@
 import { Animation } from './animation-window.ts';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import type { AnimationLayer, AnimationMotion } from './animation-window.ts';
 import { getListConfig } from '@ui-kit';
 import { relate } from '@app/utils/element-utils';
@@ -72,7 +73,7 @@ const innerRulerData = (el: unknown): TimelineRulerElementData =>
 Animation.searcherInput = function (this: typeof Animation, event: Event & { inputType?: string }) {
 	if (event.inputType !== 'insertCompositionText') {
 		const text = this.input!.value;
-		Animation.list.searchNodesDebounced(text);
+		Animation.list.searchNodesDebounced!(text);
 	}
 };
 
@@ -211,8 +212,8 @@ Animation.listPopup = function (
 				accelerator: ctrl('X'),
 				enabled: copyable,
 				click: () => {
-					list.copy(item);
-					list.delete(item);
+					list.copy!(item);
+					list.delete!(item);
 				}
 			},
 			{
@@ -220,7 +221,7 @@ Animation.listPopup = function (
 				accelerator: ctrl('C'),
 				enabled: copyable,
 				click: () => {
-					list.copy(item);
+					list.copy!(item);
 				}
 			},
 			{
@@ -228,7 +229,7 @@ Animation.listPopup = function (
 				accelerator: ctrl('V'),
 				enabled: pastable,
 				click: () => {
-					list.paste(item);
+					list.paste!(item);
 				}
 			},
 			{
@@ -236,7 +237,7 @@ Animation.listPopup = function (
 				accelerator: 'Delete',
 				enabled: deletable,
 				click: () => {
-					list.delete(item);
+					list.delete!(item);
 				}
 			}
 		]
@@ -248,7 +249,7 @@ Animation.listChange = function (this: typeof Animation, _event: Event) {
 };
 
 Animation.listPageResize = function (this: typeof Animation, _event: Event) {
-	Animation.list.updateHead();
+	Animation.list.updateHead!();
 	Animation.list.resize();
 };
 
@@ -288,7 +289,7 @@ Animation.layerListScroll = function (this: typeof Animation & HTMLElement, _eve
 	const { outerTimelineList } = Animation;
 	const { scrollTop } = this;
 	getElementData(this).lastScrollTop = scrollTop;
-	if (getElementData(outerTimelineList as HTMLElement).lastScrollTop !== scrollTop) {
+	if (getElementData(outerTimelineList).lastScrollTop !== scrollTop) {
 		outerTimelineList.scrollTop = scrollTop;
 	}
 };
@@ -401,25 +402,25 @@ Animation.layerListPopup = function (
 					{
 						label: get('create.joint'),
 						click: () => {
-							list.create(item, 'joint');
+							list.create!(item, 'joint');
 						}
 					},
 					{
 						label: get('create.sprite'),
 						click: () => {
-							list.create(item, 'sprite');
+							list.create!(item, 'sprite');
 						}
 					},
 					{
 						label: get('create.particle'),
 						click: () => {
-							list.create(item, 'particle');
+							list.create!(item, 'particle');
 						}
 					},
 					{
 						label: get('create.sound'),
 						click: () => {
-							list.create(item, 'sound');
+							list.create!(item, 'sound');
 						}
 					}
 				]
@@ -432,8 +433,8 @@ Animation.layerListPopup = function (
 				accelerator: ctrl('X'),
 				enabled: copyable,
 				click: () => {
-					list.copy(item);
-					list.delete(item);
+					list.copy!(item);
+					list.delete!(item);
 				}
 			},
 			{
@@ -441,7 +442,7 @@ Animation.layerListPopup = function (
 				accelerator: ctrl('C'),
 				enabled: copyable,
 				click: () => {
-					list.copy(item);
+					list.copy!(item);
 				}
 			},
 			{
@@ -449,7 +450,7 @@ Animation.layerListPopup = function (
 				accelerator: ctrl('V'),
 				enabled: pastable,
 				click: () => {
-					list.paste(item);
+					list.paste!(item);
 				}
 			},
 			{
@@ -457,7 +458,7 @@ Animation.layerListPopup = function (
 				accelerator: 'Delete',
 				enabled: deletable,
 				click: () => {
-					list.delete(item);
+					list.delete!(item);
 				}
 			},
 			{
@@ -465,7 +466,7 @@ Animation.layerListPopup = function (
 				accelerator: 'F2',
 				enabled: renamable,
 				click: () => {
-					list.rename(item);
+					list.rename(item as object);
 				}
 			},
 			{
@@ -599,13 +600,13 @@ Animation.outerTimelineListScroll = function (this: typeof Animation & HTMLEleme
 	if (selfData.lastScrollTop !== scrollTop) {
 		selfData.lastScrollTop = scrollTop;
 		const { layerList } = Animation;
-		if (getElementData(layerList as HTMLElement).lastScrollTop !== scrollTop) {
+		if (getElementData(layerList.element).lastScrollTop !== scrollTop) {
 			layerList.scrollTop = scrollTop;
 		}
 	}
 	const { pointerevent } = Animation.timelineCursor;
 	if (pointerevent !== null) {
-		Animation.innerTimelineListPointermove!(pointerevent);
+		Animation.innerTimelineListPointermove!(pointerevent!);
 	}
 };
 
@@ -944,7 +945,7 @@ Animation.list.copy = function (this: typeof Animation, item: AnimationMotion) {
 Animation.list.paste = function (this: typeof Animation, dItem: AnimationMotion | null) {
 	const copy = Clipboard.read('yami.animation.object');
 	if (copy && this.data) {
-		this.addNodeTo!(copy, dItem);
+		this.addNodeTo!(copy as object, dItem as object | null | undefined);
 	}
 };
 
@@ -957,7 +958,7 @@ Animation.list.delete = function (this: typeof Animation, item: AnimationMotion)
 Animation.list.cancelSearch = function (this: typeof Animation) {
 	if (this.display === 'search') {
 		const active = document.activeElement;
-		Animation.searcher.deleteInputContent();
+		textBoxApiOf(Animation.searcher)?.deleteInputContent();
 		this.expandToSelection!();
 		this.scrollToSelection!();
 		(active as HTMLElement | null)?.focus();
@@ -1063,9 +1064,15 @@ Animation.timeline.updateHead = function (this: typeof Animation & HTMLElement) 
 	const { head } = elementDataOf<{ head?: HTMLElement }>(this);
 	if (head === undefined || this.clientWidth === 0) return;
 
+	/** 句柄与元素都吃（测试里 `Animation.*List` 可能直接 stub 成元素） */
+	const domOf = (target: unknown): HTMLElement | null =>
+		target instanceof HTMLElement
+			? target
+			: (((target as { element?: HTMLElement } | null)?.element ??
+					null) as HTMLElement | null);
 	const ruler = Animation.outerRuler;
-	const list = Animation.outerTimelineList;
-	if (!(ruler instanceof HTMLElement) || !(list instanceof HTMLElement)) return;
+	const listEl = domOf(Animation.outerTimelineList);
+	if (!(ruler instanceof HTMLElement) || !listEl) return;
 
 	const frameRect = rect(this);
 	const nav = headNavOf(head);
@@ -1079,9 +1086,9 @@ Animation.timeline.updateHead = function (this: typeof Animation & HTMLElement) 
 	const naturalLeft = frameRect.left + this.clientWidth * TIMELINE_CONTENT_RATIO;
 	const contentLeft = timelineContentLeft(naturalLeft, toolbarRight, frameRect.right);
 	const contentOffset = `${roundTo(contentLeft - frameRect.left, 3)}px`;
-	const layerList = Animation.layerList;
-	if (layerList instanceof HTMLElement) layerList.style.width = contentOffset;
-	list.style.left = contentOffset;
+	const layerEl = domOf(Animation.layerList);
+	if (layerEl) layerEl.style.width = contentOffset;
+	listEl.style.left = contentOffset;
 	const pointerArea = Animation.outerPointerArea;
 	if (pointerArea instanceof HTMLElement) pointerArea.style.left = contentOffset;
 

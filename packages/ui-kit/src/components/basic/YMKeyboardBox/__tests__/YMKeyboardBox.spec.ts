@@ -3,10 +3,15 @@ import { mount } from '@vue/test-utils';
 import YMKeyboardBox from '../YMKeyboardBox.vue';
 import type { KeyboardBoxApi } from '../keyboard-box-api';
 
+type KeyboardBoxVm = Pick<
+	KeyboardBoxApi,
+	'write' | 'read' | 'inputCode' | 'getFocus' | 'enable' | 'disable' | 'on'
+>;
+
 describe('YMKeyboardBox', () => {
 	it('read/write roundtrip', () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		vm.write(65);
 		expect(vm.read()).toBe(65);
 		expect((wrapper.find('input').element as HTMLInputElement).value).toBe('65');
@@ -14,7 +19,7 @@ describe('YMKeyboardBox', () => {
 
 	it('inputCode dispatches input event with value', async () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		const events: unknown[] = [];
 		vm.on('input', (e: Event & { value: unknown }) => events.push(e.value));
 		vm.inputCode(42);
@@ -25,7 +30,7 @@ describe('YMKeyboardBox', () => {
 
 	it('backspace clears value to 0 and empties input', async () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		vm.write(65);
 		const input = wrapper.find('input');
 		await input.trigger('keydown', { code: 'Backspace' });
@@ -49,7 +54,7 @@ describe('YMKeyboardBox', () => {
 
 	it('disable hides children and adds class', async () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		vm.disable();
 		await wrapper.vm.$nextTick();
 		expect(wrapper.classes()).toContain('disabled');
@@ -61,18 +66,18 @@ describe('YMKeyboardBox', () => {
 
 	it('exposes the API on the component instance, root keeps only element data', () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		expect(typeof vm.read).toBe('function');
 		expect(typeof vm.write).toBe('function');
 		expect(typeof vm.getFocus).toBe('function');
-		const el = wrapper.element as unknown as KeyboardBoxApi;
+		const el = wrapper.element as unknown as HTMLElement & { input?: HTMLInputElement };
 		expect(el.input!.tagName).toBe('INPUT');
-		expect(typeof el.read).toBe('undefined');
+		expect(typeof (el as unknown as Record<string, unknown>).read).toBe('undefined');
 	});
 
 	it('on(focus) enables focus event forwarding', async () => {
 		const wrapper = mount(YMKeyboardBox);
-		const vm = wrapper.vm as unknown as KeyboardBoxApi;
+		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		const events: unknown[] = [];
 		vm.on('focus', () => events.push(1));
 		const input = wrapper.find('input');

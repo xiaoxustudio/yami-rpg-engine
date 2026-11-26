@@ -1,5 +1,5 @@
-import { createDetailBoxElement, type DetailBoxApi } from '@ui-kit';
+import { createDetailBoxElement, type ControlPair, type DetailBoxApi } from '@ui-kit';
 
-export function createDetailBox(): DetailBoxApi {
+export function createDetailBox(): ControlPair<DetailBoxApi> {
 	return createDetailBoxElement();
 }

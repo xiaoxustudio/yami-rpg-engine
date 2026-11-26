@@ -116,7 +116,7 @@ export const commonListResize = (list: CommonListLike): void => {
 		list.elements.end = end;
 		commonListUpdateHeadAndFoot(list);
 		const versionId = list.elements.versionId++;
-		// 列表件分两代：原型法（tree/command，方法在元素上）与工厂件（能力在旁表）
+		// 列表件分两代：原型法（tree/command，方法在句柄/实例上）与工厂件（能力在旁表）
 		const updateOnResize =
 			(list as { updateOnResize?: (element: HTMLElement) => void }).updateOnResize ??
 			getElementApi<{ updateOnResize?: (element: HTMLElement) => void }>(list)

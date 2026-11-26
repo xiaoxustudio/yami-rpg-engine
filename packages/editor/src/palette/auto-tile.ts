@@ -1,8 +1,9 @@
-import { elementDataOf, getListConfig } from '@ui-kit';
+import { elementDataOf, getListConfig, type TreeListHost } from '@ui-kit';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { renderDetached } from '@app/utils/dom';
 import { getAutoTileHandles, type AutoTileListHandle } from '@app/composables/auto-tile-handles';
 import { Window } from '@app/tools/window-object.ts';
-import { on, hasClass, read, clear } from '@app/utils/element-utils.ts';
+import { on, hasClass, read } from '@app/utils/element-utils.ts';
 import { ctrl } from '@app/utils/event-accessors';
 import { requestFocus } from '@app/directives/focus';
 import { File } from '@app/file/file-system-core.ts';
@@ -45,8 +46,9 @@ type AutoTileOpenParams = {
 	y: number;
 };
 
-type AutoTileListElement = YamiElement & {
-	deleteNode(item: AutoTileTemplateData): void;
+type AutoTileListElement = TreeListHost & {
+	updateItemName: (item: object) => void;
+	updateTextNode: (item: object) => void;
 };
 
 interface AutoTileShape {
@@ -157,15 +159,15 @@ function ensureDomBound(): boolean {
 	if (!handles) return false;
 	const canvas = handles.canvas;
 	// 模板树仍是元素 API（`YMTreeList` 未迁移）：句柄给的就是它的根元素
-	const templateList = handles.templates as unknown as AutoTileListElement;
+	const templateList = treeListOf(handles.templates) as AutoTileListElement | null;
 	if (!templateList || !canvas) return false;
 	if (AutoTile.templateList === templateList && AutoTile.canvas === canvas) return false;
 	AutoTile.canvas = canvas;
 	AutoTile.templateList = templateList;
 	AutoTile.nodeList = handles.nodes;
 	AutoTile.frameList = handles.frames;
-	templateList.updateItemName = Team.list_updateItemName as (...args: unknown[]) => unknown;
-	templateList.updateTextNode = Easing.list_updateTextNode as (...args: unknown[]) => unknown;
+	templateList.updateItemName = Team.list_updateItemName as (item: object) => void;
+	templateList.updateTextNode = Easing.list_updateTextNode as (item: object) => void;
 	return true;
 }
 
@@ -179,7 +181,7 @@ function configureLists() {
 	getListConfig(list).renamable = true;
 	list.bind(() => getAutoTileStore().templates);
 	// oxlint-disable-next-line unbound-method
-	getListConfig(list).updaters.push(list.updateTextNode);
+	getListConfig(list).updaters.push(list.updateTextNode as (item: unknown) => void);
 }
 
 function registerWindowEvents() {
@@ -544,7 +546,7 @@ AutoTile.windowClosed = function (this: typeof AutoTile, _event: Event) {
 	this.frames = null;
 	this.image = null;
 	this.updateCanvas();
-	clear(this.templateList);
+	this.templateList?.clear();
 	// 节点 / 帧的清空走实例（元素上已无 `clear`）
 	this.nodeList?.clear();
 	this.frameList?.clear();
@@ -1012,7 +1014,6 @@ const autoTileBridgeKeys = [
 	'changed'
 ] as const;
 import { getAutoTileStore } from '@app/stores/auto-tile';
-import type { YamiElement } from '@app/types/element-api';
 import { computeIndexDigits, padZero } from '@app/utils/number';
 import { clone as deepClone } from '@app/utils/object';
 

@@ -9,7 +9,7 @@ import {
 	shallowRef,
 	watch
 } from 'vue';
-import { createTreeListApi, type TreeListHost } from './tree-api';
+import { createTreeListHandle, type TreeListHost } from './tree-api';
 import type { TreeItem } from './tree-core';
 import { ROW_HEIGHT, type TreeRenderRow, type TreeRenderState } from './tree-render';
 
@@ -20,13 +20,12 @@ interface Props {
 	renderNodeIcon?: (item: unknown, container: HTMLElement) => void;
 }
 
-type TreeListRootElement = TreeListHost;
-
 const props = withDefaults(defineProps<Props>(), {
 	padded: false
 });
 
 const root = ref<HTMLElement | null>(null);
+const list = shallowRef<TreeListHost | null>(null);
 const state = shallowRef<TreeRenderState | null>(null);
 const withRegistryOverrides = (current: TreeRenderState, row: TreeRenderRow): TreeRenderRow => {
 	const override = current.textOverrides.get(row.item);
@@ -47,7 +46,7 @@ const windowRows = computed<TreeRenderRow[]>(() => {
 		.map((row) => withRegistryOverrides(current, row));
 });
 
-const listOf = (): TreeListRootElement | null => (root.value as TreeListRootElement | null) ?? null;
+const listOf = (): TreeListHost | null => list.value;
 
 const rowClasses = (row: TreeRenderRow): unknown[] => [
 	row.selected ? 'selected' : '',
@@ -72,38 +71,32 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	if (props.padded) el.setAttribute('padded', '');
-	createTreeListApi(el, {
+	const host = createTreeListHandle(el, {
 		renderNodeExtras: props.renderNodeExtras,
 		renderNodeIcon: props.renderNodeIcon
 	});
-	const list = el as TreeListRootElement;
-	state.value = (list.renderState as TreeRenderState | undefined) ?? null;
+	list.value = host;
+	state.value = host.renderState ?? null;
 	if (state.value !== null) {
 		watch(windowRows, () => {
-			void nextTick(() => list.applyRowUpdaters?.());
+			void nextTick(() => host.applyRowUpdaters?.());
 		});
-		void nextTick(() => list.applyRowUpdaters?.());
+		void nextTick(() => host.applyRowUpdaters?.());
 	}
 });
 
 onUpdated(() => {
-	const list = listOf();
-	if (list?.renderState === undefined) return;
-	list.syncRenderWindow?.();
-	list.applyRowUpdaters?.();
+	const host = listOf();
+	if (host?.renderState === undefined) return;
+	host.syncRenderWindow();
+	host.applyRowUpdaters();
 });
 
 onBeforeUnmount(() => {
-	const el = root.value as TreeListRootElement | null;
-	if (!el) return;
-	el.removeEventListener('scroll', el.resize);
-	el.removeEventListener('keydown', el.keydown);
-	el.removeEventListener('pointerdown', el.pointerdown);
-	el.removeEventListener('pointerup', el.pointerup);
-	el.removeEventListener('dragstart', el.dragstart);
-	el.removeEventListener('dragend', el.dragend);
-	el.removeEventListener('change', el.dataChange);
+	list.value = null;
 });
+
+defineExpose({ root, list });
 </script>
 
 <template>

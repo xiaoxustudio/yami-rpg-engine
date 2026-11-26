@@ -1,4 +1,5 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { addClass, removeClass } from '../../../utils/dom';
 import { readClipboardText } from '../../../utils/clipboard';
 import { TextHistory } from '../../../utils/history';
@@ -10,7 +11,7 @@ export interface TextAreaApiOptions {
 	listenDraggingScrollbarEvent?: ((el: HTMLTextAreaElement) => void) | null;
 }
 
-export interface TextAreaApi extends HTMLElement {
+export interface TextAreaApi {
 	language: string;
 	input?: HTMLTextAreaElement | null;
 	focusEventEnabled: boolean;
@@ -88,8 +89,10 @@ const getFocus = (input: HTMLTextAreaElement, mode?: string): void => {
 };
 
 export function attachTextAreaApi(el: HTMLElement, options: TextAreaApiOptions = {}): TextAreaApi {
-	const box = el as TextAreaApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<TextAreaApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as TextAreaApi;
 
 	const input = document.createElement('textarea');
 	(input as HistoryTextAreaElement).history = new TextHistory(input);
@@ -97,9 +100,19 @@ export function attachTextAreaApi(el: HTMLElement, options: TextAreaApiOptions =
 	input.addEventListener('input', inputInput);
 	options.listenDraggingScrollbarEvent?.(input);
 
-	box.input = input;
-	box.focusEventEnabled = false;
-	box.blurEventEnabled = false;
+	api.input = input;
+	api.focusEventEnabled = false;
+	api.blurEventEnabled = false;
+	// 元素上保留同名视图：DOM 消费者按元素读 input（能力仍只在 api 上）
+	for (const key of ['input', 'focusEventEnabled', 'blurEventEnabled'] as const) {
+		Object.defineProperty(box, key, {
+			configurable: true,
+			get: () => api[key],
+			set: (value: unknown) => {
+				api[key] = value as never;
+			}
+		});
+	}
 
 	if (/Mac|iPhone|iPad/.test(navigator.platform)) {
 		input.addEventListener('keydown', macInputKeydown as EventListener);
@@ -151,16 +164,16 @@ export function attachTextAreaApi(el: HTMLElement, options: TextAreaApiOptions =
 		el.addEventListener(type, listener as EventListener, listenerOptions);
 		switch (type) {
 			case 'focus':
-				if (!box.focusEventEnabled) {
-					box.focusEventEnabled = true;
+				if (!api.focusEventEnabled) {
+					api.focusEventEnabled = true;
 					input.addEventListener('focus', () => {
 						el.dispatchEvent(new FocusEvent('focus'));
 					});
 				}
 				break;
 			case 'blur':
-				if (!box.blurEventEnabled) {
-					box.blurEventEnabled = true;
+				if (!api.blurEventEnabled) {
+					api.blurEventEnabled = true;
 					input.addEventListener('blur', () => {
 						el.dispatchEvent(new FocusEvent('blur'));
 					});
@@ -169,7 +182,8 @@ export function attachTextAreaApi(el: HTMLElement, options: TextAreaApiOptions =
 		}
 	};
 
-	setElementApi(box, { read, write, insert, enable, disable, getFocus: focusBox, on });
+	Object.assign(api, { read, write, insert, enable, disable, getFocus: focusBox, on });
+	setElementApi(box, api);
 
 	function inputKeydown(event: KeyboardEvent & { cmdOrCtrlKey?: boolean }): void {
 		switch (event.code) {
@@ -202,11 +216,11 @@ export function attachTextAreaApi(el: HTMLElement, options: TextAreaApiOptions =
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createTextAreaElement(options?: TextAreaApiOptions): TextAreaApi {
+export function createTextAreaElement(options?: TextAreaApiOptions): ControlPair<TextAreaApi> {
 	const el = document.createElement('div');
 	el.className = 'text-area';
-	return attachTextAreaApi(el, options);
+	return { root: el, api: attachTextAreaApi(el, options) };
 }

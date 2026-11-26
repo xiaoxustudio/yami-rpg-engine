@@ -50,6 +50,7 @@ const props = withDefaults(defineProps<Props>(), { id: '' });
 
 const { t } = useI18n();
 
+// 控件工厂统一返回 { root, api }（ControlPair）
 const controls = {
 	checkBox: () => createCheckBoxElement(true),
 	colorBox: () => createColorBoxElement(),

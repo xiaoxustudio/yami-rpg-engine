@@ -261,7 +261,7 @@ onMounted(() => {
 	const el = root.value as SelectBoxElement | null;
 	if (!el) return;
 	setElementCapabilities(el, { enable, disable });
-	// 本地化：选项名由控件自己应用（元素方法只是过渡期的兜底）
+	// 本地化：选项名由控件自己应用（组件实例上的 setItemNames）
 	onLocalize(el, (detail) => {
 		if (detail.kind === 'options' && detail.options) {
 			ym.value?.setItemNames(detail.options as Record<string, string>);

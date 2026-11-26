@@ -68,7 +68,7 @@ import { UIOwner } from './ui-owner.ts';
 
 	UIVideo.close = function (this: typeof UIVideo) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

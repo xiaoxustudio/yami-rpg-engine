@@ -159,7 +159,7 @@ describe('navDragstart / navDragend 生命周期', () => {
 			expect(dragging).not.toBeNull();
 			expect(dragging.group).toBe(group);
 			expect(dragging.hint).toBeTruthy();
-			expect(dragging.hint.classList.contains('for-group')).toBe(true);
+			expect(dragging.hint.root.classList.contains('for-group')).toBe(true);
 			expect(
 				leaves[0].nav.parentNode?.querySelector('group-region.group-region')
 			).toBeTruthy();

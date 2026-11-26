@@ -1,9 +1,11 @@
 import { getUiNode, uiNodes, UI_NODE_IDS } from '@app/composables/ui-nodes';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { queryElementsByIds } from '@app/utils/dom';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf, treeListHandleOf } from '@ui-kit';
 import { getListConfig } from '@ui-kit';
 import type { UIShape, UINodeShape, UIControlPoints, UIListNodeShape } from './ui-singleton.ts';
 import { UIEngine } from './ui-engine.ts';
+import { bindUiListConfig, bindUiListMembers } from './ui-list.ts';
 import type { DynamicShape } from '@app/types/shapes.ts';
 import { addScrollbars, hide, on, write } from '@app/utils/element-utils.ts';
 import { Timer } from '@app/utils/timer';
@@ -17,8 +19,11 @@ import { getUIStore } from '@app/stores/ui';
 import type { YamiElement } from '@app/types/element-api';
 import { roundTo } from '@app/utils/math';
 
-/** 初始化 UI 域模块的 DOM 引用与状态。 */
+let uiEngineInitialized = false;
+
+/** 初始化 UI 域模块的 DOM 引用与状态（幂等：重复调用直接返回）。 */
 const initialize = function (this: UIShape) {
+	if (uiEngineInitialized) return;
 	this.page = getUiNode('page') as YamiElement;
 	this.head = (getUiNode('head') ??
 		queryElementsByIds([UI_NODE_IDS.head])[0] ??
@@ -37,14 +42,25 @@ const initialize = function (this: UIShape) {
 	}
 	this.searcher = getUiNode('searcher') as UIShape['searcher'];
 	const oldList = this.list;
-	this.list = getUiNode('list') as UIListNodeShape;
+	const listElement = getUiNode('list');
+	this.list =
+		(treeListHandleOf(listElement) as UIListNodeShape | null) ?? ({} as UIListNodeShape);
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
-	elementDataOf<{ page?: HTMLElement | null }>(this.list).page = uiNodes.pick(
-		'elementPage'
-	) as YamiElement;
-	elementDataOf<{ head: HTMLElement }>(this.list).head = getUiNode('listHead') as YamiElement;
+	if (listElement && this.list.element) {
+		// 窗口/列表的补挂只在真实句柄上有效（模块加载时列表可能还没挂载）
+		bindUiListMembers(this.list);
+		bindUiListConfig(this.list);
+	}
+	if (listElement) {
+		elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes.pick(
+			'elementPage'
+		) as YamiElement;
+		elementDataOf<{ head: HTMLElement }>(listElement).head = getUiNode(
+			'listHead'
+		) as YamiElement;
+	}
 	if (this.screen) addScrollbars(this.screen);
 
 	const points: UIControlPoints = {
@@ -166,13 +182,16 @@ const initialize = function (this: UIShape) {
 		reference: 'uiReference'
 	};
 
-	this.searcher.addCloseButton();
-	this.searcher.addKeydownFilter?.();
+	textBoxApiOf(this.searcher)?.addCloseButton();
 
+	// 页面懒挂载时 list 可能是空句柄：此时不要碰 getListConfig（WeakMap 不接收 undefined，
+	// 抛错会中断 initialize，后续 zoomTimer/screen 等成员永远建不出来）。
 	const { list } = this;
-	getListConfig(list).removable = true;
-	getListConfig(list).renamable = true;
-	list.bind(() => this.nodes);
+	if (list?.element) {
+		getListConfig(list.element).removable = true;
+		getListConfig(list.element).renamable = true;
+		list.bind(() => getUIStore().nodes);
+	}
 
 	History.processors['ui-object-create'] = (
 		operation: string,
@@ -338,6 +357,55 @@ const initialize = function (this: UIShape) {
 		capture: true
 	});
 	on(elementDataOf<{ page?: HTMLElement | null }>(list).page, 'resize', this.listPageResize!);
+	uiEngineInitialized = true;
+};
+
+/**
+ * 页面懒挂载后重新绑定 UI 列表。
+ *
+ * `PaletteNode` 用 `v-if`：UI 页未激活时列表元素还没挂，引擎初始化只能拿到空句柄；
+ * 等页面激活、`TreeList` 建出句柄后由 `UiElementPanel` 调这里补一次。
+ */
+/** 页面懒挂载后重取引擎节点：initialize 可能早于 UI 页挂载，节点为 null。 */
+export const rebindUiNodes = function (this: UIShape): void {
+	const page = getUiNode('page');
+	if (page) this.page = page as UIShape['page'];
+	const head = getUiNode('head');
+	if (head) this.head = head as UIShape['head'];
+	const body = getUiNode('body');
+	if (body) this.body = hide(body as UIShape['body']);
+	const screen = getUiNode('screen');
+	if (screen && screen !== this.screen) {
+		this.screen = screen as UIShape['screen'];
+		addScrollbars(this.screen);
+	}
+	const marquee = getUiNode('marquee');
+	if (marquee) this.marquee = marquee as UIShape['marquee'];
+	const searcher = getUiNode('searcher');
+	if (searcher && searcher !== this.searcher) {
+		this.searcher = searcher as UIShape['searcher'];
+		textBoxApiOf(this.searcher)?.addCloseButton();
+	}
+	rebindUiList.call(this);
+};
+
+export const rebindUiList = function (this: UIShape): void {
+	const listElement = getUiNode('list');
+	const list = listElement ? (treeListHandleOf(listElement) as UIListNodeShape | null) : null;
+	if (!list) return;
+	this.list = list;
+	bindUiListMembers(list);
+	bindListConfigColumns(listElement!, list);
+	list.bind(() => getUIStore().nodes);
+	list.update();
+};
+
+const bindListConfigColumns = function (listElement: HTMLElement, list: UIListNodeShape): void {
+	bindUiListConfig(list);
+	elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes.pick('elementPage');
+	elementDataOf<{ head?: HTMLElement | null }>(listElement).head = getUiNode('listHead');
+	getListConfig(listElement).removable = true;
+	getListConfig(listElement).renamable = true;
 };
 
 export type UIInitializeMembers = { initialize: (this: UIShape) => void };

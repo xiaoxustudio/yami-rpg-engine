@@ -1,4 +1,6 @@
 import { animationNodes, getAnimationDirList } from '@app/composables/animation-nodes';
+import { textBoxApiOf } from '@app/utils/text-box-api';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { elementDataOf } from '@ui-kit';
 import type { AnimationElement } from '@app/animation/animation-window.ts';
 import { Animation } from './animation-window.ts';
@@ -44,7 +46,7 @@ Animation.initialize = function (this: typeof Animation) {
 	this.dirList = (getAnimationDirList() ?? {}) as typeof this.dirList;
 	this.searcher = animationNodes.pick('searcher') as typeof this.searcher;
 	const oldList = this.list;
-	this.list = animationNodes.pick('list') as typeof this.list;
+	this.list = treeListOf(animationNodes.pick('list')) as typeof this.list;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
@@ -55,7 +57,7 @@ Animation.initialize = function (this: typeof Animation) {
 		'listHead'
 	) as YamiElement;
 	const oldLayerList = this.layerList;
-	this.layerList = animationNodes.pick('layerList') as typeof this.layerList;
+	this.layerList = treeListOf(animationNodes.pick('layerList')) as typeof this.layerList;
 	if (oldLayerList && this.layerList && oldLayerList !== this.layerList) {
 		Object.assign(this.layerList, oldLayerList);
 	}
@@ -231,8 +233,7 @@ Animation.initialize = function (this: typeof Animation) {
 		sound: 'animSoundFrame'
 	};
 
-	this.searcher.addCloseButton();
-	this.searcher.addKeydownFilter?.();
+	textBoxApiOf(this.searcher)?.addCloseButton();
 
 	const { list } = this;
 	getListConfig(list).removable = true;
@@ -255,21 +256,21 @@ Animation.initialize = function (this: typeof Animation) {
 		data: AnimationHistoryObject
 	) => {
 		const { response } = data;
-		list.restore(operation, response);
+		list.restore(operation, response as { type: string; [k: string]: unknown });
 	};
 	History.processors['animation-object-delete'] = (
 		operation: string,
 		data: AnimationHistoryObject
 	) => {
 		const { response } = data;
-		list.restore(operation, response);
+		list.restore(operation, response as { type: string; [k: string]: unknown });
 	};
 	History.processors['animation-object-remove'] = (
 		operation: string,
 		data: AnimationHistoryObject
 	) => {
 		const { response } = data;
-		list.restore(operation, response);
+		list.restore(operation, response as { type: string; [k: string]: unknown });
 	};
 	History.processors['animation-motion-id-change'] = (
 		_operation: string,
@@ -308,7 +309,7 @@ Animation.initialize = function (this: typeof Animation) {
 		const { motion, direction, response } = data;
 		Animation.setMotion!(motion);
 		Animation.setDirection!(direction);
-		layerList.restore(operation, response);
+		layerList.restore(operation, response as { type: string; [k: string]: unknown });
 	};
 	History.processors['animation-layer-create'] =
 		History.processors['animation-layer-delete'] =
@@ -318,7 +319,7 @@ Animation.initialize = function (this: typeof Animation) {
 				Animation.contextLoaded = false;
 				Animation.setMotion!(motion);
 				Animation.setDirection!(direction);
-				layerList.restore(operation, response);
+				layerList.restore(operation, response as { type: string; [k: string]: unknown });
 			};
 	History.processors['animation-layer-hidden'] = (
 		operation: string,
@@ -328,9 +329,9 @@ Animation.initialize = function (this: typeof Animation) {
 		Animation.setMotion!(motion);
 		Animation.setDirection!(direction);
 		if (operation === 'undo') {
-			layerList.restoreRecursiveStates(item, 'hidden', oldValues);
+			layerList.restoreRecursiveStates!(item, 'hidden', oldValues as unknown[]);
 		} else {
-			layerList.setRecursiveStates(item, 'hidden', newValue);
+			layerList.setRecursiveStates!(item, 'hidden', newValue as boolean);
 		}
 		layerList.update();
 		Animation.requestRendering!();
@@ -344,9 +345,9 @@ Animation.initialize = function (this: typeof Animation) {
 		Animation.setMotion!(motion);
 		Animation.setDirection!(direction);
 		if (operation === 'undo') {
-			layerList.restoreRecursiveStates(item, 'locked', oldValues);
+			layerList.restoreRecursiveStates!(item, 'locked', oldValues as unknown[]);
 		} else {
-			layerList.setRecursiveStates(item, 'locked', newValue);
+			layerList.setRecursiveStates!(item, 'locked', newValue as boolean);
 		}
 		layerList.update();
 		Animation.planToSave!();
@@ -380,7 +381,7 @@ Animation.initialize = function (this: typeof Animation) {
 			layer.frames = frames;
 		}
 		const { layer, x, length } = operation === 'undo' ? sMarquee : dMarquee;
-		Animation.outerTimelineList.restoreMotionAndLayer(motion, direction, layer);
+		Animation.outerTimelineList.restoreMotionAndLayer!(motion, direction, layer);
 		Animation.player.index = x;
 		Animation.unselectMarquee!();
 		Animation.updateTimeline!();

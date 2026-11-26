@@ -71,7 +71,7 @@ import { UIOwner } from './ui-owner.ts';
 
 	UIProgressBar.close = function (this: typeof UIProgressBar) {
 		if (this.target) {
-			const uiList = getUIStore().elements.list;
+			const uiList = getUIStore().elements.listApi;
 			if (uiList) uiList.unselect(this.target);
 			getUIStore().updateTarget();
 			Inspector.uiElement.close();

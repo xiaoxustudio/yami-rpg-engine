@@ -18,6 +18,7 @@ import {
 } from '@app/utils/element-utils.ts';
 import {
 	createDragAndDropHintElement as createDragAndDropHint,
+	type DragAndDropHintPair,
 	type PageManagerApi
 } from '@ui-kit';
 import {
@@ -95,7 +96,7 @@ type LayoutDragLocation = {
 
 type LayoutDragEvent = DragEvent & {
 	group: HTMLElement | null;
-	hint: HTMLElement;
+	hint: DragAndDropHintPair;
 	navs: HTMLElement[];
 	regions: HTMLElement[];
 };
@@ -1119,15 +1120,15 @@ Layout.updateHint = function (location: LayoutDragLocation | null) {
 		if (hasClass(trigger, 'nav-item')) {
 			addClass(trigger, 'drag-entered');
 		}
-		document.body.appendChild(hint);
-		hint.set({
+		document.body.appendChild(hint.root);
+		hint.api.set({
 			left: x,
 			top: y,
 			width: w,
 			height: h
 		});
 	} else {
-		hint.remove();
+		hint.root.remove();
 	}
 };
 
@@ -1619,7 +1620,7 @@ Layout.navDragstart = function (this: typeof Layout, event: LayoutDragEvent) {
 		hideDragImage(event.dataTransfer!);
 		event.group = (this as HTMLElement & typeof Layout).parentNode as HTMLElement | null;
 		event.hint = createDragAndDropHint();
-		addClass(event.hint, 'for-group');
+		addClass(event.hint.root, 'for-group');
 		window.addEventListener('dragenter', Layout.navDragover!);
 		window.addEventListener('dragover', Layout.navDragover!);
 		const groups = Layout.getKeyGroups!();
@@ -1739,7 +1740,7 @@ Layout.navDrop = function (event: EditorEvent) {
 			direction,
 			tab: draggedValue,
 			trigger,
-			hint
+			hint: hint.api
 		});
 		if (pending !== null) {
 			lastVueSchemeLoad = pending;

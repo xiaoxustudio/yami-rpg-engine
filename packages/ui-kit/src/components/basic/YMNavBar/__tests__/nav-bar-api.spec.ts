@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getElementApi } from '../../../../utils/element-apis';
 import { createNavBarElement } from '../nav-bar-api';
-import type { NavBarApi } from '../nav-bar-api';
 
 describe('createNavBarElement', () => {
 	it('creates nav-bar', () => {
-		const el = createNavBarElement();
-		const api = getElementApi<NavBarApi>(el)!;
+		const { root: el, api } = createNavBarElement();
 		expect(el.classList.contains('nav-bar')).toBe(true);
 		// 方法只在旁表里
 		expect(typeof (el as unknown as { read?: unknown }).read).toBe('undefined');
@@ -17,8 +14,7 @@ describe('createNavBarElement', () => {
 	});
 
 	it('write selects matching nav-item', () => {
-		const el = createNavBarElement();
-		const api = getElementApi<NavBarApi>(el)!;
+		const { root: el, api } = createNavBarElement();
 		const a = document.createElement('div');
 		a.className = 'nav-item';
 		a.setAttribute('value', 'a');
@@ -34,8 +30,7 @@ describe('createNavBarElement', () => {
 	});
 
 	it('pointerdown selects item', () => {
-		const el = createNavBarElement();
-		const api = getElementApi<NavBarApi>(el)!;
+		const { root: el, api } = createNavBarElement();
 		const a = document.createElement('div');
 		a.className = 'nav-item';
 		a.setAttribute('value', 'a');
@@ -46,8 +41,7 @@ describe('createNavBarElement', () => {
 	});
 
 	it('unselect 清掉全部 selected（不只第一个）', () => {
-		const el = createNavBarElement();
-		const api = getElementApi<NavBarApi>(el)!;
+		const { root: el, api } = createNavBarElement();
 		const a = document.createElement('div');
 		a.className = 'nav-item selected';
 		a.setAttribute('value', 'a');
@@ -62,8 +56,7 @@ describe('createNavBarElement', () => {
 	});
 
 	it('页签晚于 write 到达（Teleport）：按当前值重放选中，残留被清掉', async () => {
-		const el = createNavBarElement();
-		const api = getElementApi<NavBarApi>(el)!;
+		const { root: el, api } = createNavBarElement();
 		const a = document.createElement('div');
 		a.className = 'nav-item';
 		a.setAttribute('value', 'a');

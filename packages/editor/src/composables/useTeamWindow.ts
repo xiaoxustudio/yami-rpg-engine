@@ -1,4 +1,11 @@
-import { getListConfig, isTreeItemRendered, setTreeItemText, treeItemOf } from '@ui-kit';
+import {
+	getListConfig,
+	isTreeItemRendered,
+	setTreeItemText,
+	treeItemOf,
+	type TreeListHost
+} from '@ui-kit';
+import { treeListOf } from '@app/components/tree-list.ts';
 import { getWindowStore } from '@app/stores/window';
 import { getTeamHandles } from '@app/composables/team-handles';
 import { getFocus, hasClass, on } from '@app/utils/element-utils.ts';
@@ -19,7 +26,6 @@ import '@app/utils/number';
 import '@app/utils/object';
 import { getTeamStore } from '@app/stores/team';
 import type { TeamDataShape } from '@app/stores/team';
-import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent } from '@app/types/editor-event';
 import { computeIndexDigits } from '@app/utils/number';
 
@@ -34,10 +40,15 @@ export type TeamData = {
 	parent?: { children: TeamData[] };
 };
 
-export type TeamListElement = YamiElement & {
-	data: TeamData[];
-	deleteNode(item: TeamData): void;
-	update(): void;
+export type TeamListElement = TreeListHost & {
+	/** 由 mountListMethods 补挂（可选：句柄本身没有） */
+	updateTextNode?(item: object): void;
+	insert?(...args: unknown[]): void;
+	copy?(...args: unknown[]): void;
+	paste?(...args: unknown[]): void;
+	delete?(item: object): void;
+	saveSelection?(): void;
+	restoreSelection?(): void;
 };
 
 interface TeamWindow {
@@ -75,7 +86,7 @@ let changed = false;
 let initializedElement: TeamListElement | null = null;
 
 function mountListMethods(listElement: TeamListElement): void {
-	listElement.updateItemName = list_updateItemName as (item: unknown) => unknown;
+	listElement.updateItemName = list_updateItemName as (item: object) => void;
 	listElement.updateTextNode = list_updateTextNode;
 	listElement.insert = list_insert;
 	listElement.copy = list_copy;
@@ -88,7 +99,7 @@ function mountListMethods(listElement: TeamListElement): void {
 function initialize(): void {
 	const handles = getTeamHandles();
 	if (!handles) return;
-	const current = handles.list as TeamListElement | null;
+	const current = treeListOf(handles.list) as TeamListElement | null;
 	if (!current) return;
 	if (initializedElement === current) return;
 	initializedElement = current;
@@ -103,7 +114,7 @@ function initialize(): void {
 	getListConfig(listElement).renamable = true;
 	listElement.bind(() => getTeamStore().data);
 	// oxlint-disable-next-line unbound-method
-	getListConfig(listElement).updaters.push(listElement.updateTextNode);
+	getListConfig(listElement).updaters.push(listElement.updateTextNode as (item: unknown) => void);
 
 	on(handles.root, 'close', windowClose);
 	on(handles.root, 'closed', windowClosed);
@@ -118,7 +129,7 @@ function open(_data?: unknown): void {
 	getTeamStore().teams = Data.teams.map as Record<string, TeamData>;
 
 	getTeamStore().state = 'open';
-	list!.restoreSelection();
+	list!.restoreSelection?.();
 
 	getFocus(list);
 }
@@ -268,10 +279,10 @@ function listKeydown(this: TeamListElement, event: KeyboardEvent): void {
 	if (event.ctrlKey || event.metaKey) {
 		switch (event.code) {
 			case 'KeyC':
-				this.copy(item);
+				this.copy!(item);
 				break;
 			case 'KeyV':
-				this.paste();
+				this.paste!();
 				break;
 		}
 	} else if (event.altKey) {
@@ -279,10 +290,10 @@ function listKeydown(this: TeamListElement, event: KeyboardEvent): void {
 	} else {
 		switch (event.code) {
 			case 'Insert':
-				this.insert(item);
+				this.insert!(item);
 				break;
 			case 'Delete':
-				this.delete(item);
+				this.delete!(item as object);
 				break;
 		}
 	}
@@ -318,23 +329,23 @@ function listPointerdown(this: TeamListElement, event: PointerEvent): void {
 				});
 			}
 			if (hasClass(event.target, 'team-relation-mark')) {
-				const teamA = this.read();
+				const teamA = this.read() as TeamData | null;
 				const teamB = teamOfTarget(event.target);
 				if (teamB === undefined) return;
-				teamA.relations[teamB.id] ^= 1;
+				teamA!.relations[teamB.id] ^= 1;
 				if (teamA !== teamB) {
-					teamB.relations[teamA.id] ^= 1;
+					teamB.relations[teamA!.id] ^= 1;
 				}
 				this.update();
 				changed = true;
 			}
 			if (hasClass(event.target, 'team-collision-mark')) {
-				const teamA = this.read();
+				const teamA = this.read() as TeamData | null;
 				const teamB = teamOfTarget(event.target);
 				if (teamB === undefined) return;
-				teamA.collisions[teamB.id] ^= 1;
+				teamA!.collisions[teamB.id] ^= 1;
 				if (teamA !== teamB) {
-					teamB.collisions[teamA.id] ^= 1;
+					teamB.collisions[teamA!.id] ^= 1;
 				}
 				this.update();
 				changed = true;
@@ -345,7 +356,7 @@ function listPointerdown(this: TeamListElement, event: PointerEvent): void {
 
 function listSelect(_event: YamiEvent): void {
 	const listElement = list!;
-	if (listElement.data.some((team: TeamData) => isTreeItemRendered(team))) {
+	if ((listElement.data ?? []).some((team) => isTreeItemRendered(team as TeamData))) {
 		listElement.update();
 	}
 }
@@ -374,7 +385,7 @@ function listPopup(event: PointerEvent & { value?: TeamData | null }): void {
 				accelerator: 'Insert',
 				enabled: insertable,
 				click: () => {
-					listElement.insert(item);
+					listElement.insert!(item);
 				}
 			},
 			{
@@ -382,7 +393,7 @@ function listPopup(event: PointerEvent & { value?: TeamData | null }): void {
 				accelerator: ctrl('C'),
 				enabled: selected,
 				click: () => {
-					listElement.copy(item);
+					listElement.copy!(item);
 				}
 			},
 			{
@@ -390,7 +401,7 @@ function listPopup(event: PointerEvent & { value?: TeamData | null }): void {
 				accelerator: ctrl('V'),
 				enabled: pastable,
 				click: () => {
-					listElement.paste(item);
+					listElement.paste!(item);
 				}
 			},
 			{
@@ -398,7 +409,7 @@ function listPopup(event: PointerEvent & { value?: TeamData | null }): void {
 				accelerator: 'Delete',
 				enabled: deletable,
 				click: () => {
-					listElement.delete(item);
+					listElement.delete!(item as object);
 				}
 			},
 			{
@@ -406,7 +417,7 @@ function listPopup(event: PointerEvent & { value?: TeamData | null }): void {
 				accelerator: 'F2',
 				enabled: selected,
 				click: () => {
-					listElement.rename(item);
+					listElement.rename(item as object);
 				}
 			}
 		]
@@ -426,10 +437,11 @@ function confirm(_event?: Event): void {
 }
 
 function list_insert(this: TeamListElement, dItem: TeamData | null): void {
-	if (this.data.length < maximum!) {
+	const data = (this.data ?? []) as TeamData[];
+	if (data.length < maximum!) {
 		const team = createData();
 		const id = team.id;
-		for (const item of this.data) {
+		for (const item of data) {
 			item.relations[id] = 1;
 			item.collisions[id] = 1;
 		}
@@ -451,7 +463,8 @@ function list_paste(this: TeamListElement, dItem: TeamData | null): void {
 		const cCollisions = copy.collisions;
 		const dRelations = {} as Record<string, number>;
 		const dCollisions = {} as Record<string, number>;
-		for (const item of this.data) {
+		const data = (this.data ?? []) as TeamData[];
+		for (const item of data) {
 			const sId = item.id;
 			const sRelations = item.relations;
 			const sCollisions = item.collisions;
@@ -473,7 +486,7 @@ function list_paste(this: TeamListElement, dItem: TeamData | null): void {
 }
 
 function list_delete(this: TeamListElement, item: TeamData): void {
-	const items = this.data;
+	const items = (this.data ?? []) as TeamData[];
 	if (items.length > 1) {
 		const get = (key: string) => t('confirmation.' + key);
 		getWindowStore().confirm(
@@ -485,11 +498,11 @@ function list_delete(this: TeamListElement, item: TeamData): void {
 					label: get('yes'),
 					click: () => {
 						const id = item.id;
-						for (const item of items) {
-							delete item.relations[id];
+						for (const row of items) {
+							delete row.relations[id];
 						}
 						const index = items.indexOf(item);
-						this.deleteNode(item);
+						this.deleteNode(item as object);
 						const last = items.length - 1;
 						this.select(items[Math.min(index, last)]);
 					}
@@ -525,7 +538,7 @@ function list_restoreSelection(this: TeamListElement): void {
 }
 
 function list_updateItemName(this: TeamListElement, item: TeamData): void {
-	this.updateTextNode(item);
+	this.updateTextNode?.(item);
 }
 
 function list_updateTextNode(this: TeamListElement, item: TeamData): void {

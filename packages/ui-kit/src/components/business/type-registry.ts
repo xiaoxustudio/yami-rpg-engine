@@ -1,4 +1,7 @@
 import { elementDataOf } from '../../utils/element-data';
+import { getElementApi } from '../../utils/element-apis';
+import type { SelectBoxApi } from '../basic/YMSelectBox/select-box-api';
+import type { TextBoxApi } from '../basic/YMTextBox/text-box-api';
 
 export interface TypeRegistryDataSource {
 	createEasingItems(): unknown[];
@@ -7,33 +10,23 @@ export interface TypeRegistryDataSource {
 	getStringItems(filter: string, flag: boolean): unknown[];
 }
 
-interface ParamNumBox {
-	input: { min: string; max: string };
-	setPlaceholder(placeholder: string): void;
-}
-
 interface Pane {
 	createCheckBox(): unknown;
 	createColorBox(): unknown;
-	createCustomBox(): { input: { type: string; filter?: string; isPluginInput?: boolean } };
-	createKeyboardBox(): unknown;
-	createNumberBox(): {
-		input: {
-			input: { min: string; max: string };
-			setPlaceholder(placeholder: string): void;
-		};
+	createCustomBox(): {
+		input: HTMLElement & { type: string; filter?: string; isPluginInput?: boolean };
 	};
+	createKeyboardBox(): unknown;
+	createNumberBox(): { input: HTMLElement & { input: HTMLInputElement } };
 	createNumberVar(): {
-		input: {
-			numBox: ParamNumBox;
-			varBox: { isPluginInput?: boolean };
+		input: HTMLElement & {
+			numBox?: HTMLElement | null;
+			varBox?: { isPluginInput?: boolean } | null;
 		};
 	};
 	createRepeatableGroup(param?: Param): unknown;
-	createSelectBox(): {
-		input: { loadItems(items: unknown[] | undefined): void; branched?: boolean };
-	};
-	createTextBox(): { input: { setPlaceholder(placeholder: string): void } };
+	createSelectBox(): { input: HTMLElement & { branched?: boolean } };
+	createTextBox(): { input: HTMLElement };
 }
 
 interface Param {
@@ -91,7 +84,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 			wrap.input.input.max = param.max!.toString();
 			elementDataOf<{ decimals?: number }>(wrap.input).decimals = param.decimals;
 			if (param.placeholder) {
-				wrap.input.setPlaceholder(param.placeholder);
+				getElementApi<TextBoxApi>(wrap.input)?.setPlaceholder?.(param.placeholder);
 			}
 			return wrap;
 		}
@@ -101,15 +94,18 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'number-var',
 		create(pane: Pane, param: Param) {
 			const wrap = pane.createNumberVar();
-			const numBox = elementDataOf<{ numBox: ParamNumBox }>(wrap.input).numBox;
+			const numBox = elementDataOf<{ numBox: HTMLElement & { input: HTMLInputElement } }>(
+				wrap.input
+			).numBox;
 			numBox.input.min = param.min!.toString();
 			numBox.input.max = param.max!.toString();
 			elementDataOf<{ decimals?: number }>(numBox).decimals = param.decimals;
-			elementDataOf<{ varBox: { isPluginInput?: boolean } }>(
+			const varBox = elementDataOf<{ varBox?: { isPluginInput?: boolean } | null }>(
 				wrap.input
-			).varBox.isPluginInput = true;
+			).varBox;
+			if (varBox) varBox.isPluginInput = true;
 			if (param.placeholder) {
-				numBox.setPlaceholder(param.placeholder);
+				getElementApi<TextBoxApi>(numBox)?.setPlaceholder?.(param.placeholder);
 			}
 			return wrap;
 		}
@@ -120,7 +116,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		create(pane: Pane, param: Param) {
 			const wrap = pane.createTextBox();
 			if (param.placeholder) {
-				wrap.input.setPlaceholder(param.placeholder);
+				getElementApi<TextBoxApi>(wrap.input)?.setPlaceholder?.(param.placeholder);
 			}
 			return wrap;
 		}
@@ -130,7 +126,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'select-box',
 		create(pane: Pane, param: Param) {
 			const wrap = pane.createSelectBox();
-			wrap.input.loadItems(param.dataItems);
+			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(param.dataItems);
 			wrap.input.branched = !!param.wrap;
 			return wrap;
 		}
@@ -140,7 +136,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'select-box',
 		create(pane: Pane) {
 			const wrap = pane.createSelectBox();
-			wrap.input.loadItems(dataSource.createEasingItems());
+			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(dataSource.createEasingItems());
 			return wrap;
 		}
 	});
@@ -149,7 +145,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'select-box',
 		create(pane: Pane) {
 			const wrap = pane.createSelectBox();
-			wrap.input.loadItems(dataSource.createTeamItems());
+			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(dataSource.createTeamItems());
 			return wrap;
 		}
 	});
@@ -173,7 +169,9 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 				return wrap;
 			} else {
 				const wrap = pane.createSelectBox();
-				wrap.input.loadItems(dataSource.getAttributeItems(param.filter!, '', true));
+				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
+					dataSource.getAttributeItems(param.filter!, '', true)
+				);
 				return wrap;
 			}
 		}
@@ -188,7 +186,9 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 				return wrap;
 			} else {
 				const wrap = pane.createSelectBox();
-				wrap.input.loadItems(dataSource.getAttributeItems(param.filter!, '', true));
+				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
+					dataSource.getAttributeItems(param.filter!, '', true)
+				);
 				return wrap;
 			}
 		}
@@ -212,7 +212,9 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 				return wrap;
 			} else {
 				const wrap = pane.createSelectBox();
-				wrap.input.loadItems(dataSource.getStringItems(param.filter!, true));
+				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
+					dataSource.getStringItems(param.filter!, true)
+				);
 				return wrap;
 			}
 		}
@@ -227,7 +229,9 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 				return wrap;
 			} else {
 				const wrap = pane.createSelectBox();
-				wrap.input.loadItems(dataSource.getStringItems(param.filter!, true));
+				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
+					dataSource.getStringItems(param.filter!, true)
+				);
 				return wrap;
 			}
 		}

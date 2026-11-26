@@ -1,36 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { getElementApi } from '../../../../utils/element-apis';
 import { createDetailBoxElement } from '../detail-box-api';
-import type { DetailBoxApi } from '../detail-box-api';
 import { createDetailSummaryElement } from '../../YMDetailSummary/detail-summary-api';
-import type { DetailSummaryApi } from '../../YMDetailSummary/detail-summary-api';
 
 describe('createDetailBoxElement', () => {
-	it('creates open detail-box', () => {
-		const el = createDetailBoxElement() as unknown as DetailBoxApi;
-		expect(el.classList.contains('detail-box')).toBe(true);
-		expect(el.hasAttribute('open')).toBe(true);
-		// 方法只在旁表里：元素上不再挂
-		expect(typeof (el as unknown as { open?: unknown }).open).toBe('undefined');
-		const api = getElementApi<{ open(): void; close(): void }>(el)!;
+	it('creates open detail-box and returns {root, api}', () => {
+		const { root, api } = createDetailBoxElement();
+		expect(root.classList.contains('detail-box')).toBe(true);
+		expect(root.hasAttribute('open')).toBe(true);
+		// 方法在 api 上：元素上不挂
+		expect(typeof (root as unknown as { open?: unknown }).open).toBe('undefined');
 		expect(typeof api.open).toBe('function');
 		expect(typeof api.close).toBe('function');
-		expect(typeof getElementApi<{ toggle?: unknown }>(el)?.toggle).toBe('function');
+		expect(typeof api.toggle).toBe('function');
 	});
 
 	it('close hides non-summary children', () => {
-		const el = createDetailBoxElement() as unknown as DetailBoxApi;
+		const { root, api } = createDetailBoxElement();
 		const content = document.createElement('div');
-		el.appendChild(content);
-		getElementApi<{ close(): void }>(el)!.close();
+		root.appendChild(content);
+		api.close();
 		expect(content.classList.contains('hidden')).toBe(true);
-		getElementApi<{ open(): void }>(el)!.open();
+		api.open();
 		expect(content.classList.contains('hidden')).toBe(false);
 	});
 
 	it('summary toggle works with detail-box', () => {
-		const box = createDetailBoxElement() as unknown as DetailBoxApi;
-		const summary = createDetailSummaryElement() as unknown as DetailSummaryApi;
+		const { root: box } = createDetailBoxElement();
+		const { root: summary } = createDetailSummaryElement();
 		box.appendChild(summary);
 		const content = document.createElement('div');
 		box.appendChild(content);
@@ -42,9 +39,10 @@ describe('createDetailBoxElement', () => {
 });
 
 describe('createDetailSummaryElement', () => {
-	it('creates detail-summary', () => {
-		const el = createDetailSummaryElement() as unknown as DetailSummaryApi;
-		expect(el.classList.contains('detail-summary')).toBe(true);
-		expect(typeof getElementApi<{ toggle?: unknown }>(el)?.toggle).toBe('function');
+	it('creates detail-summary and returns {root, api}', () => {
+		const { root, api } = createDetailSummaryElement();
+		expect(root.classList.contains('detail-summary')).toBe(true);
+		expect(typeof api.toggle).toBe('function');
+		expect(typeof (root as unknown as { toggle?: unknown }).toggle).toBe('undefined');
 	});
 });

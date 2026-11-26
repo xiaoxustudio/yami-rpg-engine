@@ -131,7 +131,7 @@ export interface EventEditorShape {
 	open: ((id: string) => void) | null;
 	close: ((id?: string) => void) | null;
 
-	list: HTMLElement & EventEditorList;
+	list: EventEditorList & TreeListHost;
 	commandList: EventCommandListShape;
 	outerGutter: HTMLElement;
 	innerGutter: HTMLElement;
@@ -232,6 +232,7 @@ export const EventEditor = {
 
 const eventEditorBridgeKeys = ['closing'] as const;
 import { getEventEditorStore } from '@app/stores/event-editor';
+import type { TreeListHost } from '@ui-kit';
 import type { CommandListElementApi } from '@ui-kit';
 
 for (const key of eventEditorBridgeKeys) {

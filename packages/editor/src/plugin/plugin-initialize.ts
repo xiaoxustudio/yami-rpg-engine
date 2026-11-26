@@ -1,12 +1,12 @@
 import { pluginNodes } from '@app/composables/tool-window-nodes';
 import { PluginManager } from './plugin.ts';
-import type { PluginItemShape } from './plugin.ts';
+import type { ParameterPaneHost, PluginItemShape } from './plugin.ts';
 import { getListConfig } from '@ui-kit';
 import { clear, getFocus, hide, on, show } from '@app/utils/element-utils.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Window } from '@app/tools/window-object.ts';
-import type { TreeListElement } from '@app/components/tree-list.ts';
+import { treeListOf } from '@app/components/tree-list.ts';
 import type { YamiElement } from '@app/types/element-api';
 import { clone as deepClone } from '@app/utils/object';
 
@@ -18,7 +18,7 @@ function ensureDomBound() {
 	PluginManager.overviewPane = pluginNodes.pick('overviewDetail') as YamiElement;
 	hide(PluginManager.overviewPane);
 	PluginManager.overview = pluginNodes.pick('overview') as YamiElement;
-	PluginManager.parameterPane = pluginNodes.pick('parameterPane') as YamiElement;
+	PluginManager.parameterPane = pluginNodes.pick('parameterPane') as ParameterPaneHost | null;
 	hide(PluginManager.parameterPane);
 	list.updateTextNode = PluginManager.list_updateTextNode as (
 		...args: unknown[]
@@ -46,7 +46,7 @@ function ensureDomBound() {
 
 PluginManager.initialize = function (this: typeof PluginManager) {
 	ensureDomBound();
-	const list = this.list as TreeListElement | null;
+	const list = treeListOf(this.list);
 	if (!list) return;
 	getListConfig(list).removable = true;
 	getListConfig(list).foldable = false;
@@ -55,7 +55,7 @@ PluginManager.initialize = function (this: typeof PluginManager) {
 	getListConfig(list).updaters.push(list.updateTextNode);
 
 	if (this.parameterPane) {
-		(this.parameterPane as TreeListElement).bind(list);
+		this.parameterPane.bind(list);
 	}
 
 	on(pluginNodes.pick('root') as YamiElement, 'close', this.windowClose!);
@@ -71,7 +71,7 @@ PluginManager.open = function (this: typeof PluginManager) {
 
 	this.data = deepClone(Data.plugins);
 
-	(this.list as TreeListElement).restoreSelection();
+	treeListOf(this.list)?.restoreSelection();
 
 	getFocus(this.list);
 
@@ -87,7 +87,7 @@ PluginManager.load = async function (this: typeof PluginManager, item?: PluginIt
 		this.symbol = null;
 		this.meta = meta;
 		this.loadOverview!();
-		(this.parameterPane as TreeListElement).update();
+		this.parameterPane?.update();
 	}
 };
 

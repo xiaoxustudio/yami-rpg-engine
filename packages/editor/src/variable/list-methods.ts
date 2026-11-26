@@ -1,4 +1,5 @@
 import { Data } from '@app/data/data-object.ts';
+import { textBoxApiOf } from '@app/utils/text-box-api';
 import { getVariableStore } from '@app/stores/variable';
 
 import { Variable } from './variable.ts';
@@ -28,7 +29,7 @@ Variable.list_restoreScroll = function (this: VariableList) {
 Variable.list_cancelSearch = function (this: VariableList) {
 	if (this.display === 'search') {
 		const active = document.activeElement;
-		Variable.searcher.deleteInputContent();
+		textBoxApiOf(Variable.searcher)?.deleteInputContent?.();
 		this.expandToSelection();
 		this.scrollToSelection();
 		(active as HTMLElement | null)?.focus();

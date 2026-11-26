@@ -159,7 +159,7 @@ const menuPopup = (options: MenuOptions, items: MenuItem[]): void => {
 	menuRef.value?.popup(options, items);
 };
 
-const createTextBox = () => createTextBoxElement();
+const createTextBox = () => createTextBoxElement().root;
 
 type BrowserNode = HTMLElement & {
 	directory?: unknown;

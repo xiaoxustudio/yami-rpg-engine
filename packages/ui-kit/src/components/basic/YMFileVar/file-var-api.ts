@@ -1,20 +1,24 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass } from '../../../utils/dom';
 import type { CustomBoxApi } from '../../business/YMCustomBox/custom-box-api';
+
+/** 变量框元素：能力在 api 上，但 `type` / `filter` 这类自描述字段仍按元素读写 */
+type VarBoxElement = HTMLElement & Pick<CustomBoxApi, 'type' | 'filter' | 'isPluginInput'>;
 import { defVar } from '../YMNumberVar/number-var-api';
 
 export interface FileVarApiOptions {
-	customBoxFactory?: () => CustomBoxApi;
+	customBoxFactory?: () => ControlPair<CustomBoxApi>;
 	filter?: string | null;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
-export interface FileVarApi extends HTMLElement {
+export interface FileVarApi {
 	mode: string | null;
-	fileBox: CustomBoxApi;
-	varBox?: CustomBoxApi | null;
+	fileBox: VarBoxElement | null;
+	varBox?: VarBoxElement | null;
 	read(...args: unknown[]): unknown;
 	write(...args: unknown[]): void;
 	switch(...args: unknown[]): void;
@@ -27,18 +31,24 @@ export interface FileVarApi extends HTMLElement {
 }
 
 export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {}): FileVarApi {
-	const box = el as FileVarApi;
-	if (getElementApi(box)) return box;
+	const existing = getElementApi<FileVarApi>(el);
+	if (existing) return existing;
+	const box = el;
+	const api = {} as FileVarApi;
 
-	const factory = options.customBoxFactory ?? (() => null);
+	const factory = options.customBoxFactory;
 	const data = elementDataOf<FileVarApi>(box);
 	data.mode = null;
-	data.fileBox = factory() as CustomBoxApi;
-	data.varBox = factory() as CustomBoxApi;
-	data.fileBox.type = 'file';
-	data.fileBox.filter = options.filter ?? el.getAttribute('filter');
-	data.varBox!.type = 'variable';
-	data.varBox!.filter = 'string';
+	data.fileBox = (factory?.()?.root ?? null) as VarBoxElement | null;
+	data.varBox = (factory?.()?.root ?? null) as VarBoxElement | null;
+	if (data.fileBox) {
+		data.fileBox.type = 'file';
+		data.fileBox.filter = options.filter ?? el.getAttribute('filter');
+	}
+	if (data.varBox) {
+		data.varBox.type = 'variable';
+		data.varBox.filter = 'string';
+	}
 
 	const readValue = function (): unknown {
 		switch (data.mode) {
@@ -83,14 +93,14 @@ export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {
 			switch (mode) {
 				case 'constant':
 					data.varBox?.remove();
-					box.appendChild(data.fileBox!);
+					if (data.fileBox) box.appendChild(data.fileBox);
 					if (focus) {
-						data.fileBox.focus();
+						data.fileBox?.focus();
 					}
 					break;
 				case 'variable':
-					data.fileBox.remove();
-					box.appendChild(data.varBox!);
+					data.fileBox?.remove();
+					if (data.varBox) box.appendChild(data.varBox);
 					if (focus) {
 						data.varBox?.focus();
 					}
@@ -116,7 +126,7 @@ export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {
 	const getFocus = function (_mode?: string): void {
 		switch (data.mode) {
 			case 'constant':
-				return data.fileBox.focus();
+				return data.fileBox?.focus();
 			case 'variable':
 				return data.varBox?.focus();
 		}
@@ -156,7 +166,7 @@ export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {
 		box.addEventListener(type, listener as EventListener, listenerOptions);
 	};
 
-	setElementApi(box, {
+	Object.assign(api, {
 		read: readValue,
 		write: writeValue,
 		switch: switchMode,
@@ -167,6 +177,27 @@ export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {
 		pointerdown,
 		on
 	});
+	Object.defineProperties(api, {
+		mode: {
+			get: () => data.mode,
+			set: (value: unknown) => {
+				data.mode = value as never;
+			}
+		},
+		fileBox: {
+			get: () => data.fileBox,
+			set: (value: unknown) => {
+				data.fileBox = value as never;
+			}
+		},
+		varBox: {
+			get: () => data.varBox,
+			set: (value: unknown) => {
+				data.varBox = value as never;
+			}
+		}
+	});
+	setElementApi(box, api);
 	box.addEventListener('keydown', keydown as EventListener);
 	box.addEventListener('pointerdown', pointerdown as EventListener);
 
@@ -177,11 +208,11 @@ export function attachFileVarApi(el: HTMLElement, options: FileVarApiOptions = {
 		disable();
 	}
 
-	return box;
+	return api;
 }
 
-export function createFileVarElement(options?: FileVarApiOptions): FileVarApi {
+export function createFileVarElement(options?: FileVarApiOptions): ControlPair<FileVarApi> {
 	const el = document.createElement('div');
 	el.className = 'file-var';
-	return attachFileVarApi(el, options);
+	return { root: el, api: attachFileVarApi(el, options) };
 }

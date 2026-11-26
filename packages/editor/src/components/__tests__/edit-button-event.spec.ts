@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { treeListOf } from '@app/components/tree-list.ts';
+
+/** 列表方法在句柄上（元素只作 DOM）；两参都吃，迁桥后无需再改。 */
+const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { h, type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
@@ -53,8 +57,8 @@ describe('script-edit-button 点击事件链（nodeExtras → Vue 事件绑定�
 		const el = wrapper.element as unknown as ExtrasListEl;
 		mockHeight(el);
 		const data: ItemLike[] = [{ id: 'p1', name: 'Plugin A', children: [] }];
-		el.bind(() => data);
-		el.update();
+		api(el).bind(() => data);
+		api(el).update();
 		await wrapper.vm.$nextTick();
 		const button = el.querySelector('.script-edit-button') as HTMLElement | null;
 		expect(button).toBeTruthy();

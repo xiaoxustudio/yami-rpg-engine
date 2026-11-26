@@ -143,7 +143,7 @@ EventBus.once('editor_loaded', () => {
 			}
 		};
 
-	const uiList = getUIStore().elements.list;
+	const uiList = getUIStore().elements.listApi;
 	if (uiList)
 		uiList.paste = function (
 			this: HTMLElement & {

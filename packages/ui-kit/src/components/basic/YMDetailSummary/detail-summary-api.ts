@@ -1,13 +1,15 @@
 import { getElementApi, setElementApi } from '../../../utils/element-apis';
+import type { ControlPair } from '../../../utils/control-pair';
 
-export interface DetailSummaryApi extends HTMLElement {
+export interface DetailSummaryApi {
 	toggle(): void;
 	on(...args: unknown[]): void;
 }
 
 export function attachDetailSummaryApi(el: HTMLElement): DetailSummaryApi {
-	const summary = el as DetailSummaryApi;
-	if (getElementApi(summary)) return summary;
+	const existing = getElementApi<DetailSummaryApi>(el);
+	if (existing) return existing;
+	const summary = el;
 
 	const findBox = (node: Element): (HTMLElement & { toggle?: () => void }) | null => {
 		let parent = node.parentElement;
@@ -52,7 +54,7 @@ export function attachDetailSummaryApi(el: HTMLElement): DetailSummaryApi {
 	};
 
 	// 能力对象放旁表（元素只作 key）：元素上不再挂方法
-	setElementApi(summary, {
+	const api: DetailSummaryApi = {
 		toggle,
 		on: (
 			type: string,
@@ -61,16 +63,18 @@ export function attachDetailSummaryApi(el: HTMLElement): DetailSummaryApi {
 		): void => {
 			summary.addEventListener(type, listener as EventListener, listenerOptions);
 		}
-	});
+	};
+
+	setElementApi(summary, api);
 
 	summary.addEventListener('keydown', keydown);
 	summary.addEventListener('pointerdown', pointerdown);
 
-	return summary;
+	return api;
 }
 
-export function createDetailSummaryElement(): DetailSummaryApi {
+export function createDetailSummaryElement(): ControlPair<DetailSummaryApi> {
 	const el = document.createElement('div');
 	el.className = 'detail-summary';
-	return attachDetailSummaryApi(el);
+	return { root: el, api: attachDetailSummaryApi(el) };
 }
