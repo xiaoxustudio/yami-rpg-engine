@@ -79,8 +79,8 @@
 		"husky": "^9.1.7",
 		"lint-staged": "^16.4.0",
 		"oxfmt": "^0.60.0",
-		"oxlint": "^1.89.0",
-		"oxlint-tsgolint": "^7.0.2005"
+		"oxlint": "^1.95.0",
+		"oxlint-tsgolint": "^7.0.2008"
 	},
 	"packageManager": "pnpm@12.15.0",
 	"dependencies": {
