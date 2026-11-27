@@ -116,6 +116,16 @@ describe('command-core', () => {
 			expect(core.computeSelectRange(rows, 99, -5)).toEqual([0, 4]);
 		});
 
+		it('空列表返回 [-1, -1]（listFocus 会自动 select(0)，不能解构 items[-1]）', () => {
+			const rows = Object.assign([], { count: 0 }) as CommandRowList;
+			expect(core.computeSelectRange(rows, 0, 0)).toEqual([-1, -1]);
+		});
+
+		it('getRangeByIndex 对越界/空行返回空范围', () => {
+			const rows = Object.assign([], { count: 0 }) as CommandRowList;
+			expect(core.getRangeByIndex(rows, 0)).toEqual([]);
+		});
+
 		it('选区覆盖尾部空白行时回退 end', () => {
 			const { rows, cmdC } = makeList();
 			rows.push(makeRow(null, 0, true));

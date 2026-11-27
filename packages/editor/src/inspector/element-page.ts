@@ -76,7 +76,9 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		update: ((node: UIElementData, key: string, value: unknown) => void) | null;
 		pageSwitch: ((event: Event & { value?: string }) => void) | null;
 		alignmentClick: ((event: Event) => void) | null;
+		bindLists: (() => void) | null;
 		_elementInitialized?: boolean;
+		_listsBound?: boolean;
 		_openRetry?: number;
 	}
 	interface UIElementData {
@@ -100,6 +102,7 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		eventsGroup: null,
 		scriptsGroup: null,
 		parameterPane: null,
+		bindLists: null,
 		initialize: null,
 		createTransform: null,
 		lockSizeInputs: null,
@@ -128,11 +131,7 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 			{ name: 'Skipped', value: 'skipped' }
 		]);
 
-		controlOf('uiElement-events')?.bind?.(new EventListInterface(this, UIOwner));
-
-		controlOf('uiElement-scripts')?.bind?.(new ScriptListInterface(this, UIOwner));
-
-		controlOf('uiElement-parameter-pane')?.bind?.(elOf('uiElement-scripts'));
+		this.bindLists!();
 
 		on(Inspector.manager, 'switch', this.pageSwitch!);
 		// 首次选中 UI 元素时，`Inspector.open` 的 `manager.switch(type)` 往往早于这里注册监听；
@@ -208,10 +207,29 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		}
 	};
 
+	/**
+	 * 事件 / 脚本列表的绑定。
+	 *
+	 * 页面懒挂载：initialize 可能早于这些 ParamList 登记，旧写法会让事件列表**永久空白**。
+	 * 单独拆出来、每次 open 都补一次，直到两个控件都登记过。
+	 */
+	UIElement.bindLists = function (this: typeof UIElement) {
+		if (this._listsBound) return;
+		const events = controlOf('uiElement-events');
+		const scripts = controlOf('uiElement-scripts');
+		if (!events || !scripts) return;
+		events.bind?.(new EventListInterface(this, UIOwner));
+		scripts.bind?.(new ScriptListInterface(this, UIOwner));
+		controlOf('uiElement-parameter-pane')?.bind?.(elOf('uiElement-scripts'));
+		this._listsBound = true;
+	};
+
 	UIElement.open = function (this: typeof UIElement, node: UIElementData) {
 		this.initialize!();
+		this.bindLists!();
 		if (!this.pointerEvents) {
-			if ((this._openRetry ?? 0) < 10) {
+			// UI 检查器页是懒挂载的：多试几十个宏任务，等页面真正挂上（通常 1~2 帧内）。
+			if ((this._openRetry ?? 0) < 120) {
 				this._openRetry = (this._openRetry ?? 0) + 1;
 				setTimeout(() => this.open!(node), 0);
 			}

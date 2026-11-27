@@ -1,4 +1,5 @@
 import { EventEditor } from './event-editor.ts';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import type {
 	EventCommands,
 	EventEditorEventShape,
@@ -92,20 +93,34 @@ EventEditor.openCommandList = function (this: EventEditorShape, item: EventListI
 
 	const { commands, filter } = item;
 
-	typeEl?.loadItems?.(
+	const typeApi = controlApiOfElement(typeEl) as {
+		loadItems?: (items: unknown[]) => void;
+		createTooltip?: () => void;
+	} | null;
+	typeApi?.loadItems?.(
 		Enum.getMergedItems!(this.types?.[filter] ?? this.types?.all, filter + '-event')
 	);
-
-	typeEl?.createTooltip?.();
+	typeApi?.createTooltip?.();
 
 	const write = getElementWriter('event');
-	write('commands', commands);
-	write('type', item.type);
-
+	// 窗口是懒挂载的：首次打开时控件可能还没建出 api/行，write 会落在「已建元素、未挂 api」的窗口期。
+	// 先写一次（后续 open 的常见路径），再在挂载后补写一次（命令列表是命令式渲染，错过 update 就永久空白）。
+	const applyCommandList = () => {
+		write('commands', commands);
+		write('type', item.type);
+	};
+	// 懒挂载窗口：命令区在 prepare 阶段高度还是 0（窗口尚未显示），第一次 write/update 会渲染 0 行。
+	// 立即写一次；布局稳定后跑一遍 windowResize（尺寸 / 行号槽 / resize），再重写一次兜底。
+	applyCommandList();
+	requestAnimationFrame(applyCommandList);
+	setTimeout(() => {
+		this.windowResize!({} as never);
+		applyCommandList();
+	}, 100);
 	const { commandList } = this;
 	if (commandList) {
 		setTimeout(() => {
-			commandList.resize();
+			(controlApiOfElement(commandList) as { resize?: () => void } | null)?.resize?.();
 		}, 0);
 	}
 };

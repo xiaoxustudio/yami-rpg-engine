@@ -99,6 +99,31 @@ describe('UIElement.open 与「控件尚未登记」', () => {
 		expect(pointerEvents.classList.contains('hidden')).toBe(false);
 	});
 
+	it('页面挂载后补绑事件列表：事件栏不再空白（控件表补上 uiElement-events 时会 bind）', async () => {
+		Inspector.manager = document.createElement('div');
+		const bind = vi.fn();
+		const events = makeEl({ bind });
+		Inspector.uiElement._elementInitialized = false;
+		Inspector.uiElement._openRetry = undefined;
+		Inspector.uiElement.pointerEvents = null;
+		Inspector.uiElement.target = null;
+		controls['uiElement-name'] = makeEl() as never;
+		provideUiElementControls(controls);
+
+		Inspector.uiElement.open(openNode('enabled'));
+
+		const pointerEvents = makeEl();
+		controls['uiElement-pointerEvents'] = pointerEvents as never;
+		controls['uiElement-events'] = events as never;
+		controls['uiElement-scripts'] = makeEl() as never;
+
+		await new Promise((r) => setTimeout(r, 0));
+		await new Promise((r) => requestAnimationFrame(() => r(null)));
+		await new Promise((r) => setTimeout(r, 0));
+
+		expect(bind).toHaveBeenCalledTimes(1);
+	});
+
 	it('open() 通过页桥触发 sync：UI 元素切换后属性页跟着刷新', () => {
 		Inspector.manager = document.createElement('div');
 		const pageSync = { sync: vi.fn() };

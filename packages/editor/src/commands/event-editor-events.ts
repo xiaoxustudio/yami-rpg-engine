@@ -1,4 +1,8 @@
 import { EventEditor } from './event-editor.ts';
+
+/** EventEditor.list 是句柄（能力在 api 上），class 操作要落到元素。 */
+const listElementOf = (): HTMLElement => EventEditor.list.element;
+import { controlApiOfElement } from '@app/utils/control-instance';
 import type { EventEditorShape, EventListItem } from './event-editor.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { addClass, clear, read, removeClass, write } from '@app/utils/element-utils';
@@ -34,9 +38,14 @@ EventEditor.windowLocalize = function (this: EventEditorShape, _event: YamiMouse
 		}
 	}
 	for (const selectBox of types.relatedElements) {
-		selectBox?.createTooltip?.();
-		if (selectBox?.read?.()) {
-			selectBox.update?.();
+		const api = controlApiOfElement(selectBox) as {
+			createTooltip?: () => void;
+			read?: () => unknown;
+			update?: () => void;
+		} | null;
+		api?.createTooltip?.();
+		if (api?.read?.()) {
+			api.update?.();
 		}
 	}
 };
@@ -105,7 +114,7 @@ EventEditor.windowResize = function (this: EventEditorShape, _event: YamiMouseEv
 	innerGutter.style.paddingBottom = `${paddingBottom}px`;
 
 	list.resize!();
-	commandList.resize();
+	(controlApiOfElement(commandList) as { resize?: () => void } | null)?.resize?.();
 
 	const st = commandList.scrollTop;
 	commandList.scrollTop = 0;
@@ -129,7 +138,7 @@ EventEditor.windowKeydown = function (this: EventEditorShape, event: KeyboardEve
 		switch (event.code) {
 			case 'AltLeft':
 				if (Window.getTopWindow!()?.id === 'event') {
-					addClass(EventEditor.list, 'alt');
+					addClass(listElementOf(), 'alt');
 					addClass(EventEditor.commandList, 'alt');
 					window.addEventListener('keyup', EventEditor.windowKeyup!);
 					window.addEventListener('pointermove', EventEditor.windowPointermove!);
@@ -143,7 +152,7 @@ EventEditor.windowKeyup = function (this: EventEditorShape, event: KeyboardEvent
 	if (!event.altKey) {
 		switch (event.code) {
 			case 'AltLeft':
-				removeClass(EventEditor.list, 'alt');
+				removeClass(listElementOf(), 'alt');
 				removeClass(EventEditor.commandList, 'alt');
 				window.removeEventListener('keyup', EventEditor.windowKeyup!);
 				window.removeEventListener('pointermove', EventEditor.windowPointermove!);
@@ -154,7 +163,7 @@ EventEditor.windowKeyup = function (this: EventEditorShape, event: KeyboardEvent
 
 EventEditor.windowPointermove = function (this: EventEditorShape, event: PointerEvent) {
 	if (!event.altKey) {
-		removeClass(EventEditor.list, 'alt');
+		removeClass(listElementOf(), 'alt');
 		removeClass(EventEditor.commandList, 'alt');
 		window.removeEventListener('keyup', EventEditor.windowKeyup!);
 		window.removeEventListener('pointermove', EventEditor.windowPointermove!);

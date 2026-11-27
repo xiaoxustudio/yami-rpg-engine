@@ -88,6 +88,7 @@ export function createCommandCore(): CommandCore {
 			[start, end] = [end, start];
 		}
 		const count = items.count;
+		if (count <= 0) return [-1, -1];
 		start = Math.min(Math.max(start, 0), count - 1);
 		end = Math.min(Math.max(end, 0), count - 1);
 		let indent = Infinity;
@@ -121,6 +122,7 @@ export function createCommandCore(): CommandCore {
 	};
 
 	const getSelectUpIndex = (items: CommandRow[], start: number, end: number): number => {
+		if (!items[start] || !items[end]) return start;
 		const sData = items[start].dataItem;
 		const eData = items[end].dataItem;
 		let i = start;
@@ -135,6 +137,7 @@ export function createCommandCore(): CommandCore {
 	};
 
 	const getSelectDownIndex = (items: CommandRowList, start: number, end: number): number => {
+		if (!items[start] || !items[end]) return end;
 		const sData = items[start].dataItem;
 		const eData = items[end].dataItem;
 		let i = end;
@@ -162,6 +165,7 @@ export function createCommandCore(): CommandCore {
 	const getRangeByIndex = (items: CommandRowList, index: number): number[] => {
 		const count = items.count;
 		const item = items[index];
+		if (!item) return [];
 		const data = item.dataItem;
 		const indent = item.dataIndent;
 		let start = index;

@@ -1363,7 +1363,12 @@ export const commandListPrototype: Record<
 
 	select: function (this: CommandListHost, start: number, end: number = start): void {
 		const listData = commandListData(this);
-		[start, end] = commandCore.computeSelectRange(this.elements, start, end);
+		const range = commandCore.computeSelectRange(this.elements, start, end);
+		if (range[0] < 0) {
+			this.unselect();
+			return;
+		}
+		[start, end] = range;
 
 		this.unselect();
 

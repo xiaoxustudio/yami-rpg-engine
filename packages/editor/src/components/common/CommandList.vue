@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMCommandList } from '@ui-kit';
+import { YMCommandList, getElementApi } from '@ui-kit';
 import { commandListOptions } from '@app/components/command-list';
 import {
 	applyCommandListInstanceOverride,
@@ -17,15 +17,33 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { id: '' });
 
-const ym = ref<{
-	root: HTMLElement | null;
-} | null>(null);
+/**
+ * YMCommandList 暴露的是**能力对象**（api，元素只作 DOM）：
+ * 包装层转发时必须调 api 上的方法，不能拿 root 元素去摸 —— 元素上没有这些方法，
+ * 旧写法会静默 no-op（事件编辑器「执行内容」空白就是它）。
+ */
+const ym = ref<({ root: HTMLElement | null } & Record<string, unknown>) | null>(null);
 
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 
 const method = (name: string) => {
-	const el = root.value as (HTMLElement & Record<string, (...args: unknown[]) => unknown>) | null;
-	return (...args: unknown[]): unknown => el?.[name](...args);
+	return (...args: unknown[]): unknown => {
+		// YMCommandList 把能力装在**元素原型**上（createCommandListApi 里 setPrototypeOf），
+		// 实例 expose 只有 root。所以优先调元素方法，旁表 api 作兜底。
+		const el = root.value as
+			| (HTMLElement & Record<string, (...a: unknown[]) => unknown>)
+			| null;
+		const elFn = el?.[name];
+		if (typeof elFn === 'function') {
+			return elFn.apply(el, args);
+		}
+		const api = (el ? getElementApi(el) : null) as Record<
+			string,
+			(...a: unknown[]) => unknown
+		> | null;
+		const apiFn = api?.[name];
+		return typeof apiFn === 'function' ? apiFn.apply(api, args) : undefined;
+	};
 };
 
 defineExpose({
