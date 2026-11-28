@@ -209,6 +209,29 @@ function bindListMethods() {
 	} as ((item: unknown) => unknown) & ((item: EventListItem) => void);
 }
 
+const boundCommandLists = new WeakSet<HTMLElement>();
+
+/**
+ * 命令列表的事件监听（change / update / scroll）。
+ *
+ * 窗口是懒挂载的：initialize 可能早于 CommandList 建出，早绑会静默丢监听 →
+ * 编辑后 item.changed 一直是 false，点确定等于什么都没保存。
+ * 这里做成可重试、幂等（WeakSet 防重复），initialize 与每次 openCommandList 都调一次。
+ */
+const bindCommandList = function (this: EventEditorShape): void {
+	const el = eventEditorNodes.pick('commands');
+	if (!el) return;
+	this.commandList = el as EventEditorShape['commandList'];
+	if (boundCommandLists.has(el)) return;
+	boundCommandLists.add(el);
+	on(el, 'change', this.commandListChange!);
+	on(el, 'input', this.commandListChange!);
+	on(el, 'update', this.commandListUpdate!);
+	on(el, 'scroll', this.commandListScroll!);
+};
+
+EventEditor.bindCommandList = bindCommandList;
+
 EventEditor.initialize = function (this: EventEditorShape) {
 	getEventEditorStore().syncState();
 	ensureDomBound();
@@ -500,8 +523,5 @@ EventEditor.initialize = function (this: EventEditorShape) {
 	on(this.list, 'popup', this.listPopup!);
 	const typeEl = eventEditorNodes.pick('type');
 	if (typeEl) on(typeEl, 'input', this.typeInput!);
-	const commandListEl = eventEditorNodes.pick('commands');
-	if (commandListEl) on(commandListEl, 'change', this.commandListChange!);
-	on(this.commandList, 'update', this.commandListUpdate!);
-	on(this.commandList, 'scroll', this.commandListScroll!);
+	this.bindCommandList!();
 };

@@ -250,7 +250,7 @@ EventEditor.typeInput = function (this: EventEditorShape, event: YamiMouseEvent)
 
 EventEditor.commandListChange = function (this: EventEditorShape, _event: YamiMouseEvent) {
 	if (EventEditor.closing) return;
-	const item = read(EventEditor.list);
+	const item = read(EventEditor.list) as EventListItem;
 	if (!item.changed) {
 		item.changed = true;
 		item.name += '*';
@@ -276,7 +276,7 @@ EventEditor.apply = function (this: EventEditorShape, _event: YamiMouseEvent) {
 	for (const item of this.data!) {
 		switch (item.class) {
 			case 'global':
-				if (item.changed) {
+				if (item.changed || item.commands != null) {
 					item.changed = false;
 					File.planToSave!(item.meta);
 					const event = item.event;
@@ -291,16 +291,15 @@ EventEditor.apply = function (this: EventEditorShape, _event: YamiMouseEvent) {
 				}
 				break;
 			case 'local':
-				if (item.changed || item.inserting) {
+				if (item.changed || item.inserting || item.commands != null) {
 					item.changed = false;
 					item.inserting = false;
-					if (item.callback) {
-						item.callback();
-					} else {
-						const save = EventEditor.save!(item);
-						item.event.type = save.type;
-						item.event.commands = save.commands;
-					}
+					// 回调（列表页的 save）之外必须**先**把序列化结果写回事件对象：
+					// 回调只负责通知列表页，不保证把 item.commands 落到 event.commands 上。
+					const save = EventEditor.save!(item);
+					item.event.type = save.type;
+					item.event.commands = save.commands;
+					item.callback?.();
 				}
 				break;
 		}

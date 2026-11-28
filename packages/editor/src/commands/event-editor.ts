@@ -159,6 +159,7 @@ export interface EventEditorShape {
 	packOpenEvents: EventEditorMethod;
 	resizeGutter: EventEditorMethod;
 	updateGutter: EventEditorMethod;
+	bindCommandList: (() => void) | null;
 	appendCommandsToCaches: EventEditorMethod;
 	fetchCommandBuffer: EventEditorMethod;
 	clearCommandBuffers: EventEditorMethod;
@@ -203,6 +204,7 @@ export const EventEditor = {
 	packOpenEvents: null,
 	resizeGutter: null,
 	updateGutter: null,
+	bindCommandList: null,
 	appendCommandsToCaches: null,
 	fetchCommandBuffer: null,
 	clearCommandBuffers: null,

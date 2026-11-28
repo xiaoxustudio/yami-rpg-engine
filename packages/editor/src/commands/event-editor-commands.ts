@@ -85,6 +85,7 @@ EventEditor.getItemByEvent = function (this: EventEditorShape, event: EventEdito
 };
 
 EventEditor.openCommandList = function (this: EventEditorShape, item: EventListItem) {
+	this.bindCommandList?.();
 	this.fetchCommandBuffer!(item);
 	const fieldset = eventEditorNodes.pick('fieldset') as YamiElement | null;
 	const typeEl = eventEditorNodes.pick('type') as YamiElement | null;
