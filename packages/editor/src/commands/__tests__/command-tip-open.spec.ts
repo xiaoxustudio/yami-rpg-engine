@@ -35,4 +35,19 @@ describe('CommandSuggestion.open：定位点缺失不得静默不打开', () => 
 		expect(() => CommandSuggestion.open!()).not.toThrow();
 		expect(Window.open).toHaveBeenCalledWith('command-widget');
 	});
+
+	it('windowClose 通过句柄的 element 隐藏列表（handle 没有 classList）', () => {
+		const element = document.createElement('div');
+		element.className = 'tree-list';
+		document.body.appendChild(element);
+		const list = {
+			element,
+			syncRenderRows: vi.fn()
+		};
+		CommandSuggestion.list = list as never;
+		CommandSuggestion.searcher = { input: {} } as never;
+
+		expect(() => CommandSuggestion.windowClose!({} as never)).not.toThrow();
+		expect(element.classList.contains('hidden')).toBe(true);
+	});
 });

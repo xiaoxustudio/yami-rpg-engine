@@ -306,7 +306,7 @@ CommandSuggestion.windowLocalize = function (_event: Event): void {
 CommandSuggestion.windowClose = function (_event: Event): void {
 	CommandSuggestion.active = false;
 	textBoxApiOf(CommandSuggestion.searcher)?.deleteInputContent?.();
-	hide(CommandSuggestion.list);
+	hide(CommandSuggestion.list.element);
 	window.removeEventListener('pointerdown', CommandSuggestion.pointerdown!, {
 		capture: true
 	});
