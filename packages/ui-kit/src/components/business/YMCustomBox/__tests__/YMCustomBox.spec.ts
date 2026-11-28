@@ -77,6 +77,29 @@ describe('YMCustomBox', () => {
 		delete testWindow.__opened;
 	});
 
+	it('getter 收到「元素 + 实例能力」的桥接对象（元素上没有方法也能 read/input）', () => {
+		let received:
+			| (HTMLElement & { read?: () => unknown; input?: (v: unknown) => void })
+			| null = null;
+		const wrapper = mount(YMCustomBox, {
+			props: makeProps({
+				type: 'actor',
+				getters: {
+					actor: (el: HTMLElement) => {
+						received = el as never;
+					}
+				}
+			})
+		});
+		const el = wrapper.element as unknown as HTMLElement;
+		el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+		expect(received).toBeInstanceOf(HTMLElement);
+		expect(typeof received!.read).toBe('function');
+		expect(typeof received!.input).toBe('function');
+		expect(received!.id).toBe(el.id);
+	});
+
 	it('unknown type renders raw value', () => {
 		const wrapper = mount(YMCustomBox, { props: makeProps({ type: 'unknown-type' }) });
 		const el = wrapper.element as unknown as HTMLElement;

@@ -165,6 +165,40 @@ const on = (
 	}
 };
 
+/**
+ * 打开选择窗口时交给 getter 的**桥接对象**。
+ *
+ * 迁移后 read/write/input 等能力在组件实例上（元素只作 DOM），但各 getter 窗口仍按
+ * 「元素 + 元素方法」编写（`el.read()`、`target.input(...)`）。这里用 Proxy 把
+ * 元素（DOM/属性）与实例 api（方法）合到一起，既不改 14 个窗口，也不往元素上挂方法。
+ */
+const getterBridge = (el: HTMLElement): HTMLElement => {
+	const api: Record<string, unknown> = {
+		read,
+		write,
+		input,
+		update,
+		enable,
+		disable,
+		focus,
+		on,
+		root: root.value
+	};
+	return new Proxy(el, {
+		get(target, prop) {
+			const own = Reflect.get(target, prop, target);
+			if (own !== undefined) {
+				return typeof own === 'function' ? own.bind(target) : own;
+			}
+			const member = api[prop as string];
+			return typeof member === 'function' ? member.bind(api) : member;
+		},
+		set(target, prop, value) {
+			return Reflect.set(target, prop, value, target);
+		}
+	}) as HTMLElement;
+};
+
 const click = (_event?: Event): void => {
 	const el = root.value;
 	if (!el) return;
@@ -174,7 +208,7 @@ const click = (_event?: Event): void => {
 	if (!type) return;
 	const getter = props.getters?.[type];
 	if (!getter) return;
-	getter(el);
+	getter(getterBridge(el));
 };
 
 const focus = (): void => root.value?.focus();
