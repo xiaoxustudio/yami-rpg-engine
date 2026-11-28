@@ -173,8 +173,14 @@ export const flattenRows = (state: TreeRenderState, options: FlattenOptions): Tr
 	const walk = (items: TreeItem[], parent: TreeItem | null, indent: number): void => {
 		for (const item of items) {
 			push(item, indent);
+			// 外部数据（JSON 驱动的提示列表 / 自定义命令）不一定带 parent：
+			// 这里按当前遍历位置补上，而不是抛断渲染（旧行为会整块列表崩掉）。
 			if (item.parent === undefined) {
-				throw new Error('No parent!');
+				Object.defineProperty(item, 'parent', {
+					configurable: true,
+					writable: true,
+					value: null
+				});
 			}
 			item.parent = parent;
 			if (item.expanded && item.children !== undefined && item.children.length !== 0) {

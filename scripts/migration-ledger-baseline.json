@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"generatedAt": "2026-11-26T08:39:44.186Z",
+	"generatedAt": "2026-11-28T07:02:48.159Z",
 	"scan": {
 		"dirs": [
 			"packages/editor/src",
@@ -93,7 +93,7 @@
 			"value": {
 				"total": 0,
 				"patterns": 14,
-				"coveredFiles": 224
+				"coveredFiles": 225
 			}
 		},
 		"dom-whitelist-size": {
