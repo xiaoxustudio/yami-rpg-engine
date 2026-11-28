@@ -107,18 +107,6 @@ const open = function (this: UIShape, context: UIContextShape) {
 				this.updateHead?.();
 				updateListHead();
 			});
-			if (import.meta.env.DEV) {
-				console.warn('[ui] opened', {
-					path: meta.path,
-					nodes: this.nodes?.length ?? 0,
-					rootChildren:
-						(this.root as { children?: unknown[] } | null)?.children?.length ?? 0,
-					gl: [GL.width, GL.height],
-					body: Boolean(this.body?.isConnected),
-					screen: Boolean(this.screen?.isConnected),
-					scale: this.scale
-				});
-			}
 		} catch (error) {
 			// 失败时回滚状态，避免留下「state=open、nodes=null」的半开状态让后续切页签永远空
 			console.warn('[ui] load failed:', error);
