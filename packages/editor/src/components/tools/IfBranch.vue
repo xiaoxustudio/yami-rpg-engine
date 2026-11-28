@@ -53,7 +53,19 @@ const bridgeApi: IfBranchApi = {
 	},
 	getMode: () => modeRef.value?.read?.(),
 	setConditions: (conditions) => {
-		conditionsRef.value?.write?.(conditions);
+		const write = () => conditionsRef.value?.write?.(conditions);
+		write();
+		// 首次打开时窗口可能还没布局：ParamList 的虚拟滚动按高度算行，高度为 0 会渲染 0 行。
+		// 等布局稳定后 resize + 重写一次。
+		requestAnimationFrame(() => {
+			const list = conditionsRef.value;
+			list?.update?.();
+			write();
+		});
+		setTimeout(() => {
+			conditionsRef.value?.update?.();
+			write();
+		}, 50);
 	},
 	getConditions: () => (conditionsRef.value?.read?.() as unknown[]) ?? [],
 	clearConditions: () => {

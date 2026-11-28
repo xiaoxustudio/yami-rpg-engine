@@ -4,6 +4,7 @@ import { controlRoot, type ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, write } from '@app/utils/element-utils';
 import { getVariable } from '@app/utils/safe';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { TextSuggestion, TextSuggestionTarget } from '@app/commands/text-tip.ts';
@@ -346,7 +347,15 @@ const syncControls = (prefix: string, filter: string): boolean => {
 	const typeEl = el(prefix, 'type');
 	if (!typeEl) return false;
 	initializeWindow(prefix);
-	ctrl(prefix, 'type')?.loadItems?.(getTypeItems(filter, prefix));
+	const typeApi = ctrl(prefix, 'type') as {
+		loadItems?: (items: unknown[]) => void;
+		write?: (value: unknown) => void;
+		read?: () => unknown;
+	} | null;
+	typeApi?.loadItems?.(getTypeItems(filter, prefix));
+	// loadItems 只在 dataValue 非空时自刷：首次打开时表单值可能还是空的，
+	// 这里主动把当前类型写进去，下拉才会显示已知值（而不是空白框）。
+	if (form.type) typeApi?.write?.(form.type);
 
 	ctrl(prefix, 'global-key')?.setFilter?.(
 		filter.startsWith('writable-') ? filter.slice(9) : filter
@@ -360,9 +369,23 @@ const syncControls = (prefix: string, filter: string): boolean => {
 	return true;
 };
 
+type TargetVariable = NonNullable<VariableGetterTarget['dataValue']>;
+
+/** 目标可能是 CustomBox 的**元素**（能力已迁到实例/旁表），read 需要兜底。 */
+const readTargetVariable = (target: VariableGetterTarget): TargetVariable => {
+	const fromOwn = typeof target.read === 'function' ? target.read() : undefined;
+	if (fromOwn && typeof fromOwn === 'object') return fromOwn;
+	const api = controlApiOfElement(target) as { read?: () => TargetVariable | undefined } | null;
+	const fromApi = api?.read?.();
+	if (fromApi && typeof fromApi === 'object') return fromApi;
+	const fromData = read(target) as TargetVariable | undefined;
+	if (fromData && typeof fromData === 'object') return fromData;
+	return { type: '', key: '' };
+};
+
 /** 把 read() 出来的变量解析成表单状态。纯状态，不依赖窗口是否挂载。 */
 const applyForm = (target: VariableGetterTarget, prefix: string, filter: string): void => {
-	const variable = target.read?.() ?? { type: '', key: '' };
+	const variable = readTargetVariable(target);
 	const type = variable.type;
 	const key = variable.key;
 	if (prefix === 'variableGetter2') {
@@ -450,12 +473,21 @@ const open = (
 	if (prefix === 'variableGetter') filterState.filter = filter;
 
 	applyForm(target, prefix, filter);
-	// 窗口是懒挂载的：控件侧接线交给 openWith，等控件可用后再跑（首次打开也不丢）
-	getWindowStore().openWith(prefix, () => {
-		if (!syncControls(prefix, filter)) {
-			console.warn('[variableGetter] open: window mounted but controls are missing:', prefix);
+	// 窗口是懒挂载的：控件侧接线交给 openWith，等控件可用后再跑（首次打开也不丢）。
+	// 嵌套打开时 prepare 可能仍早于控件挂载，这里逐帧重试，直到控件表可用。
+	let done = false;
+	const sync = (attempt: number): void => {
+		if (done) return;
+		const ok = syncControls(prefix, filter);
+		if (ok) {
+			done = true;
+			return;
 		}
-	});
+		if (attempt >= 60) return;
+		requestAnimationFrame(() => sync(attempt + 1));
+	};
+	getWindowStore().openWith(prefix, () => sync(0));
+	sync(0);
 };
 
 const isNone = (variable: { key: string }): boolean => {
@@ -722,7 +754,14 @@ const confirmCore = (prefix: string): void => {
 	if (target.isPluginInput) {
 		getter = { getter: 'variable', ...getter };
 	}
-	target?.input?.(getter!);
+	const targetEl = target as unknown;
+	if (target && typeof target.input === 'function') {
+		target.input(getter!);
+	} else {
+		(controlApiOfElement(targetEl) as { input?: (getter: unknown) => void } | null)?.input?.(
+			getter
+		);
+	}
 	getWindowStore().close(prefix);
 };
 

@@ -66,11 +66,22 @@ const open = (branch: IfBranchData): void => {
 	} else {
 		const mode = branch.mode;
 		const conditions = branch.conditions.slice();
-		// 分支窗口是懒挂载的：控件可用后再写（首次打开也不会丢条件列表）
+		// 分支窗口是懒挂载的：prepare 可能早于控件就绪，写不进去就逐帧重试，直到桥接可用。
+		const apply = (attempt: number): void => {
+			const api = getIfBranch();
+			if (api) {
+				api.setMode(mode);
+				api.setConditions(conditions);
+				return;
+			}
+			if (attempt >= 60) return;
+			requestAnimationFrame(() => apply(attempt + 1));
+		};
 		getWindowStore().openWith('if-branch', () => {
 			getIfBranch()?.setMode(mode);
 			getIfBranch()?.setConditions(conditions);
 		});
+		apply(0);
 		requestFocus('if-branch-conditions');
 		commands = branch.commands!;
 	}
