@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useEventListener } from '../../../composables/useEventListener';
 import { elementDataOf } from '../../../utils/element-data';
+import { setElementApi } from '../../../utils/element-apis';
 import { isInitialized, markInitialized } from '../../../utils/init-flag';
 import {
 	createSelectBoxCore,
@@ -231,6 +232,30 @@ function initializeApi(): void {
 	on('write', (e: Event & { value?: unknown }) => emit('write', e.value));
 	if (props.modelValue !== null) write(props.modelValue);
 	if (props.disabled) disable();
+	// 包装层/选择列表按「元素 → 能力」寻址（getElementApi）：实例登记一份 api 到旁表。
+	setElementApi(el, {
+		read,
+		write,
+		write2,
+		writeDefault,
+		input,
+		update,
+		reselect,
+		save,
+		restore,
+		enable,
+		disable,
+		loadItems,
+		setItemNames,
+		clear,
+		enableHiddenMode,
+		relate,
+		toggleRelatedElements,
+		enableElement,
+		disableElement,
+		on,
+		root
+	});
 	markInitialized(el);
 }
 

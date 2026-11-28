@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMSelectBox from '../YMSelectBox.vue';
+import { getElementApi } from '../../../../utils/element-apis';
 import type { SelectBoxApi } from '../select-box-api';
 
 type SelectBoxVm = Pick<
@@ -20,6 +21,18 @@ describe('YMSelectBox', () => {
 		vm.write('b');
 		expect(vm.read()).toBe('b');
 		expect(wrapper.find('.select-box-text').text()).toBe('Beta');
+	});
+
+	it('元素旁表登记 api：选择列表按元素就能拿到 input/write（真实选择链路）', async () => {
+		const wrapper = mount(YMSelectBox, { props: { items } });
+		const el = wrapper.element as unknown as HTMLElement;
+		const api = getElementApi<{ input?: (v: unknown) => void; read?: () => unknown }>(el);
+
+		expect(typeof api?.input).toBe('function');
+		api!.input!('b');
+		await wrapper.vm.$nextTick();
+		expect(api!.read!()).toBe('b');
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b']);
 	});
 
 	it('write2 falls back to default when value missing', () => {
