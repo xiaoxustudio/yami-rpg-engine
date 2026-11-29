@@ -39,6 +39,20 @@ describe('setNumber-operand 窗口表单桥接（Vue 双向绑定迁移回归）
 		NumberOperand.target = { start: 0, save: vi.fn() } as never;
 	});
 
+	it('窗口关闭时通过控件 api 调用 restore（元素上已无方法）', async () => {
+		const wrapper = mount(SetNumberOperandWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		const operation = controlApi('setNumber-operation') as {
+			restore?: () => void;
+		} | null;
+		expect(typeof operation?.restore).toBe('function');
+		const restore = vi.spyOn(operation as { restore: () => void }, 'restore');
+		const frameEl = document.getElementById('setNumber-operand');
+		frameEl?.dispatchEvent(new Event('closed'));
+		expect(restore).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+
 	it('模块桥登记 setForm/getForm，setForm 写入控件 DOM', async () => {
 		const wrapper = mount(SetNumberOperandWindow, { attachTo: document.body });
 		await wrapper.vm.$nextTick();

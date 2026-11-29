@@ -1,7 +1,6 @@
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
 import { Data } from '@app/data/data-object.ts';
 import { on } from '@app/utils/element-utils.ts';
-import type { YamiElement } from '@app/types/element-api';
 
 export interface FieldControl {
 	read?: () => unknown;
@@ -30,19 +29,29 @@ export function setupSetNumberOperandFields(
 ): void {
 	const opEl = fields['setNumber-operation'];
 	if (!opEl) return;
-	opEl.loadItems?.([
+	const operationItems = [
 		{ name: 'Set', value: 'set' },
 		{ name: 'Add', value: 'add' },
 		{ name: 'Sub', value: 'sub' },
 		{ name: 'Mul', value: 'mul' },
 		{ name: 'Div', value: 'div' },
 		{ name: 'Mod', value: 'mod' }
-	]);
-
+	];
+	opEl.loadItems?.(operationItems);
+	let operandOperationItems: Array<{ name: string; value: string }> = [];
+	const refreshOperationItems = (): void => {
+		opEl.loadItems?.(operationItems);
+		fields['setNumber-operand-operation']?.loadItems?.(operandOperationItems);
+		(fields['setNumber-operation'] as { update?: () => void } | null)?.update?.();
+		(fields['setNumber-operand-operation'] as { update?: () => void } | null)?.update?.();
+	};
 	useLocalizedOptions(
 		'setNumber-operand-operation',
 		['add', 'sub', 'mul', 'div', 'mod', 'add()', 'sub()', 'mul()', 'div()', 'mod()'],
-		(items) => fields['setNumber-operand-operation']?.loadItems?.(items)
+		(items) => {
+			operandOperationItems = items as Array<{ name: string; value: string }>;
+			fields['setNumber-operand-operation']?.loadItems?.(items);
+		}
 	);
 
 	useLocalizedOptions(
@@ -415,9 +424,11 @@ export function setupSetNumberOperandFields(
 
 	on(frameEl, 'open', () => {
 		fields['setNumber-operand-other-teamId']?.loadItems?.(Data.createTeamItems!());
+		// 窗口实例只挂载一次：每次打开都重刷两类操作项并刷新显示，避免首开时序/旧实例导致空白。
+		refreshOperationItems();
 	});
 
 	on(frameEl, 'closed', () => {
-		(fields['setNumber-operation'] as { root?: YamiElement } | null)?.root?.restore();
+		fields['setNumber-operation']?.restore?.();
 	});
 }

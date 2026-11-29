@@ -28,6 +28,7 @@ export interface ControlApi extends FormFieldControl {
 	/** 只改值不派发 input 事件（换候选项后回写旧值时用）。 */
 	write2?: (value: unknown) => void;
 	/** 清空控件内容（`SelectBox` 换候选项 / 关窗时用）。 */
+	restore?: () => unknown;
 	clear?: () => unknown;
 	enableHiddenMode?: () => unknown;
 	/** 换候选项后重建 tooltip（`SelectBox` 有，原来只挂在元素 API 上）。 */
