@@ -37,7 +37,7 @@
 				gap: 18px;
 				background-color: #181818;
 				color: #b0b0b0;
-				font-family: Inter, 'Segoe UI', sans-serif;
+				font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
 				/* 无边框窗口在加载期仍要能拖动（覆盖层盖住了 #title-app-region） */
 				-webkit-app-region: drag;
 			}
@@ -79,6 +79,28 @@
 			}
 		</style>
 
+		<!-- 字体预加载：与 CSS 同时开始下载，避免首次排版用回退字体（Chromium 的慢网络告警）。 -->
+		<link
+			rel="preload"
+			href="Project/Fonts/Inter-Regular.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="Project/Fonts/Inter-Bold.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="Project/Fonts/font_awesome.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
 		<link rel="stylesheet" href="Project/index.css" />
 
 		<!-- 社区- start -->

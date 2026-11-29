@@ -43,8 +43,29 @@ app.directive('focus', vFocus);
 app.directive('tip', vTip);
 app.directive('wheel', vWheel);
 
+/**
+ * 等界面用到的字体就绪再挂载。
+ *
+ * 不等待的话，首次排版会用回退字体渲染 Inter / 图标字体，Chromium 在字体加载慢时
+ * 会报「Slow network is detected. Fallback font will be used while loading」。
+ * 用 `document.fonts.load` 显式触发并等待；最多等 1500ms，避免字体异常卡住启动。
+ */
+async function waitForEditorFonts(): Promise<void> {
+	const faces = ['16px Inter', 'bold 16px "Inter Bold"', '16px Awesome'];
+	const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 1500));
+	await Promise.race([
+		(async () => {
+			await Promise.all(faces.map((face) => document.fonts.load(face).catch(() => [])));
+			await document.fonts.ready;
+		})(),
+		timeout
+	]);
+}
+
 if (appContainer) {
-	app.mount(appContainer);
-	markBoot('vue-mounted');
-	emitCustom('vue-app-mounted');
+	void waitForEditorFonts().then(() => {
+		app.mount(appContainer);
+		markBoot('vue-mounted');
+		emitCustom('vue-app-mounted');
+	});
 }
