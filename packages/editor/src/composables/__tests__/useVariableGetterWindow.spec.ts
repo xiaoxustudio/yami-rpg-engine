@@ -6,6 +6,7 @@ import { useVariableGetterWindow } from '@app/composables/useVariableGetterWindo
 import { Window } from '@app/tools/window-object.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
+import { getElementApi } from '@ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),
@@ -99,6 +100,29 @@ describe('useVariableGetterWindow（变量访问器窗口 composable：form 状�
 		expect(variableGetter.form.presetKey).toBe('def');
 		expect(Window.open).toHaveBeenCalledWith('variableGetter2');
 		expect(Attribute.getDefAttributeId).toHaveBeenCalledWith('element', 'object');
+		wrapper.unmount();
+	});
+
+	it('对象属性条件：actor 等 preset 类型在 object 筛选下仍可编辑（属性不按 object 过滤）', async () => {
+		const wrapper = mount(VariableGetterWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		const variableGetter = useVariableGetterWindow();
+		const getAttributeItems = vi.fn(() => [{ name: 'Magic', value: 'magic' }]);
+		Attribute.getAttributeItems = getAttributeItems as never;
+		const target = makeTarget(() => ({
+			type: 'actor',
+			actor: { type: 'trigger' },
+			key: 'magic'
+		}));
+		variableGetter.open(target as never, { filter: 'object' });
+
+		expect(variableGetter.form.type).toBe('actor');
+		expect(variableGetter.form.presetKey).toBe('magic');
+		// preset 属性在对象属性条件下不按 object 过滤，否则 number 属性（魔法值）会被过滤掉
+		expect(getAttributeItems).toHaveBeenCalledWith('actor', '');
+		const typeEl = document.getElementById('variableGetter-type');
+		const typeApi = getElementApi<{ dataItems?: Array<{ value: string }> }>(typeEl);
+		expect(typeApi?.dataItems?.some((item) => item.value === 'actor')).toBe(true);
 		wrapper.unmount();
 	});
 

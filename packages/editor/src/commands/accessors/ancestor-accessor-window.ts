@@ -1,6 +1,5 @@
 import { useAncestorGetterWindow } from '@app/composables/useAncestorGetterWindow';
 import { elementDataOf } from '@ui-kit';
-import type { YamiElement } from '@app/types/element-api';
 import { PresetElement } from '@app/composables/usePresetElementWindow';
 import type { AccessorTarget } from '@app/types/shapes.ts';
 import { createAccessor } from './accessor-factory.ts';
@@ -11,7 +10,7 @@ export const AncestorGetter = createAccessor(
 			if (!this.fields?.get('ancestorGetter-type')) return;
 			const inclusions = new Set(['trigger', 'latest', 'by-id', 'variable']);
 			const elementTypeRoot = this.fields?.get('elementGetter-type')?.root as
-				| YamiElement
+				| HTMLElement
 				| undefined;
 			this.fields
 				?.get('ancestorGetter-type')

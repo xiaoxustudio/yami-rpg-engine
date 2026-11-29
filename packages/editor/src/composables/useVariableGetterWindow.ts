@@ -341,7 +341,17 @@ const syncControls = (prefix: string, filter: string): boolean => {
 		write?: (value: unknown) => void;
 		read?: () => unknown;
 	} | null;
-	typeApi?.loadItems?.(getTypeItems(filter, prefix));
+	const typeItems = getTypeItems(filter, prefix);
+	// 对象筛选（对象属性条件）允许编辑 preset 属性取值（如 对象角色.魔法值）：
+	// 当前类型若是 preset 类型，放开到全部类型，否则下拉会显示原始值并标红。
+	if (
+		filter === 'object' &&
+		PRESET_TYPES.has(form.type) &&
+		!typeItems.some((item) => item.value === form.type)
+	) {
+		typeItems.push(...allTypes.filter((item) => !typeItems.includes(item)));
+	}
+	typeApi?.loadItems?.(typeItems);
 	// loadItems 只在 dataValue 非空时自刷：首次打开时表单值可能还是空的，
 	// 这里主动把当前类型写进去，下拉才会显示已知值（而不是空白框）。
 	if (form.type) typeApi?.write?.(form.type);
@@ -499,6 +509,11 @@ const loadPresetKeys = (group: string): void => {
 		case 'writable-string':
 			type = filterState.filter.split('-')[1];
 			break;
+	}
+	// 对象属性条件引用 preset 属性时（如 对象角色.魔法值），属性可以是任意类型；
+	// 只在 element 的对象属性场景继续按 object 过滤。
+	if (filterState.filter === 'object' && group !== 'element') {
+		type = '';
 	}
 	const items = Attribute.getAttributeItems(group, type as string);
 	keyBox.loadItems?.(items);

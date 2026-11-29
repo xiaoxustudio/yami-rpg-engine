@@ -254,7 +254,16 @@ function initializeApi(): void {
 		enableElement,
 		disableElement,
 		on,
-		root
+		root,
+		get dataItems() {
+			return state.dataItems;
+		},
+		get dataValue() {
+			return state.dataValue;
+		},
+		get invalid() {
+			return state.invalid;
+		}
 	});
 	markInitialized(el);
 }
