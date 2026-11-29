@@ -69,7 +69,7 @@
 				:ref="bind('screen')"
 				tabindex="-1"
 				@keydown="onScreenKeydown"
-				@wheel="onScreenWheel"
+				v-wheel="onScreenWheel"
 			>
 				<MarqueeArea
 					id="palette-marquee"

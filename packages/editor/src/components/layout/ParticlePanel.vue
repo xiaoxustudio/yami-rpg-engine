@@ -73,7 +73,7 @@
 				:ref="bind('screen')"
 				tabindex="-1"
 				@keydown="onParticleScreenKeydown"
-				@wheel="onParticleScreenWheel"
+				v-wheel="onParticleScreenWheel"
 			>
 				<MarqueeArea
 					id="particle-marquee"

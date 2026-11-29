@@ -99,7 +99,7 @@
 				:ref="bind('screen')"
 				tabindex="-1"
 				@keydown="onUiScreenKeydown"
-				@wheel="onUiScreenWheel"
+				v-wheel="onUiScreenWheel"
 			>
 				<MarqueeArea
 					id="ui-marquee"

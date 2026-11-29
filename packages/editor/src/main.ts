@@ -4,6 +4,7 @@ import { pinia } from '@app/stores/pinia';
 import { initYamiI18n } from '@app/i18n';
 import { vFocus } from '@app/directives/focus';
 import { vTip } from '@app/directives/tip';
+import { vWheel } from '@app/directives/wheel';
 import '@app/main/startup.ts';
 import { emitCustom, onCustom } from '@app/events/custom-events';
 import { markBoot } from '@app/utils/boot-timeline';
@@ -40,6 +41,7 @@ app.use(pinia);
 app.use(initYamiI18n({ autoLoad: true }));
 app.directive('focus', vFocus);
 app.directive('tip', vTip);
+app.directive('wheel', vWheel);
 
 if (appContainer) {
 	app.mount(appContainer);

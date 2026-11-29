@@ -23,7 +23,7 @@
 					ref="screenRef"
 					tabindex="-1"
 					@keydown="onScreenKeydown"
-					@wheel="onScreenWheel"
+					v-wheel="onScreenWheel"
 				>
 					<MarqueeArea
 						id="sprite-marquee"

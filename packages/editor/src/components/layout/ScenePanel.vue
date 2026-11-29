@@ -160,7 +160,7 @@
 				:ref="bind('screen')"
 				tabindex="-1"
 				@keydown="onSceneScreenKeydown"
-				@wheel="onSceneScreenWheel"
+				v-wheel="onSceneScreenWheel"
 			>
 				<MarqueeArea
 					id="scene-marquee"

@@ -117,7 +117,7 @@ defineExpose({ root, bar, filler, input: inputEl, read, write, updateFiller });
 			tabindex="-1"
 			:disabled="disabled"
 			@input="onInput"
-			@wheel="onWheel"
+			v-wheel="onWheel"
 		/>
 	</div>
 </template>

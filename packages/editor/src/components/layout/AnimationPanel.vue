@@ -70,7 +70,7 @@
 				:ref="bind('screen')"
 				tabindex="-1"
 				@keydown="onAnimationScreenKeydown"
-				@wheel="onAnimationScreenWheel"
+				v-wheel="onAnimationScreenWheel"
 			>
 				<MarqueeArea
 					id="animation-marquee"
