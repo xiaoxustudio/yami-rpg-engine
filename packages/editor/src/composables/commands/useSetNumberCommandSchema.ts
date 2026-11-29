@@ -27,7 +27,8 @@ Command.cases.setNumber = new CommandSchema({
 		{ key: 'operation', default: 'set' },
 		{
 			key: 'operands',
-			default: () => [{ operation: 'add', type: 'constant', value: 0 } as SetNumberOperand]
+			// 新插入的指令表达式为空：用户自己加操作数（默认常量 0 由操作数窗口提供）。
+			default: () => [] as SetNumberOperand[]
 		}
 	],
 	parseOperation(operation: string) {

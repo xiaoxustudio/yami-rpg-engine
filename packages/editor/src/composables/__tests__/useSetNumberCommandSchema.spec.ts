@@ -65,7 +65,7 @@ describe('useSetNumberCommandSchema（setNumber 命令表单 composable：insert
 		await commandWrapper.vm.$nextTick();
 		expect(Window.open).toHaveBeenCalledWith('setNumber');
 		expect(form.variable).toEqual({ type: 'local', key: '' });
-		expect(form.operands).toEqual([{ operation: 'add', type: 'constant', value: 0 }]);
+		expect(form.operands).toEqual([]);
 		commandWrapper.unmount();
 		operandWrapper.unmount();
 	});
