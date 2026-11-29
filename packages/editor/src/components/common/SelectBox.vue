@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { YMSelectBox, setElementCapabilities } from '@ui-kit';
+import { YMSelectBox, elementDataOf, setElementCapabilities } from '@ui-kit';
 import { setTooltip as setTooltipElement, dispatchChangeEvent } from '@app/utils/element-utils';
 import { Select } from '@app/components/select-list.ts';
 import { parseLocalTip } from '@app/localize/dom-localizer';
@@ -186,8 +186,7 @@ const createTooltip = (): void => {
 	if (!el) return;
 	let tip = originalTip ?? '';
 	let options = '';
-	const items =
-		(el as HTMLElement & { dataItems?: Array<{ tip?: string }> | null }).dataItems ?? [];
+	const items = elementDataOf<{ dataItems?: Array<{ tip?: string }> | null }>(el).dataItems ?? [];
 	for (const item of items) {
 		if (item.tip) {
 			options += item.tip + '\n';

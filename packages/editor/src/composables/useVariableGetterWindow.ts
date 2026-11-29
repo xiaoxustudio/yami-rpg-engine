@@ -2,13 +2,12 @@ import { getGetterWindowsStore } from '@app/stores/getter-windows';
 import { elementDataOf } from '@ui-kit';
 import { controlRoot, type ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
-import { getFocus, on, read, write } from '@app/utils/element-utils';
+import { getFocus, on, read } from '@app/utils/element-utils';
 import { getVariable } from '@app/utils/safe';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { TextSuggestion, TextSuggestionTarget } from '@app/commands/text-tip.ts';
-import { selectBoxSetItemNames } from '@app/components/select-box.ts';
 import type { YamiElement } from '@app/types/element-api';
 
 type VarTypeItem = { name: string; value: string };
@@ -317,16 +316,6 @@ const initializeWindow = (prefix: string): void => {
 		}
 	]);
 
-	typeEl.setItemNames = function (
-		this: HTMLElement & { dataItems: VarTypeItem[] },
-		options: Record<string, string | { name?: string; tip?: string }>
-	) {
-		const backup = this.dataItems;
-		this.dataItems = allTypes;
-		selectBoxSetItemNames(this, options);
-		this.dataItems = backup;
-	};
-
 	if (commonKeyEl) {
 		TextSuggestion.listen!(
 			commonKeyEl as TextSuggestionTarget,
@@ -625,18 +614,21 @@ const typeInput = (event: Event & { value: string }): void => {
 		case 'item':
 		case 'equipment':
 		case 'element': {
-			const keyBox = ctrl('variableGetter', 'preset-key');
-			const selectBox = (keyBox?.root?.querySelector('.select-box') ?? null) as
-				| (HTMLElement & {
-						textContent: string;
-						dataItems: VarTypeItem[];
+			const keyBox = ctrl('variableGetter', 'preset-key') as
+				| (Record<string, unknown> & {
+						root?: HTMLElement | null;
+						read?: () => unknown;
+						write?: (value: unknown) => void;
 				  })
 				| null;
+			const selectBox = keyBox?.root?.querySelector('.select-box') as HTMLElement | null;
 			if (!selectBox) break;
-			const attrName = selectBox.textContent;
-			write(selectBox, read(selectBox));
+			const attrName = selectBox.textContent ?? '';
+			// 元素上不再有 dataItems（能力在实例/旁表）：从元素数据里取当前项。
+			const items = (elementDataOf<{ dataItems?: VarTypeItem[] }>(selectBox).dataItems ??
+				[]) as VarTypeItem[];
+			keyBox?.write?.(keyBox.read?.());
 			if (elementDataOf<{ invalid?: boolean }>(selectBox).invalid) {
-				const items = selectBox.dataItems;
 				let defValue = items[0]?.value;
 				for (const item of items) {
 					if (item.name === attrName) {
@@ -645,7 +637,7 @@ const typeInput = (event: Event & { value: string }): void => {
 					}
 				}
 				if (defValue !== undefined) {
-					write(selectBox, defValue);
+					keyBox?.write?.(defValue);
 				}
 			}
 			break;
