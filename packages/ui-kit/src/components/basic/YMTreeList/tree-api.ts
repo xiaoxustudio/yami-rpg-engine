@@ -46,6 +46,8 @@ const treeCore = createTreeCore();
 interface TreeListElementData {
 	keyword: RegExp | null;
 	timer: Timer;
+	/** 列表曾经进入过文档：之后整个窗口被卸载/HMR 替换时不要再推渲染。 */
+	everConnected?: boolean;
 	dragging: TreeListDragEvent | null;
 	selections: TreeItem[];
 }
@@ -1753,7 +1755,18 @@ export function createTreeListHandle(
 	const listConfig = getListConfig(element);
 	listConfig.creators = [];
 	listConfig.updaters = [];
+	/** 元素已从文档移除（窗口卸载 / HMR 替换）后，Vue 的容器已失效：不再推更新，避免 insertBefore(null)。 */
+	const detachedAfterMount = (host: TreeListHost): boolean => {
+		const element = host.element;
+		const data = treeData(host);
+		if (element?.isConnected) {
+			data.everConnected = true;
+			return false;
+		}
+		return data.everConnected === true;
+	};
 	handle.syncRenderRows = function (this: TreeListHost, overrideRows?: unknown): void {
+		if (detachedAfterMount(this)) return;
 		const state = renderStateOf(this) as TreeRenderState;
 		this.initialize();
 		const listOwnerData = treeData(this);
@@ -1780,6 +1793,7 @@ export function createTreeListHandle(
 		this.syncRenderWindow();
 	};
 	handle.syncRenderWindow = function (this: TreeListHost): void {
+		if (detachedAfterMount(this)) return;
 		const state = renderStateOf(this) as TreeRenderState;
 		const rows = state.rows.value;
 		const { start, end } = computeWindow(
