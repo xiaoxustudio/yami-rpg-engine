@@ -68,6 +68,23 @@ function makeFrame(id: string, closeResult = true): TestFrame {
 const windowShellEls = createTestElementRegistry();
 
 describe('Window（window-object 模态/焦点/关闭链）', () => {
+	it('HMR 替换根元素后仍能关闭：清理陈旧节点，新元素按已移除处理', () => {
+		const oldFrame = makeFrame('hmr-frame');
+		oldFrame.open();
+		expect(Window.frames.length).toBe(1);
+
+		// 模拟 HMR：旧根元素被移除，新根元素换成同一个 id
+		oldFrame.remove();
+		const fresh = document.createElement('div');
+		fresh.id = 'hmr-frame';
+		fresh.className = 'window-frame';
+		document.body.appendChild(fresh);
+
+		expect(Window.frames.remove(fresh as never)).toBe(true);
+		expect(Window.frames.length).toBe(0);
+		fresh.remove();
+	});
+
 	beforeEach(() => {
 		primeWindows({ Layout: layoutMock, Title: titleMock });
 		titleMock.pointerenter = vi.fn();

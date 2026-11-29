@@ -576,6 +576,18 @@ Object.defineProperty(frames, 'remove', {
 	value: (element: HTMLElement) => {
 		const index = frames.indexOf(element);
 		if (index === -1) {
+			// HMR 会替换窗口根元素：栈里留下的还是被替换掉的旧节点（已 detached）。
+			// 对新根元素调用 remove 不能直接失败，否则 `open` 类不会被移除、也拿不到 closed 事件，
+			// 窗口看起来就「关不掉」。这里先清掉陈旧节点，再按已移除处理。
+			const isWindowFrame =
+				element instanceof HTMLElement && element.classList.contains('window-frame');
+			if (isWindowFrame && document.contains(element)) {
+				purgeStaleFrames();
+				if (frames.length === 0) {
+					deactivateModalMode();
+				}
+				return true;
+			}
 			console.warn('[window] frames.remove: element not in stack', element.id);
 			return false;
 		}

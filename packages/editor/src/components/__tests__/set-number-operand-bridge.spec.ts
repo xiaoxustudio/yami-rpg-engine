@@ -39,6 +39,21 @@ describe('setNumber-operand 窗口表单桥接（Vue 双向绑定迁移回归）
 		NumberOperand.target = { start: 0, save: vi.fn() } as never;
 	});
 
+	it('缺少 operation 时给默认值：首个操作数是赋值操作 set，其余是 add（不出现 null）', async () => {
+		const wrapper = mount(SetNumberOperandWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		const frame = getFrame();
+		NumberOperand.target = { start: 0, save: vi.fn() } as never;
+		NumberOperand.open!({ type: 'constant', value: 0 } as never);
+		const operation = controlApi('setNumber-operation') as { read?: () => unknown } | null;
+		expect(operation?.read?.()).toBe('set');
+
+		NumberOperand.target = { start: 1, save: vi.fn() } as never;
+		NumberOperand.open!({ type: 'constant', value: 0 } as never);
+		expect(frame.getForm().operation).toBe('add');
+		wrapper.unmount();
+	});
+
 	it('窗口关闭时通过控件 api 调用 restore（元素上已无方法）', async () => {
 		const wrapper = mount(SetNumberOperandWindow, { attachTo: document.body });
 		await wrapper.vm.$nextTick();

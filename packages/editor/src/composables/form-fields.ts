@@ -20,6 +20,8 @@ export const setFormFields = <T extends object>(
 	Object.assign(form, data);
 	for (const [id, field] of Object.entries(fieldById)) {
 		if (!(field in data)) continue;
+		// 缺省字段（undefined）不要写控件：SelectBox 收到 undefined 会把文本渲染成 "null"。
+		if (data[field] === undefined) continue;
 		const control = getControl(id);
 		if (control && typeof control.write === 'function') {
 			control.write(data[field] as never);

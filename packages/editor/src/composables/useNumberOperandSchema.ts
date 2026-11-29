@@ -433,7 +433,16 @@ const open = (
 	// 操作数窗口是懒挂载的：控件可用后再 save/show/hide 与填冷却键（首次打开也不丢）
 	getWindowStore().openWith('setNumber-operand', () => {
 		if (isFirstOperand) {
-			(getNumberOperand()?.control('operation') as { save?: () => void } | null)?.save?.();
+			const operationControl = getNumberOperand()?.control('operation') as {
+				read?: () => unknown;
+				write?: (value: unknown) => void;
+				save?: () => void;
+			} | null;
+			operationControl?.save?.();
+			// 首次打开时该控件还没有值：默认赋值操作写进去，避免下拉显示 null。
+			if (operationControl?.read?.() == null) {
+				operationControl?.write?.('set');
+			}
 			show(getNumberOperand()?.control('operation'));
 			requestFocus('setNumber-operation');
 			hide(getNumberOperand()?.control('operandOperation'));
@@ -547,8 +556,8 @@ const open = (
 	// 表单桥来自模块（窗口组件 onMounted 时登记），不再从窗口根元素的 DOM 属性上取
 	const bridge = getSetNumberOperandBridge();
 	bridge?.setForm({
-		operation: operand.operation,
-		operandType: operand.type,
+		operation: operand.operation ?? 'add',
+		operandType: operand.type ?? 'constant',
 		constantValue,
 		mathMethod,
 		mathDecimals,
