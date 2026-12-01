@@ -48,8 +48,40 @@ import {
 } from '../../../utils/dom';
 import { useEventListener } from '../../../composables/useEventListener';
 import { elementDataOf } from '../../../utils/element-data';
-import { getElementApi } from '../../../utils/element-apis';
-import type { TextBoxApi } from '../../basic/YMTextBox/text-box-api';
+import type {
+	ClipboardHost,
+	DataHost,
+	DirectoryWriteHost,
+	EditorHost,
+	FileClassesHost,
+	FileNode,
+	FileNodeData,
+	FileNodeIconApi,
+	FileNodeItemApi,
+	FileNodeStats,
+	FileSystemHost,
+	GlHost,
+	IconClipHost,
+	LocalizeHost,
+	PathHost,
+	ReferenceHost,
+	TextBoxFactory,
+	WindowHost
+} from '../file-browser/host';
+import {
+	CLIPBOARD_DEFAULTS,
+	createIconClipHost,
+	createTextBoxHost,
+	DATA_DEFAULTS,
+	DIRECTORY_WRITE_DEFAULTS,
+	EDITOR_DEFAULTS,
+	FILE_SYSTEM_DEFAULTS,
+	GL_DEFAULTS,
+	LOCALIZE_DEFAULTS,
+	PATH_DEFAULTS,
+	REFERENCE_DEFAULTS,
+	WINDOW_DEFAULTS
+} from '../file-browser/host';
 import { renderDetached } from '../../../utils/detached';
 import { createFileBodyCore, type GridMetrics } from './file-body-core';
 import {
@@ -69,63 +101,12 @@ const core = createFileBodyCore();
 
 const renderElement = (vnode: ReturnType<typeof h>): HTMLElement => renderDetached(vnode);
 
-interface FileBodyContext {
-	element?: FileBodyItemApi;
-}
-
-interface FileBodyData {
-	portrait?: string;
-	icon?: string;
-	clip?: number[];
-	enabled?: boolean;
-}
-
-interface FileBodyMeta {
-	guid: string;
-	mtimeMs?: number;
-	file?: FileBodyFile;
-}
-
-interface FileBodyStats {
-	mtimeMs?: number;
-	ino?: number;
-}
-
-interface FileBodyFile {
-	path: string;
-	name: string;
-	basename: string;
-	extname: string;
-	type: string;
-	alias?: string;
-	children: FileBodyFile[];
-	parent?: FileBodyFile;
-	data?: FileBodyData;
-	meta?: FileBodyMeta;
-	stats?: FileBodyStats;
-	getContext(node: HTMLElement): FileBodyContext;
-	[k: string]: unknown;
-}
-
-interface FileBodyRelatedList {
-	isEmpty: boolean;
-}
-
 type FileBodyEvent = Event & {
 	value?: unknown;
 	raw?: PointerEvent;
 	clientX?: number;
 	clientY?: number;
 };
-
-interface FileBodyTextBox extends HTMLElement {
-	input: HTMLElement & { blur(): void };
-	write(value: string): void;
-	read(): string;
-	getFocus(mode: string): void;
-	fitContent(): void;
-	setMaxLength(length: number): void;
-}
 
 /**
  * 外层 `YMFileBrowser` 交下来的显式句柄表（nav/head/body 都是组件实例）。
@@ -139,29 +120,16 @@ interface FileBrowserLinks {
 		display?: string;
 		searchResults?: unknown[];
 		backToParentFolder?(): boolean;
-		getFilePaths?(files: FileBodyFile[]): { absolutePaths: string[] };
+		getFilePaths?(files: FileNode[]): { absolutePaths: string[] };
 	};
 	// `null` = 外层句柄表还没填（`onMounted` 的 `nextTick` 才拿到模板 ref），使用处一律 `?.`
 	nav: {
 		getSelections?(): unknown[];
-		load?(folder: FileBodyFile): void;
+		load?(folder: FileNode): void;
 		scrollToSelection?(mode: string): void;
 	} | null;
 	body?: unknown;
 	head?: { view?: { write?(index: number): void } } | null;
-}
-
-type FileBodyIconApi = HTMLElement & {
-	isImageChanged?: () => boolean;
-};
-
-interface FileBodyItemApi extends HTMLElement {
-	rowKey?: string;
-	file: FileBodyFile;
-	context?: FileBodyContext;
-	changed?: boolean;
-	nameBox?: HTMLElement;
-	fileIcon?: FileBodyIconApi;
 }
 
 type FileBodyContentApi = HTMLElement & {
@@ -191,137 +159,47 @@ const rowData = (el: unknown): { changed?: boolean } => elementDataOf<{ changed?
 
 interface Props {
 	links: FileBrowserLinks;
-	dataApi?: { manifest: { guidMap: Record<string, FileBodyMeta> } };
-	windowApi?: {
-		confirm(options: { message: string }, items: { label: string; click?: () => void }[]): void;
-		getTopWindow(): { id?: string } | null;
-	};
-	glApi?: { maxTexSize: number };
+	dataApi?: DataHost;
+	windowApi?: WindowHost;
+	glApi?: GlHost;
 	menuState?: () => string;
-	clipboardApi?: {
-		write(type: string, data: unknown): void;
-		read(type: string): { cut?: boolean; guids?: string[] } | null;
-	};
-	referenceApi?: {
-		findRelated(guid: string): FileBodyRelatedList | null;
-		openList(list: FileBodyRelatedList | null): void;
-		openRelated(guid: string): void;
-	};
-	localize?: { createGetter(key: string): (key: string) => string };
-	editorApi?: { config: { dialogs: { import?: string; export?: string } } };
-	directoryApi?: {
-		sortFiles(dir: FileBodyFile[]): void;
-		getFolder(path: string): FileBodyFile | null;
-		update(): Promise<boolean>;
-		deleteFiles(files: FileBodyFile[]): Promise<void>;
-		moveFiles(path: string, dir: FileBodyFile[]): Promise<void>;
-		copyFiles(path: string, dir: FileBodyFile[], prefix?: string): Promise<void>;
-		saveFiles(files: FileBodyFile[]): Promise<void>;
-		readdir(paths: string[]): Promise<FileBodyFile[]>;
-		assets: FileBodyFile | null;
-		inoMap: Record<string, unknown>;
-	};
-	fileSystemApi?: {
-		path(p: string): string;
-		route(p: string): string;
-		getPath(guid: string): string;
-		getFileName(dir: string, name: string, ext?: string): { path: string; route: string };
-		getImageResolution(p: string): Promise<{ width: number; height: number }>;
-		showInExplorer(p: string): void;
-		showOpenDialog(options: {
-			defaultPath?: string;
-			filters?: { name: string; extensions: string[] }[];
-			properties?: string[];
-		}): Promise<{ filePaths: string[] }>;
-		showSaveDialog(options: { defaultPath?: string }): Promise<{ filePath?: string }>;
-		mkdir(p: string, options?: { recursive?: boolean }): Promise<void>;
-		// oxlint-disable-next-line no-explicit-any
-		copyFile(src: string, dst: string): Promise<any>;
-		// oxlint-disable-next-line no-explicit-any
-		stat(p: string, options?: { bigint?: boolean }): Promise<any>;
-		// oxlint-disable-next-line no-explicit-any
-		rename(oldPath: string, newPath: string): Promise<any>;
-		existsSync(p: string): boolean;
-		addOversizeImagePaths(p: string): void;
-	};
-	pathUtil?: {
-		dirname(p: string): string;
-		normalize(p: string): string;
-		slash(p: string): string;
-		extname(p: string): string;
-		basename(p: string, ext?: string): string;
-		resolve(...paths: string[]): string;
-	};
-	// oxlint-disable-next-line no-explicit-any
-	fileClasses?: { FileItem: any; FolderItem: any };
-	setIconClip?: (
-		icon: HTMLElement,
-		path: string,
-		cx: number,
-		cy: number,
-		cw: number,
-		ch: number
-	) => void;
-	// oxlint-disable-next-line no-explicit-any
-	createTextBox?: () => any;
+	clipboardApi?: ClipboardHost;
+	referenceApi?: ReferenceHost;
+	localize?: LocalizeHost;
+	editorApi?: EditorHost;
+	directoryApi?: DirectoryWriteHost;
+	fileSystemApi?: FileSystemHost;
+	pathUtil?: PathHost;
+	/** 条目构造器：`instanceof` / `stat.bigint` / `addOversizeImagePaths` 都依赖它，不传则组件不可用 */
+	fileClasses: FileClassesHost;
+	setIconClip?: IconClipHost;
+	/** 工厂交回纯 DOM；能力经旁表（`createTextBoxHost` 统一取）。 */
+	createTextBox?: TextBoxFactory;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-	dataApi: () => ({ manifest: { guidMap: {} } }),
-	windowApi: () => ({ confirm: () => {}, getTopWindow: () => null }),
-	glApi: () => ({ maxTexSize: 0 }),
+	dataApi: () => DATA_DEFAULTS,
+	windowApi: () => WINDOW_DEFAULTS,
+	glApi: () => GL_DEFAULTS,
 	menuState: () => '',
-	clipboardApi: () => ({ write: () => {}, read: () => null }),
-	referenceApi: () => ({
-		findRelated: () => ({ isEmpty: true }),
-		openList: () => {},
-		openRelated: () => {}
-	}),
-	localize: () => ({ createGetter: () => () => '' }),
-	editorApi: () => ({ config: { dialogs: {} } }),
-	directoryApi: () => ({
-		sortFiles: () => {},
-		getFolder: () => null,
-		update: () => Promise.resolve(false),
-		deleteFiles: () => Promise.resolve(),
-		moveFiles: () => Promise.resolve(),
-		copyFiles: () => Promise.resolve(),
-		saveFiles: () => Promise.resolve(),
-		readdir: () => Promise.resolve([]),
-		assets: null,
-		inoMap: {}
-	}),
-	fileSystemApi: () => ({
-		path: (p: string) => p,
-		route: (p: string) => p,
-		getPath: (p: string) => p,
-		getFileName: () => ({ path: '', route: '' }),
-		getImageResolution: () => Promise.resolve({ width: 0, height: 0 }),
-		showInExplorer: () => {},
-		showOpenDialog: () => Promise.resolve({ filePaths: [] }),
-		showSaveDialog: () => Promise.resolve({}),
-		mkdir: () => Promise.resolve(),
-		copyFile: () => Promise.resolve(),
-		stat: () => Promise.resolve(),
-		rename: () => Promise.resolve(),
-		existsSync: () => false,
-		addOversizeImagePaths: () => {}
-	}),
-	pathUtil: () => ({
-		dirname: () => '',
-		normalize: (p: string) => p,
-		slash: (p: string) => p,
-		extname: () => '',
-		basename: (p: string) => p,
-		resolve: (...p: string[]) => p.join('/')
-	}),
-	fileClasses: () => ({ FileItem: null, FolderItem: null }),
+	clipboardApi: () => CLIPBOARD_DEFAULTS,
+	referenceApi: () => REFERENCE_DEFAULTS,
+	localize: () => LOCALIZE_DEFAULTS,
+	editorApi: () => EDITOR_DEFAULTS,
+	directoryApi: () => DIRECTORY_WRITE_DEFAULTS,
+	fileSystemApi: () => FILE_SYSTEM_DEFAULTS,
+	pathUtil: () => PATH_DEFAULTS,
 	setIconClip: () => {},
 	createTextBox: () => null
 });
 
-const FileItem = props.fileClasses?.FileItem;
-const FolderItem = props.fileClasses?.FolderItem;
+/** 文本框宿主：工厂 → 元素 → 旁表能力（`setMaxLength` 在 create 时就绪，之后按元素懒解析） */
+const textBoxHost = createTextBoxHost(props.createTextBox);
+/** 图标裁剪：宿主没接就是 no-op，调用点不再写 `?.` */
+const iconClip = createIconClipHost(props.setIconClip);
+
+const FileItem = props.fileClasses.FileItem;
+const FolderItem = props.fileClasses.FolderItem;
 const Directory = props.directoryApi;
 const File = props.fileSystemApi;
 const FSP = props.fileSystemApi;
@@ -373,21 +251,21 @@ const timer: {
 	}
 };
 
-let elements: (FileBodyItemApi | undefined)[] & {
+let elements: (FileNodeItemApi | undefined)[] & {
 	count: number;
 	start: number;
 	end: number;
 	cpl: number;
 };
-let activeFile: FileBodyFile | null = null;
-let flatFiles: FileBodyFile[] = [];
-let selections: FileBodyFile[] = [];
+let activeFile: FileNode | null = null;
+let flatFiles: FileNode[] = [];
+let selections: FileNode[] = [];
 let pressing: ((event: PointerEvent) => void) | null = null;
 let openEventEnabled = false;
 let selectEventEnabled = false;
 let unselectEventEnabled = false;
 let popupEventEnabled = false;
-let textBox: FileBodyTextBox;
+let textBox: HTMLElement | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
 const altHintActive = ref(false);
@@ -453,13 +331,13 @@ function updateViewMode(): void {
 	}
 }
 
-function getFiles(): FileBodyFile[] {
+function getFiles(): FileNode[] {
 	const { browser, nav } = props.links;
 	return flattenFolderChildren(
-		(nav?.getSelections?.() ?? []) as FileBodyFile[],
+		(nav?.getSelections?.() ?? []) as FileNode[],
 		(browser.filters ?? null) as string[] | null,
 		(item) => item instanceof FolderItem,
-		(item) => item.type
+		(item) => item.type ?? ''
 	);
 }
 
@@ -474,7 +352,7 @@ function updateFiles(): void {
 			createFlatItems(getFiles());
 			break;
 		case 'search':
-			createFlatItems((browser.searchResults ?? []) as FileBodyFile[]);
+			createFlatItems((browser.searchResults ?? []) as FileNode[]);
 			break;
 	}
 
@@ -505,7 +383,7 @@ function bindRowElement(
 	target: Element | ComponentPublicInstance | null
 ): void {
 	if (!(target instanceof HTMLElement)) return;
-	const node = target as FileBodyItemApi;
+	const node = target as FileNodeItemApi;
 	const file = flatFiles[row.index];
 	if (file === undefined) return;
 	const pane = el.value as FileBodyPaneApi;
@@ -578,7 +456,7 @@ function refreshRowSelection(): void {
 	if (rows.length === 0) return;
 	const next: FileBodyRowDescriptor[] = [];
 	for (const row of rows) {
-		const element = elements[row.index] as FileBodyItemApi | undefined;
+		const element = elements[row.index] as FileNodeItemApi | undefined;
 		next.push(
 			element === undefined ? row : { ...row, selected: hasClass(element, 'selected') }
 		);
@@ -676,7 +554,7 @@ function resetContentStyle(): void {
 	}
 }
 
-function updateOnResize(element: FileBodyItemApi): void {
+function updateOnResize(element: FileNodeItemApi): void {
 	const data = rowData(element);
 	if (data.changed) {
 		data.changed = false;
@@ -696,13 +574,13 @@ function updateOnResize(element: FileBodyItemApi): void {
  * `createFlatItems` 只记录数据（排序后的文件列表 + 行数）；
  * 行元素由模板 `v-for` 渲染，经 `bindRowElement` 回写进 `elements[]`。
  */
-function createFlatItems(dir: FileBodyFile[]): void {
+function createFlatItems(dir: FileNode[]): void {
 	Directory?.sortFiles(dir);
 	flatFiles = dir;
 	elements.count = dir.length;
 }
 
-function updateFolderElement(element: FileBodyItemApi): void {
+function updateFolderElement(element: FileNodeItemApi): void {
 	if (!element.nameBox) {
 		const nameBox = element.querySelector('.file-body-name') as HTMLElement | null;
 		const fileIcon = renderElement(h('span', { class: ['file-body-icon', 'icon-folder'] }));
@@ -723,7 +601,7 @@ function updateFolderElement(element: FileBodyItemApi): void {
 	}
 }
 
-function updateFileElement(element: FileBodyItemApi): void {
+function updateFileElement(element: FileNodeItemApi): void {
 	const { file } = element;
 	const nameBox =
 		element.nameBox ?? (element.querySelector('.file-body-name') as HTMLElement | null);
@@ -734,7 +612,7 @@ function updateFileElement(element: FileBodyItemApi): void {
 		else element.appendChild(fileIcon);
 		if (!nameBox) {
 			const created = renderElement(h('span', { class: 'file-body-name' }));
-			created.textContent = file.basename;
+			created.textContent = file.basename ?? file.name;
 			element.appendChild(created);
 			element.nameBox = created;
 		}
@@ -752,11 +630,12 @@ function updateFileElement(element: FileBodyItemApi): void {
 	}
 }
 
-function createIcon(file: FileBodyFile): HTMLElement {
+function createIcon(file: FileNode): HTMLElement {
 	const icon = renderElement(h('span', { class: 'file-body-icon' }));
 	switch (file.type) {
 		case 'actor': {
-			const data = file.data;
+			// `data` 是宿主自有载荷（`unknown`），图标读取处按 ui-kit 认识的形状收窄
+			const data = file.data as FileNodeData | undefined;
 			if (!data?.portrait) {
 				addClass(icon, 'icon-file-actor');
 				break;
@@ -766,15 +645,15 @@ function createIcon(file: FileBodyFile): HTMLElement {
 			if (!meta || cw * ch === 0) break;
 			const version = meta.mtimeMs;
 			const path = `${File?.getPath(data.portrait)}?ver=${version}`;
-			(icon as FileBodyIconApi).isImageChanged = () => version !== meta.mtimeMs;
-			props.setIconClip?.(icon, path, cx, cy, cw, ch);
+			(icon as FileNodeIconApi).isImageChanged = () => version !== meta.mtimeMs;
+			iconClip(icon, path, cx, cy, cw, ch);
 			break;
 		}
 		case 'skill':
 		case 'item':
 		case 'equipment':
 		case 'state': {
-			const data = file.data;
+			const data = file.data as FileNodeData | undefined;
 			if (!data?.icon) {
 				addClass(icon, 'icon-file-cube');
 				break;
@@ -784,8 +663,8 @@ function createIcon(file: FileBodyFile): HTMLElement {
 			if (!meta || cw * ch === 0) break;
 			const version = meta.mtimeMs;
 			const path = `${File?.getPath(data.icon)}?ver=${version}`;
-			(icon as FileBodyIconApi).isImageChanged = () => version !== meta.mtimeMs;
-			props.setIconClip?.(icon, path, cx, cy, cw, ch);
+			(icon as FileNodeIconApi).isImageChanged = () => version !== meta.mtimeMs;
+			iconClip(icon, path, cx, cy, cw, ch);
 			break;
 		}
 		case 'trigger':
@@ -794,7 +673,7 @@ function createIcon(file: FileBodyFile): HTMLElement {
 		case 'event':
 			addClass(icon, 'icon-file-event');
 			icon.textContent = 'EV';
-			if (!file.data?.enabled) {
+			if (!(file.data as FileNodeData | undefined)?.enabled) {
 				addClass(icon, 'disabled');
 			}
 			break;
@@ -823,7 +702,7 @@ function createIcon(file: FileBodyFile): HTMLElement {
 						icon.style.imageRendering = 'pixelated';
 					}
 					if (Math.max(width, height) > GL.maxTexSize) {
-						FileItem?.addOversizeImagePaths(file.path);
+						FileItem.addOversizeImagePaths?.(file.path);
 					}
 				}
 			);
@@ -845,7 +724,7 @@ function createIcon(file: FileBodyFile): HTMLElement {
 		case 'script':
 			addClass(icon, 'icon-file-event');
 			addClass(icon, 'icon-file-script');
-			switch (file.extname) {
+			switch (file.extname ?? '') {
 				case '.js':
 					icon.textContent = 'JS';
 					break;
@@ -856,13 +735,13 @@ function createIcon(file: FileBodyFile): HTMLElement {
 			break;
 		default:
 			addClass(icon, 'icon-file-other');
-			icon.textContent = file.extname.slice(1);
+			icon.textContent = (file.extname ?? '').slice(1);
 			break;
 	}
 	return icon;
 }
 
-function updateIcon(file: FileBodyFile): void {
+function updateIcon(file: FileNode): void {
 	const node = el.value as FileBodyPaneApi;
 	const { element } = file.getContext(node);
 	if (element?.fileIcon) {
@@ -878,13 +757,13 @@ function updateIcon(file: FileBodyFile): void {
  * 选择器窗口要的是「单击行 = 选中」而不是「按下待定」，以前靠往 body 元素上赋值
  * `activateFile` 覆写；元素不再挂可写方法，改成显式句柄 `setActivateFile()`。
  */
-let activateOverride: ((file: FileBodyFile) => void) | null = null;
+let activateOverride: ((file: FileNode) => void) | null = null;
 
-function setActivateFile(fn: ((file: FileBodyFile) => void) | null): void {
+function setActivateFile(fn: ((file: FileNode) => void) | null): void {
 	activateOverride = fn;
 }
 
-function activateCurrentFile(file: FileBodyFile): void {
+function activateCurrentFile(file: FileNode): void {
 	if (activateOverride) {
 		activateOverride(file);
 		return;
@@ -892,7 +771,7 @@ function activateCurrentFile(file: FileBodyFile): void {
 	activateFile(file);
 }
 
-function activateFile(file: FileBodyFile): void {
+function activateFile(file: FileNode): void {
 	const node = el.value as FileBodyPaneApi;
 	if (file instanceof FolderItem) {
 		return select(file);
@@ -938,7 +817,7 @@ function deactivateFile(): void {
 	}
 }
 
-function select(...files: FileBodyFile[]): void {
+function select(...files: FileNode[]): void {
 	const node = el.value as FileBodyPaneApi;
 	unselect();
 	selections = files;
@@ -966,7 +845,8 @@ function unselect(): void {
 	const node = el.value as FileBodyPaneApi;
 	const files = selections;
 	if (files.length !== 0) {
-		textBox?.input?.blur?.();
+		// 元素只作 DOM，`input` 在旁表里
+		textBoxHost.api(textBox)?.input?.blur?.();
 		for (const file of files) {
 			const context = file.getContext(node);
 			const element = context.element;
@@ -1083,7 +963,7 @@ function getDirName(): string {
 	switch (files.length) {
 		case 0: {
 			const { nav } = props.links;
-			const folders = (nav?.getSelections?.() ?? []) as FileBodyFile[];
+			const folders = (nav?.getSelections?.() ?? []) as FileNode[];
 			if (folders.length === 1) {
 				dirname = folders[0].path;
 			}
@@ -1133,7 +1013,7 @@ function showInExplorer(): void {
 	}
 }
 
-function openFileLocation(file: FileBodyFile): void {
+function openFileLocation(file: FileNode): void {
 	if (file) {
 		const folder = Directory?.getFolder(file.path);
 		if (folder instanceof FolderItem) {
@@ -1144,7 +1024,7 @@ function openFileLocation(file: FileBodyFile): void {
 	}
 }
 
-function openFile(file: FileBodyFile): void {
+function openFile(file: FileNode): void {
 	const node = el.value as FileBodyPaneApi;
 	if (file instanceof FolderItem) {
 		const { nav } = props.links;
@@ -1173,14 +1053,14 @@ function copyFiles(cut: boolean = false): void {
 
 function pasteFiles(targetPath?: string): void {
 	const { browser, nav } = props.links;
-	const folders = (nav?.getSelections?.() ?? []) as FileBodyFile[];
+	const folders = (nav?.getSelections?.() ?? []) as FileNode[];
 	if (!targetPath && folders.length === 1) {
 		targetPath = folders[0].path;
 	}
 	if (!targetPath) return;
 	const copy = Clipboard?.read('yami.files');
 	if (copy) {
-		const files: FileBodyFile[] = [];
+		const files: FileNode[] = [];
 		for (const guid of copy.guids!) {
 			const meta = Data.manifest.guidMap[guid];
 			if (meta) files.push(meta.file!);
@@ -1188,7 +1068,7 @@ function pasteFiles(targetPath?: string): void {
 		if (files.length !== 0) {
 			const { absolutePaths } = browser.getFilePaths?.(files) ?? { absolutePaths: [] };
 			Directory?.readdir(absolutePaths)
-				.then((dir: FileBodyFile[]) => {
+				.then((dir: FileNode[]) => {
 					const path = File?.path(targetPath) ?? targetPath;
 					return copy.cut
 						? Directory!.moveFiles(path, dir)
@@ -1206,7 +1086,7 @@ function pasteFiles(targetPath?: string): void {
 
 function deleteFiles(): void {
 	const node = el.value as FileBodyPaneApi;
-	const files: FileBodyFile[] = [];
+	const files: FileNode[] = [];
 	const { selections: sels } = { selections };
 	if (!sels.some((s) => s === Directory?.assets)) {
 		const els = elements;
@@ -1221,7 +1101,11 @@ function deleteFiles(): void {
 	if (length === 0) return;
 	const get = Local?.createGetter('confirmation') ?? (() => '');
 	if (length === 1 && files[0] instanceof FileItem) {
-		const list = Reference?.findRelated(files[0].meta!.guid);
+		// 相关列表形状由宿主定义（`FileRelatedList = unknown`），body 只读约定俗成的 `isEmpty`
+		const list = Reference?.findRelated(files[0].meta!.guid) as
+			| { isEmpty?: boolean }
+			| null
+			| undefined;
 		if (!list?.isEmpty) {
 			Reference?.openList(list);
 			return Window?.confirm(
@@ -1270,19 +1154,21 @@ function deleteFiles(): void {
 	);
 }
 
-function rename(file: FileBodyFile): void {
+function rename(file: FileNode): void {
 	const node = el.value as FileBodyPaneApi;
+	const box = textBox;
 	if (
 		document.activeElement === contentEl.value &&
 		file !== Directory?.assets &&
-		!textBox?.parentNode
+		!box?.parentNode
 	) {
+		if (!box) return;
 		const context = file.getContext(node);
 		const element = context.element;
 		if (element && element.parentNode) {
 			hide(element.nameBox);
-			element.appendChild(textBox);
-			const api = getElementApi<TextBoxApi>(textBox);
+			element.appendChild(box);
+			const api = textBoxHost.api(box);
 			api?.write(file.basename ?? file.name);
 			api?.getFocus('all');
 			switch (viewMode) {
@@ -1290,7 +1176,7 @@ function rename(file: FileBodyFile): void {
 					api?.fitContent();
 					break;
 				default:
-					textBox.style.width = '';
+					box.style.width = '';
 					break;
 			}
 		}
@@ -1309,7 +1195,7 @@ function cancelRenaming(): void {
 
 function importFiles(): void {
 	const { nav } = props.links;
-	const folders = (nav?.getSelections?.() ?? []) as FileBodyFile[];
+	const folders = (nav?.getSelections?.() ?? []) as FileNode[];
 	if (folders.length !== 1) return;
 	const folder = folders[0];
 	const dialogs: { import?: string; export?: string } = Editor?.config.dialogs ?? {};
@@ -1334,7 +1220,7 @@ function importFiles(): void {
 	}).then(({ filePaths }: { filePaths: string[] }) => {
 		if (filePaths.length !== 0) {
 			const dir = folder.path;
-			const promises: Promise<void>[] = [];
+			const promises: Promise<unknown>[] = [];
 			const length = filePaths.length;
 			for (let i = 0; i < length; i++) {
 				const src = Path?.slash(filePaths[i]) ?? filePaths[i];
@@ -1358,7 +1244,7 @@ function exportFile(): void {
 	const dialogs: { import?: string; export?: string } = Editor?.config.dialogs ?? {};
 	if (files.length === 1 && files[0] instanceof FileItem) {
 		const file = files[0];
-		const name = file.basename + file.extname;
+		const name = (file.basename ?? file.name) + (file.extname ?? '');
 		File?.showSaveDialog({
 			defaultPath: Path?.resolve(dialogs.export!, name) ?? name
 		})
@@ -1382,7 +1268,7 @@ function exportFile(): void {
 					dialogs.export = Path?.slash(dirPath) ?? '';
 					return Directory?.readdir(
 						files.map((file) => File?.path(file.path) ?? file.path)
-					).then((dir: FileBodyFile[]) => {
+					).then((dir: FileNode[]) => {
 						return Directory?.copyFiles(dirPath, dir, '');
 					});
 				}
@@ -1397,7 +1283,7 @@ function exportFile(): void {
  * 当前选中项。以前是元素上的 `selections` 属性，现在只给方法
  * ——「读状态」和「改状态」不再共用一条元素通道。
  */
-function getSelections(): FileBodyFile[] {
+function getSelections(): FileNode[] {
 	return selections;
 }
 
@@ -1405,8 +1291,8 @@ function getSelections(): FileBodyFile[] {
  * 当前可见行（按行槽位的顺序）。选择器窗口的「搜索框回车 = 只有一行时确认选中」
  * 需要这条数据；直接暴露 `elements` 数组会把渲染簿记变成对外状态，所以给一份投影。
  */
-function getRowFiles(): FileBodyFile[] {
-	const files: FileBodyFile[] = [];
+function getRowFiles(): FileNode[] {
+	const files: FileNode[] = [];
 	const length = elements?.count ?? 0;
 	for (let i = 0; i < length; i++) {
 		const element = elements[i];
@@ -1573,8 +1459,8 @@ function pointerdown(event: PointerEvent): void {
 					element = element.parentNode as HTMLElement;
 				}
 				if (hasClass(element, 'file-body-item')) {
-					if (event.altKey && (element as FileBodyItemApi).file instanceof FileItem) {
-						Reference?.openRelated((element as FileBodyItemApi).file.meta!.guid);
+					if (event.altKey && (element as FileNodeItemApi).file instanceof FileItem) {
+						Reference?.openRelated((element as FileNodeItemApi).file.meta!.guid);
 						event.preventDefault();
 						event.stopImmediatePropagation();
 						return;
@@ -1593,11 +1479,11 @@ function pointerdown(event: PointerEvent): void {
 								files.splice(i, 1);
 							}
 						}
-						if (!sels.includes((element as FileBodyItemApi).file)) {
-							files.push((element as FileBodyItemApi).file);
+						if (!sels.includes((element as FileNodeItemApi).file)) {
+							files.push((element as FileNodeItemApi).file);
 							select(...files);
 						} else if (event.button === 0) {
-							const file = (element as FileBodyItemApi).file;
+							const file = (element as FileNodeItemApi).file;
 							const index = files.indexOf(file);
 							if (index !== -1) files.splice(index, 1);
 							pendingPress = { element, commit: () => select(...files) };
@@ -1608,7 +1494,7 @@ function pointerdown(event: PointerEvent): void {
 					}
 					if (event.shiftKey && length !== 0) {
 						const els = elements;
-						let start = els.indexOf(element as FileBodyItemApi);
+						let start = els.indexOf(element as FileNodeItemApi);
 						let end = start;
 						for (let i = 0; i < length; i++) {
 							const { element } = sels[i].getContext(node);
@@ -1627,22 +1513,22 @@ function pointerdown(event: PointerEvent): void {
 					if (!hasClass(element, 'selected')) {
 						switch (event.button) {
 							case 0:
-								activateCurrentFile((element as FileBodyItemApi).file);
+								activateCurrentFile((element as FileNodeItemApi).file);
 								break;
 							case 2:
-								select((element as FileBodyItemApi).file);
+								select((element as FileNodeItemApi).file);
 								break;
 						}
 					} else if (event.button === 0) {
 						if (length > 1) {
 							pendingPress = {
 								element,
-								commit: () => select((element as FileBodyItemApi).file)
+								commit: () => select((element as FileNodeItemApi).file)
 							};
 							pressing = onPendingPointerup;
 							pressingActive.value = true;
 						} else {
-							activateCurrentFile((element as FileBodyItemApi).file);
+							activateCurrentFile((element as FileNodeItemApi).file);
 							if (
 								Menu?.() === 'closed' &&
 								document.activeElement === content &&
@@ -1699,7 +1585,7 @@ function doubleclick(event: Event): void {
 	if (hasClass(element, 'file-body-item')) {
 		event.preventDefault();
 		cancelRenaming();
-		openFile((element as FileBodyItemApi).file);
+		openFile((element as FileNodeItemApi).file);
 	}
 }
 
@@ -1750,22 +1636,20 @@ function windowPointermove(event: PointerEvent): void {
 	}
 }
 
-function createTextBox(): FileBodyTextBox {
-	const tb = props.createTextBox?.();
-	if (!tb) return tb;
-	const tbApi = getElementApi<TextBoxApi>(tb);
-	tbApi?.setMaxLength(64);
+function createTextBox(): HTMLElement | null {
+	const tb = textBoxHost.create();
+	if (!tb) return null;
+	const tbApi = textBoxHost.api(tb);
 	addClass(tb, 'file-body-text-box');
 	if (tbApi?.input) addClass(tbApi.input, 'file-body-text-box-input');
 
-	// oxlint-disable-next-line no-explicit-any
-	tb.addEventListener('keydown', function (this: any, event: KeyboardEvent) {
+	tb.addEventListener('keydown', function (this: HTMLElement, event: KeyboardEvent) {
 		event.stopPropagation();
 		switch (event.code) {
 			case 'Enter':
 			case 'NumpadEnter':
 			case 'Escape': {
-				const item = this.parentNode;
+				const item = this.parentNode as HTMLElement;
 				const content = item.parentNode as HTMLElement;
 				(tbApi?.input as HTMLInputElement | undefined)?.blur();
 				focusWithOptions(content, { preventScroll: true });
@@ -1784,10 +1668,9 @@ function createTextBox(): FileBodyTextBox {
 		}
 	});
 
-	// oxlint-disable-next-line no-explicit-any
-	tb.addEventListener('input', function (this: any, _event: Event) {
+	tb.addEventListener('input', function (this: HTMLElement, _event: Event) {
 		if (this.style.width !== '') {
-			getElementApi<TextBoxApi>(this)?.fitContent();
+			textBoxHost.api(this)?.fitContent();
 		}
 	});
 
@@ -1796,9 +1679,10 @@ function createTextBox(): FileBodyTextBox {
 	});
 
 	tbApi?.input?.addEventListener('blur', function () {
-		const item = tb.parentNode;
+		/* 文本框挂在行元素上：行元素带 `file` / `nameBox`（`elements[]` 簿记的形状） */
+		const item = tb.parentNode as HTMLElement & { file: FileNode; nameBox: HTMLElement };
 		const file = item.file;
-		const name = (getElementApi<TextBoxApi>(tb)?.read() ?? '').trim();
+		const name = (textBoxHost.api(tb)?.read() ?? '').trim();
 		let filename = name;
 		tb.remove();
 		show(item.nameBox);
@@ -1808,13 +1692,13 @@ function createTextBox(): FileBodyTextBox {
 			if (typeof guid === 'string') {
 				filename += '.' + guid;
 			}
-			filename += file.extname;
+			filename += file.extname ?? '';
 		}
 		if (filename !== file.name) {
 			const dir = Path?.dirname(file.path) ?? '';
 			const path = File?.path(`${dir}/${filename}`) ?? `${dir}/${filename}`;
 			FSP?.stat(path, FolderItem?.bigint)
-				.then((stats: FileBodyStats) => {
+				.then((stats: FileNodeStats) => {
 					if (stats.ino === file.stats!.ino) {
 						throw new Error('same file');
 					}
@@ -1914,11 +1798,10 @@ onMounted(() => {
 
 	content.range = new Uint32Array(2);
 	Object.defineProperty(content, 'countPerLine', {
-		// oxlint-disable-next-line no-explicit-any
-		get: function (this: any) {
-			return elements.count < this.scrollCount
-				? this.normalCountPerLine
-				: this.scrollCountPerLine;
+		get: function (this: FileBodyContentApi) {
+			// 这两个计数位由 `computeGridProperties` 写入；未算过时按 0 处理（原实现把 this 放宽成任意类型）
+			const scrollCount = this.scrollCount ?? 0;
+			return elements.count < scrollCount ? this.normalCountPerLine : this.scrollCountPerLine;
 		}
 	});
 

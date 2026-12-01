@@ -102,7 +102,12 @@ const reset = () => {
 	write();
 };
 
-const historyFactory = (list: HTMLElement): ParamListHistory => new ParamListHistory(list);
+/**
+ * `historyFactory` 的入参是组件自己的 `ParamListElement`（未导出），这里从 props 反推，
+ * 免得 demo 里再造一个对不上的形状。
+ */
+type HistoryFactory = NonNullable<InstanceType<typeof YMParamList>['$props']['historyFactory']>;
+const historyFactory: HistoryFactory = (list) => new ParamListHistory(list);
 const menuRef = ref<InstanceType<typeof YMMenuList> | null>(null);
 const menuPopup = (options: MenuOptions, items: MenuItem[]): void => {
 	menuRef.value?.popup(options, items);

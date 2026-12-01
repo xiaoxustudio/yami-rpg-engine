@@ -277,3 +277,37 @@ export { default as YMArrayListString } from './components/business/YMArrayListS
 export { default as YMRequestKeyValue } from './components/business/YMRequestKeyValue/YMRequestKeyValue.vue';
 
 export { rasterize, setWindowFramesLengthProvider } from './utils/dom';
+
+/**
+ * file-browser 的宿主契约（见 `files-browser/host.ts` 顶部口径）：
+ * 元素只作 DOM、能力经旁表、工厂返回 `HTMLElement | null`。
+ * 宿主（编辑器 / playground）用这些类型标注自己交给 `YMFileBrowser` 的对象。
+ */
+export type {
+	ClipboardHost,
+	DataHost,
+	DirectoryNavHost,
+	DirectoryReadHost,
+	DirectoryWriteHost,
+	EditorHost,
+	FileClassesHost,
+	FileNode,
+	FileNodeClass,
+	FileNodeContext,
+	FileNodeData,
+	FileNodeItemApi,
+	FileNodeMeta,
+	FileNodeStats,
+	FileRelatedList,
+	FileSystemHost,
+	FileSystemLiteHost,
+	GlHost,
+	IconClipHost,
+	LocalizeHost,
+	PathHost,
+	PathLiteHost,
+	ReferenceHost,
+	TextBoxFactory,
+	TextBoxHost,
+	WindowHost
+} from './components/business/file-browser/host';

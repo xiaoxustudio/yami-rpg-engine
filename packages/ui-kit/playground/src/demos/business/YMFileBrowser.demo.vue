@@ -9,7 +9,7 @@ import {
 } from '@ui-kit';
 
 interface FileItemContext {
-	element?: HTMLElement;
+	element?: HTMLElement & { file: FolderItem | FileItem };
 	expanded: boolean;
 }
 
@@ -35,6 +35,9 @@ let inoCounter = 1;
 
 class FolderItem {
 	name: string;
+	basename: string;
+	extname = '';
+	type = 'folder';
 	path: string;
 	parent: FolderItem | null;
 	stats: { ino: number };
@@ -44,6 +47,7 @@ class FolderItem {
 
 	constructor(name: string, parent: FolderItem | null = null) {
 		this.name = name;
+		this.basename = name;
 		this.parent = parent;
 		this.path = parent ? `${parent.path}/${name}` : `/${name}`;
 		this.stats = { ino: inoCounter++ };
@@ -120,6 +124,11 @@ const directoryApi = {
 	sortFiles: () => {},
 	getFolder: (path: string) => folderMap.get(path) ?? null,
 	update: () => Promise.resolve(false),
+	deleteFiles: () => Promise.resolve(),
+	moveFiles: () => Promise.resolve(),
+	copyFiles: () => Promise.resolve(),
+	saveFiles: () => Promise.resolve(),
+	readdir: () => Promise.resolve([]),
 	assets,
 	inoMap: {}
 };
@@ -138,7 +147,7 @@ const fileSystemApi = {
 	showSaveDialog: () => Promise.resolve({}),
 	mkdir: () => Promise.resolve(),
 	copyFile: () => Promise.resolve(),
-	stat: () => Promise.resolve(),
+	stat: () => Promise.resolve({}),
 	rename: () => Promise.resolve(),
 	existsSync: () => true,
 	addOversizeImagePaths: () => {}

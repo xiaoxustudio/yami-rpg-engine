@@ -72,7 +72,7 @@ function makeProps(extra: Record<string, unknown> = {}) {
 			showSaveDialog: () => Promise.resolve({}),
 			mkdir: () => Promise.resolve(),
 			copyFile: () => Promise.resolve(),
-			stat: () => Promise.resolve(),
+			stat: () => Promise.resolve({}),
 			rename: vi.fn(() => Promise.resolve()),
 			existsSync: () => false,
 			addOversizeImagePaths: vi.fn()

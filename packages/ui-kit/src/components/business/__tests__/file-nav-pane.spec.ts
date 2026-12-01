@@ -37,7 +37,8 @@ function makeProps(extra: Record<string, unknown> = {}) {
 		links,
 		directoryApi: {
 			sortFiles: vi.fn(),
-			getFolder: vi.fn((p: string) => ({ name: p })),
+			// nav 不读 `getFolder`（那是浏览器地址栏在用），这里只需满足宿主契约
+			getFolder: vi.fn(() => null),
 			update: vi.fn(),
 			assets: null,
 			inoMap: {}

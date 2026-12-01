@@ -28,8 +28,16 @@ import {
 	type CommonListLike
 } from '../../../utils/common-list';
 import { elementDataOf } from '../../../utils/element-data';
-import { getElementApi } from '../../../utils/element-apis';
-import type { TextBoxApi } from '../../basic/YMTextBox/text-box-api';
+import {
+	createTextBoxHost,
+	PATH_LITE_DEFAULTS,
+	FILE_SYSTEM_LITE_DEFAULTS,
+	DIRECTORY_READ_DEFAULTS,
+	type PathLiteHost,
+	type FileSystemLiteHost,
+	type DirectoryNavHost,
+	type TextBoxFactory
+} from '../file-browser/host';
 import { createFileNavCore } from './file-nav-pane-core';
 import { createPayloadEvent } from '../../../utils/payload-event';
 import { useEventListener } from '../../../composables/useEventListener';
@@ -48,14 +56,18 @@ interface FileItem {
 	name: string;
 	path: string;
 	stats: { ino: unknown };
-	parent?: FileItem;
+	parent?: FileItem | null;
 	subfolders: FileItem[];
 	getContext(element: HTMLElement): FileItemContext;
 }
 
+/**
+ * 条目上下文：`element` 是行元素（DOM 形态由 nav 自己补，见 `createFolderElement`），
+ * 宿主侧实现只需要交出元素与展开位；`expanded` 可选，未实现折叠的宿主可以不填。
+ */
 interface FileItemContext {
-	element?: FolderElement;
-	expanded: boolean;
+	element?: HTMLElement;
+	expanded?: boolean;
 }
 
 type FolderElement = HTMLElement & {
@@ -81,15 +93,6 @@ interface FolderElementData {
 
 interface FolderItemList extends Array<FileItem> {
 	sorted?: boolean;
-}
-
-interface TextBoxElement extends HTMLElement {
-	input: HTMLInputElement;
-	setMaxLength(maxLength: number): void;
-	write(text: string): void;
-	read(): string;
-	fitContent(): void;
-	getFocus(mode: 'all'): void;
 }
 
 interface RenameTimer {
@@ -135,40 +138,25 @@ interface FolderElements extends Array<FolderElement> {
 
 interface Props {
 	links: FileBrowserLinks;
-	directoryApi?: {
-		sortFiles(dir: FolderItemList): void;
-		getFolder(path: string): unknown;
-		update(): void | Promise<boolean>;
-		assets: unknown;
-		inoMap: Record<string, unknown>;
-	};
-	fileSystem?: {
-		path(p: string): string;
-		rename(oldPath: string, newPath: string): Promise<unknown>;
-		existsSync(p: string): boolean;
-	};
-	pathUtil?: { dirname(p: string): string };
+	/** nav 的树只按「排序/取目录/刷新/根/inoMap」使用宿主目录，不承诺条目形状 */
+	directoryApi?: DirectoryNavHost;
+	fileSystem?: FileSystemLiteHost;
+	pathUtil?: PathLiteHost;
 	menuState?: () => string;
-	createTextBox?: () => TextBoxElement | null;
+	/** 工厂交回纯 DOM；能力经旁表（`createTextBoxHost` 统一取）。 */
+	createTextBox?: TextBoxFactory;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-	directoryApi: () => ({
-		sortFiles: () => {},
-		getFolder: () => null,
-		update: () => {},
-		assets: null,
-		inoMap: {}
-	}),
-	fileSystem: () => ({
-		path: (p: string) => p,
-		rename: () => Promise.resolve(),
-		existsSync: () => false
-	}),
-	pathUtil: () => ({ dirname: () => '' }),
+	directoryApi: () => DIRECTORY_READ_DEFAULTS,
+	fileSystem: () => FILE_SYSTEM_LITE_DEFAULTS,
+	pathUtil: () => PATH_LITE_DEFAULTS,
 	menuState: () => '',
 	createTextBox: () => null
 });
+
+/** 文本框宿主：工厂 → 元素 → 旁表能力（`setMaxLength` 在 create 时就绪） */
+const textBoxHost = createTextBoxHost(props.createTextBox);
 
 const el = ref<HTMLElement>();
 
@@ -198,7 +186,7 @@ let elements: FolderElements;
 let selections: FileItem[] = [];
 let pressing: ((event: PointerEvent) => void) | null = null;
 let selectEventEnabled = false;
-let textBox: TextBoxElement | undefined;
+let textBox: HTMLElement | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
 let pendingPress: { element: HTMLElement; files: FileItem[] } | null = null;
@@ -332,7 +320,8 @@ function createItems(dir: FolderItemList, indent: number): void {
 
 function createFolderElement(file: FileItem, indent: number): FolderElement {
 	const context = file.getContext(el.value!);
-	let element = context.element;
+	// 行元素的折叠/图标簿记由 nav 自己补，宿主交回来的只是 DOM
+	let element = context.element as FolderElement | undefined;
 	if (element === undefined) {
 		element = Object.assign(document.createElement('div'), { file, context });
 		addClass(element, 'file-nav-item');
@@ -371,7 +360,10 @@ function updateFolderElement(element: FolderElement): void {
 		data.textNode = textNode;
 	}
 
-	const { markVisible, expanded } = core.computeFolderExpansionState(file, context.expanded);
+	const { markVisible, expanded } = core.computeFolderExpansionState(
+		file,
+		context.expanded ?? false
+	);
 	if (data.markVisible !== markVisible) {
 		data.markVisible = markVisible;
 		data.folderMark!.style.visibility = markVisible ? 'inherit' : 'hidden';
@@ -418,7 +410,8 @@ function select(...files: FileItem[]): void {
 function unselect(): void {
 	const files = selections;
 	if (files.length !== 0) {
-		textBox?.input?.blur?.();
+		// 元素只作 DOM，`input` 在旁表里
+		textBoxHost.api(textBox)?.input?.blur?.();
 		for (const file of files) {
 			const context = file.getContext(el.value!);
 			const element = context.element;
@@ -479,7 +472,8 @@ function rename(file: FileItem): void {
 	const node = el.value!;
 	if (
 		document.activeElement === node &&
-		file !== props.directoryApi?.assets &&
+		// 根目录条目不允许改名：`assets` 与条目是同批对象的两种读法，这里只做身份比较
+		file !== (props.directoryApi?.assets as unknown) &&
 		!textBox?.parentNode
 	) {
 		const context = file.getContext(node);
@@ -487,7 +481,7 @@ function rename(file: FileItem): void {
 		if (element && element.parentNode) {
 			elementDataOf<FolderElementData>(element).textNode!.nodeValue = '';
 			element.appendChild(textBox!);
-			const api = getElementApi<TextBoxApi>(textBox);
+			const api = textBoxHost.api(textBox);
 			api?.write(file.name);
 			api?.getFocus('all');
 			api?.fitContent();
@@ -711,12 +705,11 @@ function dirchange(_event: Event): void {
 	}
 }
 
-function createTextBox(): TextBoxElement {
-	const tb = props.createTextBox?.();
+function createTextBox(): HTMLElement | null {
+	const tb = textBoxHost.create();
+	if (!tb) return null;
 	// 输入框能力在 api 上，元素只作 DOM：input / focus 都从旁表取
-	const tbApi = getElementApi<TextBoxApi>(tb);
-	if (!tb) return tb!;
-	getElementApi<TextBoxApi>(tb)?.setMaxLength(64);
+	const tbApi = textBoxHost.api(tb);
 	addClass(tb, 'file-nav-text-box');
 	if (tbApi?.input) addClass(tbApi.input, 'file-nav-text-box-input');
 
@@ -744,8 +737,8 @@ function createTextBox(): TextBoxElement {
 		}
 	});
 
-	tb.addEventListener('input', function (this: TextBoxElement) {
-		getElementApi<TextBoxApi>(this)?.fitContent();
+	tb.addEventListener('input', function (this: HTMLElement) {
+		textBoxHost.api(this)?.fitContent();
 	});
 
 	tb.addEventListener('select', function (event: Event) {
@@ -755,7 +748,7 @@ function createTextBox(): TextBoxElement {
 	tbApi?.input?.addEventListener('blur', function () {
 		const item = tb.parentNode as HTMLElement & { file: FileItem; textNode: Text };
 		const file = item.file;
-		const name = (getElementApi<TextBoxApi>(tb)?.read() ?? '').trim();
+		const name = (textBoxHost.api(tb)?.read() ?? '').trim();
 		tb.remove();
 		if (name && name !== file.name) {
 			const dir = props.pathUtil?.dirname(file.path) ?? '';
@@ -763,7 +756,7 @@ function createTextBox(): TextBoxElement {
 			if (!props.fileSystem!.existsSync(path)) {
 				return props
 					.fileSystem!.rename(props.fileSystem!.path(file.path), path)
-					.then(() => props.directoryApi?.update() as Promise<boolean>)
+					.then(() => props.directoryApi?.update() ?? Promise.resolve(false))
 					.then((changed: boolean) => {
 						if (!changed) {
 							throw new Error();

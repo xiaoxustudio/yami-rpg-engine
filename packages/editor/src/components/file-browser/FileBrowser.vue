@@ -39,9 +39,26 @@ import { FolderItem } from '@app/services/file-system/file-item.ts';
 import { getYamiI18n } from '@app/i18n';
 
 /** 文件浏览器只要元素（重命名输入框）；能力在 api 上，元素由 pair.root 取 */
-const createTextBox = (): HTMLElement => createTextBoxElement().root;
+const createTextBox: TextBoxFactory = () => createTextBoxElement().root;
 import { Path } from '@app/utils/config';
 import { createTextBoxElement } from '@ui-kit';
+import type {
+	ClipboardHost,
+	DataHost,
+	DirectoryWriteHost,
+	EditorHost,
+	FileClassesHost,
+	FileNode,
+	FileNodeStats,
+	FileSystemHost,
+	GlHost,
+	IconClipHost,
+	LocalizeHost,
+	PathHost,
+	ReferenceHost,
+	TextBoxFactory,
+	WindowHost
+} from '@ui-kit';
 import { setIconClip } from '@app/utils/icon-clip';
 import { getBrowserStore, type FileBrowserInstance } from '@app/stores/browser.ts';
 import { getSelectorStore, type SelectorInstance } from '@app/stores/selector.ts';
@@ -59,43 +76,57 @@ const Clipboard = GlobalClipboard;
 const toast = useToastService();
 
 const menuPopup = (options: MenuOptions, items: MenuItem[]) => Menu.popup(options, items);
-const directoryApi = {
-	sortFiles: (dir: Array<FileItem | FolderItem>) => Directory.sortFiles?.(dir),
-	getFolder: (path: string) => Directory.getFolder?.(path),
-	update: () => Directory.update?.(),
-	deleteFiles: (files: Array<FileItem | FolderItem>) => {
+/**
+ * 编辑器侧的宿主编排层：ui-kit 按 `FileNode` 契约驱动，编辑器自己的目录类是
+ * `FileItem` / `FolderItem`。跨边界的身份转换集中在这几个对象里（`as` 都落在这里），
+ * 组件与 store 两侧都不再各自做断言。
+ */
+const directoryApi: DirectoryWriteHost = {
+	// 编辑器目录模型是 `FileItem` / `FolderItem`；ui-kit 按 `FileNode` 视图驱动，转换集中在本对象
+	sortFiles: (dir: FileNode[]) =>
+		Directory.sortFiles?.(dir as unknown as Array<FileItem | FolderItem>),
+	getFolder: (path: string) =>
+		(Directory.getFolder?.(path) ?? null) as unknown as FileNode | null,
+	update: async () => (await Directory.update?.()) ?? false,
+	deleteFiles: (files: FileNode[]) => {
 		return Promise.resolve()
-			.then(() => Directory.deleteFiles?.(files))
+			.then(() => Directory.deleteFiles?.(files as unknown as Array<FileItem | FolderItem>))
 			.catch((e) => toast.show(String(e), 'error'));
 	},
-	moveFiles: (path: string, dir: Array<{ name: string; path: string; children?: unknown[] }>) => {
+	moveFiles: (path: string, dir: FileNode[]) => {
 		return Promise.resolve()
-			.then(() => Directory.moveFiles?.(path, dir))
+			.then(() =>
+				Directory.moveFiles?.(path, dir as unknown as Array<{ name: string; path: string }>)
+			)
 			.catch((e) => toast.show(String(e), 'error'));
 	},
-	copyFiles: (
-		path: string,
-		dir: Array<{ name: string; path: string; children?: unknown[] }>,
-		prefix?: string
-	) => {
+	copyFiles: (path: string, dir: FileNode[], prefix?: string) => {
 		return Promise.resolve()
-			.then(() => Directory.copyFiles?.(path, dir, prefix))
+			.then(() =>
+				Directory.copyFiles?.(
+					path,
+					dir as unknown as Array<{ name: string; path: string }>,
+					prefix
+				)
+			)
 			.catch((e) => toast.show(String(e), 'error'));
 	},
-	saveFiles: (files: Array<FileItem | FolderItem>) => {
+	saveFiles: (files: FileNode[]) => {
 		return Promise.resolve()
-			.then(() => Directory.saveFiles?.(files))
+			.then(() => Directory.saveFiles?.(files as unknown as Array<FileItem | FolderItem>))
 			.catch((e) => toast.show(String(e), 'error'));
 	},
-	readdir: (paths: string[]) => Directory.readdir?.(paths),
-	searchFiles: (
-		filters: string[] | null,
-		kw: RegExp,
-		directory: string,
-		results: Array<FileItem | FolderItem>
-	) => Directory.searchFiles?.(filters, kw, directory, results),
-	existFiles: (path: string, dir: Array<{ name: string; children?: unknown[] }>) =>
-		Directory.existFiles?.(path, dir),
+	readdir: async (paths: string[]) => (await Directory.readdir?.(paths)) as unknown as FileNode[],
+	// 编辑器 `Directory.searchFiles` 的第二参声明成 string，运行期实际收的是目录条目数组
+	searchFiles: (filters, keyword, items: FileNode[], out: FileNode[]) =>
+		Directory.searchFiles?.(
+			filters,
+			keyword,
+			items as unknown as string,
+			out as unknown as Array<FileItem | FolderItem>
+		),
+	existFiles: (path: string, dir: FileNode[]) =>
+		Directory.existFiles?.(path, dir as unknown as Array<{ name: string }>) ?? false,
 	rename: (oldPath: string, newPath: string) => {
 		return Promise.resolve()
 			.then(() => FSP.rename(oldPath, newPath))
@@ -103,28 +134,41 @@ const directoryApi = {
 	},
 	existsSync: (p: string) => FS.existsSync(p),
 	get assets() {
-		return Directory.assets;
+		return Directory.assets as unknown as FileNode | null;
 	},
 	get inoMap() {
 		return Directory.inoMap;
 	}
 };
-const fileSystemApi = {
+const fileSystemApi: FileSystemHost = {
 	path: (p: string) => File.path!(p),
-	route: (p: string) => File.route?.(p),
-	getPath: (guid: string) => File.getPath?.(guid),
-	getFileName: (dir: string, name: string, ext?: string) => File.getFileName?.(dir, name, ext),
-	getImageResolution: (p: string) => File.getImageResolution?.(p),
-	showInExplorer: (p: string) => File.showInExplorer?.(p),
-	showOpenDialog: (options: unknown) => File.showOpenDialog?.(options),
-	showSaveDialog: (options: unknown) => File.showSaveDialog?.(options),
-	mkdir: (p: string, options?: { recursive?: boolean; mode?: number }) => FSP.mkdir(p, options),
+	route: (p: string) => File.route?.(p) ?? p,
+	getPath: (guid: string) => File.getPath?.(guid) ?? '',
+	getFileName: (dir: string, name: string, ext?: string) =>
+		File.getFileName?.(dir, name, ext) ?? { path: '', route: '' },
+	getImageResolution: (p: string) =>
+		File.getImageResolution?.(p) ?? Promise.resolve({ width: 0, height: 0 }),
+	showInExplorer: (p: string) => {
+		File.showInExplorer?.(p);
+	},
+	// 编辑器对话框参数是更宽的联合类型，这里按契约形状收口后交给它
+	showOpenDialog: (options: Parameters<FileSystemHost['showOpenDialog']>[0]) =>
+		File.showOpenDialog?.(options) ?? Promise.resolve({ filePaths: [] }),
+	showSaveDialog: (options: Parameters<FileSystemHost['showSaveDialog']>[0]) =>
+		File.showSaveDialog?.(options) ?? Promise.resolve({}),
+	mkdir: (p: string, options?: { recursive?: boolean }) => FSP.mkdir(p, options),
 	rename: (src: string, dst: string) => FSP.rename(src, dst),
 	copyFile: (src: string, dst: string) => FSP.copyFile(src, dst),
-	stat: (p: string, options?: { bigint?: boolean }) => FSP.stat(p, options),
+	// body 传 `FolderItem?.bigint`（布尔或 `{ bigint }`），这里统一成 fs 的 options 形状
+	stat: (p: string, options?: boolean | { bigint?: boolean }) =>
+		FSP.stat(
+			p,
+			typeof options === 'boolean' ? { bigint: options } : options
+		) as unknown as Promise<FileNodeStats>,
+	existsSync: (p: string) => FS.existsSync(p),
 	addOversizeImagePaths: (p: string) => FileItem.addOversizeImagePaths?.(p)
 };
-const pathUtil = {
+const pathUtil: PathHost = {
 	dirname: (p: string) => Path.dirname(p),
 	normalize: (p: string) => Path.normalize(p),
 	slash: (p: string) => Path.slash(p),
@@ -134,35 +178,37 @@ const pathUtil = {
 };
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
-const localize = { createGetter: (key: string) => (sub: string) => t(key + '.' + sub) };
-const fileClasses = { FileItem, FolderItem };
+const localize: LocalizeHost = {
+	createGetter: (key: string) => (sub: string) => t(key + '.' + sub)
+};
+const fileClasses: FileClassesHost = { FileItem, FolderItem };
 const menuState = () => Menu.state;
-const dataApi = {
+const dataApi: DataHost = {
 	get manifest() {
-		return Data.manifest;
+		// 编辑器的 FileMeta 比 ui-kit 的 FileNodeMeta 多字段（mtimeMs 宽度已对齐，其余是编辑器自有）
+		return Data.manifest as unknown as DataHost['manifest'];
 	}
 };
-const windowApi = {
+const windowApi: WindowHost = {
 	confirm: (
 		options: { message?: string; close?: () => void },
 		items: Array<{ label?: string; click?: () => void }>
 	) => getWindowStore().confirm(options, items),
-	getTopWindow: () => getWindowStore().getTopWindow()
+	getTopWindow: () => getWindowStore().getTopWindow() ?? null
 };
-const glApi = { maxTexSize: GL.maxTexSize };
-const clipboardApi = {
+const glApi: GlHost = { maxTexSize: GL.maxTexSize };
+const clipboardApi: ClipboardHost = {
 	write: (type: string, data: unknown) => Clipboard?.write?.(type, data),
-	read: (type: string) => Clipboard?.read?.(type)
+	read: (type: string) => Clipboard?.read?.(type) ?? null
 };
-const referenceApi = {
+const referenceApi: ReferenceHost = {
 	findRelated: (guid: string) => Reference.findRelated?.(guid),
-	openList: (
-		list: Array<{ type: string; text: string; id?: string; order?: number; count?: number }>
-	) => Reference.openList?.(list),
+	// ui-kit 只透传列表原样（`FileRelatedList = unknown`），形状由编辑器的 related-references 决定
+	openList: (list) => Reference.openList?.(list as Array<{ type: string; text: string }>),
 	openRelated: (guid: string) => Reference.openRelated?.(guid)
 };
-const editorApi = { config: Editor.config };
-const setIconClipAdapter = (
+const editorApi: EditorHost = { config: { dialogs: Editor.config?.dialogs ?? {} } };
+const setIconClipAdapter: IconClipHost = (
 	icon: HTMLElement,
 	path: string,
 	cx: number,

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import YMFileBrowser from '../YMFileBrowser.vue';
+import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '../../file-browser/host';
 class FileItem {
 	path: string;
 	name: string;
@@ -49,10 +50,15 @@ const makeProps = () => ({
 		sortFiles: vi.fn(),
 		getFolder: vi.fn(),
 		update: vi.fn(),
-		searchFiles: vi.fn()
+		searchFiles: vi.fn(),
+		deleteFiles: vi.fn(() => Promise.resolve()),
+		moveFiles: vi.fn(() => Promise.resolve()),
+		copyFiles: vi.fn(() => Promise.resolve()),
+		saveFiles: vi.fn(() => Promise.resolve()),
+		readdir: vi.fn(() => Promise.resolve([]))
 	},
-	fileSystemApi: { path: (p: string) => p },
-	pathUtil: { dirname: (p: string) => p }
+	fileSystemApi: { ...FILE_SYSTEM_DEFAULTS, path: (p: string) => p },
+	pathUtil: { ...PATH_DEFAULTS, dirname: (p: string) => p }
 });
 
 const makeContainer = (): HTMLElement => {

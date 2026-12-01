@@ -40,12 +40,13 @@
  * 方法、`display` / `searchResults` / `links` 都不再挂元素，改走实例与句柄表。
  */
 type FileBrowserApi = HTMLElement & {
-	directory?: unknown;
+	/** 宿主写在根元素上的项目目录根（`Browser.directory = [Directory.assets]`） */
+	directory?: FileNode[] | null;
 };
 interface DragState {
 	dropPath: string | null;
 	dropTarget: unknown;
-	promise?: Promise<unknown[]>;
+	promise?: Promise<FileNode[]>;
 	filePaths?: unknown[];
 	selections?: unknown[];
 	mode?: string;
@@ -66,7 +67,7 @@ interface OsDragEvent {
 	page?: unknown;
 	files?: unknown[];
 	filePaths?: unknown[];
-	promise?: Promise<unknown[]>;
+	promise?: Promise<FileNode[]>;
 	dataTransfer: DataTransfer;
 	cmdOrCtrlKey?: boolean;
 }
@@ -81,7 +82,7 @@ interface OsDragEvent {
 	page?: unknown;
 	files?: unknown[];
 	filePaths?: unknown[];
-	promise?: Promise<unknown[]>;
+	promise?: Promise<FileNode[]>;
 	dataTransfer: DataTransfer;
 	cmdOrCtrlKey?: boolean;
 }
@@ -93,63 +94,82 @@ import type { MenuItem, MenuOptions } from '../../basic/YMMenuList/menu-api';
 import YMFileNavPane from '../YMFileNavPane/YMFileNavPane.vue';
 import YMFileHeadPane from '../YMFileHeadPane/YMFileHeadPane.vue';
 import YMFileBodyPane from '../YMFileBodyPane/YMFileBodyPane.vue';
+import type {
+	ClipboardHost,
+	DataHost,
+	DirectoryWriteHost,
+	EditorHost,
+	FileClassesHost,
+	FileNode,
+	FileSystemHost,
+	FileSystemLiteHost,
+	GlHost,
+	IconClipHost,
+	LocalizeHost,
+	PathHost,
+	PathLiteHost,
+	ReferenceHost,
+	TextBoxFactory,
+	WindowHost
+} from '../file-browser/host';
+import {
+	CLIPBOARD_DEFAULTS,
+	DATA_DEFAULTS,
+	DIRECTORY_WRITE_DEFAULTS,
+	EDITOR_DEFAULTS,
+	FILE_SYSTEM_DEFAULTS,
+	GL_DEFAULTS,
+	LOCALIZE_DEFAULTS,
+	PATH_DEFAULTS,
+	REFERENCE_DEFAULTS,
+	WINDOW_DEFAULTS
+} from '../file-browser/host';
 
 interface Props {
 	id?: string;
 	menuPopup?: (options: MenuOptions, items: MenuItem[]) => void;
-	// oxlint-disable-next-line no-explicit-any
-	directoryApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	fileSystemApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	pathUtil?: any;
-	// oxlint-disable-next-line no-explicit-any
-	localize?: any;
-	// oxlint-disable-next-line no-explicit-any
-	fileClasses?: { FileItem: any; FolderItem: any };
+	/** 目录模型（读写面）：排序/取目录/变更/搜索都由宿主交一份完整实现 */
+	directoryApi?: DirectoryWriteHost;
+	fileSystemApi?: FileSystemHost;
+	pathUtil?: PathHost;
+	localize?: LocalizeHost;
+	/** 条目构造器：`instanceof` 判断与 `stat.bigint` 都依赖它，不传则浏览器不可用 */
+	fileClasses: FileClassesHost;
 	menuState?: () => string;
-	// oxlint-disable-next-line no-explicit-any
-	createTextBox?: () => any;
-	// oxlint-disable-next-line no-explicit-any
-	dataApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	windowApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	glApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	clipboardApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	referenceApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	editorApi?: any;
-	// oxlint-disable-next-line no-explicit-any
-	setIconClip?: any;
+	/** 工厂交回纯 DOM；能力经旁表（`createTextBoxHost` 统一取） */
+	createTextBox?: TextBoxFactory;
+	dataApi?: DataHost;
+	windowApi?: WindowHost;
+	glApi?: GlHost;
+	clipboardApi?: ClipboardHost;
+	referenceApi?: ReferenceHost;
+	editorApi?: EditorHost;
+	setIconClip?: IconClipHost;
 	onBrowserMount?: () => void;
 	onSelectorMount?: () => void;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	menuPopup: () => {},
-	directoryApi: () => ({}),
-	fileSystemApi: () => ({}),
-	pathUtil: () => ({}),
-	localize: () => ({}),
-	fileClasses: () => ({ FileItem: null, FolderItem: null }),
+	directoryApi: () => DIRECTORY_WRITE_DEFAULTS,
+	fileSystemApi: () => FILE_SYSTEM_DEFAULTS,
+	pathUtil: () => PATH_DEFAULTS,
+	localize: () => LOCALIZE_DEFAULTS,
 	menuState: () => '',
 	createTextBox: () => null,
-	dataApi: () => ({}),
-	windowApi: () => ({}),
-	glApi: () => ({}),
-	clipboardApi: () => ({}),
-	referenceApi: () => ({}),
-	editorApi: () => ({}),
+	dataApi: () => DATA_DEFAULTS,
+	windowApi: () => WINDOW_DEFAULTS,
+	glApi: () => GL_DEFAULTS,
+	clipboardApi: () => CLIPBOARD_DEFAULTS,
+	referenceApi: () => REFERENCE_DEFAULTS,
+	editorApi: () => EDITOR_DEFAULTS,
 	setIconClip: () => {},
 	onBrowserMount: () => {},
 	onSelectorMount: () => {}
 });
 
-const FileItem = props.fileClasses?.FileItem;
-const FolderItem = props.fileClasses?.FolderItem;
+const FileItem = props.fileClasses.FileItem;
+const FolderItem = props.fileClasses.FolderItem;
 const Directory = props.directoryApi;
 const File = props.fileSystemApi;
 const Path = props.pathUtil;
@@ -167,20 +187,15 @@ const bodyEl = ref<BodyHandle>();
 
 const isFolderItem = (obj: unknown): boolean => obj instanceof FolderItem;
 
-const childDirectoryApi = {
-	sortFiles: (dir: unknown) => Directory?.sortFiles?.(dir),
-	getFolder: (path: string) => Directory?.getFolder?.(path),
-	update: () => Directory?.update?.(),
-	assets: Directory?.assets,
-	inoMap: Directory?.inoMap
-};
-const childFileSystem = {
-	path: (p: string) => File?.path?.(p) ?? p,
+/** 交给 nav：同样的目录模型 + 最小文件系统/路径面（nav 只用这几项） */
+const childDirectoryApi = props.directoryApi;
+const childFileSystem: FileSystemLiteHost = {
+	path: (p) => File.path(p),
 	rename: (oldPath: string, newPath: string) =>
-		Directory?.rename?.(oldPath, newPath) ?? Promise.resolve(),
-	existsSync: (p: string) => Directory?.existsSync?.(p) ?? false
+		Directory.rename?.(oldPath, newPath) ?? Promise.resolve(),
+	existsSync: (p) => Directory.existsSync?.(p) ?? false
 };
-const childPathUtil = { dirname: (p: string) => Path?.dirname?.(p) ?? '' };
+const childPathUtil: PathLiteHost = { dirname: (p) => Path.dirname(p) };
 const childMenuState = () => props.menuState?.() ?? '';
 const childCreateTextBox = props.createTextBox;
 
@@ -188,9 +203,9 @@ let display: 'normal' | 'search' = 'normal';
 let keyword: RegExp | null = null;
 type Dragging = (DragEvent | PointerEvent) & DragState;
 let dragging: Dragging | null = null;
-let filters: unknown[] | null = null;
+let filters: string[] | null = null;
 let backupFolders: unknown[] = [];
-let searchResults: unknown[] = [];
+let searchResults: FileNode[] = [];
 
 /**
  * 交给三个 pane 的浏览器句柄。
@@ -301,7 +316,7 @@ const handleOfPage = (page: HTMLElement | null): PageHandle | null => {
  * 进不去——关掉/切换项目时，上一个项目的文件行、文件夹行与地址栏都留在 DOM 里，打开新项目后
  * 与新内容叠在一起（"上一次的项目在背景"）。
  */
-const directoryItems = (): unknown[] | null => {
+const directoryItems = (): FileNode[] | null => {
 	const value = (el.value as FileBrowserApi | undefined)?.directory;
 	return Array.isArray(value) ? value : null;
 };
@@ -482,7 +497,7 @@ function dragstart(event: DragEvent): void {
 			(event as OsDragEvent).filePaths = relativePaths;
 			(event as OsDragEvent).promise =
 				Directory?.readdir?.(absolutePaths) ?? Promise.resolve([]);
-			(event as OsDragEvent).promise!.then((dir: unknown[]) => {
+			(event as OsDragEvent).promise!.then((dir: FileNode[]) => {
 				if (dir.length === 0) {
 					dragend();
 				}
@@ -565,7 +580,7 @@ function dragover(event: DragEvent): void {
 			if ((element as { file?: unknown }).file instanceof FolderItem) {
 				addClass(element, 'drop-target');
 				d.dropPath = fileElementOf(element)!.path;
-				d.promise!.then((dir: unknown[]) => {
+				d.promise!.then((dir: FileNode[]) => {
 					const { path } = fileElementOf(element)!;
 					const filePaths = d.filePaths ?? [];
 					for (const filePath of filePaths) {
@@ -577,7 +592,7 @@ function dragover(event: DragEvent): void {
 							return true;
 						}
 					}
-					return Directory?.existFiles?.(path, dir as unknown[]) ?? false;
+					return Directory?.existFiles?.(path, dir) ?? false;
 				}).then((existed: boolean) => {
 					if (!existed && d.dropTarget === element) {
 						d.allowMove = true;
@@ -627,7 +642,7 @@ function drop(event: DragEvent): void {
 				menuItems.push({
 					label: get('moveTo').replace('<dirName>', dropName),
 					click: () => {
-						d.promise!.then((dir: unknown[]) =>
+						d.promise!.then((dir: FileNode[]) =>
 							Directory?.moveFiles?.(dropPath, dir)
 						).finally(() => {
 							Directory?.update?.();
@@ -639,8 +654,9 @@ function drop(event: DragEvent): void {
 				menuItems.push({
 					label: get('copyTo').replace('<dirName>', dropName),
 					click: () => {
-						d.promise!.then((dir: unknown[]) =>
-							Directory?.saveFiles?.(d.files)?.then(() =>
+						d.promise!.then((dir: FileNode[]) =>
+							// OS 拖拽的 `d.files` 是宿主条目（DataTransfer 的 File 只是载体），按契约交回
+							Directory?.saveFiles?.(d.files as FileNode[])?.then(() =>
 								Directory?.copyFiles?.(dropPath, dir)
 							)
 						).finally(() => {
@@ -739,9 +755,9 @@ function osDrop(event: DragEvent): void {
 		const paths = Array.prototype.map.call(
 			files,
 			(file: File) => (file as File & { path: string }).path
-		);
+		) as string[];
 		Directory?.readdir?.(paths)
-			?.then((dir: unknown[]) => {
+			?.then((dir: FileNode[]) => {
 				return Directory?.copyFiles?.(dropPath, dir, '');
 			})
 			?.finally(() => {

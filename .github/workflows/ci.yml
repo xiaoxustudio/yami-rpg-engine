@@ -121,6 +121,14 @@ jobs:
             - name: vue-tsc 类型检查（组件库 ui-kit）
               run: pnpm -F @yami/ui-kit run build:types
 
+            # 同一盲区的另一半：`tsconfig.build.json` 只收发布用的源码，把 `*.spec.ts` 与
+            # `playground/**` 都排除了（发声明不需要它们），于是 ui-kit 的 **spec 与 demo**
+            # 此前不在任何类型门禁里 —— mock 与组件 props 脱钩、demo 与组件契约脱钩
+            # （2026-11-30 实测：5 个 spec 文件 12 处 + 8 个 demo 文件 16 处）都能一路绿到主干。
+            # 这条用包自己的 `tsconfig.json`（src + spec + playground 全覆盖，实测 ~19s）。
+            - name: vue-tsc 类型检查（组件库 ui-kit 全量：src + spec + playground）
+              run: pnpm -F @yami/ui-kit run typecheck
+
             # --- 体检脚本 ---------------------------------------------------------
             - name: 全局类型增强审计（global.d.ts 接口块应为 0）
               run: node scripts/global-types-audit.mjs

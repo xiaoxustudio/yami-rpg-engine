@@ -8,7 +8,7 @@ import YMFileBodyPane from '../YMFileBodyPane/YMFileBodyPane.vue';
 let inoSeq = 0;
 
 interface FakeContext {
-	element?: HTMLElement;
+	element?: HTMLElement & { file: FakeFile | FakeFolder };
 	expanded: boolean;
 }
 
@@ -21,6 +21,7 @@ class FakeFile {
 	stats: { mtimeMs: number; ino: number };
 	meta: { guid: string };
 	data = { enabled: true };
+	children: FakeFile[] = [];
 	private contexts = new Map<unknown, FakeContext>();
 
 	constructor(name: string, dir: string) {
@@ -43,6 +44,9 @@ class FakeFile {
 
 class FakeFolder {
 	name: string;
+	basename: string;
+	extname = '';
+	type = 'folder';
 	path: string;
 	subfolders: FakeFolder[] = [];
 	children: FakeFile[] = [];
@@ -52,6 +56,7 @@ class FakeFolder {
 
 	constructor(name: string, path: string) {
 		this.name = name;
+		this.basename = name;
 		this.path = path;
 		this.stats = { ino: ++inoSeq };
 	}
@@ -86,6 +91,7 @@ const makeProps = (getAssets: () => FakeFolder) => ({
 		update: vi.fn(() => Promise.resolve(false)),
 		searchFiles: vi.fn(),
 		readdir: vi.fn(() => Promise.resolve([])),
+		deleteFiles: vi.fn(() => Promise.resolve()),
 		moveFiles: vi.fn(() => Promise.resolve()),
 		copyFiles: vi.fn(() => Promise.resolve()),
 		saveFiles: vi.fn(() => Promise.resolve()),
@@ -106,7 +112,7 @@ const makeProps = (getAssets: () => FakeFolder) => ({
 		showSaveDialog: () => Promise.resolve({}),
 		mkdir: () => Promise.resolve(),
 		copyFile: () => Promise.resolve(),
-		stat: () => Promise.resolve(),
+		stat: () => Promise.resolve({}),
 		rename: () => Promise.resolve(),
 		existsSync: () => false,
 		addOversizeImagePaths: vi.fn()
@@ -175,8 +181,10 @@ describe('YMFileBrowser 项目切换', () => {
 		await nextTick();
 		await nextTick();
 		browser = wrapper.vm as BrowserVm;
-		nav = browser.nav!;
-		body = browser.body!;
+		// `nav` / `body` 暴露的是组件自己声明的**最小句柄**（NavHandle / BodyHandle），
+		// 不是完整实例类型；句柄里可选的方法在本测试里都必然存在，这里收窄回实例类型使用。
+		nav = browser.nav as unknown as NavVm;
+		body = browser.body as unknown as BodyVm;
 		mockBox(nav.el!, 160, 300);
 		mockBox(body.el!, 400, 300);
 		body.setViewIndex(0);

@@ -11,15 +11,18 @@ type GetterElement = HTMLElement & { read(): unknown; write(value: unknown): voi
 
 let guidCounter = 0;
 
-const getters: Record<string, (el: GetterElement) => void> = {
+/** getter 交回来的是纯 DOM：read/write 在旁表（`GetterElement` 只是收窄视图），这里只做一次断言。 */
+const asGetter = (el: HTMLElement): GetterElement => el as GetterElement;
+
+const getters: Record<string, (el: HTMLElement) => void> = {
 	file: (el) => {
 		guidCounter++;
-		el.write(`mock-guid-${String(guidCounter).padStart(4, '0')}`);
+		asGetter(el).write(`mock-guid-${String(guidCounter).padStart(4, '0')}`);
 	},
 	'dialog-dir': (el) => {
-		fileDialog(el.read()).then(({ filePaths }) => {
+		fileDialog(asGetter(el).read()).then(({ filePaths }) => {
 			if (filePaths.length === 1) {
-				el.write(filePaths[0]);
+				asGetter(el).write(filePaths[0]);
 			}
 		});
 	}

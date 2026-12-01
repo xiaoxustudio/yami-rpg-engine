@@ -72,7 +72,9 @@ const mountBody = () => {
 const renderItems = async (vm: BodyApi, list: unknown[]): Promise<void> => {
 	vm.setViewIndex(0);
 	vm.updateViewMode();
-	vm.createFlatItems(list);
+	// 测试里的 FileItem/FolderItem 是结构替身；`createFlatItems` 要的 FileBodyFile
+	// 是组件内部类型（未导出），这里按「结构足够」断言到它的参数类型。
+	vm.createFlatItems(list as Parameters<BodyApi['createFlatItems']>[0]);
 	vm.computeGridProperties();
 	vm.updateContentSize();
 	vm.resize();

@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { YMToastManager, createToastManagerElement, type ToastManagerApi, YMButton } from '@ui-kit';
+import {
+	YMToastManager,
+	createToastManagerElement,
+	type ToastManagerHandle,
+	YMButton
+} from '@ui-kit';
 const toastRef = ref<InstanceType<typeof YMToastManager> | null>(null);
 const lastMessage = ref('(none)');
 
-let programmatic: ToastManagerApi | null = null;
+let programmatic: ToastManagerHandle | null = null;
 
 onMounted(() => {
-	programmatic = createToastManagerElement();
-	programmatic.style.right = '340px';
-	document.body.appendChild(programmatic);
+	// 工厂交回 `{ root, api }`：root 进 DOM（定位/移除用），api 提供 show / dismiss
+	const handle = createToastManagerElement();
+	programmatic = handle;
+	handle.root.style.right = '340px';
+	document.body.appendChild(handle.root);
 });
 
 onBeforeUnmount(() => {
 	if (programmatic) {
-		programmatic.remove();
+		programmatic.root.remove();
 		programmatic = null;
 	}
 });
@@ -36,7 +43,7 @@ const showError = (): void => {
 
 const showProgrammatic = (): void => {
 	lastMessage.value = 'programmatic toast';
-	programmatic?.show('Created via createToastManagerElement', 'success', 2500);
+	programmatic?.api.show('Created via createToastManagerElement', 'success', 2500);
 };
 </script>
 

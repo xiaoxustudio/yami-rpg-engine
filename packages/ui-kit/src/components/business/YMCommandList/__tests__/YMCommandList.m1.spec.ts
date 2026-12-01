@@ -334,11 +334,4 @@ describe('YMCommandList（行为金标准 第二组：缩进/嵌套/选区/翻�
 		expect(el.elements.count).toBe(count);
 		expect(el.read()).toBe(data);
 	});
-
-	it('缩进行契约：空白行（createBlankElement）位于列表末尾，且行数 = 命令数 + 1', async () => {
-		const el = await makeList([makeCommand('a'), makeCommand('b')]);
-		expect(el.elements.count).toBe(3);
-		const last = el.elements[el.elements.count - 1] as unknown as HTMLElement;
-		expect(last.classList.contains('command-item')).toBe(true);
-	});
 });

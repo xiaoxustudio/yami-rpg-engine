@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMFileBrowser from '../YMFileBrowser/YMFileBrowser.vue';
+import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '../file-browser/host';
 
 function makeProps(extra: Record<string, unknown> = {}) {
 	return {
@@ -10,16 +11,18 @@ function makeProps(extra: Record<string, unknown> = {}) {
 			getFolder: vi.fn(),
 			update: vi.fn(),
 			searchFiles: vi.fn(),
-			existFiles: vi.fn(() => Promise.resolve(false)),
+			existFiles: vi.fn(() => false),
 			readdir: vi.fn(() => Promise.resolve([])),
+			deleteFiles: vi.fn(() => Promise.resolve()),
 			moveFiles: vi.fn(() => Promise.resolve()),
 			copyFiles: vi.fn(() => Promise.resolve()),
 			saveFiles: vi.fn(() => Promise.resolve()),
 			assets: null,
 			inoMap: {}
 		},
-		fileSystemApi: { path: (p: string) => p },
-		pathUtil: { basename: (p: string) => p.split('/').pop() },
+		// 宿主契约的其余成员走共享默认值，测试只覆盖自己关心的那一项
+		fileSystemApi: { ...FILE_SYSTEM_DEFAULTS, path: (p: string) => p },
+		pathUtil: { ...PATH_DEFAULTS, basename: (p: string) => p.split('/').pop() ?? p },
 		localize: { createGetter: () => () => 'Move' },
 		fileClasses: { FileItem: class FileItem {}, FolderItem: class FolderItem {} },
 		menuState: () => 'closed',

@@ -74,22 +74,51 @@ describe('scroll-listener', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('add/remove manages window pointermove listener', () => {
-		const listener = createScrollListener();
-		const el = document.createElement('div');
-		listener.add(el, 'both', 100, false);
-		expect(HTMLElement.prototype).toBeTruthy();
-		listener.remove(el);
-		listener.remove(el);
+	it('add 在 window 上挂 pointermove，remove 摘除同一个 handler 且幂等', () => {
+		const addSpy = vi.spyOn(window, 'addEventListener');
+		const removeSpy = vi.spyOn(window, 'removeEventListener');
+		try {
+			const listener = createScrollListener();
+			const el = document.createElement('div');
+			listener.add(el, 'both', 100, false);
+			const handler = addSpy.mock.calls.find((call) => call[0] === 'pointermove')?.[1];
+			expect(handler).toBeTypeOf('function');
+			listener.remove(el);
+			expect(removeSpy).toHaveBeenCalledWith('pointermove', handler);
+			// 重复 remove 不应再动 window
+			removeSpy.mockClear();
+			listener.remove(el);
+			expect(removeSpy).not.toHaveBeenCalled();
+		} finally {
+			addSpy.mockRestore();
+			removeSpy.mockRestore();
+		}
 	});
 
-	it('second add switches target', () => {
-		const listener = createScrollListener();
-		const a = document.createElement('div');
-		const b = document.createElement('div');
-		listener.add(a, 'vertical', 50, true);
-		listener.add(b, 'vertical', 50, true);
-		listener.remove(b);
-		listener.remove(a);
+	it('第二次 add 先摘旧监听再挂新监听（不会叠加）', () => {
+		const addSpy = vi.spyOn(window, 'addEventListener');
+		const removeSpy = vi.spyOn(window, 'removeEventListener');
+		try {
+			const listener = createScrollListener();
+			const a = document.createElement('div');
+			const b = document.createElement('div');
+			listener.add(a, 'vertical', 50, true);
+			const handler = addSpy.mock.calls.find((call) => call[0] === 'pointermove')?.[1];
+			listener.add(b, 'vertical', 50, true);
+			expect(removeSpy).toHaveBeenCalledWith('pointermove', handler);
+			expect(removeSpy.mock.invocationCallOrder[0]).toBeLessThan(
+				addSpy.mock.invocationCallOrder[1]
+			);
+			// 同一个 pointermove 回调只保留一份，切换目标不累积监听
+			const handlers = new Set(
+				addSpy.mock.calls.filter((call) => call[0] === 'pointermove').map((call) => call[1])
+			);
+			expect(handlers.size).toBe(1);
+			listener.remove(b);
+			listener.remove(a);
+		} finally {
+			addSpy.mockRestore();
+			removeSpy.mockRestore();
+		}
 	});
 });

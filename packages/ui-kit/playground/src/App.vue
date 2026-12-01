@@ -56,20 +56,21 @@ import YMFileHeadPaneDemo from './demos/business/YMFileHeadPane.demo.vue';
 import YMFileNavPaneDemo from './demos/business/YMFileNavPane.demo.vue';
 import YMFileBodyPaneDemo from './demos/business/YMFileBodyPane.demo.vue';
 
-interface WindowFrameHost {
-	positionMode?: string;
-	frames?: HTMLElement[] & {
-		append(element: HTMLElement): boolean;
-		remove(element: HTMLElement): boolean;
-	};
-	ambient?: { update(): void };
-	close?(id?: string): void;
-}
-
-const frames = [] as HTMLElement[] & {
+/** 帧列表 = 数组 + 两个方法（数组字面量先建、方法后挂，所以常量处只做一次断言）。 */
+type FrameList = HTMLElement[] & {
 	append(element: HTMLElement): boolean;
 	remove(element: HTMLElement): boolean;
 };
+
+interface WindowFrameHost {
+	positionMode?: string;
+	frames?: FrameList;
+	ambient?: { update(): void };
+	/** 必需：`Window.Window` 的全局声明里 `close` 是必选（见 src/types/host-globals.ts） */
+	close(id?: string): void;
+}
+
+const frames = [] as unknown as FrameList;
 frames.append = (element: HTMLElement) => {
 	if (frames.indexOf(element) !== -1) {
 		return false;

@@ -136,21 +136,19 @@ const makeControls = (): MockControls => {
 	};
 };
 
-const makeTypeRegistry = (): {
-	get(type: string): {
-		create(
-			pane: HTMLElement,
-			parameter: unknown
-		): { tag: string; label: HTMLElement; input: MockInputElement };
-	};
-} => ({
+/**
+ * 类型注册表的 mock：`create` 的入参/返回值都是组件内部类型（`ParameterPaneSelf` /
+ * `ParamWrap` 未导出），这里只保证形状够渲染；返回值断言成 `never`，
+ * 让 `get` / `create` 的签名本身继续受类型检查（少一个参数或改名都会报错）。
+ */
+const makeTypeRegistry = () => ({
 	get: (type: string) => ({
-		create: (_pane: HTMLElement, _param: unknown) => {
+		create: (_pane: unknown, _param: unknown) => {
 			const label = document.createElement('div');
 			label.classList.add('text');
 			const input = makeInput();
 			input.classList.add('type-' + type);
-			return { tag: type, label, input };
+			return { tag: type, label, input } as never;
 		}
 	})
 });

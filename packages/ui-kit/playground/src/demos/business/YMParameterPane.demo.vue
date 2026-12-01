@@ -13,7 +13,8 @@ import {
 	createNumberBoxElement,
 	createNumberVarElement,
 	createSelectBoxElement,
-	createTextBoxElement
+	createTextBoxElement,
+	type ManifestEntry
 } from '@ui-kit';
 
 interface ParamDef {
@@ -77,7 +78,11 @@ const script: ScriptDef = {
 	}
 };
 
-const guidMap: Record<string, unknown> = {
+/*
+ * demo 的参数项比组件 `ParamDef` 更宽（min/max/decimals/dataItems/filter 等是控件级字段，
+ * 组件只读显式声明的那几个），所以先保留 demo 自己的形状，交给组件时断言一次。
+ */
+const guidMap = {
 	aaaaaaaaaaaaaaaa: {
 		parameters: [
 			{ type: 'string', key: 'name', alias: 'Name', value: '' },
@@ -119,19 +124,21 @@ const guidMap: Record<string, unknown> = {
 			}
 		],
 		langMap: {
-			update: () => ({ get: (key: string | undefined) => key ?? '' })
+			// 组件按 `langMap.active` 与 `langMap.update().active` 比较语言是否切换
+			active: 'zh-CN',
+			update: () => ({ active: 'zh-CN', get: (key: string | undefined) => key ?? '' })
 		},
 		manager: { states: {} },
 		overview: {}
 	}
-};
+} as unknown as Record<string, ManifestEntry>;
 
 const plugin = {
 	reconstruct: () => false,
 	checkValidate: (_param: ParamDef, _value: unknown) => true
 };
 
-const dataManifest = (): { guidMap: Record<string, unknown> } | null => ({ guidMap });
+const dataManifest = (): { guidMap: Record<string, ManifestEntry> } | null => ({ guidMap });
 
 const measureText = (text: string, font: string): { width: number } => ({
 	width: Math.ceil(text.length * 7)

@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 import { YMButton, YMFileBodyPane, createTextBoxElement } from '@ui-kit';
 
 interface FileItemContext {
-	element?: HTMLElement;
+	element?: HTMLElement & { file: FolderItem | FileItem; nameBox?: HTMLElement };
 	expanded: boolean;
 }
 
@@ -187,7 +187,7 @@ const fileSystemApi = {
 	showSaveDialog: () => Promise.resolve({}),
 	mkdir: () => Promise.resolve(),
 	copyFile: () => Promise.resolve(),
-	stat: () => Promise.resolve(),
+	stat: () => Promise.resolve({}),
 	rename: () => Promise.resolve(),
 	existsSync: () => false,
 	addOversizeImagePaths: () => {}

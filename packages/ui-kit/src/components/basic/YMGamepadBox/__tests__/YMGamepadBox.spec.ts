@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMGamepadBox from '../YMGamepadBox.vue';
 
@@ -61,9 +61,18 @@ describe('YMGamepadBox', () => {
 		expect(el.read).toBeUndefined();
 	});
 
-	it('stops interval on unmount', () => {
-		const wrapper = mount(YMGamepadBox);
-		wrapper.unmount();
-		expect(true).toBe(true);
+	it('unmount 时清掉 focus 启动的轮询 interval', async () => {
+		vi.useFakeTimers();
+		try {
+			const wrapper = mount(YMGamepadBox);
+			await wrapper.find('input').trigger('focus');
+			// inputFocus 启动了一个 setInterval 轮询手柄状态
+			expect(vi.getTimerCount()).toBe(1);
+			wrapper.unmount();
+			// onUnmounted → inputBlur → clearInterval，卸载后不残留定时器
+			expect(vi.getTimerCount()).toBe(0);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

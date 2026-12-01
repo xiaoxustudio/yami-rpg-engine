@@ -58,7 +58,7 @@ export class FileItem {
 	stats: FileItemStats | null;
 	// oxlint-disable-next-line no-explicit-any
 	promise?: Promise<any> | null;
-	contexts: Map<string, unknown> | null;
+	contexts: Map<unknown, unknown> | null;
 
 	private hooks: FileItemHooks;
 
@@ -162,7 +162,11 @@ export class FileItem {
 		}
 	}
 
-	getContext(key: string) {
+	/**
+	 * 上下文按「宿主给的 key」缓存：ui-kit 传行元素、编辑器内部传字符串，两者并存，
+	 * 所以 key 是 `unknown`（此前声明成 `string` 与运行期不符）。
+	 */
+	getContext(key: unknown) {
 		let contexts = this.contexts;
 		if (contexts === null) {
 			contexts = this.contexts = new Map();
@@ -276,7 +280,7 @@ export class FolderItem {
 	parent: FolderItem | null;
 	children: FileItem[];
 	subfolders: FolderItem[];
-	contexts: Map<string, FolderContext> | null;
+	contexts: Map<unknown, FolderContext> | null;
 
 	private hooks: FileItemHooks;
 
@@ -291,7 +295,7 @@ export class FolderItem {
 		this.hooks = hooks;
 	}
 
-	getContext(key: string): FolderContext {
+	getContext(key: unknown): FolderContext {
 		let contexts = this.contexts;
 		if (contexts === null) {
 			contexts = this.contexts = new Map();

@@ -96,14 +96,14 @@ export const deriveFileRows = <T extends object>(
 	}));
 
 export const flattenFolderChildren = <T extends object>(
-	folders: readonly { children: readonly T[] }[],
+	folders: readonly { children?: readonly T[] }[],
 	filters: readonly string[] | null | undefined,
 	isFolder: (item: T) => boolean,
 	typeOf: (item: T) => string
 ): T[] => {
 	const items: T[] = [];
 	for (const folder of folders) {
-		for (const item of folder.children) {
+		for (const item of folder.children ?? []) {
 			if (!filters || isFolder(item) || filters.includes(typeOf(item))) {
 				items.push(item);
 			}

@@ -26,9 +26,11 @@ const listHost = ref<HTMLElement | null>(null);
 let list: SelectListApi | null = null;
 
 onMounted(() => {
-	list = createSelectListElement() as SelectListApi;
+	// 工厂交回 `{ root, api }`：元素只作 DOM（append 用 root），能力（createItems/open/close）在 api 上
+	const pair = createSelectListElement();
+	list = pair.api;
 	list.createItems(items);
-	listHost.value?.appendChild(list);
+	listHost.value?.appendChild(pair.root);
 });
 
 onBeforeUnmount(() => {

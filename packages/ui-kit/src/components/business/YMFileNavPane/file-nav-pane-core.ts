@@ -45,7 +45,7 @@ export interface FileNavCore {
 	computeShiftSelectionRange: (anchor: number, indices: number[]) => SelectionRange;
 	resolveFolderPaths: (selections: unknown[], inoMap: Record<string, unknown>) => string[];
 	isForbiddenFileNameChar: (text: string) => boolean;
-	collectAncestorFolders: <T extends { parent?: T }>(folders: T[]) => T[];
+	collectAncestorFolders: <T extends { parent?: T | null }>(folders: T[]) => T[];
 }
 
 export function createFileNavCore(): FileNavCore {
@@ -155,7 +155,7 @@ export function createFileNavCore(): FileNavCore {
 
 	const isForbiddenFileNameChar = (text: string): boolean => /[\\/:*?"<>|]/.test(text);
 
-	const collectAncestorFolders = <T extends { parent?: T }>(folders: T[]): T[] => {
+	const collectAncestorFolders = <T extends { parent?: T | null }>(folders: T[]): T[] => {
 		const ancestors: T[] = [];
 		for (const folder of folders) {
 			let current = folder.parent;

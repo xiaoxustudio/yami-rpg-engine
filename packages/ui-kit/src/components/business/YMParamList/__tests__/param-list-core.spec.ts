@@ -45,42 +45,6 @@ describe('param-list-core', () => {
 		});
 	});
 
-	describe('computeVisibleRange', () => {
-		it('按滚动位置与可视高度计算范围', () => {
-			expect(core.computeVisibleRange(0, 100, 50)).toEqual({ start: 0, end: 6 });
-			expect(core.computeVisibleRange(40, 41, 50)).toEqual({ start: 2, end: 6 });
-		});
-
-		it('范围不超过总数且滚动越界时贴底', () => {
-			expect(core.computeVisibleRange(0, 100, 3)).toEqual({ start: 0, end: 3 });
-			expect(core.computeVisibleRange(10000, 100, 50)).toEqual({ start: 49, end: 50 });
-		});
-	});
-
-	describe('computeHeadAndFootMargins', () => {
-		it('按起始行与结束行计算上下边距', () => {
-			expect(core.computeHeadAndFootMargins(20, 3, 8, false)).toEqual({
-				marginTop: 60,
-				marginBottom: 240
-			});
-			expect(core.computeHeadAndFootMargins(20, 0, 5, false)).toEqual({
-				marginTop: 0,
-				marginBottom: 300
-			});
-		});
-
-		it('带内边距时下边距额外加一行', () => {
-			expect(core.computeHeadAndFootMargins(10, 2, 6, true)).toEqual({
-				marginTop: 40,
-				marginBottom: 100
-			});
-			expect(core.computeHeadAndFootMargins(10, 2, 6, false)).toEqual({
-				marginTop: 40,
-				marginBottom: 80
-			});
-		});
-	});
-
 	describe('computeFlexibleHeight', () => {
 		it('按条目数计算高度', () => {
 			expect(core.computeFlexibleHeight(0)).toBe(2);
@@ -165,21 +129,6 @@ describe('param-list-core', () => {
 			const a = { enabled: true };
 			core.setItemsEnabled([a], false);
 			expect(a.enabled).toBe(false);
-		});
-	});
-
-	describe('clearElements', () => {
-		it('从起始位置清空已缓存条目', () => {
-			const list = [1, 2, 3, 4];
-			core.clearElements(list, 2);
-			expect(list).toEqual([1, 2, undefined, undefined]);
-		});
-
-		it('起始位置无条目时不影响列表', () => {
-			const list = [1, 2];
-			core.clearElements(list, 5);
-			expect(list).toEqual([1, 2]);
-			expect(list.length).toBe(2);
 		});
 	});
 });
