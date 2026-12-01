@@ -561,7 +561,7 @@ Data.registerScenePresets = function (this: typeof Data, sceneId: string) {
 		setMap(scene.objects);
 		if (changed) {
 			File.planToSave!(Data.manifest.guidMap[sceneId]);
-			File.save!(false);
+			void File.save!(false);
 		}
 	}
 };
@@ -615,7 +615,7 @@ Data.registerUiPresets = function (this: typeof Data, uiId: string) {
 		setMap(ui.nodes);
 		if (changed) {
 			File.planToSave!(Data.manifest.guidMap[uiId]);
-			File.save!(false);
+			void File.save!(false);
 		}
 	}
 };

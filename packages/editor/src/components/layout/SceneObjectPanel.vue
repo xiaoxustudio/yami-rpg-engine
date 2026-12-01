@@ -207,7 +207,7 @@ const sceneNodeIcon = (item: unknown): VNode[] => {
 		case 'particle':
 			return [h('span', { class: 'node-icon' }, '\uf2dc')];
 		case 'parallax': {
-			const path = File.getPath?.(node.image);
+			const path = File.getPath?.(node.image ?? '');
 			if (path) {
 				return [
 					h('span', {

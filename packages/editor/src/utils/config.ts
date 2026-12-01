@@ -31,7 +31,7 @@ export const loadConfigPromise: Promise<EditorConfigShape> | undefined = (() => 
 		.catch(() => {
 			markBoot('config:fallback');
 			return import('@app/file/file-system-core.ts').then(({ File }) => {
-				return File.get!({
+				return File.get!<EditorConfigShape>({
 					local: 'default.json',
 					type: 'json'
 				}).then((config: EditorConfigShape) => {

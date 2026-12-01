@@ -71,11 +71,14 @@ export const customBoxOptions: CustomBoxApiOptions = {
 	getters: {
 		file: (el: GetterElement) => getSelectorInstance()?.open?.(el),
 		'dialog-dir': (el: GetterElement) =>
-			File.showOpenDialog!({ defaultPath: el.read(), properties: ['openDirectory'] }).then(
-				({ filePaths }: { filePaths: string[] }) => {
-					if (filePaths.length === 1) el.write(filePaths[0]);
-				}
-			),
+			(
+				File.showOpenDialog!({
+					defaultPath: el.read() as string,
+					properties: ['openDirectory']
+				}) as Promise<{ filePaths: string[] }>
+			).then(({ filePaths }: { filePaths: string[] }) => {
+				if (filePaths.length === 1) el.write(filePaths[0]);
+			}),
 		clip: (el: GetterElement) => ImageClip.open(el),
 		variable: (el: GetterElement) =>
 			VariableGetter.open(el as Parameters<typeof VariableGetter.open>[0]),
@@ -245,9 +248,9 @@ export const customBoxOptions: CustomBoxApiOptions = {
 	},
 	fileDialog: (defaultPath: unknown): Promise<{ filePaths: string[] }> =>
 		File.showOpenDialog!({
-			defaultPath,
+			defaultPath: defaultPath as string | undefined,
 			properties: ['openDirectory']
-		}),
+		}) as Promise<{ filePaths: string[] }>,
 	browser: () => ({
 		dragging: getBrowserInstance()?.dragging as boolean,
 		body: getBrowserInstance()?.body as

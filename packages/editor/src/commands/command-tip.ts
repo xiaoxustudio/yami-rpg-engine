@@ -243,7 +243,7 @@ CommandSuggestion.initialize = function (): void {
 	// oxlint-disable-next-line unbound-method -- 补挂函数的 this 由树列表在调用时绑定
 	getListConfig(list).creators.push(list.createCommandTip! as (item: unknown) => void);
 
-	this.loading = File.get!({
+	this.loading = File.get!<CommandSuggestionItem[]>({
 		local: 'commands.json',
 		type: 'json'
 	}).then((data: CommandSuggestionItem[]) => {

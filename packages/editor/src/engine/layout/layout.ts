@@ -640,7 +640,7 @@ Layout.initialize = function () {
 		Palette.head
 	];
 
-	File.get!({
+	void File.get!<{ layout: unknown }>({
 		local: 'default.json',
 		type: 'json'
 	}).then((config: { layout: unknown }) => {

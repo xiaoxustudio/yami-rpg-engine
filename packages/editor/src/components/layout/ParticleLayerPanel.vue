@@ -65,7 +65,7 @@ const particleNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 
 const particleNodeIcon = (item: unknown, container: HTMLElement): VNode[] => {
 	const node = item as { image?: string; sprite?: { hframes: number; vframes: number } };
-	const path = File.getPath?.(node.image);
+	const path = File.getPath?.(node.image ?? '');
 	if (path) {
 		queueMicrotask(() => {
 			const icon = container.querySelector('.node-icon') as HTMLElement | null;

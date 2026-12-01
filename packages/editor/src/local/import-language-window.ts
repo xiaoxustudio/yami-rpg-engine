@@ -31,15 +31,17 @@ ImportLanguage.initialize = function (this: typeof ImportLanguage) {};
 
 ImportLanguage.open = function (this: typeof ImportLanguage) {
 	const dialogs = Editor.config!.dialogs as { import: string; export: string };
-	File.showOpenDialog!({
-		defaultPath: Path.resolve!(dialogs.import),
-		filters: [
-			{
-				name: 'Language Pack',
-				extensions: ['txt']
-			}
-		]
-	}).then(({ filePaths }: { filePaths: string[] }) => {
+	void (
+		File.showOpenDialog!({
+			defaultPath: Path.resolve!(dialogs.import),
+			filters: [
+				{
+					name: 'Language Pack',
+					extensions: ['txt']
+				}
+			]
+		}) as Promise<{ filePaths: string[] }>
+	).then(({ filePaths }: { filePaths: string[] }) => {
 		if (filePaths.length === 1) {
 			const items: { name: string; value: string }[] = [];
 			for (const language of Data.config.localization.languages) {
@@ -104,7 +106,7 @@ ImportLanguage.confirm = function (this: typeof ImportLanguage, _event: Event) {
 				label: get('confirm'),
 				click: () => {
 					Window.close!('importLanguage');
-					File.get!({
+					void File.get!({
 						local: ImportLanguage.filePath,
 						type: 'text'
 					}).then((text: string) => {

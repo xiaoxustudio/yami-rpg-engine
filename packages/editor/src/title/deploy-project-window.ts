@@ -516,7 +516,7 @@ Deployment.copyFilesTo = function (this: typeof Deployment, dirPath: string) {
 		const length = list.length;
 		for (let i = 0; i < length; i++) {
 			const item = list[i];
-			const srcPath: string = item.srcPath ?? File.path!(item.path);
+			const srcPath: string = item.srcPath ?? File.path!(item.path!);
 			const newPath: string = item.newPath ?? item.path!;
 			const gamedir = item.shell ? '' : this.gamedir;
 			const dstPath = dPath + gamedir + newPath;
@@ -672,10 +672,12 @@ Deployment.locationInput = function (this: typeof Deployment, _event: Event) {
 };
 
 Deployment.chooseClick = function (this: typeof Deployment, _event: Event) {
-	File.showOpenDialog!({
-		defaultPath: DeploymentForm.location,
-		properties: ['openDirectory']
-	}).then(({ filePaths }: { filePaths: string[] }) => {
+	void (
+		File.showOpenDialog!({
+			defaultPath: DeploymentForm.location,
+			properties: ['openDirectory']
+		}) as Promise<{ filePaths: string[] }>
+	).then(({ filePaths }: { filePaths: string[] }) => {
 		if (filePaths.length === 1) {
 			DeploymentForm.location = filePaths[0];
 			Deployment.check!();

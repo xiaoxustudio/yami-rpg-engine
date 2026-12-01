@@ -139,7 +139,7 @@ export const useBrowserStore = defineStore('browser', () => {
 				openScript(file.path);
 				break;
 			case 'other':
-				File.openPath?.(File.route?.(file.path));
+				File.openPath?.(File.route!(file.path));
 				break;
 		}
 	}
@@ -232,7 +232,7 @@ export const useBrowserStore = defineStore('browser', () => {
 					{
 						label: get(showInExplorerCommand),
 						click: () => {
-							File.openPath?.(File.route?.(folders[0].path));
+							File.openPath?.(File.route!(folders[0].path));
 						}
 					},
 					{
@@ -399,16 +399,16 @@ export const useBrowserStore = defineStore('browser', () => {
 		const { mode = '', path = '' } = Editor.config?.scriptEditor ?? {};
 		switch (mode) {
 			case 'by-file-extension':
-				File.openPath?.(File.path?.(filePath));
+				File.openPath?.(File.path!(filePath));
 				break;
 			case 'specified-application':
 				if (path) {
-					const args = [File.path?.(filePath)];
+					const args = [File.path!(filePath)];
 					child_process.spawn(path, args);
 				}
 				break;
 			default:
-				File.openPath?.(File.path?.(filePath));
+				File.openPath?.(File.path!(filePath));
 				break;
 		}
 	}
@@ -426,7 +426,7 @@ export const useBrowserStore = defineStore('browser', () => {
 		const fullname = `${basename}.${guid}.${extname}`;
 		const dirname = body?.getDirName?.() ?? '';
 		const path = `${dirname}/${fullname}`;
-		const route = File.path?.(path);
+		const route = File.path!(path);
 		const json = data instanceof Object ? JSON.stringify(data, null, 2) : data;
 		FSP.writeFile(route, String(json))
 			.then(() => Directory?.update?.() ?? Promise.resolve(false))
@@ -461,7 +461,7 @@ export const useBrowserStore = defineStore('browser', () => {
 		const fullname = `${basename}.${guid}.${extname}`;
 		const dirname = body?.getDirName?.() ?? '';
 		const path = `${dirname}/${fullname}`;
-		const route = File.path?.(path);
+		const route = File.path!(path);
 		const source = Path.resolve(TemplatesPath, 'script', filename);
 		FSP.copyFile(source, route)
 			.then(() => Directory?.update?.() ?? Promise.resolve(false))

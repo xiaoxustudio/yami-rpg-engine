@@ -97,9 +97,11 @@ ExportLanguage.confirm = function (this: typeof ExportLanguage, _event: Event) {
 	Window.close!('exportLanguage');
 	const dialogs = Editor.config!.dialogs as { import: string; export: string };
 	const { first, second } = getExportLanguageBridge()?.getForm() ?? ({} as ExportLanguageForm);
-	File.showSaveDialog!({
-		defaultPath: Path.resolve!(dialogs.export, first + '.txt')
-	}).then(({ filePath }: { filePath: string }) => {
+	void (
+		File.showSaveDialog!({
+			defaultPath: Path.resolve!(dialogs.export, first + '.txt')
+		}) as Promise<{ filePath: string }>
+	).then(({ filePath }: { filePath: string }) => {
 		if (filePath) {
 			dialogs.export = Path.slash!(Path.dirname!(filePath));
 			const string = ExportLanguage.exportLanguagePack!(first, second);

@@ -204,7 +204,8 @@ Title.initialize = function (this: TitleShape) {
 	};
 
 	this.tabBar.parseName = function (meta: TitleMeta) {
-		return File.parseMetaName!(meta);
+		// 标题条目可能来自未落盘的临时项（没有 path），此时没有可解析的文件名
+		return File.parseMetaName!({ path: meta.path ?? '' });
 	};
 
 	window.addEventListener('drop', this.windowDrop!);
@@ -231,15 +232,17 @@ Title.openProject = function (this: TitleShape) {
 	this.askWhetherToSave!(() => {
 		const dialogs = Editor.config!.dialogs!;
 		const location = Path.normalize!(dialogs.open!);
-		File.showOpenDialog!({
-			defaultPath: location,
-			filters: [
-				{
-					name: 'Project',
-					extensions: ['yamirpg']
-				}
-			]
-		}).then(({ filePaths }: { filePaths: string[] }) => {
+		void (
+			File.showOpenDialog!({
+				defaultPath: location,
+				filters: [
+					{
+						name: 'Project',
+						extensions: ['yamirpg']
+					}
+				]
+			}) as Promise<{ filePaths: string[] }>
+		).then(({ filePaths }: { filePaths: string[] }) => {
 			if (filePaths.length === 1) {
 				Editor.open!(filePaths[0]);
 			}
@@ -305,7 +308,7 @@ Title.openTab = function (this: TitleShape, file: FileItem) {
 Title.reopenClosedTab = function (this: TitleShape, meta: TitleMeta) {
 	meta = meta ?? this.getClosedTabMeta!();
 	if (meta) {
-		const file = Directory.getFile!(meta.path);
+		const file = Directory.getFile(meta.path ?? '');
 		if (file instanceof FileItem) {
 			this.openTab!(file);
 		}
@@ -323,7 +326,7 @@ Title.askWhetherToSave = function (this: TitleShape, callback: () => void) {
 				{
 					label: get('yes'),
 					click: () => {
-						File.save!();
+						void File.save!();
 						callback();
 					}
 				},

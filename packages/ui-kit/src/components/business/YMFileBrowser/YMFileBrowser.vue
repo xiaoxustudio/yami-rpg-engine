@@ -592,7 +592,8 @@ function dragover(event: DragEvent): void {
 							return true;
 						}
 					}
-					return Directory?.existFiles?.(path, dir) ?? false;
+					// 宿主可能异步查盘（编辑器就是 Promise<boolean>），统一成 Promise 再交给下游
+					return Promise.resolve(Directory?.existFiles?.(path, dir) ?? false);
 				}).then((existed: boolean) => {
 					if (!existed && d.dropTarget === element) {
 						d.allowMove = true;

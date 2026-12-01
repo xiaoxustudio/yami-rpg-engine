@@ -87,46 +87,46 @@ const directoryApi: DirectoryWriteHost = {
 		Directory.sortFiles?.(dir as unknown as Array<FileItem | FolderItem>),
 	getFolder: (path: string) =>
 		(Directory.getFolder?.(path) ?? null) as unknown as FileNode | null,
-	update: async () => (await Directory.update?.()) ?? false,
-	deleteFiles: (files: FileNode[]) => {
-		return Promise.resolve()
-			.then(() => Directory.deleteFiles?.(files as unknown as Array<FileItem | FolderItem>))
-			.catch((e) => toast.show(String(e), 'error'));
+	update: async (): Promise<boolean> => Boolean(await Directory.update()),
+	deleteFiles: async (files: FileNode[]) => {
+		try {
+			await Directory.deleteFiles(files as unknown as Array<FileItem | FolderItem>);
+		} catch (e) {
+			toast.show(String(e), 'error');
+		}
 	},
-	moveFiles: (path: string, dir: FileNode[]) => {
-		return Promise.resolve()
-			.then(() =>
-				Directory.moveFiles?.(path, dir as unknown as Array<{ name: string; path: string }>)
-			)
-			.catch((e) => toast.show(String(e), 'error'));
+	moveFiles: async (path: string, dir: FileNode[]) => {
+		try {
+			await Directory.moveFiles(path, dir as unknown as Array<FileItem | FolderItem>);
+		} catch (e) {
+			toast.show(String(e), 'error');
+		}
 	},
-	copyFiles: (path: string, dir: FileNode[], prefix?: string) => {
-		return Promise.resolve()
-			.then(() =>
-				Directory.copyFiles?.(
-					path,
-					dir as unknown as Array<{ name: string; path: string }>,
-					prefix
-				)
-			)
-			.catch((e) => toast.show(String(e), 'error'));
+	copyFiles: async (path: string, dir: FileNode[], prefix?: string) => {
+		try {
+			await Directory.copyFiles(path, dir as unknown as Array<FileItem | FolderItem>, prefix);
+		} catch (e) {
+			toast.show(String(e), 'error');
+		}
 	},
-	saveFiles: (files: FileNode[]) => {
-		return Promise.resolve()
-			.then(() => Directory.saveFiles?.(files as unknown as Array<FileItem | FolderItem>))
-			.catch((e) => toast.show(String(e), 'error'));
+	saveFiles: async (files: FileNode[]) => {
+		try {
+			await Directory.saveFiles(files as unknown as Array<FileItem | FolderItem>);
+		} catch (e) {
+			toast.show(String(e), 'error');
+		}
 	},
-	readdir: async (paths: string[]) => (await Directory.readdir?.(paths)) as unknown as FileNode[],
-	// 编辑器 `Directory.searchFiles` 的第二参声明成 string，运行期实际收的是目录条目数组
+	readdir: async (paths: string[]) => (await Directory.readdir(paths)) as unknown as FileNode[],
+	// 目录条目数组在 ui-kit 是 `FileNode[]`、在编辑器是 `(FileItem|FolderItem)[]`，跨边界只做形状转换
 	searchFiles: (filters, keyword, items: FileNode[], out: FileNode[]) =>
-		Directory.searchFiles?.(
+		Directory.searchFiles(
 			filters,
 			keyword,
-			items as unknown as string,
+			items as unknown as Array<FileItem | FolderItem>,
 			out as unknown as Array<FileItem | FolderItem>
 		),
 	existFiles: (path: string, dir: FileNode[]) =>
-		Directory.existFiles?.(path, dir as unknown as Array<{ name: string }>) ?? false,
+		Directory.existFiles(path, dir as unknown as Array<{ name: string }>),
 	rename: (oldPath: string, newPath: string) => {
 		return Promise.resolve()
 			.then(() => FSP.rename(oldPath, newPath))
@@ -153,9 +153,11 @@ const fileSystemApi: FileSystemHost = {
 	},
 	// 编辑器对话框参数是更宽的联合类型，这里按契约形状收口后交给它
 	showOpenDialog: (options: Parameters<FileSystemHost['showOpenDialog']>[0]) =>
-		File.showOpenDialog?.(options) ?? Promise.resolve({ filePaths: [] }),
+		(File.showOpenDialog?.(options) as Promise<{ filePaths: string[] }> | undefined) ??
+		Promise.resolve({ filePaths: [] }),
 	showSaveDialog: (options: Parameters<FileSystemHost['showSaveDialog']>[0]) =>
-		File.showSaveDialog?.(options) ?? Promise.resolve({}),
+		(File.showSaveDialog?.(options) as Promise<{ filePath?: string }> | undefined) ??
+		Promise.resolve({}),
 	mkdir: (p: string, options?: { recursive?: boolean }) => FSP.mkdir(p, options),
 	rename: (src: string, dst: string) => FSP.rename(src, dst),
 	copyFile: (src: string, dst: string) => FSP.copyFile(src, dst),

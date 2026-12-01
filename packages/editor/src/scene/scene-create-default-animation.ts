@@ -9,7 +9,7 @@ Scene.createDefaultAnimation = (function IIFE() {
 	let DefaultPlayer: DefaultPlayerClass | undefined;
 	let texture: InstanceType<typeof ImageTexture> | undefined;
 
-	File.get!({
+	void File.get!({
 		local: 'Images/default_actor.png',
 		type: 'image'
 	}).then((image: HTMLImageElement) => {

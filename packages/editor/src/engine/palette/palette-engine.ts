@@ -283,7 +283,7 @@ PaletteEngine.drawTiles = function (this: typeof Palette) {
 			} else if (image === undefined) {
 				const guid = tileset.image;
 				const symbol = (images[guid] = Symbol());
-				File.get!({
+				void File.get!({
 					guid: guid,
 					type: 'image'
 				}).then((image: HTMLImageElement) => {
@@ -330,7 +330,7 @@ PaletteEngine.drawTiles = function (this: typeof Palette) {
 						} else if (image === undefined) {
 							const guid = tile.image;
 							const symbol = (images[guid] = Symbol());
-							File.get!({
+							void File.get!({
 								guid: guid,
 								type: 'image'
 							}).then((image: HTMLImageElement) => {

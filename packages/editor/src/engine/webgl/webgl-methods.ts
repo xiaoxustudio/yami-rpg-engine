@@ -1676,11 +1676,14 @@ GL.createImageTexture = function (
 		};
 		if (image instanceof Image) {
 			initialize(image);
-		} else {
-			File.get!({
-				guid: guid,
+		} else if (typeof guid === 'string') {
+			// 只有「按 guid 拉图」这条路径才走 File.get；canvas / null 直接进初始化
+			void File.get!({
+				guid,
 				type: 'image'
 			}).then(initialize);
+		} else {
+			initialize(image);
 		}
 	}
 	texture.refCount++;

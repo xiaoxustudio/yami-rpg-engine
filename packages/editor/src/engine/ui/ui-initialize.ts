@@ -98,10 +98,10 @@ const initialize = function (this: UIShape) {
 	];
 	this.controlPoints = points;
 
-	File.get!({
+	void File.get!({
 		local: 'Images/ui_control_point.png',
 		type: 'image'
-	}).then((image: { guid?: string; [k: string]: unknown }) => {
+	}).then((image: HTMLImageElement & { guid?: string }) => {
 		if (!image) return;
 		image.guid = 'ui:control-point';
 		const texture = new ImageTexture(image);

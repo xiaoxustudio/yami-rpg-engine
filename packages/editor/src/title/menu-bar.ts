@@ -199,7 +199,7 @@ Menubar.popupFileMenu = function (this: typeof Menubar, target: HTMLElement) {
 					accelerator: ctrl('S'),
 					enabled: open,
 					click: () => {
-						File.save!();
+						void File.save!();
 					}
 				},
 				{
@@ -962,7 +962,7 @@ Menubar.keydown = function (this: typeof Menubar, event: KeyboardEvent) {
 				Title.openProject!();
 				break;
 			case 'KeyS':
-				File.save!();
+				void File.save!();
 				void WebServer.update!(Editor.config!.project!);
 				break;
 			case 'KeyT':
@@ -1093,7 +1093,10 @@ Menubar.pointerover = function (this: typeof Menubar, event: PointerEvent) {
 };
 
 Menubar.hrefClick = function (this: typeof Menubar, event: MouseEvent) {
-	File.openURL!((event.target as HTMLElement | null)?.getAttribute?.('href'));
+	const href = (event.target as HTMLElement | null)?.getAttribute?.('href');
+	if (typeof href === 'string' && href) {
+		File.openURL!(href);
+	}
 };
 
 import { getMenubarStore } from '@app/stores/menubar';

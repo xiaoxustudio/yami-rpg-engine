@@ -5,6 +5,7 @@ import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { Path } from '@app/utils/config';
 import { append, remove } from '@app/utils/array';
 import { Data } from '@app/data/data-object.ts';
+import type { FileMeta } from '@app/data/metadata-manifest.ts';
 import { FS, FSP } from '@app/services/file-system/fs-bridge.ts';
 import { filterGUID, parseFileSize, parseGUID } from '@app/services/file-system/path-utils.ts';
 import { getLazyWindow } from '@app/tools/window-registry';
@@ -17,33 +18,68 @@ const Animation = getLazyWindow('animation', () => loadCluster().then((m) => m.A
 const Particle = getLazyWindow('particle', () => loadCluster().then((m) => m.Particle));
 const Log = getLazyWindow('log', () => loadCluster().then((m) => m.Log));
 
-// oxlint-disable-next-line no-explicit-any
-type FileMethod = (...args: any[]) => any;
+/** `File.get` 的加载描述：`path` / `guid` / `local` 三选一，`type` 决定解析方式 */
+export interface FileDescriptor {
+	path?: string | null;
+	guid?: string | null;
+	local?: string | null;
+	type: string;
+}
 
-export const File: {
+/** 系统对话框入参（透传给主进程，形状与 Electron `dialog` 一致） */
+export interface FileDialogOptions {
+	defaultPath?: string;
+	filters?: { name: string; extensions: string[] }[];
+	properties?: string[];
+}
+
+/**
+ * `File.get` 的按类型重载：`type` 是字面量时直接得到解析后的类型；
+ * 描述子来自变量（类型被放宽）时退到泛型分支，调用点按需写 `File.get!<T>(…)`。
+ */
+export type FileGet = {
+	(descriptor: FileDescriptor & { type: 'image' }): Promise<HTMLImageElement>;
+	(descriptor: FileDescriptor & { type: 'arraybuffer' }): Promise<ArrayBuffer>;
+	(descriptor: FileDescriptor & { type: 'text' }): Promise<string>;
+	<T = unknown>(descriptor: FileDescriptor): Promise<T>;
+};
+
+/**
+ * 文件系统门面 `File`。
+ *
+ * 实现由本模块在加载时逐个挂上（`File.get = function …`），测试也会替换其中某几个成员，
+ * 所以**每个成员都可能是 `null`**，调用点用 `!` / `?.` 表达「此时代码已就绪」。
+ * 签名全部按实现推导：`get` 按 `type` 解析成图片 / 文本 / JSON / ArrayBuffer，
+ * 因此是泛型（默认 `unknown`，调用点按需写明；`then` 回调参数由方法双变检查放行）。
+ */
+export interface FileSystemCore {
 	root: string;
 	promises: Record<string, Promise<HTMLImageElement>>;
-	get: FileMethod | null;
-	getPath: FileMethod | null;
-	parseMetaName: FileMethod | null;
-	save: FileMethod | null;
-	saveFile: FileMethod | null;
-	planToSave: FileMethod | null;
-	cancelSave: FileMethod | null;
-	parseFileSize: FileMethod | null;
-	getFileName: FileMethod | null;
-	getImageResolution: FileMethod | null;
-	openPath: FileMethod | null;
-	openURL: FileMethod | null;
-	showInExplorer: FileMethod | null;
-	showOpenDialog: FileMethod | null;
-	showSaveDialog: FileMethod | null;
-	path: FileMethod | null;
-	parseGUID: FileMethod | null;
-	filterGUID: FileMethod | null;
-	updateRoot: FileMethod | null;
-	route: FileMethod | null;
-} = {
+	get: FileGet | null;
+	getPath: ((guid: string) => string) | null;
+	parseMetaName: ((meta: { path: string }) => string) | null;
+	save: ((hint?: boolean) => Promise<unknown>) | null;
+	saveFile: ((meta: FileMeta) => Promise<unknown>) | null;
+	planToSave: ((meta: unknown) => boolean) | null;
+	cancelSave: ((meta: unknown) => boolean) | null;
+	parseFileSize: ((size: number) => string) | null;
+	getFileName:
+		| ((dir: string, base: string, ext?: string) => { path: string; route: string })
+		| null;
+	getImageResolution: ((path: string) => Promise<{ width: number; height: number }>) | null;
+	openPath: ((path: string) => void) | null;
+	openURL: ((url: string) => void) | null;
+	showInExplorer: ((path: string) => void) | null;
+	showOpenDialog: ((options: FileDialogOptions) => Promise<unknown>) | null;
+	showSaveDialog: ((options: FileDialogOptions) => Promise<unknown>) | null;
+	path: ((relativePath: string) => string) | null;
+	parseGUID: ((filename: string) => string) | null;
+	filterGUID: ((filename: string) => string) | null;
+	updateRoot: ((this: FileSystemCore, path: string) => void) | null;
+	route: ((relativePath: string) => string) | null;
+}
+
+export const File: FileSystemCore = {
 	root: '',
 	promises: {},
 	get: null,
@@ -77,12 +113,12 @@ function getFallbackRoot(): string {
 	return typeof fileURLToPath === 'function' ? Path.dirname(fileURLToPath(document.baseURI)) : '';
 }
 
-File.get = function (descriptor) {
+File.get = function (this: FileSystemCore, descriptor: FileDescriptor) {
 	let path: string | undefined;
 	if (descriptor.path) {
-		path = File.path?.(descriptor.path);
+		path = File.path!(descriptor.path);
 	} else if (descriptor.guid) {
-		path = (File.path as FileMethod)(this.getPath!(descriptor.guid));
+		path = File.path!(this.getPath!(descriptor.guid));
 	} else if (descriptor.local) {
 		const localPath = String(descriptor.local);
 		path = /^[A-Za-z]:[\\/]/.test(localPath)
@@ -117,7 +153,7 @@ File.get = function (descriptor) {
 						image.src = '';
 						resolve(image);
 					};
-					image.src = File.route!(path);
+					image.src = File.route!(path!);
 				}))
 			);
 		}
@@ -160,19 +196,19 @@ File.get = function (descriptor) {
 				}
 			});
 	}
-};
+} as FileGet;
 
-File.getPath = function (guid) {
+File.getPath = function (guid: string): string {
 	return Data.manifest.guidMap[guid]?.path ?? '';
 };
 
-File.save = function (hint = true) {
+File.save = function (hint = true): Promise<unknown> {
 	void Data.saveManifest();
 
 	const { guidMap, changes } = Data.manifest;
 	for (const meta of changes) {
 		if (guidMap[meta.guid] === meta) {
-			File.saveFile!(meta);
+			void File.saveFile!(meta);
 		}
 	}
 	if (changes.length !== 0) {
@@ -189,8 +225,10 @@ File.save = function (hint = true) {
 	return YamiIpc.invoke.waitWriteFile();
 };
 
-File.saveFile = function (meta) {
-	switch (meta) {
+File.saveFile = function (meta: FileMeta) {
+	// 懒加载窗口的 `meta` 是各自的 `{ guid, path } & …` 形状，与 `FileMeta` 只在运行期同一；
+	// 按 `unknown` 比较即可（switch 只做身份判定，不做类型推理）。
+	switch (meta as unknown) {
 		case Scene.meta:
 			Scene.save!();
 			break;
@@ -211,14 +249,14 @@ File.saveFile = function (meta) {
 	const data = meta.dataMap?.[meta.guid];
 	switch (typeof data) {
 		case 'object':
-			meta.tryFixGuid?.(data);
+			meta.tryFixGuid?.(data as Record<string, unknown>);
 			text = JSON.stringify(data, null, 2);
 			break;
 		default:
 			return Promise.resolve();
 	}
 	const path = meta.path;
-	const route = File.path?.(path);
+	const route = File.path!(path);
 	return FSP.writeFile(route, text, true)
 		.then(() => {})
 		.catch((error: unknown) => {
@@ -226,30 +264,31 @@ File.saveFile = function (meta) {
 		});
 };
 
-File.planToSave = function (meta) {
+File.planToSave = function (meta: unknown) {
 	if (meta instanceof Object) {
-		return append(Data.manifest.changes, meta);
+		// 队列只按「对象身份」保存（`changes` 里既有文件 meta 也有 project 级 meta），不读字段
+		return append(Data.manifest.changes, meta as unknown as FileMeta);
 	} else {
 		throw new Error('Invalid file meta');
 	}
 };
 
-File.cancelSave = function (meta) {
-	return remove(Data.manifest.changes, meta);
+File.cancelSave = function (meta: unknown) {
+	return remove(Data.manifest.changes, meta as unknown as FileMeta);
 };
 
 File.parseFileSize = parseFileSize;
 
 File.getFileName = (function IIFE() {
 	const struct = { path: '', route: '' };
-	return function (dir, base, ext = '') {
+	return function (dir: string, base: string, ext = '') {
 		let path = `${dir}/${base}${ext}`;
-		let route = File.path?.(path);
+		let route = File.path!(path);
 		if (FS.existsSync(route)) {
 			// oxlint-disable-next-line no-constant-condition
 			for (let i = 1; true; i++) {
 				path = `${dir}/${base} ${i}${ext}`;
-				route = File.path?.(path);
+				route = File.path!(path);
 				if (!FS.existsSync(route)) {
 					break;
 				}
@@ -264,7 +303,7 @@ File.getFileName = (function IIFE() {
 File.getImageResolution = (function IIFE() {
 	const promises: Record<string, Promise<{ width: number; height: number }>> = {};
 	const resolution = { width: 0, height: 0 };
-	return function (path) {
+	return function (path: string) {
 		let promise = promises[path];
 		if (promise === undefined) {
 			promise = promises[path] = new Promise((resolve, reject) => {
@@ -290,25 +329,25 @@ File.getImageResolution = (function IIFE() {
 	};
 })();
 
-File.openPath = function (path) {
+File.openPath = function (path: string): void {
 	YamiIpc.send.openPath(path);
 };
 
-File.openURL = function (url) {
+File.openURL = function (url: string): void {
 	if (url) {
 		void shell.openExternal(url);
 	}
 };
 
-File.showInExplorer = function (path) {
+File.showInExplorer = function (path: string): void {
 	YamiIpc.send.showItemInFolder(path);
 };
 
-File.showOpenDialog = function (options) {
+File.showOpenDialog = function (options: FileDialogOptions): Promise<unknown> {
 	return YamiIpc.invoke.showOpenDialog(options);
 };
 
-File.showSaveDialog = function (options) {
+File.showSaveDialog = function (options: FileDialogOptions): Promise<unknown> {
 	return YamiIpc.invoke.showSaveDialog(options);
 };
 
@@ -321,19 +360,19 @@ File.parseMetaName = function (meta: { path: string }) {
 File.parseGUID = parseGUID;
 File.filterGUID = filterGUID;
 
-File.updateRoot = function (path) {
+File.updateRoot = function (this: FileSystemCore, path: string): void {
 	const index = path.lastIndexOf('/');
 	this.root = path.slice(0, index + 1);
 };
 
-File.path = function (relativePath) {
+File.path = function (this: FileSystemCore, relativePath: string): string {
 	const isAbsolute = /^[A-Za-z]:[\\/]/.test(relativePath);
 	if (isAbsolute) return relativePath;
 	const base = this.root || getFallbackRoot();
 	return base.replace(/[\\/]+$/, '') + '/' + relativePath;
 };
 
-File.route = function (relativePath) {
+File.route = function (this: FileSystemCore, relativePath: string): string {
 	const isAbsolute = /^[A-Za-z]:[\\/]/.test(relativePath);
 	const base = (this.root || getFallbackRoot()).replace(/[\\/]+$/, '');
 	const route = (isAbsolute ? relativePath : base + '/' + relativePath).replace(

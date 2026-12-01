@@ -178,8 +178,8 @@ export interface DirectoryWriteHost extends DirectoryReadHost {
 	rename?(from: string, to: string): Promise<unknown>;
 	/** 可选：browser 拖拽前的同名判断 */
 	existsSync?(path: string): boolean;
-	/** 可选：browser 判断 `path` 是否已在 `dir` 里（同名冲突提示） */
-	existFiles?(path: string, dir: FileNode[]): boolean;
+	/** 可选：browser 判断 `path` 是否已在 `dir` 里（同名冲突提示）；宿主可能异步查盘 */
+	existFiles?(path: string, dir: FileNode[]): boolean | Promise<boolean>;
 }
 
 /**

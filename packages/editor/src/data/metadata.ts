@@ -79,7 +79,7 @@ export const Meta = (function IIFE() {
 				file.promise = promise
 					.then(async () => {
 						loaderDescriptor.path = this.path;
-						const data = await File.get!(loaderDescriptor);
+						const data = await File.get!<Record<string, unknown>>(loaderDescriptor);
 						if (data) {
 							guidDescriptor.value = guid;
 							Object.defineProperty(data, 'guid', guidDescriptor);

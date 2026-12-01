@@ -297,10 +297,12 @@ NewProject.locationInput = function (this: typeof NewProject, ..._args: unknown[
 };
 
 NewProject.chooseClick = function (this: typeof NewProject, ..._args: unknown[]) {
-	File.showOpenDialog!({
-		defaultPath: form.location,
-		properties: ['openDirectory']
-	}).then(({ filePaths }: { filePaths: string[] }) => {
+	void (
+		File.showOpenDialog!({
+			defaultPath: form.location,
+			properties: ['openDirectory']
+		}) as Promise<{ filePaths: string[] }>
+	).then(({ filePaths }: { filePaths: string[] }) => {
 		if (filePaths.length === 1) {
 			form.location = filePaths[0];
 			NewProject.check!();

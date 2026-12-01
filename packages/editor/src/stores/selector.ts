@@ -298,7 +298,10 @@ export const useSelectorStore = defineStore('selector', () => {
 			items.push({
 				label: get(showInExplorerCommand),
 				click: () => {
-					File.openPath?.(File.path?.((folders as { path?: string }[])[0]?.path));
+					const target = (folders as { path?: string }[])[0]?.path;
+					if (target) {
+						File.openPath?.(File.path!(target));
+					}
 				}
 			});
 		} else {
