@@ -104,9 +104,11 @@ export function usePlayAnimationCommandSchema() {
 			requestFocus('playAnimation-mode');
 		}
 	});
-	const writeHandler = (event: { value: string }): void => {
-		if (!event.value) return;
-		getPlayAnimationBridge()?.reloadMotion(Animation.getMotionListItems!(event.value));
+	const writeHandler = (event: { value?: string }): void => {
+		// 动作候选跟着动画走。动画为空也必须刷新（`getMotionListItems('')` 给一条「无」）：
+		// 否则列表里一条都没有，下拉打开就是空白；清空动画时也要把上一条动画的动作清掉。
+		const items = Animation.getMotionListItems?.(event.value ?? '') ?? [];
+		getPlayAnimationBridge()?.reloadMotion(items);
 	};
 	const onSave = (): void => {
 		const mode = form.mode as string;

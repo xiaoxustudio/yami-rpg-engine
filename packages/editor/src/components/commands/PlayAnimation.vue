@@ -197,8 +197,8 @@ onMounted(() => {
 	useLocalizedOptions('playAnimation-wait', [true, false], (items) =>
 		controls['playAnimation-wait']?.loadItems?.(items)
 	);
-	const animationId = read(controls['playAnimation-animationId']);
-	if (animationId) writeHandler({ value: animationId });
+	const animationId = read(controls['playAnimation-animationId']) as string | undefined;
+	writeHandler({ value: animationId ?? '' });
 });
 </script>
 
