@@ -58,3 +58,33 @@ const onConfirm = () => {
 
 defineExpose({ form });
 </script>
+
+<style>
+#block {
+	width: 520px;
+	height: 98px;
+}
+
+#block-note {
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	width: 500px;
+}
+
+#block-asynchronous {
+	position: absolute;
+	left: 10px;
+	bottom: 10px;
+}
+
+#block-confirm {
+	right: 108px;
+	bottom: 10px;
+}
+
+#block-cancel {
+	right: 10px;
+	bottom: 10px;
+}
+</style>
