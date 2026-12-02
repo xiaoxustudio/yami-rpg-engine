@@ -6,7 +6,24 @@
 		"ancestorGetter-type": {
 			"label": "Type",
 			"tip": "How to get an element",
-			"options": {}
+			"options": {
+				"trigger": {
+					"name": "Event Trigger Element",
+					"tip": "Element that triggered this event"
+				},
+				"latest": {
+					"name": "Latest Element",
+					"tip": "Get the latest created element, which refreshes when the 'Create Element' command is called"
+				},
+				"by-id": {
+					"name": "By Element ID",
+					"tip": "Get the latest created element with the specified ID"
+				},
+				"variable": {
+					"name": "Variable",
+					"tip": "Read the element from the specified variable"
+				}
+			}
 		},
 		"ancestorGetter-presetId": {
 			"label": "Data ID",
