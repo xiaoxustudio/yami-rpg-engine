@@ -147,18 +147,22 @@ function ensureDomBound() {
 	if (Localization.list) return;
 	const list = localizationNodes.pick('list') as YamiElement;
 	if (!list) return;
-	Localization.list = treeListHandleOf(list) as TreeListElement;
+	const api = treeListHandleOf(list) as TreeListElement | null;
+	if (!api) return;
+	// 方法面补挂在**句柄**上：元素只做 DOM 与 list-config 的 key（补挂到元素上，
+	// `Localization.list.restoreScroll` 之类的调用点拿到的就是 undefined）
+	Localization.list = api;
 	Localization.panel = localizationNodes.pick('inspector') as HTMLElement & {
 		item: LocalizationItem | null;
 	};
 	hide(Localization.panel);
 	Localization.searcher = localizationNodes.pick('searcher') as HTMLElement;
-	list.saveScroll = Localization.list_saveScroll;
-	list.restoreScroll = Localization.list_restoreScroll;
-	list.cancelSearch = Localization.list_cancelSearch;
-	list.createFolder = Localization.list_createFolder;
-	list.createItem = Localization.list_createItem as (...args: unknown[]) => unknown;
-	list.updateItemName = Localization.list_updateItemName as (...args: unknown[]) => unknown;
+	api.saveScroll = Localization.list_saveScroll;
+	api.restoreScroll = Localization.list_restoreScroll;
+	api.cancelSearch = Localization.list_cancelSearch;
+	api.createFolder = Localization.list_createFolder;
+	api.createItem = Localization.list_createItem;
+	api.updateItemName = Localization.list_updateItemName;
 	getListConfig(list).onCreate = Localization.list_onCreate as (item: unknown) => void;
 	getListConfig(list).onDelete = Localization.list_onDelete as (item: unknown) => void;
 	getListConfig(list).onResume = Localization.list_onResume as (item: unknown) => void;

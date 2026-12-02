@@ -147,7 +147,11 @@ function ensureDomBound() {
 	const handles = getAttributeHandles();
 	if (!handles) return;
 	const list = handles.list;
-	Attribute.list = treeListHandleOf(list) as TreeListElement;
+	const api = treeListHandleOf(list) as TreeListElement | null;
+	if (!api) return;
+	// 方法面补挂在**句柄**上：元素只做 DOM 与 list-config 的 key（补挂到元素上，
+	// `Attribute.list.restoreScroll` 之类的调用点拿到的就是 undefined）
+	Attribute.list = api;
 	Attribute.panel = handles.panel;
 	hide(Attribute.panel);
 	Attribute.searcher = handles.searcher;
@@ -156,12 +160,12 @@ function ensureDomBound() {
 	Attribute.inputs.note = handles.note;
 	Attribute.inputs.enum = handles.enum;
 	Attribute.inputs.enumBox = handles.enumBox;
-	list.saveScroll = Attribute.list_saveScroll;
-	list.restoreScroll = Attribute.list_restoreScroll;
-	list.cancelSearch = Attribute.list_cancelSearch;
-	list.createFolder = Attribute.list_createFolder;
-	list.createAttribute = Attribute.list_createAttribute;
-	list.parseName = Attribute.list_parseName;
+	api.saveScroll = Attribute.list_saveScroll;
+	api.restoreScroll = Attribute.list_restoreScroll;
+	api.cancelSearch = Attribute.list_cancelSearch;
+	api.createFolder = Attribute.list_createFolder;
+	api.createAttribute = Attribute.list_createAttribute;
+	api.parseName = Attribute.list_parseName;
 	getListConfig(list).onCreate = Attribute.list_onCreate as (item: unknown) => void;
 	getListConfig(list).onDelete = Attribute.list_onDelete as (item: unknown) => void;
 	getListConfig(list).onResume = Attribute.list_onResume as (item: unknown) => void;

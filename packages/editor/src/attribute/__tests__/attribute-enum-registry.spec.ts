@@ -60,6 +60,23 @@ describe('属性/枚举窗口：句柄表接缝', () => {
 		expect(Attribute.inputs.enumBox).toBe(handles.enumBox);
 		expect((Attribute.panel as HTMLElement).classList.contains('hidden')).toBe(true);
 
+		// 窗口自己的方法面挂句柄上（挂元素上 ⇒ Attribute.list.restoreScroll 是 undefined，
+		// `Attribute.open` 一进去就抛 "list.restoreScroll is not a function"）
+		const list = Attribute.list!;
+		for (const name of [
+			'saveScroll',
+			'restoreScroll',
+			'cancelSearch',
+			'createFolder',
+			'createAttribute',
+			'parseName'
+		] as const) {
+			expect(typeof list[name], `句柄缺少 ${name}`).toBe('function');
+			expect((handles.list as unknown as Record<string, unknown>)[name]).toBeUndefined();
+		}
+		expect(() => list.cancelSearch()).not.toThrow();
+		expect(list.parseName({ id: 'a', name: 'A', class: 'attribute' } as never)).toBe('A');
+
 		wrapper.unmount();
 	});
 
