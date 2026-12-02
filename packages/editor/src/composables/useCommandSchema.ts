@@ -1,4 +1,4 @@
-import { reactive } from 'vue';
+import { reactive, toRaw } from 'vue';
 import type { ControlApi } from '@app/composables/control-refs';
 import { Command } from '@app/commands/command-object.ts';
 import { commandCases } from '@app/commands/command-registry.ts';
@@ -41,6 +41,14 @@ export function useCommandSchema(name: string, options: UseCommandSchemaOptions 
 	};
 	const load = (params: Record<string, unknown>): void => {
 		Object.assign(form, createDefault(), params);
+		// 列表控件（ParamList）只在 `modelValue` 的引用变化时重建行，而窗口关闭时会清空行：
+		// 重开同一条指令时 `params` 里还是同一个数组，这里统一把数组字段换成副本交给表单。
+		for (const field of fields) {
+			const value = form[field.key];
+			if (Array.isArray(value)) {
+				form[field.key] = toRaw(value).slice();
+			}
+		}
 		if (!options.skipWrite) {
 			const table = options.controls?.();
 			for (const field of fields) {

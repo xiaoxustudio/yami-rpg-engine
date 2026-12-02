@@ -129,9 +129,14 @@ Command.cases.setObjectProperty = new CommandSchema({
 	customLoad({
 		variable = { type: 'local', key: '' },
 		valueVariable = { type: 'local', key: '' },
-		properties = []
+		properties
 	}) {
-		Object.assign(setForm, { variable, valueVariable, list: properties });
+		// 列表按 `modelValue` 的引用重建：重开同一条指令时 properties 还是同一个数组，交给表单副本。
+		Object.assign(setForm, {
+			variable,
+			valueVariable,
+			list: Array.isArray(properties) ? (properties as ObjectPropertyItem[]).slice() : []
+		});
 		requestFocus('setObjectProperty-variable');
 	},
 	customSave() {

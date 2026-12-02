@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toRaw } from 'vue';
 import { Command } from '@app/commands/command-object.ts';
 import { CommandSchema } from '@app/commands/schema.ts';
 import { useCommandSchema } from '@app/composables/useCommandSchema';
@@ -58,6 +59,30 @@ describe('useCommandSchema 通用机制（B 类 fields 驱动表单）', () => {
 		Command.save = saved;
 		Command.cases.fakePilot.save();
 		expect(saved).toHaveBeenCalledWith({ a: 9, b: 'w', c: 'ok' });
+	});
+
+	it('数组字段交给表单副本：重开同一条指令（params 引用不变）列表仍有新引用可重建', () => {
+		Command.cases.fakeList = new CommandSchema({
+			name: 'fakeList',
+			fields: [{ key: 'list', default: [] }]
+		});
+		const { form, load } = useCommandSchema('fakeList');
+		const params = { list: [{ value: 1 }] };
+
+		load(params);
+		const first = toRaw(form.list) as Array<{ value: number }>;
+		expect(first).toEqual([{ value: 1 }]);
+		expect(first).not.toBe(params.list);
+
+		// 表单侧增删不再写回指令原有的数组
+		first.push({ value: 2 });
+		expect(params.list).toHaveLength(1);
+
+		load(params);
+		expect(form.list).toEqual([{ value: 1 }]);
+		expect(toRaw(form.list)).not.toBe(first);
+		expect(toRaw(form.list)).not.toBe(params.list);
+		delete Command.cases.fakeList;
 	});
 
 	it('initialize 被接管（onInitialize 置空，不绑定 confirm 避免双保存）', () => {
