@@ -47,6 +47,7 @@ import { TriggerGetter } from '@app/commands/accessors/trigger-accessor-window.t
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { Enum } from '@app/enum/enum-window.ts';
+import { elementDataOf } from '@ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),
@@ -145,6 +146,19 @@ describe('AncestorGetter（祖先访问器窗口转发契约）', () => {
 		setActivePinia(createPinia());
 		Window.open = vi.fn();
 		Window.close = vi.fn();
+	});
+
+	it('initialize 自带类型候选，不依赖 elementGetter 窗口先挂载（懒挂载顺序）', async () => {
+		const wrapper = mount(AncestorGetterWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+
+		AncestorGetter.initialize!();
+
+		const root = document.getElementById('ancestorGetter-type') as HTMLElement;
+		const items = elementDataOf<{ dataItems?: Array<{ value: string }> }>(root).dataItems ?? [];
+		expect(items.map((item) => item.value)).toEqual(['trigger', 'latest', 'by-id', 'variable']);
+
+		wrapper.unmount();
 	});
 
 	it('open 转发 composable 并解析 read 数据填充 form', async () => {
