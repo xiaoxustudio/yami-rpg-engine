@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"generatedAt": "2026-11-29T15:54:46.632Z",
+	"generatedAt": "2026-12-02T05:39:44.747Z",
 	"scan": {
 		"dirs": [
 			"packages/editor/src",
@@ -93,7 +93,7 @@
 			"value": {
 				"total": 0,
 				"patterns": 14,
-				"coveredFiles": 226
+				"coveredFiles": 228
 			}
 		},
 		"dom-whitelist-size": {
@@ -223,8 +223,8 @@
 			"label": "双重断言 as unknown as",
 			"target": "zero",
 			"value": {
-				"total": 11,
-				"files": 8
+				"total": 26,
+				"files": 10
 			}
 		},
 		"unremovable-listeners": {
