@@ -50,7 +50,6 @@ export interface SelectorInstance {
 	close?(): void;
 	allowNone?: boolean;
 	lastDir?: string;
-	filters?: unknown[] | null;
 	// 这四项在 `YMFileBrowser` 上从未提供（历史菜单项一直走 `?.` 空转），保留可选形态不改语义
 	deleteFiles?(...args: unknown[]): void;
 	exportFile?(...args: unknown[]): void;
@@ -128,7 +127,13 @@ export const useSelectorStore = defineStore('selector', () => {
 		const guid = t.read();
 		const meta = getDataStore().data.manifest!.guidMap[guid];
 		const filter = t.filter;
-		Selector.filters = filter ? filter.split(' ') : null;
+		// 过滤条件要写进 body 真正读的那份句柄（`links.browser.filters`）：写在选择器实例上的
+		// 同名属性没人读，文件列表就会把非目标类型的资源也列出来。
+		const browser = Selector.links?.browser;
+		if (browser) {
+			browser.filters = filter ? filter.split(' ') : null;
+			browser.update?.();
+		}
 		body?.computeGridProperties?.();
 		if (meta !== undefined) {
 			const path = meta.path;

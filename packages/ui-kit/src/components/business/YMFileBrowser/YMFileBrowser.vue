@@ -227,6 +227,13 @@ const browserHandle = {
 	get filters(): unknown[] | null {
 		return filters;
 	},
+	/**
+	 * 过滤条件必须能写：选择器窗口按 `el.filter` 把类型白名单写到这里，body 的行模型
+	 * （`flattenFolderChildren`）与搜索（`searchFiles`）都从 `links.browser.filters` 读。
+	 */
+	set filters(value: unknown[] | null) {
+		filters = (value ?? null) as string[] | null;
+	},
 	update,
 	searchFiles,
 	restoreDisplay,

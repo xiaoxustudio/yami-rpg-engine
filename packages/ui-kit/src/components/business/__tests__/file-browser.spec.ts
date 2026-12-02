@@ -70,6 +70,25 @@ describe('YMFileBrowser', () => {
 		wrapper.unmount();
 	});
 
+	it('filters 可写：写进句柄后搜索按类型白名单透传给宿主', async () => {
+		const props = makeProps();
+		const wrapper = mount(YMFileBrowser, { props, attachTo: host });
+		await wrapper.vm.$nextTick();
+		await new Promise((r) => setTimeout(r, 20));
+
+		wrapper.vm.links.browser.filters = ['animation'];
+		expect(wrapper.vm.links.browser.filters).toEqual(['animation']);
+
+		wrapper.vm.searchFiles('idle');
+		expect(props.directoryApi.searchFiles).toHaveBeenCalledWith(
+			['animation'],
+			expect.any(RegExp),
+			expect.anything(),
+			expect.anything()
+		);
+		wrapper.unmount();
+	});
+
 	it('searchFiles delegates to directoryApi', async () => {
 		const props = makeProps();
 		const wrapper = mount(YMFileBrowser, { props, attachTo: host });

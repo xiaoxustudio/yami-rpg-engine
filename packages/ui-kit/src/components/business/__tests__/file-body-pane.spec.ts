@@ -196,6 +196,33 @@ describe('YMFileBodyPane', () => {
 		wrapper.unmount();
 	});
 
+	it('browser.filters 只保留白名单类型的文件', async () => {
+		const FileItemClass = class FileItem {};
+		const FolderItemClass = class FolderItem {};
+		const animation = makeFile('Idle', 'animation');
+		const image = makeFile('Bg', 'image');
+		Object.setPrototypeOf(animation, FileItemClass.prototype);
+		Object.setPrototypeOf(image, FileItemClass.prototype);
+		const props = makeProps({
+			fileClasses: { FileItem: FileItemClass, FolderItem: FolderItemClass },
+			links: {
+				browser: { display: 'normal', filters: ['animation'] },
+				nav: { getSelections: () => [{ children: [animation, image] }] },
+				head: { view: { write: vi.fn() } }
+			}
+		});
+		const wrapper = mount(YMFileBodyPane, { props, attachTo: host });
+		mockBox(wrapper.element);
+		const vm = wrapper.vm as BodyApi;
+		vm.setViewIndex(0);
+		vm.updateFiles();
+		await new Promise((r) => setTimeout(r, 30));
+
+		expect(vm.getFileCount()).toBe(1);
+		expect(wrapper.element.querySelectorAll('.file-body-item').length).toBe(1);
+		wrapper.unmount();
+	});
+
 	it('暴露拖拽流程依赖的 activeFile / pressing / deactivateFile（实例句柄）', async () => {
 		const FileItemClass = class FileItem {};
 		const FolderItemClass = class FolderItem {};

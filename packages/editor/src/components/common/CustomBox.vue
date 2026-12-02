@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { YMCustomBox, setElementCapabilities } from '@ui-kit';
 import { customBoxOptions } from '../custom-box-opts';
 import { useEventListener } from '@app/composables/useEventListener';
@@ -109,6 +109,19 @@ const setFilter = (value: string): void => {
 const getFilter = (): string =>
 	(root.value as (HTMLElement & { filter?: string }) | null)?.filter ?? '';
 
+/**
+ * 把 `filter` prop 落到根元素的自有属性上。
+ *
+ * `YMCustomBox` 只写 `filter` **attribute**，而选择器与访问器读的是 `el.filter` **成员**
+ * （`selector.open(el)` 的 `t.filter`）。静态 `filter="animation"` 不同步过来的话，
+ * 文件选择器拿不到过滤条件，会列出全部资源。
+ */
+const applyFilter = (): void => {
+	setFilter(props.filter);
+};
+
+watch(() => props.filter, applyFilter, { flush: 'post' });
+
 defineExpose({ read, write, input, enable, disable, focus, on, setFilter, getFilter, root });
 
 /**
@@ -135,6 +148,7 @@ onMounted(() => {
 	};
 	if (!el) return;
 	setElementCapabilities(el, { enable, disable });
+	applyFilter();
 	ym.value?.write(props.modelValue ?? '');
 });
 </script>

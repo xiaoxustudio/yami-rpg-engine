@@ -54,6 +54,15 @@ describe('playAnimation 动作候选：跟着动画刷新，且从不空列表',
 		expect(getMotionListItems).toHaveBeenCalledWith('');
 	});
 
+	it('动画框限定为动画文件：filter=animation 落到元素上（选择器读 el.filter）', async () => {
+		await mountWindow();
+
+		const box = document.getElementById('playAnimation-animationId') as HTMLElement & {
+			filter?: string;
+		};
+		expect(box.filter).toBe('animation');
+	});
+
 	it('选动画换成该动画的动作；清空动画回到「无」而不是留着上一条动画的动作', async () => {
 		Animation.getMotionListItems = vi.fn((id: string) => (id === '' ? [NONE] : IDLE)) as never;
 
