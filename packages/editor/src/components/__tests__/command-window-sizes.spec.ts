@@ -37,3 +37,48 @@ describe('指令窗口尺寸：显示出来的窗口都带 #id 的宽高', () =>
 		});
 	}
 });
+
+/**
+ * 4 个数字框横排（裁切 / 色调这类）的窗户必须够宽：
+ * `2×10`(外边距) + `100`(标签列) + `4`(列间 gap) + `4×60`(数字框最小宽) + `3×4`(格内 gap) = 376。
+ *
+ * 低于这个宽度时，`.number-box` 的 60px 最小宽会把 `1fr` 列撑出去，整行被窗口边缘裁掉
+ * （2026-12-02 实报：设置按钮 → 按钮属性 → 色调，第 4 个数字框只露出半个）。
+ */
+const TOOLS_DIR = join(__dirname, '..', 'tools');
+const FOUR_COLUMN_MIN_WIDTH = 376;
+
+const WIDTH_IN_RULE = /width:\s*(\d+)px/;
+
+const windowWidthOf = (source: string, id: string): number => {
+	const style = STYLE_BLOCK.exec(source)?.[1] ?? '';
+	const rule = new RegExp(`#${id}\\s*\\{[^}]*\\}`).exec(style)?.[0] ?? '';
+	const width = WIDTH_IN_RULE.exec(rule)?.[1];
+	return width === undefined ? Number.NaN : Number(width);
+};
+
+const toolSources = readdirSync(TOOLS_DIR)
+	.filter((file) => file.endsWith('.vue'))
+	.map((file) => ({ file, source: readFileSync(join(TOOLS_DIR, file), 'utf8') }));
+
+const fourColumnWindows = toolSources.filter(
+	({ source }) => source.includes('with-4-columns') && source.includes('<NumberBox')
+);
+
+describe('工具窗口尺寸：4 列数字框要放得下', () => {
+	it('扫描口径仍有命中（否则这条门禁已失效）', () => {
+		expect(fourColumnWindows.length).toBeGreaterThan(0);
+	});
+
+	for (const { file, source } of fourColumnWindows) {
+		const id = WINDOW_TAG.exec(source)?.[1] ?? '';
+
+		it(`${file} 的 #${id} 宽度容得下 4 列数字框`, () => {
+			expect(id, '模板里找不到窗口 id').toBeTruthy();
+			expect(
+				windowWidthOf(source, id),
+				`#${id} 宽度不足 ${FOUR_COLUMN_MIN_WIDTH}px，4 列数字框会被裁掉`
+			).toBeGreaterThanOrEqual(FOUR_COLUMN_MIN_WIDTH);
+		});
+	}
+});
