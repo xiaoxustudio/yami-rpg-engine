@@ -751,11 +751,27 @@ export const commandListPrototype: Record<
 			parent: row.parent,
 			contents: source.contents ?? []
 		});
+		/**
+		 * 折叠把手以**DOM 里那个**为准。
+		 *
+		 * 行元素会被 Vue 复用/重建，`node.fold` 可能指向已被替换掉的旧 span（`isConnected`
+		 * 为 false），而 DOM 里另一个空的 `.command-fold` 才是当前节点。只认旧引用会跳过
+		 * "新建把手"，`updateCommandElementFold` 又因 `folded` 没变而不写 +/- —— 表现就是
+		 * 滚动后折叠块只剩空行（2026-12-03 实报）。
+		 */
+		const domFold = Array.from(node.children).find((child) =>
+			child.classList.contains('command-fold')
+		) as HTMLElement | undefined;
 		if (source.fold !== undefined) {
+			if (domFold !== node.fold) {
+				node.fold = domFold;
+				node.folded = undefined;
+			}
 			if (node.fold === undefined) {
 				const fold = renderElement(h('span', { class: 'command-fold' }));
 				addClass(fold, 'command-fold');
 				node.fold = fold;
+				node.folded = undefined;
 				node.appendChild(fold);
 			}
 		} else if (node.fold !== undefined) {
@@ -764,7 +780,11 @@ export const commandListPrototype: Record<
 		}
 		const signature = rowRenderSignatureOf(source, row, index);
 		const elData = rowElementData(node);
-		if (elData.renderedSignature === signature) return;
+		if (elData.renderedSignature === signature) {
+			// 早退路径不重建行内 DOM，但折叠标记的文本仍要对齐当前折叠状态。
+			this.updateCommandElementFold(node);
+			return;
+		}
 		elData.renderedSignature = signature;
 		for (const child of Array.from(node.children)) {
 			if (!child.classList.contains('command-fold')) child.remove();
