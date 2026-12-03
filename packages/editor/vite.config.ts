@@ -6,6 +6,7 @@ import { electronRendererResolve } from './vite/plugins/electron-renderer-resolv
 import { copyStaticAssets } from './vite/plugins/copy-static-assets.mts';
 import { sourcemapStub, localFileProxy } from './vite/plugins/dev-middleware.mts';
 import { lazyMonacoFix } from './vite/plugins/lazy-monaco-fix.mts';
+import { hmrKernelReload } from './vite/plugins/hmr-kernel-reload.mts';
 import { fileURLToPath } from 'url';
 
 function fileToPath(src: string) {
@@ -52,6 +53,10 @@ export default defineConfig({
 		sourcemapStub(),
 		localFileProxy(),
 		lazyMonacoFix(),
+		hmrKernelReload({
+			enabled: isServe && process.env.VITE_UI_KIT !== 'dist',
+			watchDirs: [fileToPath('../ui-kit/src')]
+		}),
 		electron({
 			vite: {
 				build: {
