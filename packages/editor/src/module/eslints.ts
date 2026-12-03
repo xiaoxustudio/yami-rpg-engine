@@ -1,5 +1,5 @@
 import { EventBus } from '@app/utils/event-bus.ts';
-import { on } from '@app/utils/element-utils.ts';
+import { addClass, on, removeClass } from '@app/utils/element-utils.ts';
 import { CommandList } from '@app/components/command-list.ts';
 import { h } from 'vue';
 import { renderDetached } from '@app/utils/dom';
@@ -22,9 +22,14 @@ interface CommandItemElement extends YamiElement {
 
 interface CommandListShape {
 	count: number;
+	/** 当前可见窗口的起始下标（虚拟列表滚动后不为 0）。 */
+	start?: number;
 	findIndex: (cb: (v: unknown) => boolean) => number;
 	[i: number]: CommandItemElement & { fold?: boolean; mark?: string; buffer?: unknown };
 }
+
+/** 行首标记的类名（由 `applyCommandListInstanceOverride` 的 update 处理器算到 `elements[i].mark`）。 */
+const MARK_CLASSES = ['header', 'item', 'option', 'footer'] as const;
 
 interface CommandLineRow {
 	classList: DOMTokenList;
@@ -183,17 +188,27 @@ function resize(this: { elements: CommandListShape } & HTMLElement, ...args: unk
  * 模板挂完一批行后由组件调用的钩子（见 ui-kit 的 `updateLineClasses`）。
  * 在这里做"渲染出来后才能做"的跨行处理：把 `elements` 上算好的 `mark` 同步到渲染行，
  * 再对渲染行跑折叠线分类（line-start/line-end）。
+ *
+ * ⚠️ 渲染行是**可见窗口**，`rendered[i]` 对应的是 `elements[start + i]`（滚动后 start ≠ 0）。
+ * 早先按下标 `i` 直接取 `elements[i]`，滚动后整排 mark 都错位；而 `header/option/footer`
+ * 在 CSS 里会把行首 `>` 藏掉 —— 用户看到的就是"部分行没有 >，点一下选中又有了"。
+ * 行元素还会被 Vue 复用，旧 mark 类必须先清掉，否则会越滚越乱。
  */
 function updateLineClasses(this: HTMLElement & { elements: CommandListShape }): void {
 	const rendered = renderedRowsOf(this);
 	if (!rendered) return;
 	const list = this.elements;
+	const start = Math.max(list.start ?? 0, 0);
 	for (let i = 0; i < rendered.count; i++) {
 		const row = rendered[i];
-		const source = list[i];
-		if (!source?.mark) continue;
+		const source = list[start + i];
+		for (const mark of MARK_CLASSES) removeClass(row, mark);
+		if (!source?.mark) {
+			row.mark = undefined;
+			continue;
+		}
 		row.mark = source.mark;
-		row.classList.add(source.mark);
+		addClass(row, source.mark);
 	}
 	applyLineClasses(rendered);
 }

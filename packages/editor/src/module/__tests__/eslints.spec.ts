@@ -450,4 +450,58 @@ describe('eslints + CommandList 集成（Block 块最后一行折叠线）', () 
 		expect(new Set(keys).size).toBe(keys.length);
 		expect(renderedRows(el).length).toBe(keys.length);
 	});
+
+	it('滚动后行首 mark 与可见窗口对齐（不会再出现整排缺 ">"）', async () => {
+		ensureUpdateCommandElementOverride();
+		const el = (await mountCommandList(makeOptions())) as unknown as HTMLElement & {
+			write: (data: unknown[]) => void;
+			elements: { count: number; start: number } & Array<{ mark?: string }>;
+		};
+		Object.defineProperty(el, 'clientHeight', { value: 200, configurable: true });
+		Object.defineProperty(el, 'innerHeight', { value: 200, configurable: true });
+		Object.defineProperty(el, 'scrollTop', { value: 0, configurable: true, writable: true });
+		applyCommandListInstanceOverride(el);
+		el.write([
+			{ id: 'loop', params: {}, commands: [{ id: 's1', params: {} }] },
+			{ id: 'w1', params: {} },
+			{ id: 'w2', params: {} },
+			{ id: 'w3', params: {} },
+			{ id: 'w4', params: {} }
+		]);
+		await nextTick();
+		await nextTick();
+
+		// 只保留一条 mark 类：旧实现会把手动加过的 header/footer 一直留在行上
+		const markOf = (row: HTMLElement): string | undefined =>
+			['header', 'item', 'option', 'footer'].find((mark) => row.classList.contains(mark));
+
+		expect(renderedRows(el).map((row) => markOf(row))).toEqual([
+			'header',
+			'item',
+			'item',
+			'footer',
+			'item',
+			'item',
+			'item',
+			'item',
+			'item'
+		]);
+
+		Object.defineProperty(el, 'scrollTop', { value: 40, configurable: true, writable: true });
+		el.dispatchEvent(new Event('scroll'));
+		await nextTick();
+		await nextTick();
+
+		const start = el.elements.start;
+		expect(start).toBeGreaterThan(0);
+		const rows = renderedRows(el);
+		const expected = rows.map((_, i) => el.elements[start + i]?.mark);
+		expect(rows.map((row) => markOf(row))).toEqual(expected);
+		// 行元素被复用 + 下标错位时，item 行会被盖上 header/footer，CSS 就把 ">" 藏掉了
+		rows.forEach((row, i) => {
+			expect(row.classList.contains('header'), `第 ${i} 行不该是 header`).toBe(
+				expected[i] === 'header'
+			);
+		});
+	});
 });

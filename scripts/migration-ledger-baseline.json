@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"generatedAt": "2026-12-03T09:31:11.566Z",
+	"generatedAt": "2026-12-03T11:30:48.938Z",
 	"scan": {
 		"dirs": [
 			"packages/editor/src",
@@ -35,7 +35,7 @@
 			"label": "class 当状态（classList 增删、hasClass）",
 			"target": "stable",
 			"value": {
-				"total": 340,
+				"total": 339,
 				"files": 85
 			}
 		},
