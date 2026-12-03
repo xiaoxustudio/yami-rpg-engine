@@ -236,13 +236,23 @@ const doubleclickPointerdown = function (
 	}
 };
 
+/**
+ * 合成双击：`pointerdown` 两次落在同一节点上时派发 `doubleclick`。
+ *
+ * 返回 `detach()`：命令列表的原地热更（`rebindCommandListApi`）要精确移除旧监听，
+ * 而 `doubleclickPointerdown` 是模块内共享引用，调用方拿不到它，只能由这里交回。
+ */
 export const attachDoubleclick = (
 	element: EventTarget,
 	listener: (event: PointerEvent) => void,
 	options?: boolean | AddEventListenerOptions
-): void => {
+): (() => void) => {
 	element.addEventListener('pointerdown', doubleclickPointerdown as EventListener);
 	element.addEventListener('doubleclick', listener as EventListener, options);
+	return () => {
+		element.removeEventListener('pointerdown', doubleclickPointerdown as EventListener);
+		element.removeEventListener('doubleclick', listener as EventListener, options);
+	};
 };
 
 export const isMac =

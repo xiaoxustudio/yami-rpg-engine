@@ -89,6 +89,7 @@ export { default as YMCommandList } from './components/business/YMCommandList/YM
 export {
 	createCommandListApi,
 	createCommandListElement,
+	rebindCommandListApi,
 	commandListPrototype,
 	commandListStatics,
 	type CommandListApiOptions,

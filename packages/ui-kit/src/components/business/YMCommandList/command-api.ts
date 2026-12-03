@@ -3046,6 +3046,84 @@ export const commandListPrototype: Record<
 	}
 };
 
+/**
+ * 原型方法面按「任意参数」取用：`commandListPrototype` 声明的是 `...args: never[]`，
+ * 直接取成员去 bind / 转监听会逼出 `as unknown as`；这里换成 unknown[] 口径，
+ * 后续单层 `as` 即可（也避免台账的 double-cast 轴）。
+ */
+type CommandListMethodHost = Record<string, (this: CommandListHost, ...args: unknown[]) => unknown>;
+const commandListMethods = (): CommandListMethodHost =>
+	commandListPrototype as CommandListMethodHost;
+
+/** 挂在这个元素上的原生监听引用：热更重绑要能**精确**移除（同引用才能 remove）。 */
+interface CommandListListenerRefs {
+	scroll: EventListener;
+	focus: EventListener;
+	blur: EventListener;
+	keydown: EventListener;
+	pointerdown: EventListener;
+	pointerup: EventListener;
+	detachDoubleclick: () => void;
+	variableChange: EventListener;
+}
+
+const commandListListenerData = (list: CommandListHost) =>
+	elementDataOf<{ commandListListeners?: CommandListListenerRefs }>(list);
+
+/**
+ * 重绑 own 成员（`windowPointerup` / `windowPointermove` / `windowVariableChange`）。
+ *
+ * 它们被 `bind` 成元素自有属性，热更换原型不会覆盖它们；必须从**当前原型**重新取再 bind，
+ * 不能读元素上已经 bind 过的旧函数（否则又绑回旧实现）。
+ */
+const bindCommandListOwnMembers = (list: CommandListHost): void => {
+	const proto = commandListMethods();
+	list.windowPointerup = proto.windowPointerup.bind(list) as (event: PointerEvent) => void;
+	list.windowPointermove = proto.windowPointermove.bind(list) as (event: PointerEvent) => void;
+	list.windowVariableChange = proto.windowVariableChange.bind(list) as (event: Event) => void;
+};
+
+const detachCommandListListeners = (list: CommandListHost): void => {
+	const data = commandListListenerData(list);
+	const listeners = data.commandListListeners;
+	if (!listeners) return;
+	list.removeEventListener('scroll', listeners.scroll);
+	list.removeEventListener('focus', listeners.focus);
+	list.removeEventListener('blur', listeners.blur);
+	list.removeEventListener('keydown', listeners.keydown);
+	list.removeEventListener('pointerdown', listeners.pointerdown);
+	list.removeEventListener('pointerup', listeners.pointerup);
+	window.removeEventListener('variablechange', listeners.variableChange);
+	listeners.detachDoubleclick();
+	delete data.commandListListeners;
+};
+
+const attachCommandListListeners = (list: CommandListHost): void => {
+	detachCommandListListeners(list);
+	const proto = commandListMethods();
+	const listeners: CommandListListenerRefs = {
+		scroll: proto.resize as EventListener,
+		focus: proto.listFocus as EventListener,
+		blur: proto.listBlur as EventListener,
+		keydown: proto.keydown as EventListener,
+		pointerdown: proto.pointerdown as EventListener,
+		pointerup: proto.pointerup as EventListener,
+		detachDoubleclick: attachDoubleclick(
+			list,
+			proto.doubleclick as (event: PointerEvent) => void
+		),
+		variableChange: list.windowVariableChange as EventListener
+	};
+	list.addEventListener('scroll', listeners.scroll);
+	list.addEventListener('focus', listeners.focus);
+	list.addEventListener('blur', listeners.blur);
+	list.addEventListener('keydown', listeners.keydown);
+	list.addEventListener('pointerdown', listeners.pointerdown);
+	list.addEventListener('pointerup', listeners.pointerup);
+	window.addEventListener('variablechange', listeners.variableChange);
+	commandListListenerData(list).commandListListeners = listeners;
+};
+
 export function createCommandListApi(
 	el: HTMLElement,
 	options: CommandListApiOptions = {}
@@ -3082,9 +3160,7 @@ export function createCommandListApi(
 	listData.focusing = false;
 	listData.dragging = null;
 	list._checkVariablesScheduled = false;
-	list.windowPointerup = list.windowPointerup.bind(list);
-	list.windowPointermove = list.windowPointermove.bind(list);
-	list.windowVariableChange = list.windowVariableChange.bind(list);
+	bindCommandListOwnMembers(list);
 	list.scrollListener = attachScrollListener(list);
 	list.tabIndex = 0;
 
@@ -3105,15 +3181,27 @@ export function createCommandListApi(
 		}
 	});
 
-	list.addEventListener('scroll', list.resize);
-	list.addEventListener('focus', list.listFocus);
-	list.addEventListener('blur', list.listBlur);
-	list.addEventListener('keydown', list.keydown);
-	list.addEventListener('pointerdown', list.pointerdown);
-	list.addEventListener('pointerup', list.pointerup);
-	attachDoubleclick(list, list.doubleclick);
-	window.addEventListener('variablechange', list.windowVariableChange);
+	attachCommandListListeners(list);
 
+	return el;
+}
+
+/**
+ * 原地热更：把已挂载元素重新接到**当前**的 `commandListPrototype` 上。
+ *
+ * 做三件事：换方法面（`setPrototypeOf`）、重绑 own 成员、重挂原生监听；
+ * **不动** `data / elements / scrollTop / 选区 / __options` —— 编辑状态原样保留。
+ * 由 `command-api` 的自接纳回调经 `yami:hmr:command-api` 事件交给编辑器编排层调用。
+ */
+export function rebindCommandListApi(el: HTMLElement): HTMLElement {
+	const list = el as CommandListHost;
+	detachCommandListListeners(list);
+	if (Object.getPrototypeOf(commandListPrototype) !== HTMLElement.prototype) {
+		Object.setPrototypeOf(commandListPrototype, HTMLElement.prototype);
+	}
+	Object.setPrototypeOf(list, commandListPrototype);
+	bindCommandListOwnMembers(list);
+	attachCommandListListeners(list);
 	return el;
 }
 
@@ -3130,4 +3218,29 @@ export function createCommandListElement(
 	const el = renderDetachedDiv('command-list');
 	createCommandListApi(el, options);
 	return el as HTMLElement & CommandListElementApi;
+}
+
+/**
+ * dev-only：本模块自接纳热替换。
+ *
+ * 命令列表元素的方法面来自本模块的 `commandListPrototype`；热替换只换模块对象，
+ * 已挂载元素仍指向旧原型。这里把新原型与新 `rebindCommandListApi` 交给编辑器编排层
+ * （`yami:hmr:command-api`），由它原地回灌；没有监听者接手时 `invalidate()` 让 Vite
+ * 回退整页刷新。
+ */
+const HMR_COMMAND_API_EVENT = 'yami:hmr:command-api';
+
+if (import.meta.hot) {
+	import.meta.hot.accept((mod) => {
+		if (!mod?.rebindCommandListApi || !mod.commandListPrototype) return;
+		const event = new CustomEvent(HMR_COMMAND_API_EVENT, {
+			cancelable: true,
+			detail: {
+				prototype: mod.commandListPrototype,
+				rebind: mod.rebindCommandListApi
+			}
+		});
+		document.dispatchEvent(event);
+		if (!event.defaultPrevented) import.meta.hot!.invalidate();
+	});
 }
