@@ -157,37 +157,6 @@ onMounted(() => {});
 </script>
 
 <style>
-#command-suggestions {
-	display: block;
-	position: fixed;
-	margin-left: var(--1dpx);
-	width: calc(400px - var(--2dpx));
-
-	background-color: var(--suggestion-widget-background);
-	outline: var(--window-outline);
-	pointer-events: visible;
-}
-
-#command-searcher {
-	position: absolute;
-	top: 0;
-	width: 100%;
-	font-family: var(--font-family-mono);
-	border-radius: 0;
-}
-
-#command-searcher-mark {
-	position: absolute;
-	left: 0;
-	line-height: 18px;
-	text-indent: 4px;
-	color: var(--text-color-unit);
-}
-
-#command-searcher-input {
-	padding-left: 12px;
-}
-
 #command {
 	width: 700px;
 	height: 700px;

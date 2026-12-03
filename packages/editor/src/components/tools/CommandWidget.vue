@@ -24,4 +24,26 @@ onMounted(() => {});
 	box-shadow: none;
 	outline: none;
 }
+
+/* 搜索框是这个窗口自己的：样式必须留在本组件里。放到懒加载的 Command.vue 时，
+   该窗口没打开过就没人声明这些规则，输入框会掉到「>」标记下面。 */
+#command-searcher {
+	position: absolute;
+	top: 0;
+	width: 100%;
+	font-family: var(--font-family-mono);
+	border-radius: 0;
+}
+
+#command-searcher-mark {
+	position: absolute;
+	left: 0;
+	line-height: 18px;
+	text-indent: 4px;
+	color: var(--text-color-unit);
+}
+
+#command-searcher-input {
+	padding-left: 12px;
+}
 </style>

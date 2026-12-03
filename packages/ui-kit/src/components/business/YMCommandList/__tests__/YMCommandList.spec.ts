@@ -118,6 +118,25 @@ describe('YMCommandList', () => {
 		expect(wrapper.element.id).toBe('cmd-list');
 	});
 
+	it('元素上有 on 入口：编辑器侧 on(el, "scroll" | "change", …) 不再静默丢失', async () => {
+		const el = await mountCommandList<
+			CommandListElement & {
+				on(type: string, listener: (event: Event) => void): void;
+			}
+		>(makeOptions());
+
+		const scrollListener = vi.fn();
+		const changeListener = vi.fn();
+		el.on('scroll', scrollListener);
+		el.on('change', changeListener);
+
+		el.dispatchEvent(new Event('scroll'));
+		el.dispatchEvent(new Event('change'));
+
+		expect(scrollListener).toHaveBeenCalledTimes(1);
+		expect(changeListener).toHaveBeenCalledTimes(1);
+	});
+
 	it('createCommandListElement creates list with api', async () => {
 		const el = await mountCommandList<CommandListElement>(makeOptions());
 		expect(el.classList.contains('command-list')).toBe(true);

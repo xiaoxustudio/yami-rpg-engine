@@ -51,3 +51,17 @@ onUnmounted(dispose);
 
 onMounted(() => {});
 </script>
+
+<style>
+/* 列表窗口自己的定位（固定定位 + 宽度）：样式留在这里，不依赖懒加载的 Command.vue。 */
+#command-suggestions {
+	display: block;
+	position: fixed;
+	margin-left: var(--1dpx);
+	width: calc(400px - var(--2dpx));
+
+	background-color: var(--suggestion-widget-background);
+	outline: var(--window-outline);
+	pointer-events: visible;
+}
+</style>

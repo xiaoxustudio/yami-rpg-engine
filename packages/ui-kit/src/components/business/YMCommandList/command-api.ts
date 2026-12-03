@@ -3003,6 +3003,22 @@ export const commandListPrototype: Record<
 		}
 	},
 
+	/**
+	 * 挂事件监听（与树列表同名的入口）。
+	 *
+	 * `element-utils.on(el, …)` 会**优先走 `el.on`**：命令列表元素上没有这个方法时，
+	 * 编辑器侧的 `on(commandList, 'scroll' | 'change' | 'update', …)` 会静默 no-op
+	 * （行号槽不跟着滚动、编辑后不标记 changed 都由此而来）。
+	 */
+	on: function (
+		this: CommandListHost,
+		type: string,
+		listener: (event: Event) => void,
+		options?: boolean | AddEventListenerOptions
+	): void {
+		this.addEventListener(type, listener, options);
+	},
+
 	windowVariableChange: function (this: CommandListHost, _event: Event): void {
 		if (this.read()) {
 			this.scheduleCheckVariables();
