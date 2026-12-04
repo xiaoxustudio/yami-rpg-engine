@@ -19,22 +19,22 @@ interface PresetGetterTarget {
 	isPluginInput?: boolean;
 }
 
-/**
- * 类型下拉元素：元素契约迁移的中间态 —— 控件由窗口的模板 ref 交过来（不再按 id 查注册表），
- * 但「元素优先」的 API 仍挂在 DOM 元素上（`attachElementApi`），所以这里按结构类型声明它。
- * P3 阶段把包装层的 attachElementApi 删掉后，这里会变成组件实例的引用类型。
- */
-export type PresetGetterTypeElement = HTMLElement & {
+/** 窗口交过来的控件实例：能力在包装层（`loadItems` / `enableHiddenMode`），DOM 在 `root`。 */
+export interface PresetGetterControl {
 	loadItems?: (items: unknown[]) => unknown;
 	enableHiddenMode?: () => { relate?: (entries: unknown) => unknown } | undefined;
-};
-
-/** 窗口在 onMounted 里按模板 ref 交过来的三个元素（元素契约迁移后不再走注册表）。 */
-export interface PresetGetterElements {
-	type: PresetGetterTypeElement | null;
-	presetId: HTMLElement | null;
-	variable: HTMLElement | null;
+	root?: HTMLElement | null;
 }
+
+/** 窗口在 onMounted 里按模板 ref 交过来的三个控件实例。 */
+export interface PresetGetterElements {
+	type: PresetGetterControl | null;
+	presetId: PresetGetterControl | null;
+	variable: PresetGetterControl | null;
+}
+
+const rootOf = (control: PresetGetterControl | null | undefined): HTMLElement | null =>
+	control?.root ?? null;
 
 interface PresetGetterWindow {
 	form: PresetGetterForm;
@@ -71,8 +71,8 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 		if (!typeEl) return;
 		typeEl.loadItems?.(items);
 		typeEl.enableHiddenMode?.()?.relate?.([
-			{ case: 'by-id', targets: [fields.presetId] },
-			{ case: 'variable', targets: [fields.variable] }
+			{ case: 'by-id', targets: [rootOf(fields.presetId)] },
+			{ case: 'variable', targets: [rootOf(fields.variable)] }
 		]);
 	};
 
@@ -80,24 +80,25 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 		callback = (getter: Record<string, unknown>) => target.input(getter);
 		getWindowStore().open(domKey);
 
+		const data = (target.read?.() ?? {}) as Partial<PresetGetterForm>;
+		const type = data.type ?? 'trigger';
 		let presetId = PresetObject.getDefaultPresetId(presetCategory);
 		let variable = { type: 'local', key: '' };
-		const data = target.read?.();
-		switch (data.type) {
+		switch (type) {
 			case 'trigger':
 			case 'latest':
 				break;
 			case 'by-id':
-				presetId = data.presetId;
+				presetId = data.presetId!;
 				break;
 			case 'variable':
-				variable = data.variable;
+				variable = data.variable!;
 				break;
 		}
-		Object.assign(form, { type: data.type, presetId, variable });
+		Object.assign(form, { type, presetId, variable });
 		// 表单桥来自模块（窗口组件 onMounted 时登记），不再从窗口根元素的 DOM 属性上取
 		presetGetterBridge(domKey)?.get()?.setForm?.(form);
-		getFocus(fields.type);
+		getFocus(rootOf(fields.type));
 	};
 
 	const confirm = (): void => {
@@ -110,7 +111,7 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 				break;
 			case 'by-id': {
 				if (data.presetId === '') {
-					getFocus(fields.presetId);
+					getFocus(rootOf(fields.presetId));
 					return;
 				}
 				getter = { type: data.type, presetId: data.presetId };
@@ -118,7 +119,7 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 			}
 			case 'variable': {
 				if ((data.variable as { key: string }).key === '') {
-					getFocus(fields.variable);
+					getFocus(rootOf(fields.variable));
 					return;
 				}
 				getter = { type: data.type, variable: data.variable };

@@ -10,6 +10,7 @@ import {
 import { Window } from '@app/tools/window-object.ts';
 import { LightGetter, ObjectGetter } from '@app/commands/accessors/preset-accessor-factory.ts';
 import { controlApi } from '@app/__tests__/control-api';
+import { elementDataOf } from '@ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),
@@ -113,6 +114,37 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 		ObjectGetter.confirm!({} as Event);
 		expect(target.input).toHaveBeenCalledWith({ type: 'trigger' });
 		expect(Window.close).toHaveBeenCalledWith('objectGetter');
+		wrapper.unmount();
+	});
+
+	it('类型下拉拿到 items（不是原始值），并按类型隐藏无关行', async () => {
+		const wrapper = mount(ObjectGetterWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+
+		const selectEl = document.getElementById('objectGetter-type') as HTMLElement;
+		const items = elementDataOf<{ dataItems?: Array<{ value: string }> }>(selectEl).dataItems;
+		expect(items?.map((item) => item.value)).toEqual([
+			'trigger',
+			'latest',
+			'by-id',
+			'variable'
+		]);
+
+		const presetEl = document.getElementById('objectGetter-presetId') as HTMLElement;
+		const variableEl = document.getElementById('objectGetter-variable') as HTMLElement;
+		const typeControl = getControl('objectGetter-type');
+
+		typeControl.write('trigger');
+		expect(presetEl.style.display).toBe('none');
+		expect(variableEl.style.display).toBe('none');
+
+		typeControl.write('by-id');
+		expect(presetEl.style.display).not.toBe('none');
+		expect(variableEl.style.display).toBe('none');
+
+		typeControl.write('variable');
+		expect(variableEl.style.display).not.toBe('none');
+		expect(presetEl.style.display).toBe('none');
 		wrapper.unmount();
 	});
 });
