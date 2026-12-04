@@ -40,7 +40,17 @@ const conditionsRef = ref<InstanceType<typeof ParamList> | null>(null);
 
 const bridgeApi: SwitchBranchApi = {
 	setConditions: (conditions) => {
-		conditionsRef.value?.write?.(conditions);
+		const write = () => conditionsRef.value?.write?.(conditions);
+		write();
+		requestAnimationFrame(() => {
+			const list = conditionsRef.value;
+			list?.update?.();
+			write();
+		});
+		setTimeout(() => {
+			conditionsRef.value?.update?.();
+			write();
+		}, 50);
 	},
 	getConditions: () => (conditionsRef.value?.read?.() as unknown[]) ?? [],
 	clearConditions: () => {

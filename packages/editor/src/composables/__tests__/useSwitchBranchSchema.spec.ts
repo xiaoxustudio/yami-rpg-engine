@@ -5,6 +5,7 @@ import SwitchCommandWindow from '@app/components/commands/Switch.vue';
 import SwitchBranchWindow from '@app/components/tools/SwitchBranch.vue';
 import SwitchConditionWindow from '@app/components/tools/SwitchCondition.vue';
 import { useSwitchBranchSchema } from '@app/composables/useSwitchBranchSchema';
+import { getSwitchBranch } from '@app/composables/tool-window-bridges';
 import {
 	form as switchConditionForm,
 	useSwitchConditionSchema
@@ -162,5 +163,21 @@ describe('useSwitchBranchSchema（switch 分支列表动态行：add/remove/swap
 	it('parse 组合条件文本（listData 去掉文本标签）', () => {
 		const branch = { conditions: [makeCondition(1), makeCondition(2)], commands: [] };
 		expect(SwitchBranch.parse!(branch as never)).toBe('[num:1][num:2]');
+	});
+
+	it('setConditions：窗口未布局时先写入，显示后补写把条件行挂进列表', async () => {
+		const { branchWrapper } = await mountAll();
+		const box = document.getElementById('switch-branch-conditions') as HTMLElement;
+		Object.defineProperty(box, 'clientHeight', { value: 0, configurable: true });
+		Object.defineProperty(box, 'innerHeight', { value: 0, configurable: true });
+
+		getSwitchBranch()!.setConditions([makeCondition(9)]);
+		await branchWrapper.vm.$nextTick();
+		expect(getList('switch-branch-conditions').read()).toEqual([makeCondition(9)]);
+
+		Object.defineProperty(box, 'clientHeight', { value: 102, configurable: true });
+		await new Promise((resolve) => setTimeout(resolve, 80));
+		await branchWrapper.vm.$nextTick();
+		expect(box.querySelectorAll('.param-item').length).toBeGreaterThan(0);
 	});
 });
