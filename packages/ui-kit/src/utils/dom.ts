@@ -144,7 +144,10 @@ export const getRelativeCoords = (
 	el: HTMLElement
 ): { x: number; y: number } => {
 	const r = rect(el);
-	return { x: event.clientX - r.left, y: event.clientY - r.top };
+	return {
+		x: event.clientX - r.left - el.clientLeft + el.scrollLeft,
+		y: event.clientY - r.top - el.clientTop + el.scrollTop
+	};
 };
 
 export const isInContent = (el: HTMLElement, event: PointerEvent): boolean => {

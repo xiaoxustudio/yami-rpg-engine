@@ -199,3 +199,78 @@ describe('YMCommandList（行生命周期与选区重置）', () => {
 		expect(node.querySelector('.command-fold'), '把手对应的 DOM 也应移除').toBeNull();
 	});
 });
+
+interface BlockRowElement {
+	dataItem: { id?: string } | null;
+	dataKey: boolean;
+}
+
+const blockRowIndex = (el: ListElement): number => {
+	const elements = el.elements as { count: number } & Record<number, BlockRowElement>;
+	for (let i = 0; i < elements.count; i++) {
+		const row = elements[i];
+		if (row && row.dataItem !== null && row.dataKey === false) return i;
+	}
+	return -1;
+};
+
+describe('YMCommandList（块内行：选区覆盖整块，活动行停在点击的那一行）', () => {
+	const makeBlockOptions = (): CommandListApiOptions => {
+		const base = makeOptions();
+		return {
+			...base,
+			command: {
+				...base.command,
+				parse: (item: Record<string, unknown>) =>
+					item.id === 'block'
+						? [
+								{ fold: true },
+								{ color: 'flow' },
+								{ text: 'block' },
+								{ children: (item.params as { children: unknown[] }).children },
+								{ color: 'flow' },
+								{ text: 'end' }
+							]
+						: [{ color: 'normal' }, { text: String(item.id) }]
+			}
+		} as unknown as CommandListApiOptions;
+	};
+
+	const mountBlockList = async (childCount: number): Promise<ListElement> => {
+		const el = await mountCommandList<ListElement>(makeBlockOptions());
+		mockHeight(el);
+		el.scroll = vi.fn();
+		el.write([{ id: 'block', params: { children: items(childCount) }, commands: [] }]);
+		await nextTick();
+		return el;
+	};
+
+	it('点击块尾行（分支 / 结束行）：选区覆盖整块，active 停在被点的行', async () => {
+		const el = await mountBlockList(2);
+		const index = blockRowIndex(el);
+		expect(index, '应存在属于块的尾行（dataKey 为 false）').toBeGreaterThan(0);
+
+		el.select(index);
+		await nextTick();
+
+		const state = listState(el);
+		expect(state.start).toBe(0);
+		expect(state.end).toBe(index);
+		expect(state.active).toBe(index);
+	});
+
+	it('scrollAndResize("alter") 不会把已可见的活动行滚到块开头', async () => {
+		const el = await mountBlockList(30);
+		const index = blockRowIndex(el);
+		const target = el as unknown as {
+			scrollAndResize: (mode?: string) => void;
+			scrollTop: number;
+		};
+		Object.defineProperty(el, 'scrollTop', { value: 280, configurable: true, writable: true });
+		el.select(index);
+		await nextTick();
+
+		target.scrollAndResize('alter');
+		expect(target.scrollTop).toBe(280);
+	});
+});

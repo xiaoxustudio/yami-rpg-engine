@@ -1383,6 +1383,7 @@ export const commandListPrototype: Record<
 
 	select: function (this: CommandListHost, start: number, end: number = start): void {
 		const listData = commandListData(this);
+		const active = start;
 		const range = commandCore.computeSelectRange(this.elements, start, end);
 		if (range[0] < 0) {
 			this.unselect();
@@ -1395,7 +1396,7 @@ export const commandListPrototype: Record<
 		listData.start = start;
 		listData.end = end;
 		listData.origin = start;
-		listData.active = start;
+		listData.active = clamp(active, start, end);
 		listData.anchor = null;
 
 		this.reselect();
@@ -1674,9 +1675,9 @@ export const commandListPrototype: Record<
 		}
 	},
 
-	scrollAndResize: function (this: CommandListHost): void {
+	scrollAndResize: function (this: CommandListHost, mode = 'active'): void {
 		const scrolltop = this.scrollTop;
-		this.scrollToSelection('active');
+		this.scrollToSelection(mode);
 		if (this.scrollTop !== scrolltop) {
 			this.resize();
 		}

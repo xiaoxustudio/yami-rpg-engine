@@ -42,7 +42,7 @@ interface CommandField {
 type CommandContent = Record<string, unknown>;
 
 interface CommandTarget {
-	scrollAndResize?: () => void;
+	scrollAndResize?: (mode?: string) => void;
 	getSelectionPosition?: () => { x: number; y: number } | null;
 }
 
@@ -320,7 +320,7 @@ export class CommandSchema {
 		windowId: string,
 		load: () => void
 	): void {
-		target?.scrollAndResize?.();
+		target?.scrollAndResize?.('alter');
 		const point = target?.getSelectionPosition?.();
 		if (point) {
 			Window.setPositionMode!('absolute');

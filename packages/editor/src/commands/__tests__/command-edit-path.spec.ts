@@ -77,4 +77,16 @@ describe('CommandSchema.edit / open：双击编辑链路不得静默吞掉', () 
 		).not.toThrow();
 		expect(Window.open).not.toHaveBeenCalled();
 	});
+
+	it('开窗只把活动行滚进视口（alter），不跳到指令块开头', () => {
+		commandCases.probeScrollMode = new CommandSchema({
+			name: 'probeScrollMode',
+			fields: [{ key: 'x', default: 0 }]
+		});
+		const target = makeTarget({ x: 10, y: 20 });
+
+		CommandSchema.edit(target as never, { id: 'probeScrollMode', params: { x: 1 } } as never);
+
+		expect(target.scrollAndResize).toHaveBeenCalledWith('alter');
+	});
 });
