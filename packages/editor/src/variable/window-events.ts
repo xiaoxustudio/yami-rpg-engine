@@ -36,7 +36,8 @@ Variable.windowClose = function (this: typeof Variable, event: Event) {
 Variable.windowClosed = function (this: typeof Variable, _event: Event) {
 	getVariableStore().close();
 	write(this.searcher, '');
-	clear(this.list.element);
+	if (this.list?.clear) this.list.clear();
+	else clear(this.list?.element ?? null);
 	this.closePropertyPanel();
 	window.removeEventListener('keydown', this.keydown!);
 	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list.element));

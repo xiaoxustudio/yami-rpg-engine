@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { YMCommandList } from '@ui-kit';
+import { YMCommandList, YMTreeList, treeListHandleOf } from '@ui-kit';
 import { clear } from '@app/utils/element-utils';
 
 const options = {
@@ -86,5 +86,29 @@ describe('clear()：Vue 渲染的列表不能被命令式 wipe', () => {
 		host.textContent = 'x';
 		clear(host);
 		expect(host.textContent).toBe('');
+	});
+
+	it('树列表：clear(句柄) 走句柄（行由模板收回），关窗后重新 update 不再崩', async () => {
+		const wrapper = mount(YMTreeList, { props: {}, attachTo: document.body });
+		const el = wrapper.element as HTMLElement;
+		Object.defineProperty(el, 'clientHeight', { value: 200, configurable: true });
+		Object.defineProperty(el, 'innerHeight', { value: 200, configurable: true });
+		const handle = treeListHandleOf(el)!;
+		const data = [{ id: 'folder', name: 'Folder', class: 'folder', expanded: true }];
+		handle.bind(() => data as never);
+		handle.update();
+		await nextTick();
+		await nextTick();
+		expect(el.querySelectorAll('.node-item').length).toBeGreaterThan(0);
+
+		clear(handle as never);
+		await nextTick();
+		expect(el.querySelectorAll('.node-item').length).toBe(0);
+
+		handle.update();
+		await nextTick();
+		await nextTick();
+		expect(el.querySelectorAll('.node-item').length).toBeGreaterThan(0);
+		wrapper.unmount();
 	});
 });

@@ -516,7 +516,8 @@ Enum.windowClose = function (this: typeof Enum, event: YamiEvent) {
 Enum.windowClosed = function (this: typeof Enum, _event: YamiEvent) {
 	getEnumStore().close();
 	write(this.searcher, '');
-	clear(this.list!.element);
+	if (this.list?.clear) this.list.clear();
+	else clear(this.list?.element ?? null);
 	this.closePropertyPanel();
 	window.removeEventListener('keydown', this.keydown);
 	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list!.element));

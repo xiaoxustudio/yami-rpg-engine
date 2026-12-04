@@ -491,7 +491,8 @@ Localization.windowClosed = function (this: LocalizationShape, _event: YamiEvent
 	this.history = null;
 	this.languages = null;
 	write(this.searcher, '');
-	clear(this.list!.element);
+	if (this.list?.clear) this.list.clear();
+	else clear(this.list?.element ?? null);
 	clear(this.panel);
 	this.closeContentPanel();
 	window.removeEventListener('keydown', this.keydown as EventListener);

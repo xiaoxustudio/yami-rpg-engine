@@ -62,7 +62,9 @@ PluginManager.windowClose = function (this: typeof PluginManager, event: Event) 
 PluginManager.windowClosed = function (this: typeof PluginManager, _event: Event) {
 	treeListOf(this.list)?.saveSelection();
 	this.data = null;
-	clear(this.list);
+	const tree = treeListOf(this.list);
+	if (tree?.clear) tree.clear();
+	else clear(this.list);
 	window.removeEventListener('keydown', this.keydown!);
 	window.removeEventListener('pointerdown', this.pointerdown!);
 	window.removeEventListener('script-change', this.scriptChange!);
