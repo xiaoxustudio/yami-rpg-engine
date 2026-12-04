@@ -149,7 +149,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideGetActorBridge,
 	resetGetActorBridge,
@@ -210,8 +210,8 @@ onMounted(() => {
 	);
 	controls['getActor-area']?.enableHiddenMode?.();
 	controls['getActor-area']?.relate?.([
-		{ case: 'square', targets: [controlRoot(controls['getActor-size'])] },
-		{ case: 'circle', targets: [controlRoot(controls['getActor-radius'])] }
+		{ case: 'square', targets: [controls['getActor-size']] },
+		{ case: 'circle', targets: [controls['getActor-radius']] }
 	]);
 	useLocalizedOptions('getActor-selector', ['enemy', 'friend', 'team', 'any'], (items) =>
 		controls['getActor-selector']?.loadItems?.(items)
@@ -220,7 +220,7 @@ onMounted(() => {
 	controls['getActor-selector']?.relate?.([
 		{
 			case: ['enemy', 'friend', 'team'],
-			targets: [controlRoot(controls['getActor-teamId'])]
+			targets: [controls['getActor-teamId']]
 		}
 	]);
 	useLocalizedOptions(
@@ -249,14 +249,11 @@ onMounted(() => {
 	controls['getActor-condition']?.relate?.([
 		{
 			case: ['min-attribute-value', 'max-attribute-value'],
-			targets: [controlRoot(controls['getActor-attribute'])]
+			targets: [controls['getActor-attribute']]
 		},
 		{
 			case: ['min-attribute-ratio', 'max-attribute-ratio'],
-			targets: [
-				controlRoot(controls['getActor-attribute']),
-				controlRoot(controls['getActor-divisor'])
-			]
+			targets: [controls['getActor-attribute'], controls['getActor-divisor']]
 		}
 	]);
 	useLocalizedOptions(
@@ -274,8 +271,8 @@ onMounted(() => {
 	);
 	controls['getActor-exclusion']?.enableHiddenMode?.();
 	controls['getActor-exclusion']?.relate?.([
-		{ case: 'actor', targets: [controlRoot(controls['getActor-exclusionActor'])] },
-		{ case: 'team', targets: [controlRoot(controls['getActor-exclusionTeamId'])] }
+		{ case: 'actor', targets: [controls['getActor-exclusionActor']] },
+		{ case: 'team', targets: [controls['getActor-exclusionTeamId']] }
 	]);
 });
 </script>

@@ -1,4 +1,4 @@
-﻿import { reactive } from 'vue';
+import { reactive } from 'vue';
 import { getWindowStore } from '@app/stores/window';
 import { requestFocus } from '@app/directives/focus';
 import { removeTextTags, parseVariableTag } from '@app/composables/useCommandParse.ts';
@@ -28,7 +28,7 @@ export interface ChoicesShape {
 	open: ((choice?: ChoicesData) => void) | null;
 	save: (() => unknown) | null;
 	windowClosed: ((event: Event) => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 }
 
 const form = reactive<ChoicesForm>({ content: '' });
@@ -60,7 +60,7 @@ const windowClosed = (_event: Event): void => {
 	commands = null;
 };
 
-const confirm = (_event: Event): void => {
+const confirm = (): void => {
 	target?.save?.();
 };
 

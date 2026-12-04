@@ -155,7 +155,7 @@ const { t } = useI18n();
 const form = DialogBoxProperty.form;
 
 const onConfirm = () => {
-	DialogBoxProperty.confirm?.(new Event('click'));
+	DialogBoxProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

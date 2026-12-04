@@ -32,6 +32,7 @@ interface TextAreaElement extends HTMLElement {
 	): void;
 }
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	modelValue?: string;
@@ -68,6 +69,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): string => ym.value?.read() ?? '';
 const write = (value: string): void => {
@@ -93,7 +95,7 @@ const onFocus = (event: FocusEvent): void => emit('focus', event);
 
 const onBlur = (event: FocusEvent): void => emit('blur', event);
 
-defineExpose({ read, write, insert, enable, disable, getFocus, on, root });
+defineExpose({ read, write, insert, enable, disable, getFocus, on, setRelatedVisible, root });
 
 onMounted(() => {
 	const el = root.value as TextAreaElement | null;

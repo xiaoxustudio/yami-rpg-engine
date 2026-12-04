@@ -22,18 +22,18 @@ export const EquipmentGetter = createAccessor({
 				{
 					case: 'by-slot',
 					targets: [
-						this.fields?.get('equipmentGetter-actor')?.root,
-						this.fields?.get('equipmentGetter-slot')?.root
+						this.fields?.get('equipmentGetter-actor'),
+						this.fields?.get('equipmentGetter-slot')
 					]
 				},
 				{
 					case: ['by-id-equipped', 'by-id-inventory'],
 					targets: [
-						this.fields?.get('equipmentGetter-actor')?.root,
-						this.fields?.get('equipmentGetter-equipmentId')?.root
+						this.fields?.get('equipmentGetter-actor'),
+						this.fields?.get('equipmentGetter-equipmentId')
 					]
 				},
-				{ case: 'variable', targets: [this.fields?.get('equipmentGetter-variable')?.root] }
+				{ case: 'variable', targets: [this.fields?.get('equipmentGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

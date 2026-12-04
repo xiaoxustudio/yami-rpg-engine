@@ -125,7 +125,7 @@ import FilterBox from '@app/components/common/FilterBox.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideTintImageBridge,
 	resetTintImageBridge,
@@ -219,7 +219,7 @@ watch(
 
 /** 窗口关闭时清理。 */
 const onClosed = () => {
-	clear(controlRoot(controls['tintImage-filter']));
+	clear(controls['tintImage-filter']);
 };
 
 /** 窗口打开时刷新候选项。 */
@@ -252,21 +252,21 @@ onMounted(() => {
 		{
 			case: 'full',
 			targets: [
-				controlRoot(controls['tintImage-tint-0']),
-				controlRoot(controls['tintImage-tint-1']),
-				controlRoot(controls['tintImage-tint-2']),
-				controlRoot(controls['tintImage-tint-3'])
+				controls['tintImage-tint-0'],
+				controls['tintImage-tint-1'],
+				controls['tintImage-tint-2'],
+				controls['tintImage-tint-3']
 			]
 		},
 		{
 			case: 'rgb',
 			targets: [
-				controlRoot(controls['tintImage-tint-0']),
-				controlRoot(controls['tintImage-tint-1']),
-				controlRoot(controls['tintImage-tint-2'])
+				controls['tintImage-tint-0'],
+				controls['tintImage-tint-1'],
+				controls['tintImage-tint-2']
 			]
 		},
-		{ case: 'gray', targets: [controlRoot(controls['tintImage-tint-3'])] }
+		{ case: 'gray', targets: [controls['tintImage-tint-3']] }
 	]);
 	useLocalizedOptions('tintImage-wait', [true, false], (items) =>
 		controls['tintImage-wait']?.loadItems?.(items)

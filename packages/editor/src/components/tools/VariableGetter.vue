@@ -1,5 +1,10 @@
 <template>
-	<WindowFrame ref="frame" id="variableGetter" @confirm="onConfirm" scrollable>
+	<WindowFrame
+		id="variableGetter"
+		@confirm="onConfirm"
+		@closed="variableGetter.onWindowClosed"
+		scrollable
+	>
 		<template #title
 			><TitleBar
 				>{{ t('components.variableGetter.title') }}
@@ -91,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import {
@@ -101,7 +106,6 @@ import {
 import { useControlRefs } from '@app/composables/control-refs';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
@@ -127,19 +131,13 @@ const { t } = useI18n();
 const variableGetter = useVariableGetterWindow();
 const form = variableGetter.form;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	VariableGetter?.confirm?.(new Event('click'));
+	VariableGetter?.confirm?.();
 };
 
 onMounted(() => {
 	// 控件表交给单例：懒挂载时可查，窗口一卸载就不再指向这块 DOM
 	provideVariableGetterControls('variableGetter', () => controls);
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => variableGetter.onWindowClosed());
-	}
 });
 </script>
 

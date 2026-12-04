@@ -120,7 +120,7 @@ export interface SwitchConditionShape {
 	parse: ((condition: SwitchConditionData, listData?: boolean) => string) | null;
 	open: ((condition?: SwitchConditionData) => void) | null;
 	save: (() => SwitchConditionData | undefined) | null;
-	confirm: ((event: Event) => SwitchConditionData | undefined) | null;
+	confirm: (() => SwitchConditionData | undefined) | null;
 }
 
 let target: SwitchConditionTarget | null = null;
@@ -313,7 +313,7 @@ const save = (): SwitchConditionData | undefined => {
 	return condition!;
 };
 
-const confirm = (_event: Event): SwitchConditionData | undefined => {
+const confirm = (): SwitchConditionData | undefined => {
 	return target!.save();
 };
 

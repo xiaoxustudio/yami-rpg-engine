@@ -10,7 +10,7 @@
  * 就红 —— 注册表时代拼错只在运行期静默 no-op。
  *
  * 少数确实需要 DOM 的站点（`clear(el)`、`TextSuggestion.listen(el)`、`TextSuggestionTarget`）
- * 用 `controlRoot()` 取根元素；**不要**退回去存裸元素，那样 `element-api-attach` 永远不会下降。
+ * 用 `elementOf()` 取根元素；**不要**退回去存裸元素，那样 `element-api-attach` 永远不会下降。
  */
 import type { FormFieldControl } from './form-fields';
 
@@ -23,6 +23,10 @@ import type { FormFieldControl } from './form-fields';
  */
 export interface ControlApi extends FormFieldControl {
 	loadItems?: (items: unknown[]) => unknown;
+	/** 当前候选项文本、候选表与无效态（SelectVar 一类的组合控件）。 */
+	getSelectionState?: () => { text: string; items: unknown[]; invalid: boolean } | null;
+	/** relate 句柄：按当前关系显隐自身与 label 行。 */
+	setRelatedVisible?: (visible: boolean) => void;
 	bind?: (value: unknown) => unknown;
 	relate?: (entries: unknown) => void;
 	/** 只改值不派发 input 事件（换候选项后回写旧值时用）。 */
@@ -52,8 +56,6 @@ export interface ControlApi extends FormFieldControl {
 		listener: (event: Event) => void,
 		options?: boolean | AddEventListenerOptions
 	) => void;
-	/** 组件根元素（`WindowFrame` / `SelectBox` 等把它一并 expose）。 */
-	root?: HTMLElement | null;
 }
 
 type ControlTarget = ControlApi & { $el?: unknown };
@@ -85,12 +87,3 @@ export function useControlRefs<Id extends string = string>(): ControlRefs<Id> {
 	const controlOf = (id: string): ControlApi | null => controls[id as Id] ?? null;
 	return { controls, controlRef, controlOf };
 }
-
-/** 取控件根元素（确实需要 DOM 的站点用；其余一律走实例方法）。 */
-export const controlRoot = (control?: ControlApi | null): HTMLElement | null => {
-	if (!control) return null;
-	if (control instanceof HTMLElement) return control;
-	const target = control as ControlTarget;
-	const root = target.root ?? target.$el ?? null;
-	return root instanceof HTMLElement ? root : null;
-};

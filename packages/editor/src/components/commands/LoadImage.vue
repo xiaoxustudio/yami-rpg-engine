@@ -96,7 +96,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideLoadImageBridge,
 	resetLoadImageBridge,
@@ -160,22 +160,19 @@ onMounted(() => {
 	);
 	controls['loadImage-type']?.enableHiddenMode?.();
 	controls['loadImage-type']?.relate?.([
-		{ case: 'actor-portrait', targets: [controlRoot(controls['loadImage-actor'])] },
-		{ case: 'skill-icon', targets: [controlRoot(controls['loadImage-skill'])] },
-		{ case: 'state-icon', targets: [controlRoot(controls['loadImage-state'])] },
+		{ case: 'actor-portrait', targets: [controls['loadImage-actor']] },
+		{ case: 'skill-icon', targets: [controls['loadImage-skill']] },
+		{ case: 'state-icon', targets: [controls['loadImage-state']] },
 		{
 			case: 'equipment-icon',
-			targets: [controlRoot(controls['loadImage-equipment'])]
+			targets: [controls['loadImage-equipment']]
 		},
-		{ case: 'item-icon', targets: [controlRoot(controls['loadImage-item'])] },
+		{ case: 'item-icon', targets: [controls['loadImage-item']] },
 		{
 			case: 'shortcut-icon',
-			targets: [
-				controlRoot(controls['loadImage-actor']),
-				controlRoot(controls['loadImage-key'])
-			]
+			targets: [controls['loadImage-actor'], controls['loadImage-key']]
 		},
-		{ case: 'base64', targets: [controlRoot(controls['loadImage-variable'])] }
+		{ case: 'base64', targets: [controls['loadImage-variable']] }
 	]);
 });
 </script>

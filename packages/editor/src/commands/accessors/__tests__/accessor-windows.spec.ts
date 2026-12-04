@@ -124,7 +124,7 @@ describe('ActorGetter（角色访问器窗口转发契约）', () => {
 		const actorGetter = useActorGetterWindow();
 		actorGetter.form.type = 'by-id';
 		actorGetter.form.presetId = 'preset-9';
-		ActorGetter.confirm!({} as Event);
+		ActorGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'by-id', presetId: 'preset-9' });
 		expect(Window.close).toHaveBeenCalledWith('actorGetter');
 		wrapper.unmount();
@@ -179,7 +179,7 @@ describe('AncestorGetter（祖先访问器窗口转发契约）', () => {
 		const ancestorGetter = useAncestorGetterWindow();
 		ancestorGetter.form.type = 'variable';
 		ancestorGetter.form.variable = { type: 'local', key: 'v1' };
-		AncestorGetter.confirm!({} as Event);
+		AncestorGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v1' }
@@ -214,7 +214,7 @@ describe('AngleGetter（角度访问器窗口转发契约）', () => {
 		const angleGetter = useAngleGetterWindow();
 		angleGetter.form.type = 'relative';
 		angleGetter.form.degrees = 45;
-		AngleGetter.confirm!({} as Event);
+		AngleGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'relative', degrees: 45 });
 		expect(Window.close).toHaveBeenCalledWith('angleGetter');
 		wrapper.unmount();
@@ -247,7 +247,7 @@ describe('ElementGetter（元素访问器窗口转发契约）', () => {
 		const elementGetter = useElementGetterWindow();
 		elementGetter.form.type = 'by-ancestor-and-id';
 		elementGetter.form.presetId = 'preset-8';
-		ElementGetter.confirm!({} as Event);
+		ElementGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-ancestor-and-id',
 			ancestor: { type: 'trigger' },
@@ -298,7 +298,7 @@ describe('EquipmentGetter（装备访问器窗口转发契约）', () => {
 		const equipmentGetter = useEquipmentGetterWindow();
 		equipmentGetter.form.type = 'by-slot';
 		equipmentGetter.form.slot = 'weapon';
-		EquipmentGetter.confirm!({} as Event);
+		EquipmentGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-slot',
 			actor: { type: 'trigger' },
@@ -349,7 +349,7 @@ describe('ItemGetter（物品访问器窗口转发契约）', () => {
 		const itemGetter = useItemGetterWindow();
 		itemGetter.form.type = 'by-id';
 		itemGetter.form.itemId = 'i2';
-		ItemGetter.confirm!({} as Event);
+		ItemGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-id',
 			actor: { type: 'trigger' },
@@ -396,7 +396,7 @@ describe('PositionGetter（位置访问器窗口转发契约）', () => {
 		const positionGetter = usePositionGetterWindow();
 		positionGetter.form.x = 10;
 		positionGetter.form.y = 20;
-		PositionGetter.confirm!({} as Event);
+		PositionGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'absolute', x: 10, y: 20 });
 		expect(Window.close).toHaveBeenCalledWith('positionGetter');
 		wrapper.unmount();
@@ -443,7 +443,7 @@ describe('RegionGetter（区域访问器窗口转发契约）', () => {
 		const regionGetter = useRegionGetterWindow();
 		regionGetter.form.type = 'by-id';
 		regionGetter.form.presetId = 'preset-8';
-		RegionGetter.confirm!({} as Event);
+		RegionGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'by-id', presetId: 'preset-8' });
 		expect(Window.close).toHaveBeenCalledWith('regionGetter');
 		wrapper.unmount();
@@ -478,7 +478,7 @@ describe('SkillGetter（技能访问器窗口转发契约）', () => {
 		const skillGetter = useSkillGetterWindow();
 		skillGetter.form.type = 'by-id';
 		skillGetter.form.skillId = 's2';
-		SkillGetter.confirm!({} as Event);
+		SkillGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-id',
 			actor: { type: 'trigger' },
@@ -524,7 +524,7 @@ describe('StateGetter（状态访问器窗口转发契约）', () => {
 		const stateGetter = useStateGetterWindow();
 		stateGetter.form.type = 'by-id';
 		stateGetter.form.stateId = 'st2';
-		StateGetter.confirm!({} as Event);
+		StateGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-id',
 			actor: { type: 'trigger' },
@@ -570,7 +570,7 @@ describe('TilemapGetter（瓦片地图访问器窗口转发契约）', () => {
 		const tilemapGetter = useTilemapGetterWindow();
 		tilemapGetter.form.type = 'variable';
 		tilemapGetter.form.variable = { type: 'local', key: 'v1' };
-		TilemapGetter.confirm!({} as Event);
+		TilemapGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v1' }
@@ -609,7 +609,7 @@ describe('TriggerGetter（触发器访问器窗口转发契约）', () => {
 		const triggerGetter = useTriggerGetterWindow();
 		triggerGetter.form.type = 'variable';
 		triggerGetter.form.variable = { type: 'local', key: 'v2' };
-		TriggerGetter.confirm!({} as Event);
+		TriggerGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v2' }
@@ -645,7 +645,7 @@ describe('preset-accessor-factory（工厂生成的 LightGetter/ObjectGetter 转
 		await wrapper.vm.$nextTick();
 		const target = makeTarget(() => ({ type: 'trigger' }));
 		LightGetter.open!(target as never);
-		LightGetter.confirm!({} as Event);
+		LightGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'trigger' });
 		expect(Window.close).toHaveBeenCalledWith('lightGetter');
 		wrapper.unmount();
@@ -658,7 +658,7 @@ describe('preset-accessor-factory（工厂生成的 LightGetter/ObjectGetter 转
 		ObjectGetter.open!(target as never);
 		expect(Window.open).toHaveBeenCalledWith('objectGetter');
 		expect(useObjectGetterWindow().form.type).toBe('trigger');
-		ObjectGetter.confirm!({} as Event);
+		ObjectGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'trigger' });
 		expect(Window.close).toHaveBeenCalledWith('objectGetter');
 		wrapper.unmount();
@@ -718,12 +718,12 @@ describe('VariableGetter（变量访问器窗口转发契约）', () => {
 	});
 
 	it('confirm 转发 confirm', () => {
-		VariableGetter.confirm!({} as Event);
+		VariableGetter.confirm!();
 		expect(mockWindow.confirm).toHaveBeenCalled();
 	});
 
 	it('confirm2 转发 confirm2', () => {
-		VariableGetter.confirm2!({} as Event);
+		VariableGetter.confirm2!();
 		expect(mockWindow.confirm2).toHaveBeenCalled();
 	});
 

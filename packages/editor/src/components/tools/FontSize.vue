@@ -28,7 +28,7 @@ const { t } = useI18n();
 const form = useTextCaptureWindow().fontSize.form;
 
 const onConfirm = () => {
-	Selection?.fontSize?.confirm?.(new Event('click'));
+	Selection?.fontSize?.confirm?.();
 };
 </script>
 

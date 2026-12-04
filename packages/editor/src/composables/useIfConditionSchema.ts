@@ -145,7 +145,7 @@ export interface IfConditionShape {
 	parse: ((condition: IfConditionData, listData?: boolean) => string) | null;
 	open: ((condition?: IfConditionData) => void) | null;
 	save: (() => unknown) | null;
-	confirm: ((event: Event) => unknown) | null;
+	confirm: (() => unknown) | null;
 }
 
 let target: IfConditionTarget | null = null;
@@ -938,7 +938,7 @@ const save = (): unknown => {
 	return condition;
 };
 
-const confirm = (_event: Event): unknown => {
+const confirm = (): unknown => {
 	return target!.save();
 };
 

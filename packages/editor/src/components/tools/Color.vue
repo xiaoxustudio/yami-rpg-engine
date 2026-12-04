@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="color" @confirm="onConfirm">
+	<WindowFrame ref="frame" id="color" @confirm="onConfirm" @closed="color.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.color.title') }}
@@ -99,11 +99,11 @@ import { Color } from '@app/tools/color-picker-window.ts';
 import { useColorWindow } from '@app/composables/useColorWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import RadioBox from '@app/components/common/RadioBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 
+import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const color = useColorWindow();
@@ -132,14 +132,12 @@ const onConfirm = () => {
 const { bind, dispose } = colorNodes.scoped();
 
 onMounted(() => {
-	colorNodes.set('root', frame.value?.root ?? null);
-	const el = frame.value?.root;
-	if (el) on(el, 'closed', () => color.onWindowClosed());
+	colorNodes.set('root', elementOf(frame.value) as HTMLElement | null);
 });
 
 onUnmounted(() => {
 	dispose();
-	colorNodes.clear('root', frame.value?.root ?? null);
+	colorNodes.clear('root', elementOf(frame.value) as HTMLElement | null);
 });
 </script>
 

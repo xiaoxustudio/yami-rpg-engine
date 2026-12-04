@@ -43,78 +43,69 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 		{
 			case: 'boolean',
 			targets: [
-				fields['if-condition-common-variable']?.root,
-				fields['if-condition-boolean-operation']?.root,
-				fields['if-condition-boolean-operand-type']?.root
+				fields['if-condition-common-variable'],
+				fields['if-condition-boolean-operation'],
+				fields['if-condition-boolean-operand-type']
 			]
 		},
 		{
 			case: 'number',
 			targets: [
-				fields['if-condition-common-variable']?.root,
-				fields['if-condition-number-operation']?.root,
-				fields['if-condition-number-operand-type']?.root
+				fields['if-condition-common-variable'],
+				fields['if-condition-number-operation'],
+				fields['if-condition-number-operand-type']
 			]
 		},
 		{
 			case: 'string',
 			targets: [
-				fields['if-condition-common-variable']?.root,
-				fields['if-condition-string-operation']?.root,
-				fields['if-condition-string-operand-type']?.root
+				fields['if-condition-common-variable'],
+				fields['if-condition-string-operation'],
+				fields['if-condition-string-operand-type']
 			]
 		},
 		{
 			case: 'object',
 			targets: [
-				fields['if-condition-common-variable']?.root,
-				fields['if-condition-object-operation']?.root
+				fields['if-condition-common-variable'],
+				fields['if-condition-object-operation']
 			]
 		},
 		{
 			case: 'actor',
-			targets: [
-				fields['if-condition-common-actor']?.root,
-				fields['if-condition-actor-operation']?.root
-			]
+			targets: [fields['if-condition-common-actor'], fields['if-condition-actor-operation']]
 		},
 		{
 			case: 'element',
 			targets: [
-				fields['if-condition-common-element']?.root,
-				fields['if-condition-element-operation']?.root
+				fields['if-condition-common-element'],
+				fields['if-condition-element-operation']
 			]
 		},
 		{
 			case: 'keyboard',
 			targets: [
-				fields['if-condition-keyboard-keycode']?.root,
-				fields['if-condition-keyboard-state']?.root
+				fields['if-condition-keyboard-keycode'],
+				fields['if-condition-keyboard-state']
 			]
 		},
 		{
 			case: 'gamepad',
-			targets: [
-				fields['if-condition-gamepad-button']?.root,
-				fields['if-condition-gamepad-state']?.root
-			]
+			targets: [fields['if-condition-gamepad-button'], fields['if-condition-gamepad-state']]
 		},
 		{
 			case: 'mouse',
-			targets: [
-				fields['if-condition-mouse-button']?.root,
-				fields['if-condition-mouse-state']?.root
-			]
+			targets: [fields['if-condition-mouse-button'], fields['if-condition-mouse-state']]
 		},
 		{
 			case: 'list',
 			targets: [
-				fields['if-condition-common-variable']?.root,
-				fields['if-condition-list-operation']?.root,
-				fields['if-condition-operand-variable']?.root
+				fields['if-condition-common-variable'],
+				fields['if-condition-list-operation'],
+				fields['if-condition-operand-variable']
 			]
 		},
-		{ case: 'other', targets: [fields['if-condition-other-key']?.root] }
+		{ case: 'other', targets: [fields['if-condition-other-key']] }
 	]);
 
 	useLocalizedOptions('if-condition-boolean-operation', ['equal', 'unequal'], (items) =>
@@ -130,9 +121,9 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	fields['if-condition-boolean-operand-type']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: 'constant',
-			targets: [fields['if-condition-boolean-constant-value']?.root]
+			targets: [fields['if-condition-boolean-constant-value']]
 		},
-		{ case: 'variable', targets: [fields['if-condition-operand-variable']?.root] }
+		{ case: 'variable', targets: [fields['if-condition-operand-variable']] }
 	]);
 
 	fields['if-condition-boolean-constant-value']?.loadItems?.([
@@ -155,9 +146,9 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	fields['if-condition-number-operand-type']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: 'constant',
-			targets: [fields['if-condition-number-constant-value']?.root]
+			targets: [fields['if-condition-number-constant-value']]
 		},
-		{ case: 'variable', targets: [fields['if-condition-operand-variable']?.root] }
+		{ case: 'variable', targets: [fields['if-condition-operand-variable']] }
 	]);
 
 	useLocalizedOptions(
@@ -175,13 +166,13 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	fields['if-condition-string-operand-type']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: 'constant',
-			targets: [fields['if-condition-string-constant-value']?.root]
+			targets: [fields['if-condition-string-constant-value']]
 		},
 		{
 			case: 'variable',
-			targets: [fields['if-condition-operand-variable']?.root]
+			targets: [fields['if-condition-operand-variable']]
 		},
-		{ case: 'enum', targets: [fields['if-condition-string-enum-stringId']?.root] }
+		{ case: 'enum', targets: [fields['if-condition-string-enum-stringId']] }
 	]);
 
 	fields['if-condition-object-operation']?.loadItems?.([
@@ -200,7 +191,7 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	fields['if-condition-object-operation']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: ['equal', 'unequal'],
-			targets: [fields['if-condition-object-operand-type']?.root]
+			targets: [fields['if-condition-object-operand-type']]
 		}
 	]);
 
@@ -222,18 +213,18 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	);
 
 	fields['if-condition-object-operand-type']?.enableHiddenMode?.()?.relate?.([
-		{ case: 'actor', targets: [fields['if-condition-common-actor']?.root] },
-		{ case: 'skill', targets: [fields['if-condition-common-skill']?.root] },
-		{ case: 'state', targets: [fields['if-condition-common-state']?.root] },
+		{ case: 'actor', targets: [fields['if-condition-common-actor']] },
+		{ case: 'skill', targets: [fields['if-condition-common-skill']] },
+		{ case: 'state', targets: [fields['if-condition-common-state']] },
 		{
 			case: 'equipment',
-			targets: [fields['if-condition-common-equipment']?.root]
+			targets: [fields['if-condition-common-equipment']]
 		},
-		{ case: 'item', targets: [fields['if-condition-common-item']?.root] },
-		{ case: 'trigger', targets: [fields['if-condition-common-trigger']?.root] },
-		{ case: 'light', targets: [fields['if-condition-common-light']?.root] },
-		{ case: 'element', targets: [fields['if-condition-common-element']?.root] },
-		{ case: 'variable', targets: [fields['if-condition-operand-variable']?.root] }
+		{ case: 'item', targets: [fields['if-condition-common-item']] },
+		{ case: 'trigger', targets: [fields['if-condition-common-trigger']] },
+		{ case: 'light', targets: [fields['if-condition-common-light']] },
+		{ case: 'element', targets: [fields['if-condition-common-element']] },
+		{ case: 'variable', targets: [fields['if-condition-operand-variable']] }
 	]);
 
 	useLocalizedOptions(
@@ -267,37 +258,34 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 	);
 
 	fields['if-condition-actor-operation']?.enableHiddenMode?.()?.relate?.([
-		{ case: 'has-skill', targets: [fields['if-condition-actor-skillId']?.root] },
-		{ case: 'has-state', targets: [fields['if-condition-actor-stateId']?.root] },
+		{ case: 'has-skill', targets: [fields['if-condition-actor-skillId']] },
+		{ case: 'has-state', targets: [fields['if-condition-actor-stateId']] },
 		{
 			case: 'has-items',
-			targets: [
-				fields['if-condition-actor-itemId']?.root,
-				fields['if-condition-actor-quantity']?.root
-			]
+			targets: [fields['if-condition-actor-itemId'], fields['if-condition-actor-quantity']]
 		},
 		{
 			case: 'has-equipments',
 			targets: [
-				fields['if-condition-actor-equipmentId']?.root,
-				fields['if-condition-actor-quantity']?.root
+				fields['if-condition-actor-equipmentId'],
+				fields['if-condition-actor-quantity']
 			]
 		},
 		{
 			case: ['has-skill-shortcut', 'has-item-shortcut'],
-			targets: [fields['if-condition-actor-shortcutKey']?.root]
+			targets: [fields['if-condition-actor-shortcutKey']]
 		},
 		{
 			case: 'equipped',
-			targets: [fields['if-condition-actor-equipmentId']?.root]
+			targets: [fields['if-condition-actor-equipmentId']]
 		},
 		{
 			case: ['is-teammate', 'is-friend', 'is-enemy'],
-			targets: [fields['if-condition-actor-target']?.root]
+			targets: [fields['if-condition-actor-target']]
 		},
 		{
 			case: ['is-team-member', 'is-team-friend', 'is-team-enemy'],
-			targets: [fields['if-condition-actor-teamId']?.root]
+			targets: [fields['if-condition-actor-teamId']]
 		}
 	]);
 

@@ -27,7 +27,7 @@ export const ExportLanguage: {
 	open: () => void;
 	exportLanguagePack: (first: string, second: string) => string;
 	stringifyLanguagePack: (map: Record<string, string>) => string;
-	confirm: (event: Event) => void;
+	confirm: () => void;
 } = {
 	initialize: () => {},
 	open: () => {},
@@ -93,7 +93,7 @@ ExportLanguage.stringifyLanguagePack = function (
 	return strings.join('\n\n');
 };
 
-ExportLanguage.confirm = function (this: typeof ExportLanguage, _event: Event) {
+ExportLanguage.confirm = function (this: typeof ExportLanguage) {
 	Window.close!('exportLanguage');
 	const dialogs = Editor.config!.dialogs as { import: string; export: string };
 	const { first, second } = getExportLanguageBridge()?.getForm() ?? ({} as ExportLanguageForm);

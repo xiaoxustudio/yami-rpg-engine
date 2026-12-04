@@ -144,6 +144,7 @@ import NumberBox from '@app/components/common/NumberBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 
+import { elementOf } from '@app/utils/element-utils';
 const onConfirm = () => {
 	Window.close?.('setting');
 };
@@ -154,7 +155,7 @@ const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
 
 onMounted(() => {
 	// 服务层只认「帧根元素」：设置项由 schema 渲染，没有固定控件可交
-	const api = { frame: () => frame.value?.root ?? null };
+	const api = { frame: () => elementOf(frame.value) as HTMLElement | null };
 	provideSettingWindowBridge(api);
 	onUnmounted(() => resetSettingWindowBridge(api));
 });

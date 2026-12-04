@@ -87,7 +87,8 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import StringVar from '@app/components/common/StringVar.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
+import { elementOf } from '@app/utils/element-utils';
 import {
 	provideDownloadFileBridge,
 	resetDownloadFileBridge,
@@ -155,7 +156,7 @@ onMounted(() => {
 		{ name: 'DELETE', value: 'DELETE' }
 	]);
 	controls['downloadFile-isBackground']?.relate?.([
-		controlRoot(controls['downloadFile-isBackground-path'])
+		elementOf(controls['downloadFile-isBackground-path'])
 	]);
 	setPathEnabled(false);
 	controls['downloadFile-header']?.bind?.(RequestkeyValueBind);

@@ -23,6 +23,7 @@ import { computed, onMounted, ref } from 'vue';
 import { YMNumberBox } from '@ui-kit';
 import { NumberHistory, type HistoryInputElement } from '@ui-kit';
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	modelValue?: number | string;
@@ -68,6 +69,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 const input = computed<HTMLInputElement | null>(() => ym.value?.input ?? null);
 
 const read = (): number => ym.value?.read() ?? 0;
@@ -93,7 +95,17 @@ const onFocus = (event: FocusEvent): void => emit('focus', event);
 
 const onBlur = (event: FocusEvent): void => emit('blur', event);
 
-defineExpose({ read, write, enable, disable, getFocus, on, inputEl: input, root });
+defineExpose({
+	read,
+	write,
+	enable,
+	disable,
+	getFocus,
+	on,
+	inputEl: input,
+	setRelatedVisible,
+	root
+});
 
 onMounted(() => {
 	const inputEl = input.value;

@@ -21,18 +21,18 @@ export const SkillGetter = createAccessor({
 				{
 					case: 'by-key',
 					targets: [
-						this.fields?.get('skillGetter-actor')?.root,
-						this.fields?.get('skillGetter-key')?.root
+						this.fields?.get('skillGetter-actor'),
+						this.fields?.get('skillGetter-key')
 					]
 				},
 				{
 					case: 'by-id',
 					targets: [
-						this.fields?.get('skillGetter-actor')?.root,
-						this.fields?.get('skillGetter-skillId')?.root
+						this.fields?.get('skillGetter-actor'),
+						this.fields?.get('skillGetter-skillId')
 					]
 				},
-				{ case: 'variable', targets: [this.fields?.get('skillGetter-variable')?.root] }
+				{ case: 'variable', targets: [this.fields?.get('skillGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

@@ -22,6 +22,7 @@ interface KeyboardBoxElement extends HTMLElement {
 	): void;
 }
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	label?: string;
@@ -51,6 +52,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): number => ym.value?.read() ?? 0;
 const write = (code: number): void => ym.value?.write(code);
@@ -64,7 +66,7 @@ const on = (
 	options?: boolean | AddEventListenerOptions
 ): void => ym.value?.on(type, listener, options);
 
-defineExpose({ read, write, inputCode, enable, disable, getFocus, on, root });
+defineExpose({ read, write, inputCode, enable, disable, getFocus, on, setRelatedVisible, root });
 
 onMounted(() => {
 	const el = root.value as KeyboardBoxElement | null;

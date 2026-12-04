@@ -151,7 +151,7 @@ const { t } = useI18n();
 const form = LightProperty.form;
 
 const onConfirm = () => {
-	LightProperty.confirm?.(new Event('click'));
+	LightProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

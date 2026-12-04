@@ -10,9 +10,15 @@ export type RadioRelationTarget = HTMLElement & {
 	disable?(): void;
 };
 
+export interface RadioRelationHandle {
+	enable?(): void;
+	disable?(): void;
+	root?: HTMLElement | null;
+}
+
 export interface RadioRelationEntry {
 	case: unknown;
-	targets: RadioRelationTarget[];
+	targets: (RadioRelationTarget | RadioRelationHandle | null)[];
 }
 
 export type RadioProxyElement = HTMLElement & {
@@ -147,6 +153,19 @@ export function attachRadioProxyApi(el: HTMLElement): void {
 	};
 
 	proxy.toggleRelatedElements = function (): void {
+		const applyTarget = (
+			target: RadioRelationTarget | RadioRelationHandle | null,
+			visible: boolean
+		): void => {
+			if (!target) return;
+			if (target instanceof HTMLElement) {
+				if (visible) enableElementCapability(target);
+				else disableElementCapability(target);
+				return;
+			}
+			if (visible) target.enable?.();
+			else target.disable?.();
+		};
 		if (data.relations.length !== 0) {
 			if (!hasClass(proxy, 'disabled')) {
 				const entries = data.relations;
@@ -154,13 +173,13 @@ export function attachRadioProxyApi(el: HTMLElement): void {
 				for (const entry of entries) {
 					if (entry.case === data.dataValue) {
 						for (const element of entry.targets) {
-							enableElementCapability(element);
+							applyTarget(element, true);
 						}
 					} else {
 						for (const element of selection
 							? subtract(entry.targets, selection.targets)
 							: entry.targets) {
-							disableElementCapability(element);
+							applyTarget(element, false);
 						}
 					}
 				}
@@ -168,7 +187,7 @@ export function attachRadioProxyApi(el: HTMLElement): void {
 				const entries = data.relations;
 				for (const entry of entries) {
 					for (const element of entry.targets) {
-						disableElementCapability(element);
+						applyTarget(element, false);
 					}
 				}
 			}

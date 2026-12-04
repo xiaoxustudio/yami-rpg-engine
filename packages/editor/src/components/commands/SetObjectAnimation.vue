@@ -178,7 +178,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -260,15 +260,15 @@ onMounted(() => {
 	controls['setObjectAnimation-sort']?.relate?.([
 		{
 			case: ['actor', 'components'],
-			targets: [controlRoot(controls['setObjectAnimation-actor'])]
+			targets: [controls['setObjectAnimation-actor']]
 		},
 		{
 			case: 'trigger',
-			targets: [controlRoot(controls['setObjectAnimation-trigger'])]
+			targets: [controls['setObjectAnimation-trigger']]
 		},
 		{
 			case: 'animation',
-			targets: [controlRoot(controls['setObjectAnimation-animation'])]
+			targets: [controls['setObjectAnimation-animation']]
 		}
 	]);
 	useLocalizedOptions(
@@ -281,35 +281,35 @@ onMounted(() => {
 		{
 			case: 'set-tint',
 			targets: [
-				controlRoot(controls['setObjectAnimation-tint-0']),
-				controlRoot(controls['setObjectAnimation-tint-1']),
-				controlRoot(controls['setObjectAnimation-tint-2']),
-				controlRoot(controls['setObjectAnimation-tint-3'])
+				controls['setObjectAnimation-tint-0'],
+				controls['setObjectAnimation-tint-1'],
+				controls['setObjectAnimation-tint-2'],
+				controls['setObjectAnimation-tint-3']
 			]
 		},
 		{
 			case: 'set-rgb',
 			targets: [
-				controlRoot(controls['setObjectAnimation-tint-0']),
-				controlRoot(controls['setObjectAnimation-tint-1']),
-				controlRoot(controls['setObjectAnimation-tint-2'])
+				controls['setObjectAnimation-tint-0'],
+				controls['setObjectAnimation-tint-1'],
+				controls['setObjectAnimation-tint-2']
 			]
 		},
 		{
 			case: 'set-gray',
-			targets: [controlRoot(controls['setObjectAnimation-tint-3'])]
+			targets: [controls['setObjectAnimation-tint-3']]
 		},
 		{
 			case: 'set-opacity',
-			targets: [controlRoot(controls['setObjectAnimation-opacity'])]
+			targets: [controls['setObjectAnimation-opacity']]
 		},
 		{
 			case: 'set-offsetY',
-			targets: [controlRoot(controls['setObjectAnimation-offsetY'])]
+			targets: [controls['setObjectAnimation-offsetY']]
 		},
 		{
 			case: 'set-rotation',
-			targets: [controlRoot(controls['setObjectAnimation-rotation'])]
+			targets: [controls['setObjectAnimation-rotation']]
 		}
 	]);
 	useLocalizedOptions('setObjectAnimation-wait', [true, false], (items) =>

@@ -74,7 +74,7 @@ const { t } = useI18n();
 const form = AnimationProperty.form;
 
 const onConfirm = () => {
-	AnimationProperty.confirm?.(new Event('click'));
+	AnimationProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

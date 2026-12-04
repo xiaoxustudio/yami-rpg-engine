@@ -73,7 +73,7 @@ const { t } = useI18n();
 const form = VideoProperty.form;
 
 const onConfirm = () => {
-	VideoProperty.confirm?.(new Event('click'));
+	VideoProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

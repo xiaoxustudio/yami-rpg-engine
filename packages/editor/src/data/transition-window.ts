@@ -155,7 +155,7 @@ interface EasingSlots {
 	pointermove: (event: PointerEvent) => void;
 	durationInput: () => void;
 	delayInput: () => void;
-	confirm: (event: YamiEvent) => void;
+	confirm: () => void;
 	CurveMap: { new (): CurveMapInstance };
 	EasingMap: { new (): EasingMapInstance } & {
 		easeInOut: EasingMapInstance;
@@ -1200,7 +1200,7 @@ Easing.delayInput = function (this: typeof Easing) {
 	}
 }.bind(Easing);
 
-Easing.confirm = function (this: typeof Easing, _event: YamiEvent) {
+Easing.confirm = function (this: typeof Easing) {
 	if (this.changed) {
 		this.changed = false;
 		this.clear();

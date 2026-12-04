@@ -77,7 +77,7 @@ describe('useAngleGetterWindow（角度访问器窗口 composable：form 状态 
 		expect(angleGetter.form.type).toBe('direction');
 		expect(angleGetter.form.degrees).toBe(45);
 		angleGetter.form.degrees = 180;
-		AngleGetterController.confirm!({} as Event);
+		AngleGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'direction', degrees: 180 });
 		expect(Window.close).toHaveBeenCalledWith('angleGetter');
 		wrapper.unmount();

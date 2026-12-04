@@ -104,7 +104,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -166,44 +166,29 @@ onMounted(() => {
 	controls['forEach-data']?.relate?.([
 		{
 			case: 'list',
-			targets: [
-				controlRoot(controls['forEach-list']),
-				controlRoot(controls['forEach-variable'])
-			]
+			targets: [controls['forEach-list'], controls['forEach-variable']]
 		},
 		{
 			case: ['skill', 'state', 'equipment', 'inventory'],
-			targets: [
-				controlRoot(controls['forEach-actor']),
-				controlRoot(controls['forEach-variable'])
-			]
+			targets: [controls['forEach-actor'], controls['forEach-variable']]
 		},
 		{
 			case: 'element',
-			targets: [
-				controlRoot(controls['forEach-element']),
-				controlRoot(controls['forEach-variable'])
-			]
+			targets: [controls['forEach-element'], controls['forEach-variable']]
 		},
-		{ case: 'member', targets: [controlRoot(controls['forEach-variable'])] },
+		{ case: 'member', targets: [controls['forEach-variable']] },
 		{
 			case: 'attribute',
-			targets: [
-				controlRoot(controls['forEach-attribute-groupId']),
-				controlRoot(controls['forEach-variable'])
-			]
+			targets: [controls['forEach-attribute-groupId'], controls['forEach-variable']]
 		},
 		{
 			case: 'enum',
-			targets: [
-				controlRoot(controls['forEach-enum-groupId']),
-				controlRoot(controls['forEach-variable'])
-			]
+			targets: [controls['forEach-enum-groupId'], controls['forEach-variable']]
 		},
-		{ case: 'save', targets: [controlRoot(controls['forEach-saveIndex'])] },
+		{ case: 'save', targets: [controls['forEach-saveIndex']] },
 		{
 			case: ['touch', 'changed-touch'],
-			targets: [controlRoot(controls['forEach-touchId'])]
+			targets: [controls['forEach-touchId']]
 		}
 	]);
 	on(controls['forEach'], 'closed', () => windowClosed(new Event('closed')));

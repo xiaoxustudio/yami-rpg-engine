@@ -61,7 +61,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -94,7 +94,7 @@ onMounted(() => {
 	);
 	controls['playAudio-type']?.enableHiddenMode?.();
 	controls['playAudio-type']?.relate?.([
-		{ case: 'se-attenuated', targets: [controlRoot(controls['playAudio-location'])] }
+		{ case: 'se-attenuated', targets: [controls['playAudio-location']] }
 	]);
 });
 </script>

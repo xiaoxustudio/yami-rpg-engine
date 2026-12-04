@@ -22,10 +22,10 @@ export const ActorGetter = createAccessor({
 			?.get('actorGetter-type')
 			?.enableHiddenMode?.()
 			?.relate?.([
-				{ case: 'member', targets: [this.fields?.get('actorGetter-memberId')?.root] },
-				{ case: 'global', targets: [this.fields?.get('actorGetter-actorId')?.root] },
-				{ case: 'by-id', targets: [this.fields?.get('actorGetter-presetId')?.root] },
-				{ case: 'variable', targets: [this.fields?.get('actorGetter-variable')?.root] }
+				{ case: 'member', targets: [this.fields?.get('actorGetter-memberId')] },
+				{ case: 'global', targets: [this.fields?.get('actorGetter-actorId')] },
+				{ case: 'by-id', targets: [this.fields?.get('actorGetter-presetId')] },
+				{ case: 'variable', targets: [this.fields?.get('actorGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

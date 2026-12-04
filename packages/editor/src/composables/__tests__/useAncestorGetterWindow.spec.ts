@@ -89,7 +89,7 @@ describe('useAncestorGetterWindow（祖先元素访问器窗口 composable：for
 		expect(Window.open).toHaveBeenCalledWith('ancestorGetter');
 		expect(ancestorGetter.form.type).toBe('variable');
 		ancestorGetter.form.variable = { type: 'local', key: 'v2' };
-		AncestorGetterController.confirm!({} as Event);
+		AncestorGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v2' }

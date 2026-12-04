@@ -87,7 +87,7 @@ import TreeList from '@app/components/common/TreeList.vue';
 import EasingPointsSection from './easing/EasingPointsSection.vue';
 
 const onConfirm = () => {
-	Easing?.confirm?.(new Event('click'));
+	Easing?.confirm?.();
 };
 
 const { t } = useI18n();

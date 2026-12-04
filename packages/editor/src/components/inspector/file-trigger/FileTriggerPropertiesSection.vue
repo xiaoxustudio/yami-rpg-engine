@@ -301,7 +301,7 @@ onMounted(() => {
 		elOnHitActors.value.relate([
 			{
 				case: 'penetrate-destroy',
-				targets: [elHitCount.value?.root ?? null]
+				targets: [elHitCount.value]
 			}
 		]);
 	}
@@ -328,19 +328,12 @@ onMounted(() => {
 		elShapeType.value.relate([
 			{
 				case: 'rectangle',
-				targets: [
-					elShapeWidth.value?.root ?? null,
-					elShapeHeight.value?.root ?? null,
-					elShapeAnchor.value?.root ?? null
-				]
+				targets: [elShapeWidth.value, elShapeHeight.value, elShapeAnchor.value]
 			},
-			{ case: 'circle', targets: [elShapeRadius.value?.root ?? null] },
+			{ case: 'circle', targets: [elShapeRadius.value] },
 			{
 				case: 'sector',
-				targets: [
-					elShapeRadius.value?.root ?? null,
-					elShapeCentralAngle.value?.root ?? null
-				]
+				targets: [elShapeRadius.value, elShapeCentralAngle.value]
 			}
 		]);
 	}
@@ -364,7 +357,7 @@ onMounted(() => {
 	]);
 	if (elHitMode.value) {
 		elHitMode.value.enableHiddenMode();
-		elHitMode.value.relate([{ case: 'repeat', targets: [elHitInterval.value?.root ?? null] }]);
+		elHitMode.value.relate([{ case: 'repeat', targets: [elHitInterval.value] }]);
 	}
 });
 </script>

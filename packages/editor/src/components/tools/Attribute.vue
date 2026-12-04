@@ -248,7 +248,7 @@ const onApply = () => {
 };
 
 const onConfirm = () => {
-	Attribute?.confirm?.(new Event('click'));
+	Attribute?.confirm?.();
 };
 
 onMounted(() => {});

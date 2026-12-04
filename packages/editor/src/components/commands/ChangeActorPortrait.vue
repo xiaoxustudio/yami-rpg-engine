@@ -58,7 +58,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -89,15 +89,15 @@ onMounted(() => {
 		{
 			case: 'full',
 			targets: [
-				controlRoot(controls['changeActorPortrait-portrait']),
-				controlRoot(controls['changeActorPortrait-clip'])
+				controls['changeActorPortrait-portrait'],
+				controls['changeActorPortrait-clip']
 			]
 		},
 		{
 			case: 'portrait',
-			targets: [controlRoot(controls['changeActorPortrait-portrait'])]
+			targets: [controls['changeActorPortrait-portrait']]
 		},
-		{ case: 'clip', targets: [controlRoot(controls['changeActorPortrait-clip'])] }
+		{ case: 'clip', targets: [controls['changeActorPortrait-clip']] }
 	]);
 });
 </script>

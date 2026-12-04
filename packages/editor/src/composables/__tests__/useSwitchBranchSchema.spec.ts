@@ -124,7 +124,7 @@ describe('useSwitchBranchSchema（switch 分支列表动态行：add/remove/swap
 		list.insert();
 		expect(Window.open).toHaveBeenCalledWith('switch-condition');
 		switchConditionForm.numberValue = 5;
-		SwitchCondition.confirm!(new Event('click'));
+		SwitchCondition.confirm!();
 		const data = list.read() as Array<{ conditions: { value: number }[] }>;
 		expect(data).toHaveLength(2);
 		expect(data[0].conditions[0].value).toBe(5);
@@ -139,7 +139,7 @@ describe('useSwitchBranchSchema（switch 分支列表动态行：add/remove/swap
 		list.edit();
 		expect(Window.open).toHaveBeenCalledWith('switch-branch');
 		getList('switch-branch-conditions').write([makeCondition(8)]);
-		SwitchBranch.confirm!(new Event('click'));
+		SwitchBranch.confirm!();
 		const data = list.read() as Array<{ conditions: { value: number }[] }>;
 		expect(data).toHaveLength(2);
 		expect(data[0].conditions[0].value).toBe(1);
@@ -155,7 +155,7 @@ describe('useSwitchBranchSchema（switch 分支列表动态行：add/remove/swap
 		list.select(0);
 		list.edit();
 		getList('switch-branch-conditions').write([]);
-		SwitchBranch.confirm!(new Event('click'));
+		SwitchBranch.confirm!();
 		expect(Window.close).not.toHaveBeenCalledWith('switch-branch');
 		commandWrapper.unmount();
 	});

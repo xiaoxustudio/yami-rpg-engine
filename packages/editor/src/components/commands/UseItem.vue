@@ -73,7 +73,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideUseItemBridge,
 	resetUseItemBridge,
@@ -115,9 +115,9 @@ onMounted(() => {
 	);
 	controls['useItem-mode']?.enableHiddenMode?.();
 	controls['useItem-mode']?.relate?.([
-		{ case: 'by-key', targets: [controlRoot(controls['useItem-key'])] },
-		{ case: 'by-id', targets: [controlRoot(controls['useItem-itemId'])] },
-		{ case: 'by-item', targets: [controlRoot(controls['useItem-item'])] }
+		{ case: 'by-key', targets: [controls['useItem-key']] },
+		{ case: 'by-id', targets: [controls['useItem-itemId']] },
+		{ case: 'by-item', targets: [controls['useItem-item']] }
 	]);
 	useLocalizedOptions('useItem-wait', [true, false], (items) =>
 		controls['useItem-wait']?.loadItems?.(items)

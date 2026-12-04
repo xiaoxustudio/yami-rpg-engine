@@ -26,7 +26,7 @@ export const ObjectFolder: {
 	form: ObjectFolderForm;
 	initialize: (() => void) | null;
 	open: (() => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 } = {
 	form,
 	initialize: null,
@@ -51,7 +51,7 @@ ObjectFolder.open = function (this: typeof ObjectFolder) {
 	} as ObjectFolderForm);
 };
 
-ObjectFolder.confirm = function (this: typeof ObjectFolder, _event: Event) {
+ObjectFolder.confirm = function (this: typeof ObjectFolder) {
 	(Editor.project!.scene as { defaultFolders: Record<string, unknown> }).defaultFolders = {
 		tilemap: form.tilemap,
 		actor: form.actor,

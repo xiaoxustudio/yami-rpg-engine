@@ -29,7 +29,7 @@ export interface SwitchBranchShape {
 	open: ((branch: SwitchBranchData) => void) | null;
 	save: (() => unknown) | null;
 	windowClosed: ((event: Event) => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 }
 
 let target: SwitchBranchTarget | null = null;
@@ -88,7 +88,7 @@ const windowClosed = (_event: Event): void => {
 	getSwitchBranch()?.clearConditions();
 };
 
-const confirm = (_event: Event): void => {
+const confirm = (): void => {
 	target?.save?.();
 };
 

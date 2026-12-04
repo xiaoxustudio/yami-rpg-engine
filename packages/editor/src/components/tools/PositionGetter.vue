@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="positionGetter" @confirm="onConfirm">
+	<WindowFrame id="positionGetter" @confirm="onConfirm" @closed="positionGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.positionGetter.title') }}
@@ -93,14 +93,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { PositionGetter } from '@app/commands/accessors/position-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { usePositionGetterWindow } from '@app/composables/usePositionGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -113,18 +111,9 @@ const form = positionGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 PositionGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	PositionGetter?.confirm?.(new Event('click'));
+	PositionGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => positionGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

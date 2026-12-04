@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="regionGetter" @confirm="onConfirm">
+	<WindowFrame id="regionGetter" @confirm="onConfirm" @closed="regionGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.regionGetter.title') }}
@@ -31,14 +31,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RegionGetter } from '@app/commands/accessors/region-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { useRegionGetterWindow } from '@app/composables/useRegionGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 
@@ -50,18 +48,9 @@ const form = regionGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 RegionGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	RegionGetter?.confirm?.(new Event('click'));
+	RegionGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => regionGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

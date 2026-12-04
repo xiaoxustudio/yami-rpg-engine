@@ -108,7 +108,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import FilterBox from '@app/components/common/FilterBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideTintScreenBridge,
 	resetTintScreenBridge,
@@ -182,7 +182,7 @@ watch(
 
 /** 窗口关闭时清理。 */
 const onClosed = () => {
-	clear(controlRoot(controls['tintScreen-filter']));
+	clear(controls['tintScreen-filter']);
 };
 
 /** 窗口打开时刷新候选项。 */

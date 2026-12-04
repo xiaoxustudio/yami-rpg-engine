@@ -197,7 +197,7 @@ const { t } = useI18n();
 const form = TransformProperty.form;
 
 const onConfirm = () => {
-	TransformProperty.confirm?.(new Event('click'));
+	TransformProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

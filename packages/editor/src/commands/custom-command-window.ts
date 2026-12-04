@@ -106,8 +106,8 @@ interface CustomCommandShape {
 	paramInput:
 		| ((this: CustomCommandShape, event: Event & { target?: EventTarget | null }) => void)
 		| null;
-	confirm: ((event: Event) => void) | null;
-	apply: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
+	apply: ((clone?: boolean) => void) | null;
 	list_edit: CustomCommandMethod;
 	list_insert: CustomCommandMethod;
 	list_toggle: CustomCommandMethod;
@@ -432,17 +432,17 @@ CustomCommand.paramInput = function (
 	data.keywords = commandForm.keywords;
 };
 
-CustomCommand.confirm = function (this: CustomCommandShape, event: Event): void {
-	this.apply!(event);
+CustomCommand.confirm = function (this: CustomCommandShape): void {
+	this.apply!(true);
 	Window.close!('command');
 }.bind(CustomCommand);
 
-CustomCommand.apply = function (this: CustomCommandShape, event: Event): void {
+CustomCommand.apply = function (this: CustomCommandShape, clone = false): void {
 	if (this.changed) {
 		this.changed = false;
 
 		let commands = this.data;
-		if (event instanceof Event) {
+		if (clone) {
 			commands = deepClone(commands);
 		} else {
 			TreeList.deleteCaches(commands!);

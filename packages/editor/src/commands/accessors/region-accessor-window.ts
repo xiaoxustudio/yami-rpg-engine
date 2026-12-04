@@ -14,9 +14,7 @@ export const RegionGetter = createAccessor({
 		this.fields
 			?.get('regionGetter-type')
 			?.enableHiddenMode?.()
-			?.relate?.([
-				{ case: 'by-id', targets: [this.fields?.get('regionGetter-presetId')?.root] }
-			]);
+			?.relate?.([{ case: 'by-id', targets: [this.fields?.get('regionGetter-presetId')] }]);
 	},
 	open(target: AccessorTarget) {
 		useRegionGetterWindow().open(target, {

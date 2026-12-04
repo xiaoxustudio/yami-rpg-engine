@@ -116,7 +116,7 @@ describe('useElementGetterWindow（元素访问器窗口 composable：form 状�
 		expect(elementGetter.form.type).toBe('variable');
 		expect(elementGetter.form.variable).toEqual({ type: 'local', key: 'v1' });
 		elementGetter.form.variable = { type: 'local', key: 'v2' };
-		ElementGetterController.confirm!({} as Event);
+		ElementGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v2' }

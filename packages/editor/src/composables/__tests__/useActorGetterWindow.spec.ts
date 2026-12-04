@@ -118,7 +118,7 @@ describe('useActorGetterWindow（角色访问器窗口 composable：form 状态 
 		expect(actorGetter.form.type).toBe('by-id');
 		expect(actorGetter.form.presetId).toBe('preset-1');
 		actorGetter.form.presetId = 'preset-2';
-		ActorGetterController.confirm!({} as Event);
+		ActorGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'by-id', presetId: 'preset-2' });
 		expect(Window.close).toHaveBeenCalledWith('actorGetter');
 		wrapper.unmount();

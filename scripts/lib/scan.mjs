@@ -99,7 +99,8 @@ export function countMatches(src, re) {
  * `.vue` 的 template 段被整段跳过：Vue 迁移的终态本来就要求 DOM 由模板渲染，
  * 模板里出现的 `document.*` 必然是字符串/表达式而非真实调用。
  */
-export function codeOnly(src) {
+export function codeOnly(src, options = {}) {
+	const keepStrings = options.keepStrings === true;
 	// 1) .vue：跳过 <template> 与 <style>（保留 <script> / <script setup>）
 	//    标签本身可能带属性（`<template v-if=…>`），所以匹配用 `<template[\s>]` 而不是 `<template>`，
 	//    否则这类块会整段漏掉——第一版就在这里漏了 2 个 HTML 注释里的 `document.createElement`。
@@ -181,7 +182,9 @@ export function codeOnly(src) {
 				k++;
 			}
 			const stop = Math.min(k + 1, n);
-			for (let j = i; j < stop; j++) if (out[j] !== '\n') out[j] = ' ';
+			if (!keepStrings) {
+				for (let j = i; j < stop; j++) if (out[j] !== '\n') out[j] = ' ';
+			}
 			i = stop;
 			prevCh = ch;
 			prevWord = '';
@@ -219,8 +222,8 @@ export function codeOnly(src) {
 }
 
 /** 只数「真实代码」里的受限 API 命中（排除注释与字符串） */
-export function countCodeMatches(src, re) {
-	return countMatches(codeOnly(src), re);
+export function countCodeMatches(src, re, options = {}) {
+	return countMatches(codeOnly(src, options), re);
 }
 
 // ---------------------------------------------------------------------------
@@ -248,7 +251,7 @@ export const DOM_PATTERNS = [
 	{ key: 'addEventListener', re: /\.addEventListener\s*\(/g },
 	{ key: 'dispatchEvent', re: /\.dispatchEvent\s*\(/g },
 	// element-utils 的 jQuery 风格寻址与字符串模板建 DOM——不在 lint 规则内，但同属待迁移耦合
-	{ key: 'dollarLookup', re: /\$\(\s*['"\u0060]#/g },
+	{ key: 'dollarLookup', re: /\$\(\s*['"\u0060]#/g, keepStrings: true },
 	{ key: 'domParser', re: /new DOMParser\(\)/g },
 	{ key: 'protoExt', re: /(?:HTMLElement|Element|ChildNode|ParentNode)\.prototype\./g }
 ];

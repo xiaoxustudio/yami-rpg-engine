@@ -162,7 +162,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideSetAnimationComponentBridge,
 	resetSetAnimationComponentBridge,
@@ -280,40 +280,40 @@ onMounted(() => {
 	controls['setAnimationComponent-operation']?.relate?.([
 		{
 			case: 'set-angle',
-			targets: [controlRoot(controls['setAnimationComponent-angle'])]
+			targets: [controls['setAnimationComponent-angle']]
 		},
 		{
 			case: 'set-scale',
-			targets: [controlRoot(controls['setAnimationComponent-scale'])]
+			targets: [controls['setAnimationComponent-scale']]
 		},
 		{
 			case: 'set-speed',
-			targets: [controlRoot(controls['setAnimationComponent-speed'])]
+			targets: [controls['setAnimationComponent-speed']]
 		},
 		{
 			case: 'set-opacity',
-			targets: [controlRoot(controls['setAnimationComponent-opacity'])]
+			targets: [controls['setAnimationComponent-opacity']]
 		},
 		{
 			case: 'set-priority',
-			targets: [controlRoot(controls['setAnimationComponent-priority'])]
+			targets: [controls['setAnimationComponent-priority']]
 		},
 		{
 			case: 'set-offsetY',
-			targets: [controlRoot(controls['setAnimationComponent-offsetY'])]
+			targets: [controls['setAnimationComponent-offsetY']]
 		},
 		{
 			case: 'set-sprite',
 			targets: [
-				controlRoot(controls['setAnimationComponent-spriteId']),
-				controlRoot(controls['setAnimationComponent-image'])
+				controls['setAnimationComponent-spriteId'],
+				controls['setAnimationComponent-image']
 			]
 		},
 		{
 			case: 'play-motion',
 			targets: [
-				controlRoot(controls['setAnimationComponent-playMotion']),
-				controlRoot(controls['setAnimationComponent-wait'])
+				controls['setAnimationComponent-playMotion'],
+				controls['setAnimationComponent-wait']
 			]
 		}
 	]);

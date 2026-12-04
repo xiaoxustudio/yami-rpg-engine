@@ -80,7 +80,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -123,8 +123,8 @@ onMounted(() => {
 	);
 	controls['moveCamera-mode']?.enableHiddenMode?.();
 	controls['moveCamera-mode']?.relate?.([
-		{ case: 'position', targets: [controlRoot(controls['moveCamera-position'])] },
-		{ case: 'actor', targets: [controlRoot(controls['moveCamera-actor'])] }
+		{ case: 'position', targets: [controls['moveCamera-position']] },
+		{ case: 'actor', targets: [controls['moveCamera-actor']] }
 	]);
 	useLocalizedOptions('moveCamera-wait', [true, false], (items) =>
 		controls['moveCamera-wait']?.loadItems?.(items)

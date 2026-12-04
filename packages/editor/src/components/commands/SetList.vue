@@ -149,7 +149,7 @@ import NumberVar from '@app/components/common/NumberVar.vue';
 import TextArea from '@app/components/common/TextArea.vue';
 import TextAreaVar from '@app/components/common/TextAreaVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -238,57 +238,54 @@ onMounted(() => {
 	]);
 	controls['setList-operation']?.enableHiddenMode?.();
 	controls['setList-operation']?.relate?.([
-		{ case: 'set-numbers', targets: [controlRoot(controls['setList-numbers'])] },
-		{ case: 'set-strings', targets: [controlRoot(controls['setList-strings'])] },
+		{ case: 'set-numbers', targets: [controls['setList-numbers']] },
+		{ case: 'set-strings', targets: [controls['setList-strings']] },
 		{
 			case: 'set-boolean',
 			targets: [
-				controlRoot(controls['setList-index']),
-				controlRoot(controls['setList-index-skip-check']),
-				controlRoot(controls['setList-boolean'])
+				controls['setList-index'],
+				controls['setList-index-skip-check'],
+				controls['setList-boolean']
 			]
 		},
 		{
 			case: 'set-number',
 			targets: [
-				controlRoot(controls['setList-index']),
-				controlRoot(controls['setList-index-skip-check']),
-				controlRoot(controls['setList-number'])
+				controls['setList-index'],
+				controls['setList-index-skip-check'],
+				controls['setList-number']
 			]
 		},
 		{
 			case: 'set-string',
 			targets: [
-				controlRoot(controls['setList-index']),
-				controlRoot(controls['setList-index-skip-check']),
-				controlRoot(controls['setList-string'])
+				controls['setList-index'],
+				controls['setList-index-skip-check'],
+				controls['setList-string']
 			]
 		},
 		{
 			case: 'set-variable',
 			targets: [
-				controlRoot(controls['setList-index']),
-				controlRoot(controls['setList-index-skip-check']),
-				controlRoot(controls['setList-operand'])
+				controls['setList-index'],
+				controls['setList-index-skip-check'],
+				controls['setList-operand']
 			]
 		},
 		{
 			case: 'split-string',
-			targets: [
-				controlRoot(controls['setList-operand']),
-				controlRoot(controls['setList-separator'])
-			]
+			targets: [controls['setList-operand'], controls['setList-separator']]
 		},
-		{ case: ['push', 'remove'], targets: [controlRoot(controls['setList-operand'])] },
+		{ case: ['push', 'remove'], targets: [controls['setList-operand']] },
 		{
 			case: ['get-attribute-names', 'get-attribute-keys'],
-			targets: [controlRoot(controls['setList-attribute-groupId'])]
+			targets: [controls['setList-attribute-groupId']]
 		},
 		{
 			case: ['get-enum-names', 'get-enum-values'],
-			targets: [controlRoot(controls['setList-enum-groupId'])]
+			targets: [controls['setList-enum-groupId']]
 		},
-		{ case: 'get-actor-targets', targets: [controlRoot(controls['setList-actor'])] }
+		{ case: 'get-actor-targets', targets: [controls['setList-actor']] }
 	]);
 	controls['setList-boolean']?.loadItems?.([
 		{ name: 'False', value: false },

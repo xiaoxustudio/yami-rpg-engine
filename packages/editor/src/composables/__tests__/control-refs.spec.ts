@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 
-import { controlRoot, useControlRefs } from '../control-refs';
+import { useControlRefs } from '../control-refs';
 
 /** 最小控件：只暴露迁移用到的成员（模拟包装组件的 `defineExpose`）。 */
 const Leaf = defineComponent({
@@ -55,16 +55,6 @@ describe('useControlRefs（控件：组件实例而不是裸元素）', () => {
 		const plain = wrapper.vm.controls.plain;
 		expect(plain).toBeInstanceOf(HTMLElement);
 		expect((plain as HTMLElement).className).toBe('plain');
-		wrapper.unmount();
-	});
-
-	it('controlRoot 对实例取根元素，对元素原样返回', () => {
-		const wrapper = mount(Harness);
-		expect(controlRoot(wrapper.vm.controls.leaf)).toBe(wrapper.vm.controls.leaf?.root);
-		expect(controlRoot(wrapper.vm.controls.leaf)?.className).toBe('leaf');
-		expect(controlRoot(wrapper.vm.controls.plain)).toBe(wrapper.vm.controls.plain);
-		expect(controlRoot(null)).toBeNull();
-		expect(controlRoot(undefined)).toBeNull();
 		wrapper.unmount();
 	});
 

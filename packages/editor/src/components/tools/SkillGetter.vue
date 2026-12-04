@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="skillGetter" @confirm="onConfirm">
+	<WindowFrame id="skillGetter" @confirm="onConfirm" @closed="skillGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.skillGetter.title') }}
@@ -57,14 +57,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { SkillGetter } from '@app/commands/accessors/skill-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { useI18n } from 'vue-i18n';
 import { useSkillGetterWindow } from '@app/composables/useSkillGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -77,18 +75,9 @@ const form = skillGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 SkillGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	SkillGetter?.confirm?.(new Event('click'));
+	SkillGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => skillGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

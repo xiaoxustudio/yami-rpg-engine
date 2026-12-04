@@ -143,7 +143,7 @@ const { t } = useI18n();
 const form = TextProperty.form;
 
 const onConfirm = () => {
-	TextProperty.confirm?.(new Event('click'));
+	TextProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

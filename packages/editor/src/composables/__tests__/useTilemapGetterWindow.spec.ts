@@ -94,7 +94,7 @@ describe('useTilemapGetterWindow（瓦片地图访问器窗口 composable：form
 		expect(tilemapGetter.form.type).toBe('by-id');
 		expect(tilemapGetter.form.presetId).toBe('tile-1');
 		tilemapGetter.form.presetId = 'tile-2';
-		TilemapGetterController.confirm!({} as Event);
+		TilemapGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'by-id', presetId: 'tile-2' });
 		expect(Window.close).toHaveBeenCalledWith('tilemapGetter');
 		wrapper.unmount();

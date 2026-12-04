@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="angleGetter" @confirm="onConfirm">
+	<WindowFrame id="angleGetter" @confirm="onConfirm" @closed="angleGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.angleGetter.title') }}
@@ -40,14 +40,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AngleGetter } from '@app/commands/accessors/angle-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { useAngleGetterWindow } from '@app/composables/useAngleGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -60,18 +58,9 @@ const form = angleGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 AngleGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	AngleGetter?.confirm?.(new Event('click'));
+	AngleGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => angleGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

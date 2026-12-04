@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import { YMGamepadBox } from '@ui-kit';
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	label?: string;
@@ -22,6 +23,7 @@ const ym = ref<{
 	getFocus(mode: string): HTMLInputElement | null;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): number | null => ym.value?.read() ?? null;
 const write = (button: number): void => ym.value?.write(button);
@@ -29,5 +31,5 @@ const enable = (): void => ym.value?.enable();
 const disable = (): void => ym.value?.disable();
 const getFocus = (mode: string): HTMLInputElement | null => ym.value?.getFocus(mode) ?? null;
 
-defineExpose({ read, write, enable, disable, getFocus, root });
+defineExpose({ read, write, enable, disable, getFocus, setRelatedVisible, root });
 </script>

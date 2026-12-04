@@ -62,7 +62,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import FileVar from '@app/components/common/FileVar.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'loadScene' | 'loadScene-sceneId' | 'loadScene-transfer' | 'loadScene-x' | 'loadScene-y';
@@ -85,7 +85,7 @@ onMounted(() => {
 	controls['loadScene-transfer']?.relate?.([
 		{
 			case: true,
-			targets: [controlRoot(controls['loadScene-x']), controlRoot(controls['loadScene-y'])]
+			targets: [controls['loadScene-x'], controls['loadScene-y']]
 		}
 	]);
 });

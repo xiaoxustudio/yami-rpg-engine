@@ -145,7 +145,7 @@ describe('useIfBranchSchema（if 分支列表动态行：add/remove/swap + inser
 		expect(Window.open).toHaveBeenCalledWith('if-condition');
 		getControl('if-condition-common-variable').input({ type: 'local', key: 'hp' });
 		getControl('if-condition-number-constant-value').write(5);
-		IfCondition.confirm!(new Event('click'));
+		IfCondition.confirm!();
 		const data = list.read() as Array<{
 			mode: string;
 			conditions: { operand: { value: number } }[];
@@ -165,7 +165,7 @@ describe('useIfBranchSchema（if 分支列表动态行：add/remove/swap + inser
 		expect(Window.open).toHaveBeenCalledWith('if-branch');
 		getControl('if-branch-mode').input('any');
 		getList('if-branch-conditions').write([makeCondition(9)]);
-		IfBranch.confirm!(new Event('click'));
+		IfBranch.confirm!();
 		const data = list.read() as Array<{
 			mode: string;
 			conditions: { operand: { value: number } }[];
@@ -185,7 +185,7 @@ describe('useIfBranchSchema（if 分支列表动态行：add/remove/swap + inser
 		list.select(0);
 		list.edit();
 		getList('if-branch-conditions').write([]);
-		IfBranch.confirm!(new Event('click'));
+		IfBranch.confirm!();
 		expect(Window.close).not.toHaveBeenCalledWith('if-branch');
 		commandWrapper.unmount();
 	});

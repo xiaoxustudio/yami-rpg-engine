@@ -187,7 +187,7 @@ describe('useIfConditionSchema（if 条件窗口 composable：parse 树形渲染
 
 	it('confirm 转发到 target.save', () => {
 		target.save.mockClear();
-		IfCondition.confirm!(new Event('click'));
+		IfCondition.confirm!();
 		expect(target.save).toHaveBeenCalled();
 	});
 });

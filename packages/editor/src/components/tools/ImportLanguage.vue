@@ -39,7 +39,7 @@ type Id = 'importLanguage-language';
 const { controls, controlRef } = useControlRefs<Id>();
 
 const onConfirm = () => {
-	ImportLanguage?.confirm?.(new Event('click'));
+	ImportLanguage?.confirm?.();
 };
 
 const { t } = useI18n();

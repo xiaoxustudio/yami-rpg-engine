@@ -1,5 +1,5 @@
 import { createVNode, nextTick, render, type AppContext, type Component } from 'vue';
-import { $, createDetachedElement } from '@app/utils/dom';
+import { createDetachedElement } from '@app/utils/dom';
 import { toolWindowLoaders } from './tool-window-loaders';
 
 let appContext: AppContext | null = null;
@@ -7,6 +7,8 @@ const components = new Map<string, Component>();
 const mounted = new Set<string>();
 /** 控件 API（onMounted 里接线）已可用的窗口。 */
 const ready = new Set<string>();
+/** 已挂载到文档里的窗口元素（常驻窗口没有宿主挂载记录，由 WindowFrame 登记）。 */
+const resident = new Set<string>();
 const mountListeners = new Map<string, (() => void)[]>();
 
 export function setToolWindowHostContext(context: AppContext): void {
@@ -37,14 +39,25 @@ export function isToolWindowMounted(id: string): boolean {
 	return mounted.has(id);
 }
 
+/** 常驻窗口由 WindowFrame 在挂载/卸载时登记。 */
+export function registerWindowElement(id: string | undefined): void {
+	if (!id) return;
+	resident.add(id);
+}
+
+export function unregisterWindowElement(id: string | undefined): void {
+	if (!id) return;
+	resident.delete(id);
+}
+
 /**
  * 工具窗口的控件 API 是否已经可调用。
  *
- * 宿主挂载的窗口要等 `onMounted` 接完线（`ready`）；模板里常驻的窗口早已挂载过，看 DOM 即可。
+ * 宿主挂载的窗口要等 `onMounted` 接完线（`ready`）；模板常驻的窗口由 WindowFrame 登记。
  */
 export function isToolWindowReady(id: string): boolean {
 	if (mounted.has(id)) return ready.has(id);
-	return Boolean($(`#${id}`));
+	return resident.has(id);
 }
 
 /**

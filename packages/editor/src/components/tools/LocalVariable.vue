@@ -29,7 +29,8 @@ import { VariableGetter } from '@app/commands/accessors/variable-accessor-window
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
+import { elementOf } from '@app/utils/element-utils';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'localVariable-key';
@@ -41,13 +42,13 @@ const { t } = useI18n();
 const form = useTextCaptureWindow().localVariable.form;
 
 const onConfirm = () => {
-	Selection?.localVariable?.confirm?.(new Event('click'));
+	Selection?.localVariable?.confirm?.();
 };
 
 /** 变量名输入框的候选来源是窗口自己的配置（原在 `Selection.localVariable.initialize` 里按 id 取元素）。 */
 onMounted(() => {
 	TextSuggestion.listen!(
-		controlRoot(controls['localVariable-key']) as TextSuggestionTarget,
+		elementOf(controls['localVariable-key']) as TextSuggestionTarget,
 		VariableGetter.createVarListGenerator!({ filter: 'all' } as never)
 	);
 });

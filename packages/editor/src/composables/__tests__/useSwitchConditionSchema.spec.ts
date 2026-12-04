@@ -104,7 +104,7 @@ describe('useSwitchConditionSchema（switch 条件窗口 composable：open/save/
 
 	it('confirm 转发到 target.save', () => {
 		target.save.mockClear();
-		SwitchCondition.confirm!(new Event('click'));
+		SwitchCondition.confirm!();
 		expect(target.save).toHaveBeenCalled();
 	});
 });

@@ -117,7 +117,7 @@ describe('useEquipmentGetterWindow（装备访问器窗口 composable：form 状
 		expect(equipmentGetter.form.type).toBe('by-id-inventory');
 		expect(equipmentGetter.form.equipmentId).toBe('equip-1');
 		equipmentGetter.form.equipmentId = 'equip-2';
-		EquipmentGetterController.confirm!({} as Event);
+		EquipmentGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-id-inventory',
 			actor: { type: 'trigger' },

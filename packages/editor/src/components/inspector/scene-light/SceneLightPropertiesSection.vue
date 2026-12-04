@@ -493,7 +493,7 @@ onMounted(() => {
 				{
 					case: 'area',
 					targets: [
-						elMask.value?.root ?? null,
+						elMask.value,
 						elAnchorXBox.value,
 						elAnchorYBox.value,
 						elWidthBox.value,

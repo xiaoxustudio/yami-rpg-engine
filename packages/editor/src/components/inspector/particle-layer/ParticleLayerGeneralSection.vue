@@ -227,24 +227,15 @@ onMounted(() => {
 		elAreaType.value.relate([
 			{
 				case: 'point',
-				targets: [elAreaX.value?.root ?? null, elAreaY.value?.root ?? null]
+				targets: [elAreaX.value, elAreaY.value]
 			},
 			{
 				case: 'rectangle',
-				targets: [
-					elAreaX.value?.root ?? null,
-					elAreaY.value?.root ?? null,
-					elAreaWidth.value?.root ?? null,
-					elAreaHeight.value?.root ?? null
-				]
+				targets: [elAreaX.value, elAreaY.value, elAreaWidth.value, elAreaHeight.value]
 			},
 			{
 				case: 'circle',
-				targets: [
-					elAreaX.value?.root ?? null,
-					elAreaY.value?.root ?? null,
-					elAreaRadius.value?.root ?? null
-				]
+				targets: [elAreaX.value, elAreaY.value, elAreaRadius.value]
 			}
 		]);
 	}

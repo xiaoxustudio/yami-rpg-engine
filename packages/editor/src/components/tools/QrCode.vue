@@ -1,4 +1,4 @@
-﻿<template>
+<template>
 	<WindowFrame id="qr-code" no-buttons>
 		<template #title
 			><TitleBar
@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideQrCodeBridge,
 	resetQrCodeBridge,
@@ -35,6 +35,7 @@ import {
 } from '@app/composables/qr-code-bridge';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
+import { elementOf } from '@app/utils/element-utils';
 
 const url = ref('');
 const imgSrc = ref('');
@@ -49,7 +50,7 @@ const update = (value: { url: string; img: string }): void => {
 /** 交给服务层：内容更新 + 按钮根元素（点击 / 启用禁用仍是元素语义）。 */
 const api: QrCodeApi = {
 	update,
-	control: (id) => controlRoot(controls[id] ?? null)
+	control: (id) => elementOf(controls[id] ?? null) as HTMLElement | null
 };
 
 onMounted(() => {

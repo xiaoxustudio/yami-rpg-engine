@@ -65,7 +65,7 @@ import { useI18n } from 'vue-i18n';
 import { ObjectFolder } from '@app/scene/default-object-folder.ts';
 
 const onConfirm = () => {
-	ObjectFolder?.confirm?.(new Event('click'));
+	ObjectFolder?.confirm?.();
 };
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';

@@ -125,7 +125,7 @@ describe('useSkillGetterWindow（技能访问器窗口 composable：form 状态 
 		expect(skillGetter.form.type).toBe('by-key');
 		expect(skillGetter.form.key).toBe('enter');
 		skillGetter.form.key = 'space';
-		SkillGetterController.confirm!({} as Event);
+		SkillGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-key',
 			actor: { type: 'trigger' },

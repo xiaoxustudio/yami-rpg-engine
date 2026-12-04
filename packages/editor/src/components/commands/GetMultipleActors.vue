@@ -111,7 +111,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -156,12 +156,9 @@ onMounted(() => {
 	controls['getMultipleActors-area']?.relate?.([
 		{
 			case: 'rectangle',
-			targets: [
-				controlRoot(controls['getMultipleActors-width']),
-				controlRoot(controls['getMultipleActors-height'])
-			]
+			targets: [controls['getMultipleActors-width'], controls['getMultipleActors-height']]
 		},
-		{ case: 'circle', targets: [controlRoot(controls['getMultipleActors-radius'])] }
+		{ case: 'circle', targets: [controls['getMultipleActors-radius']] }
 	]);
 	useLocalizedOptions('getMultipleActors-selector', ['enemy', 'friend', 'team', 'any'], (items) =>
 		controls['getMultipleActors-selector']?.loadItems?.(items)
@@ -170,7 +167,7 @@ onMounted(() => {
 	controls['getMultipleActors-selector']?.relate?.([
 		{
 			case: ['enemy', 'friend', 'team'],
-			targets: [controlRoot(controls['getMultipleActors-teamId'])]
+			targets: [controls['getMultipleActors-teamId']]
 		}
 	]);
 	useLocalizedOptions(

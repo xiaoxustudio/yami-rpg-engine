@@ -17,6 +17,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { YMTextBox, setElementCapabilities } from '@ui-kit';
 import { TextHistory, type HistoryInputElement } from '@ui-kit';
 import { onLocalize } from '@app/localize/localize-event';
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 
 interface TextBoxElement extends HTMLElement {
 	input: HTMLInputElement;
@@ -86,6 +87,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): string => ym.value?.read() ?? '';
 const write = (value: string): void => {
@@ -144,6 +146,7 @@ defineExpose({
 	addCloseButton,
 	addKeydownFilter,
 	on,
+	setRelatedVisible,
 	root
 });
 

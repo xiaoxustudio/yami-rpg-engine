@@ -135,7 +135,7 @@ const { t } = useI18n();
 const form = ProgressBarProperty.form;
 
 const onConfirm = () => {
-	ProgressBarProperty.confirm?.(new Event('click'));
+	ProgressBarProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

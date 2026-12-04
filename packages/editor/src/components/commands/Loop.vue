@@ -39,7 +39,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import ParamList from '@app/components/common/ParamList.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'loop' | 'loop-conditions' | 'loop-mode';
@@ -57,7 +57,7 @@ const onConfirm = () => {
 /** 窗口关闭时复位。 */
 const onClosed = () => {
 	reset();
-	clear(controlRoot(controls['loop-conditions']));
+	clear(controls['loop-conditions']);
 };
 
 onMounted(() => {

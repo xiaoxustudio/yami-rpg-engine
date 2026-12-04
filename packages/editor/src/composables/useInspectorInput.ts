@@ -1,6 +1,7 @@
 import { Inspector } from '@app/inspector/inspector.ts';
-import { controlRoot, type ControlApi } from './control-refs';
+import type { ControlApi } from './control-refs';
 
+import { elementOf } from '@app/utils/element-utils';
 interface InputEditor {
 	target: unknown;
 }
@@ -28,7 +29,7 @@ export function useInspectorInput() {
 	type Bindable = Element | ControlApi;
 
 	const toElement = (target: Bindable): Element | null =>
-		target instanceof Element ? target : controlRoot(target);
+		target instanceof Element ? target : elementOf(target);
 
 	function bindInput(
 		elements: Bindable[] | NodeListOf<Element>,

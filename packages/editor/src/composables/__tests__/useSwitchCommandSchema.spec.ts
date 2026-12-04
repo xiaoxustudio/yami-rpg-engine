@@ -176,7 +176,7 @@ describe('useSwitchCommandSchema (switch command window dynamic rows + insert/ed
 		list.insert();
 		expect(Window.open).toHaveBeenCalledWith('switch-condition');
 		switchConditionForm.numberValue = 5;
-		SwitchCondition.confirm!(new Event('click'));
+		SwitchCondition.confirm!();
 		const data = list.read() as Array<{ conditions: { value: number }[] }>;
 		expect(data).toHaveLength(2);
 		expect(data[0].conditions[0].value).toBe(5);
@@ -207,7 +207,7 @@ describe('useSwitchCommandSchema (switch command window dynamic rows + insert/ed
 		list.edit();
 		expect(Window.open).toHaveBeenCalledWith('switch-branch');
 		getList('switch-branch-conditions').write([makeCondition(8)]);
-		SwitchBranch.confirm!(new Event('click'));
+		SwitchBranch.confirm!();
 		await commandWrapper.vm.$nextTick();
 		const saved = vi.fn();
 		Command.save = saved;

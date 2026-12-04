@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="switch-branch" ref="frame" @confirm="onConfirm" @closed="onWindowClosed">
+	<WindowFrame id="switch-branch" @confirm="onConfirm" @closed="onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.switch-branch.title') }}
@@ -33,7 +33,7 @@ import ParamList from '@app/components/common/ParamList.vue';
 const { t } = useI18n();
 
 const onConfirm = () => {
-	SwitchBranch?.confirm?.(new Event('click'));
+	SwitchBranch?.confirm?.();
 };
 
 const conditionsRef = ref<InstanceType<typeof ParamList> | null>(null);

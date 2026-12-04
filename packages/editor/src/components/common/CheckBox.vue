@@ -39,6 +39,7 @@ interface CheckBoxElement extends HTMLElement {
 	relations: HTMLElement[];
 }
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	standard?: boolean;
@@ -71,6 +72,7 @@ const state = reactive({
 const isDisabled = ref(props.disabled);
 const ym = ref<{ root: HTMLElement | null } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const attrs = useAttrs();
 const isStandard = computed(
@@ -175,7 +177,7 @@ const on = (
 	}
 };
 
-defineExpose({ read, write, input, enable, disable, relate, on, root });
+defineExpose({ read, write, input, enable, disable, relate, on, setRelatedVisible, root });
 
 watch(
 	() => props.modelValue,

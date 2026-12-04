@@ -107,7 +107,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -169,56 +169,35 @@ onMounted(() => {
 	]);
 	controls['stopEvent-type']?.enableHiddenMode?.();
 	controls['stopEvent-type']?.relate?.([
-		{ case: 'global', targets: [controlRoot(controls['stopEvent-eventId'])] },
-		{ case: 'scene', targets: [controlRoot(controls['stopEvent-eventType'])] },
+		{ case: 'global', targets: [controls['stopEvent-eventId']] },
+		{ case: 'scene', targets: [controls['stopEvent-eventType']] },
 		{
 			case: 'actor',
-			targets: [
-				controlRoot(controls['stopEvent-actor']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-actor'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'skill',
-			targets: [
-				controlRoot(controls['stopEvent-skill']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-skill'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'state',
-			targets: [
-				controlRoot(controls['stopEvent-state']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-state'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'equipment',
-			targets: [
-				controlRoot(controls['stopEvent-equipment']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-equipment'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'item',
-			targets: [
-				controlRoot(controls['stopEvent-item']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-item'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'light',
-			targets: [
-				controlRoot(controls['stopEvent-light']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-light'], controls['stopEvent-eventType']]
 		},
 		{
 			case: 'element',
-			targets: [
-				controlRoot(controls['stopEvent-element']),
-				controlRoot(controls['stopEvent-eventType'])
-			]
+			targets: [controls['stopEvent-element'], controls['stopEvent-eventType']]
 		}
 	]);
 });

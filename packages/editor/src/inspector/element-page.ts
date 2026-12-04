@@ -1,8 +1,8 @@
 import { $, getElementWriter } from '@app/utils/dom';
 import { getUiElementControls } from '@app/composables/ui-element-page-controls';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
+import { type ControlApi } from '@app/composables/control-refs';
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { clear, disable, enable, hide, on, show } from '@app/utils/element-utils';
+import { clear, disable, enable, hide, on, show, elementOf } from '@app/utils/element-utils';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { EventListInterface } from '@app/tools/event-list.ts';
 import { ScriptListInterface } from '@app/tools/script-list.ts';
@@ -35,7 +35,7 @@ const SIZE_INPUT_IDS = [
  */
 const controlOf = (id: string): ControlApi | null => getUiElementControls()?.[id] ?? null;
 
-const elOf = (id: string): YamiElement | null => controlRoot(controlOf(id)) as YamiElement | null;
+const elOf = (id: string): YamiElement | null => elementOf(controlOf(id)) as YamiElement | null;
 
 const elsOf = (ids: string[]): YamiElement[] =>
 	ids.map((id) => elOf(id)).filter((el): el is YamiElement => el != null);

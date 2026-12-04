@@ -122,7 +122,7 @@ describe('useStateGetterWindow（状态访问器窗口 composable：form 状态 
 		expect(stateGetter.form.type).toBe('by-id');
 		expect(stateGetter.form.stateId).toBe('state-1');
 		stateGetter.form.stateId = 'state-2';
-		StateGetterController.confirm!({} as Event);
+		StateGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-id',
 			actor: { type: 'trigger' },

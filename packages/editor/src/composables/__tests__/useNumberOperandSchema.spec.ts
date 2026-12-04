@@ -238,7 +238,7 @@ describe('useNumberOperandSchema（数值操作数窗口 composable：parse 树�
 		list.insert();
 		expect(Window.open).toHaveBeenCalledWith('setNumber-operand');
 		getControl('setNumber-operand-constant-value').write(7);
-		NumberOperand.confirm!(new Event('click'));
+		NumberOperand.confirm!();
 		const data = list.read() as Array<{ value: number }>;
 		expect(data).toHaveLength(2);
 		expect(data[0].value).toBe(7);
@@ -260,7 +260,7 @@ describe('useNumberOperandSchema（数值操作数窗口 composable：parse 树�
 		list.edit();
 		expect(Window.open).toHaveBeenCalledWith('setNumber-operand');
 		getControl('setNumber-operand-constant-value').write(8);
-		NumberOperand.confirm!(new Event('click'));
+		NumberOperand.confirm!();
 		const data = list.read() as Array<{ value: number }>;
 		expect(data).toHaveLength(2);
 		expect(data[0].value).toBe(1);

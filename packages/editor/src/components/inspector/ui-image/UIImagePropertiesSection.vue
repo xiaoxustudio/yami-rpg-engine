@@ -276,15 +276,15 @@ onMounted(() => {
 	elDisplay.value?.relate([
 		{
 			case: ['stretch', 'tile'],
-			targets: [elFlip.value?.root ?? null, elShiftBox.value]
+			targets: [elFlip.value, elShiftBox.value]
 		},
 		{
 			case: 'clip',
-			targets: [elFlip.value?.root ?? null, elClip.value?.root ?? null]
+			targets: [elFlip.value, elClip.value]
 		},
 		{
 			case: 'slice',
-			targets: [elClip.value?.root ?? null, elBorder.value?.root ?? null]
+			targets: [elClip.value, elBorder.value]
 		}
 	]);
 	elFlip.value?.loadItems([

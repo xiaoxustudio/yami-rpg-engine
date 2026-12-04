@@ -55,7 +55,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CheckBox from '@app/components/common/CheckBox.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -98,12 +98,12 @@ onMounted(() => {
 		{
 			case: 'add',
 			targets: [
-				controlRoot(controls['setFocus-element']),
-				controlRoot(controls['setFocus-mode']),
-				controlRoot(controls['setFocus-cancelable'])
+				controls['setFocus-element'],
+				controls['setFocus-mode'],
+				controls['setFocus-cancelable']
 			]
 		},
-		{ case: 'remove', targets: [controlRoot(controls['setFocus-element'])] }
+		{ case: 'remove', targets: [controls['setFocus-element']] }
 	]);
 });
 </script>

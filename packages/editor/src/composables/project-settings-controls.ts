@@ -8,10 +8,11 @@
  * 为什么用模块表而不是 `provide/inject`：消费方是**非 Vue 单例**（模块级对象），拿不到组件树。
  * 与 `image-crop-handles` / `enum-handles` 同一形态：登记的是当前挂载实例的控件，卸载即失效。
  */
-import { controlRoot, type ControlApi } from './control-refs';
+import type { ControlApi } from './control-refs';
 
 export type ProjectSettingsControlTable = Partial<Record<string, ControlApi | null>>;
 
+import { elementOf } from '@app/utils/element-utils';
 const tables = new Set<ProjectSettingsControlTable>();
 
 /** section 挂载时登记自己那一半。 */
@@ -37,7 +38,7 @@ export const getProjectSettingsControl = (id: string): ControlApi | null => {
 
 /** 按 id 取控件根元素（`on` / `write` / `enableHiddenMode().relate(...)` 仍是元素语义）。 */
 export const getProjectSettingsElement = (id: string): HTMLElement | null =>
-	controlRoot(getProjectSettingsControl(id));
+	elementOf(getProjectSettingsControl(id)) as HTMLElement | null;
 
 // ---- 窗口帧：单例要往帧上挂 close / closed / change 监听 ----
 

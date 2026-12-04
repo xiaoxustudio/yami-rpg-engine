@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="if-branch" ref="frame" @confirm="onConfirm" @closed="onWindowClosed">
+	<WindowFrame id="if-branch" @confirm="onConfirm" @closed="onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.if-branch.title') }}
@@ -41,7 +41,7 @@ import SelectBox from '@app/components/common/SelectBox.vue';
 const { t } = useI18n();
 
 const onConfirm = () => {
-	IfBranch?.confirm?.(new Event('click'));
+	IfBranch?.confirm?.();
 };
 
 const modeRef = ref<InstanceType<typeof SelectBox> | null>(null);

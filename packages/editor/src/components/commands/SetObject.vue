@@ -131,7 +131,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -181,27 +181,27 @@ onMounted(() => {
 	);
 	controls['setObject-operand-type']?.enableHiddenMode?.();
 	controls['setObject-operand-type']?.relate?.([
-		{ case: 'actor', targets: [controlRoot(controls['setObject-operand-actor'])] },
-		{ case: 'skill', targets: [controlRoot(controls['setObject-operand-skill'])] },
-		{ case: 'state', targets: [controlRoot(controls['setObject-operand-state'])] },
+		{ case: 'actor', targets: [controls['setObject-operand-actor']] },
+		{ case: 'skill', targets: [controls['setObject-operand-skill']] },
+		{ case: 'state', targets: [controls['setObject-operand-state']] },
 		{
 			case: 'equipment',
-			targets: [controlRoot(controls['setObject-operand-equipment'])]
+			targets: [controls['setObject-operand-equipment']]
 		},
-		{ case: 'item', targets: [controlRoot(controls['setObject-operand-item'])] },
-		{ case: 'trigger', targets: [controlRoot(controls['setObject-operand-trigger'])] },
-		{ case: 'light', targets: [controlRoot(controls['setObject-operand-light'])] },
-		{ case: 'object', targets: [controlRoot(controls['setObject-operand-object'])] },
-		{ case: 'element', targets: [controlRoot(controls['setObject-operand-element'])] },
+		{ case: 'item', targets: [controls['setObject-operand-item']] },
+		{ case: 'trigger', targets: [controls['setObject-operand-trigger']] },
+		{ case: 'light', targets: [controls['setObject-operand-light']] },
+		{ case: 'object', targets: [controls['setObject-operand-object']] },
+		{ case: 'element', targets: [controls['setObject-operand-element']] },
 		{
 			case: 'variable',
-			targets: [controlRoot(controls['setObject-operand-variable'])]
+			targets: [controls['setObject-operand-variable']]
 		},
 		{
 			case: 'list',
 			targets: [
-				controlRoot(controls['setObject-operand-variable']),
-				controlRoot(controls['setObject-operand-list-index'])
+				controls['setObject-operand-variable'],
+				controls['setObject-operand-list-index']
 			]
 		}
 	]);

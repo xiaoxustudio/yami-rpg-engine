@@ -199,7 +199,7 @@ describe('useShowChoicesCommandSchema (showChoices choice rows + insert/edit/sav
 		list.insert();
 		expect(Window.open).toHaveBeenCalledWith('choice');
 		Choices.form.content = 'Surprise';
-		Choices.confirm!(new Event('click'));
+		Choices.confirm!();
 		const data = list.read() as Array<{ content: string }>;
 		expect(data).toHaveLength(3);
 		expect(data[0].content).toBe('Surprise');
@@ -226,7 +226,7 @@ describe('useShowChoicesCommandSchema (showChoices choice rows + insert/edit/sav
 		list.edit();
 		expect(Window.open).toHaveBeenCalledWith('choice');
 		Choices.form.content = 'Nope';
-		Choices.confirm!(new Event('click'));
+		Choices.confirm!();
 		await commandWrapper.vm.$nextTick();
 		const saved = vi.fn();
 		Command.save = saved;

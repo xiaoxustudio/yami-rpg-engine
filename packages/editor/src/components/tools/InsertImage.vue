@@ -67,7 +67,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -84,7 +84,7 @@ const { t } = useI18n();
 const form = useTextCaptureWindow().image.form;
 
 const onConfirm = () => {
-	Selection?.image?.confirm?.(new Event('click'));
+	Selection?.image?.confirm?.();
 };
 
 /** 模式候选与隐藏行关系是窗口自己的配置（原在 `Selection.image.initialize` 里按 id 取元素）。 */
@@ -98,29 +98,26 @@ onMounted(() => {
 	]);
 	mode?.enableHiddenMode?.();
 	mode?.relate?.([
-		{ case: 'image', targets: [controlRoot(controls['insertImage-image'])] },
+		{ case: 'image', targets: [controls['insertImage-image']] },
 		{
 			case: 'image-size',
 			targets: [
-				controlRoot(controls['insertImage-image']),
-				controlRoot(controls['insertImage-width']),
-				controlRoot(controls['insertImage-height'])
+				controls['insertImage-image'],
+				controls['insertImage-width'],
+				controls['insertImage-height']
 			]
 		},
 		{
 			case: 'image-clip',
-			targets: [
-				controlRoot(controls['insertImage-image']),
-				controlRoot(controls['insertImage-clip'])
-			]
+			targets: [controls['insertImage-image'], controls['insertImage-clip']]
 		},
 		{
 			case: 'image-clip-size',
 			targets: [
-				controlRoot(controls['insertImage-image']),
-				controlRoot(controls['insertImage-clip']),
-				controlRoot(controls['insertImage-width']),
-				controlRoot(controls['insertImage-height'])
+				controls['insertImage-image'],
+				controls['insertImage-clip'],
+				controls['insertImage-width'],
+				controls['insertImage-height']
 			]
 		}
 	]);

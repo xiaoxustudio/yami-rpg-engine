@@ -81,7 +81,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import StringVar from '@app/components/common/StringVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideCastSkillBridge,
 	resetCastSkillBridge,
@@ -124,10 +124,10 @@ onMounted(() => {
 	);
 	controls['castSkill-mode']?.enableHiddenMode?.();
 	controls['castSkill-mode']?.relate?.([
-		{ case: 'by-key', targets: [controlRoot(controls['castSkill-key'])] },
-		{ case: 'by-id', targets: [controlRoot(controls['castSkill-skillId'])] },
-		{ case: 'by-skill', targets: [controlRoot(controls['castSkill-skill'])] },
-		{ case: 'by-variable', targets: [controlRoot(controls['castSkill-keyVar'])] }
+		{ case: 'by-key', targets: [controls['castSkill-key']] },
+		{ case: 'by-id', targets: [controls['castSkill-skillId']] },
+		{ case: 'by-skill', targets: [controls['castSkill-skill']] },
+		{ case: 'by-variable', targets: [controls['castSkill-keyVar']] }
 	]);
 	useLocalizedOptions('castSkill-wait', [true, false], (items) =>
 		controls['castSkill-wait']?.loadItems?.(items)

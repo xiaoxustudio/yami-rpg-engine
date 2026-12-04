@@ -29,7 +29,7 @@ export interface ScrollableElement extends HTMLElement {
  * 组件实例 → 根元素。
  *
  * 契约迁移后控件表里存的是**组件实例**（`defineExpose({ root })`），但 `show` / `hide` /
- * `disable` 这类是 DOM 语义。调用点按约定应当传 `controlRoot(...)`；这里再兜一层，是为了让
+ * `disable` 这类是 DOM 语义。调用点按约定应当传 `elementOf(...)`；这里再兜一层，是为了让
  * 「漏改一处」退化成可控的 no-op + 一条告警，而不是每次选中都刷一屏 `has no classList`。
  */
 export const elementOf = (el: unknown): Element | null => {
@@ -177,21 +177,31 @@ export function rect(el: unknown): DOMRect {
 }
 
 /** 清空元素内容。 */
-export function clear(el: Node | null | undefined): HTMLElement | null | undefined {
-	if (!el) return el;
-	const element = el as HTMLElement & { clear?: () => unknown };
-	if (typeof element.clear === 'function') {
-		element.clear();
+export function clear(el: unknown): unknown {
+	if (el == null) return el;
+	if (el instanceof Node) {
+		const element = el as HTMLElement & { clear?: () => unknown };
+		if (typeof element.clear === 'function') {
+			element.clear();
+			return element;
+		}
+		// 元素 API 退场后，能力在组件实例上：按元素反查实例再调
+		const api = controlApiOfElement(el);
+		if (typeof api?.clear === 'function') {
+			api.clear();
+			return element;
+		}
+		el.textContent = '';
 		return element;
 	}
-	// 元素 API 退场后，能力在组件实例上：按元素反查实例再调
-	const api = controlApiOfElement(el);
-	if (typeof api?.clear === 'function') {
-		api.clear();
-		return element;
+	const control = el as { clear?: () => unknown };
+	if (typeof control.clear === 'function') {
+		control.clear();
+		return el;
 	}
-	el.textContent = '';
-	return element;
+	const element = elementOf(el);
+	if (element instanceof Node) return clear(element);
+	return el;
 }
 
 // oxlint-disable-next-line no-explicit-any
@@ -240,22 +250,28 @@ export function getFocus(el: unknown, mode: string | null = null): void {
 		| null
 		| undefined;
 	setTimeout(() => {
-		if (!target || typeof target.focus !== 'function') return;
-		target.focus();
-		switch (mode) {
-			case 'all':
-				if (typeof target.select === 'function') {
-					target.select();
-					target.scrollLeft = 0;
-				}
-				break;
-			case 'end':
-				if (typeof target.selectionStart === 'number') {
-					const endIndex = target.value!.length;
-					target.selectionStart = endIndex;
-					target.selectionEnd = endIndex;
-				}
-				break;
+		if (!target) return;
+		if (typeof target.focus === 'function') {
+			target.focus();
+			switch (mode) {
+				case 'all':
+					if (typeof target.select === 'function') {
+						target.select();
+						target.scrollLeft = 0;
+					}
+					break;
+				case 'end':
+					if (typeof target.selectionStart === 'number') {
+						const endIndex = target.value!.length;
+						target.selectionStart = endIndex;
+						target.selectionEnd = endIndex;
+					}
+					break;
+			}
+			return;
+		}
+		if (typeof (target as { getFocus?: (mode?: string) => void }).getFocus === 'function') {
+			(target as { getFocus: (mode?: string) => void }).getFocus(mode ?? undefined);
 		}
 	});
 }

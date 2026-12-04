@@ -105,7 +105,7 @@ describe('usePositionGetterWindow（位置访问器窗口 composable：form 状�
 		expect(Window.open).toHaveBeenCalledWith('positionGetter');
 		expect(positionGetter.form.type).toBe('region');
 		positionGetter.form.mode = 'random';
-		PositionGetterController.confirm!({} as Event);
+		PositionGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'region',
 			region: { type: 'trigger' },

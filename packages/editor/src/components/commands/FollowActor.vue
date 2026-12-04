@@ -138,7 +138,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -197,15 +197,15 @@ onMounted(() => {
 	);
 	controls['followActor-mode']?.enableHiddenMode?.();
 	controls['followActor-mode']?.relate?.([
-		{ case: 'circle', targets: [controlRoot(controls['followActor-offset'])] },
-		{ case: 'rectangle', targets: [controlRoot(controls['followActor-vertDist'])] }
+		{ case: 'circle', targets: [controls['followActor-offset']] },
+		{ case: 'rectangle', targets: [controls['followActor-vertDist']] }
 	]);
 	useLocalizedOptions('followActor-navigate', [true, false], (items) =>
 		controls['followActor-navigate']?.loadItems?.(items)
 	);
 	controls['followActor-navigate']?.enableHiddenMode?.();
 	controls['followActor-navigate']?.relate?.([
-		{ case: true, targets: [controlRoot(controls['followActor-bypass'])] }
+		{ case: true, targets: [controls['followActor-bypass']] }
 	]);
 	useLocalizedOptions('followActor-bypass', [true, false], (items) =>
 		controls['followActor-bypass']?.loadItems?.(items)
@@ -215,7 +215,7 @@ onMounted(() => {
 	);
 	controls['followActor-once']?.enableHiddenMode?.();
 	controls['followActor-once']?.relate?.([
-		{ case: true, targets: [controlRoot(controls['followActor-wait'])] }
+		{ case: true, targets: [controls['followActor-wait']] }
 	]);
 	useLocalizedOptions('followActor-wait', [true, false], (items) =>
 		controls['followActor-wait']?.loadItems?.(items)

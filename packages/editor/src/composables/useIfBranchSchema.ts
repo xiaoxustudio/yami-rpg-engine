@@ -31,7 +31,7 @@ export interface IfBranchShape {
 	open: ((branch: IfBranchData) => void) | null;
 	save: (() => unknown) | null;
 	windowClosed: ((event: Event) => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 }
 
 let target: IfBranchTarget | null = null;
@@ -114,7 +114,7 @@ const windowClosed = (_event: Event): void => {
 	getIfBranch()?.clearConditions();
 };
 
-const confirm = (_event: Event): void => {
+const confirm = (): void => {
 	target?.save?.();
 };
 

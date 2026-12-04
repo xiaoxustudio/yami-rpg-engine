@@ -27,6 +27,7 @@ import { elementDataOf, YMSelectVar, setElementCapabilities } from '@ui-kit';
 import { defVar } from '@app/components/select-var';
 import { Select } from '@app/components/select-list.ts';
 import CustomBox from '@app/components/common/CustomBox.vue';
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 
 interface Props {
 	id?: string;
@@ -64,6 +65,7 @@ const ym = ref<{
 } | null>(null);
 const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const getChildRoot = (
 	instance: { $el?: Element | null; root?: HTMLElement | null } | null
@@ -96,6 +98,17 @@ const on = (
 ): void => ym.value?.on(type, listener, options);
 const loadItems = (items: unknown[]): void => ym.value?.loadItems(items);
 
+const getSelectionState = (): { text: string; items: unknown[]; invalid: boolean } | null => {
+	const selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+	if (!selectBox) return null;
+	const data = elementDataOf<{ dataItems?: unknown[]; invalid?: boolean }>(selectBox);
+	return {
+		text: selectBox.textContent ?? '',
+		items: data.dataItems ?? [],
+		invalid: data.invalid === true
+	};
+};
+
 const onPointerdown = (event: PointerEvent): void => {
 	const el = root.value;
 	if (!el) return;
@@ -124,7 +137,19 @@ const onVarValue = (value: unknown): void => {
 	emit('update:modelValue', value);
 };
 
-defineExpose({ read, write, switch: switchMode, enable, disable, getFocus, on, loadItems, root });
+defineExpose({
+	read,
+	write,
+	switch: switchMode,
+	enable,
+	disable,
+	getFocus,
+	on,
+	loadItems,
+	getSelectionState,
+	setRelatedVisible,
+	root
+});
 
 const api = {
 	selectBox: null as HTMLElement | null,

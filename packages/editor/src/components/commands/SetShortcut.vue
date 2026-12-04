@@ -75,7 +75,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import FileVar from '@app/components/common/FileVar.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideSetShortcutBridge,
 	resetSetShortcutBridge,
@@ -122,13 +122,13 @@ onMounted(() => {
 	controls['setShortcut-operation']?.relate?.([
 		{
 			case: 'set-item-shortcut',
-			targets: [controlRoot(controls['setShortcut-itemId'])]
+			targets: [controls['setShortcut-itemId']]
 		},
 		{
 			case: 'set-skill-shortcut',
-			targets: [controlRoot(controls['setShortcut-skillId'])]
+			targets: [controls['setShortcut-skillId']]
 		},
-		{ case: 'swap-shortcuts', targets: [controlRoot(controls['setShortcut-key2'])] }
+		{ case: 'swap-shortcuts', targets: [controls['setShortcut-key2']] }
 	]);
 });
 </script>

@@ -74,44 +74,44 @@ export function setupSetNumberOperandFields(
 	fields['setNumber-operand-type']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: 'constant',
-			targets: [fields['setNumber-operand-constant-value']?.root]
+			targets: [fields['setNumber-operand-constant-value']]
 		},
 		{
 			case: 'variable',
-			targets: [fields['setNumber-operand-common-variable']?.root]
+			targets: [fields['setNumber-operand-common-variable']]
 		},
-		{ case: 'math', targets: [fields['setNumber-operand-math-method']?.root] },
+		{ case: 'math', targets: [fields['setNumber-operand-math-method']] },
 		{
 			case: 'string',
 			targets: [
-				fields['setNumber-operand-string-method']?.root,
-				fields['setNumber-operand-common-variable']?.root
+				fields['setNumber-operand-string-method'],
+				fields['setNumber-operand-common-variable']
 			]
 		},
 		{
 			case: 'object',
-			targets: [fields['setNumber-operand-object-property']?.root]
+			targets: [fields['setNumber-operand-object-property']]
 		},
 		{
 			case: 'element',
 			targets: [
-				fields['setNumber-operand-element-property']?.root,
-				fields['setNumber-operand-element-element']?.root
+				fields['setNumber-operand-element-property'],
+				fields['setNumber-operand-element-element']
 			]
 		},
 		{
 			case: 'list',
 			targets: [
-				fields['setNumber-operand-common-variable']?.root,
-				fields['setNumber-operand-list-index']?.root
+				fields['setNumber-operand-common-variable'],
+				fields['setNumber-operand-list-index']
 			]
 		},
 		{
 			case: 'parameter',
-			targets: [fields['setNumber-operand-parameter-key']?.root]
+			targets: [fields['setNumber-operand-parameter-key']]
 		},
-		{ case: 'script', targets: [fields['setNumber-operand-script']?.root] },
-		{ case: 'other', targets: [fields['setNumber-operand-other-data']?.root] }
+		{ case: 'script', targets: [fields['setNumber-operand-script']] },
+		{ case: 'other', targets: [fields['setNumber-operand-other-data']] }
 	]);
 
 	useLocalizedOptions(
@@ -139,26 +139,23 @@ export function setupSetNumberOperandFields(
 		{
 			case: 'round',
 			targets: [
-				fields['setNumber-operand-common-variable']?.root,
-				fields['setNumber-operand-math-decimals']?.root
+				fields['setNumber-operand-common-variable'],
+				fields['setNumber-operand-math-decimals']
 			]
 		},
 		{
 			case: ['floor', 'ceil', 'sqrt', 'abs', 'cos', 'sin', 'tan'],
-			targets: [fields['setNumber-operand-common-variable']?.root]
+			targets: [fields['setNumber-operand-common-variable']]
 		},
 		{
 			case: 'random-int',
-			targets: [
-				fields['setNumber-operand-math-min']?.root,
-				fields['setNumber-operand-math-max']?.root
-			]
+			targets: [fields['setNumber-operand-math-min'], fields['setNumber-operand-math-max']]
 		},
 		{
 			case: ['distance', 'distance-x', 'distance-y', 'relative-angle'],
 			targets: [
-				fields['setNumber-operand-math-startPosition']?.root,
-				fields['setNumber-operand-math-endPosition']?.root
+				fields['setNumber-operand-math-startPosition'],
+				fields['setNumber-operand-math-endPosition']
 			]
 		}
 	]);
@@ -170,13 +167,13 @@ export function setupSetNumberOperandFields(
 	fields['setNumber-operand-string-method']?.enableHiddenMode?.()?.relate?.([
 		{
 			case: ['length', 'parse'],
-			targets: [fields['setNumber-operand-common-variable']?.root]
+			targets: [fields['setNumber-operand-common-variable']]
 		},
 		{
 			case: 'search',
 			targets: [
-				fields['setNumber-operand-common-variable']?.root,
-				fields['setNumber-operand-string-search']?.root
+				fields['setNumber-operand-common-variable'],
+				fields['setNumber-operand-string-search']
 			]
 		}
 	]);
@@ -256,63 +253,63 @@ export function setupSetNumberOperandFields(
 				'actor-animation-duration',
 				'actor-animation-progress'
 			],
-			targets: [fields['setNumber-operand-common-actor']?.root]
+			targets: [fields['setNumber-operand-common-actor']]
 		},
 		{
 			case: 'actor-inventory-item-quantity',
 			targets: [
-				fields['setNumber-operand-common-actor']?.root,
-				fields['setNumber-operand-object-itemId']?.root
+				fields['setNumber-operand-common-actor'],
+				fields['setNumber-operand-object-itemId']
 			]
 		},
 		{
 			case: 'actor-inventory-equipment-quantity',
 			targets: [
-				fields['setNumber-operand-common-actor']?.root,
-				fields['setNumber-operand-object-equipmentId']?.root
+				fields['setNumber-operand-common-actor'],
+				fields['setNumber-operand-object-equipmentId']
 			]
 		},
 		{
 			case: ['actor-cooldown-time', 'actor-cooldown-duration', 'actor-cooldown-progress'],
 			targets: [
-				fields['setNumber-operand-common-actor']?.root,
-				fields['setNumber-operand-cooldown-key']?.root
+				fields['setNumber-operand-common-actor'],
+				fields['setNumber-operand-cooldown-key']
 			]
 		},
 		{
 			case: ['skill-cooldown-time', 'skill-cooldown-duration', 'skill-cooldown-progress'],
-			targets: [fields['setNumber-operand-common-skill']?.root]
+			targets: [fields['setNumber-operand-common-skill']]
 		},
 		{
 			case: ['state-current-time', 'state-duration', 'state-progress'],
-			targets: [fields['setNumber-operand-common-state']?.root]
+			targets: [fields['setNumber-operand-common-state']]
 		},
 		{
 			case: 'equipment-order',
-			targets: [fields['setNumber-operand-common-equipment']?.root]
+			targets: [fields['setNumber-operand-common-equipment']]
 		},
 		{
 			case: ['item-order', 'item-quantity'],
-			targets: [fields['setNumber-operand-common-item']?.root]
+			targets: [fields['setNumber-operand-common-item']]
 		},
 		{
 			case: ['trigger-speed', 'trigger-angle'],
-			targets: [fields['setNumber-operand-common-trigger']?.root]
+			targets: [fields['setNumber-operand-common-trigger']]
 		},
 		{
 			case: ['tilemap-width', 'tilemap-height'],
-			targets: [fields['setNumber-operand-common-tilemap']?.root]
+			targets: [fields['setNumber-operand-common-tilemap']]
 		},
 		{
 			case: 'tilemap-tag',
 			targets: [
-				fields['setNumber-operand-common-tilemap']?.root,
-				fields['setNumber-operand-tilemapPosition']?.root
+				fields['setNumber-operand-common-tilemap'],
+				fields['setNumber-operand-tilemapPosition']
 			]
 		},
 		{
 			case: 'list-length',
-			targets: [fields['setNumber-operand-common-variable']?.root]
+			targets: [fields['setNumber-operand-common-variable']]
 		}
 	]);
 
@@ -414,11 +411,11 @@ export function setupSetNumberOperandFields(
 				'touch-scene-x',
 				'touch-scene-y'
 			],
-			targets: [fields['setNumber-operand-other-touchId']?.root]
+			targets: [fields['setNumber-operand-other-touchId']]
 		},
 		{
 			case: 'actor-count',
-			targets: [fields['setNumber-operand-other-teamId']?.root]
+			targets: [fields['setNumber-operand-other-teamId']]
 		}
 	]);
 

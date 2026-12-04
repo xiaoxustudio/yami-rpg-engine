@@ -138,6 +138,19 @@ test('字符串字面量里的受限 API 不算命中', () => {
 	);
 });
 
+test('保留字符串时 $ 反查可见（dollarLookup）', () => {
+	eq(countCodeMatches("const el = $('#x');\n", fresh('dollarLookup'), { keepStrings: true }), 1);
+});
+
+test('保留字符串时注释里的 $ 反查仍不算', () => {
+	eq(
+		countCodeMatches("// 原先 $('#x')\nconst a = 1;\n", fresh('dollarLookup'), {
+			keepStrings: true
+		}),
+		0
+	);
+});
+
 test('HTML 注释里的受限 API 不算命中（含带属性的 template 标签）', () => {
 	// 这条对应实测漏网：`<template v-if=…>` 带属性时，早先按 `<template>` 字面匹配会整段漏掉
 	const src = [

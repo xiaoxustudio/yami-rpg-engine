@@ -47,7 +47,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import ColorBox from '@app/components/common/ColorBox.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -88,12 +88,9 @@ onMounted(() => {
 	controls['renderOutline-operation']?.relate?.([
 		{
 			case: 'add',
-			targets: [
-				controlRoot(controls['renderOutline-actor']),
-				controlRoot(controls['renderOutline-color'])
-			]
+			targets: [controls['renderOutline-actor'], controls['renderOutline-color']]
 		},
-		{ case: 'remove', targets: [controlRoot(controls['renderOutline-actor'])] }
+		{ case: 'remove', targets: [controls['renderOutline-actor']] }
 	]);
 });
 </script>

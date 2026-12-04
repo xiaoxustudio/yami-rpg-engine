@@ -127,7 +127,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	providePlayAnimationBridge,
 	resetPlayAnimationBridge,
@@ -188,8 +188,8 @@ onMounted(() => {
 	);
 	controls['playAnimation-mode']?.enableHiddenMode?.();
 	controls['playAnimation-mode']?.relate?.([
-		{ case: 'position', targets: [controlRoot(controls['playAnimation-position'])] },
-		{ case: 'actor', targets: [controlRoot(controls['playAnimation-actor'])] }
+		{ case: 'position', targets: [controls['playAnimation-position']] },
+		{ case: 'actor', targets: [controls['playAnimation-actor']] }
 	]);
 	useLocalizedOptions('playAnimation-rotatable', [true, false], (items) =>
 		controls['playAnimation-rotatable']?.loadItems?.(items)

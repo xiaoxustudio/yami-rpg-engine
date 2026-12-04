@@ -11,9 +11,16 @@ export interface SelectItem {
 	[k: string]: unknown;
 }
 
+export interface RelationTarget {
+	setRelatedVisible?: (visible: boolean) => void;
+	enable?: () => void;
+	disable?: () => void;
+	root?: HTMLElement | null;
+}
+
 export interface RelationEntry {
 	case: unknown;
-	targets: HTMLElement[];
+	targets: (HTMLElement | RelationTarget | null)[];
 }
 
 export type ToggleableElement = HTMLElement & { enable?: () => void; disable?: () => void };
@@ -56,8 +63,8 @@ export interface SelectBoxCore {
 	enableHiddenMode: () => void;
 	relate: (entries: unknown) => void;
 	toggleRelatedElements: () => void;
-	enableElement: (element: ToggleableElement) => void;
-	disableElement: (element: ToggleableElement) => void;
+	enableElement: (element: HTMLElement | RelationTarget | null) => void;
+	disableElement: (element: HTMLElement | RelationTarget | null) => void;
 	on: (
 		type: string,
 		listener: (event: Event) => void,
@@ -127,16 +134,34 @@ export function createSelectBoxCore(
 		}
 	};
 
-	const enableElement = (element: ToggleableElement): void => {
-		if (!element) return;
-		enableElementCapability(element);
-		setRelatedDisplay(element, '');
+	const applyRelationTarget = (
+		target: HTMLElement | RelationTarget | null,
+		visible: boolean
+	): void => {
+		if (!target) return;
+		if (target instanceof HTMLElement) {
+			if (visible) enableElementCapability(target);
+			else disableElementCapability(target);
+			setRelatedDisplay(target, visible ? '' : 'none');
+			return;
+		}
+		if (visible) target.enable?.();
+		else target.disable?.();
+		if (typeof target.setRelatedVisible === 'function') {
+			target.setRelatedVisible(visible);
+			return;
+		}
+		if (target.root instanceof HTMLElement) {
+			setRelatedDisplay(target.root, visible ? '' : 'none');
+		}
 	};
 
-	const disableElement = (element: ToggleableElement): void => {
-		if (!element) return;
-		disableElementCapability(element);
-		setRelatedDisplay(element, 'none');
+	const enableElement = (target: HTMLElement | RelationTarget | null): void => {
+		applyRelationTarget(target, true);
+	};
+
+	const disableElement = (target: HTMLElement | RelationTarget | null): void => {
+		applyRelationTarget(target, false);
 	};
 
 	const update = (): void => {

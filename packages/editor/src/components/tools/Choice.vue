@@ -43,7 +43,7 @@ const { t } = useI18n();
 const form = Choices.form;
 
 const onConfirm = () => {
-	Choices?.confirm?.(new Event('click'));
+	Choices?.confirm?.();
 };
 
 onMounted(() => {

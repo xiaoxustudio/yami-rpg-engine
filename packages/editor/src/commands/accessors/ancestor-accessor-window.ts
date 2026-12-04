@@ -22,10 +22,10 @@ export const AncestorGetter = createAccessor({
 			?.get('ancestorGetter-type')
 			?.enableHiddenMode?.()
 			?.relate?.([
-				{ case: 'by-id', targets: [this.fields?.get('ancestorGetter-presetId')?.root] },
+				{ case: 'by-id', targets: [this.fields?.get('ancestorGetter-presetId')] },
 				{
 					case: 'variable',
-					targets: [this.fields?.get('ancestorGetter-variable')?.root]
+					targets: [this.fields?.get('ancestorGetter-variable')]
 				}
 			]);
 	},

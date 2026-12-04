@@ -566,7 +566,7 @@ onMounted(() => {
 			{
 				case: 'easing',
 				targets: [
-					elColorEasingId.value?.root ?? null,
+					elColorEasingId.value,
 					elColorStartMinBox.value,
 					elColorStartMaxBox.value,
 					elColorEndMinBox.value,

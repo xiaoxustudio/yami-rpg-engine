@@ -33,6 +33,7 @@ interface ColorBoxElement extends HTMLElement {
 	): void;
 }
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	modelValue?: string;
@@ -65,6 +66,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): string => ym.value?.read() ?? '';
 const write = (color: string): void => ym.value?.write(color);
@@ -110,7 +112,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 	}
 };
 
-defineExpose({ read, write, input, enable, disable, on, root });
+defineExpose({ read, write, input, enable, disable, on, setRelatedVisible, root });
 
 onMounted(() => {
 	const el = root.value as ColorBoxElement | null;

@@ -23,6 +23,7 @@ import { elementDataOf, YMStringVar, setElementCapabilities } from '@ui-kit';
 import { defVar } from '@app/components/string-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
 	modelValue?: unknown;
@@ -56,6 +57,7 @@ const ym = ref<{
 } | null>(null);
 const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const getChildRoot = (instance: { $el?: unknown; root?: unknown } | null): HTMLElement | null => {
 	if (!instance) return null;
@@ -94,7 +96,17 @@ const onVarValue = (value: unknown): void => {
 	emit('update:modelValue', value);
 };
 
-defineExpose({ read, write, switch: switchMode, enable, disable, getFocus, on, root });
+defineExpose({
+	read,
+	write,
+	switch: switchMode,
+	enable,
+	disable,
+	getFocus,
+	on,
+	setRelatedVisible,
+	root
+});
 
 const api = {
 	mode: 'constant',

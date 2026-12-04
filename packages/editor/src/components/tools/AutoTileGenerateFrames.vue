@@ -44,7 +44,7 @@ import { useI18n } from 'vue-i18n';
 import { FrameGenerator } from '@app/palette/tile-frame-generator.ts';
 
 const onConfirm = () => {
-	FrameGenerator?.confirm?.(new Event('click'));
+	FrameGenerator?.confirm?.();
 };
 
 /** 关闭时通知单例：窗口自己就有 `closed`，不必让单例按 id 去注册表摸根元素。 */

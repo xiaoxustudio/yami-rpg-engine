@@ -91,7 +91,7 @@ const onApply = () => {
 };
 
 const onConfirm = () => {
-	EventEditor?.confirm?.(new Event('click'));
+	EventEditor?.confirm?.();
 };
 
 onMounted(() => {});

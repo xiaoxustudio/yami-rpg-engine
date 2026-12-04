@@ -1,5 +1,5 @@
 import { elementDataOf } from '../../../../utils/element-data';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSelectBoxElement } from '../select-box-api';
 import { readPayload } from '../../../../utils/payload-event';
 
@@ -99,6 +99,34 @@ describe('createSelectBoxElement', () => {
 		expect(labelA.style.display).toBe('none');
 		expect(elementDataOf<{ info: HTMLElement }>(el).info.style.display).not.toBe('none');
 		container.remove();
+	});
+
+	it('relate accepts handle targets and calls their visibility hooks', () => {
+		const { api } = createSelectBoxElement();
+		api.loadItems([
+			{ name: 'A', value: 'a' },
+			{ name: 'B', value: 'b' }
+		]);
+		api.write('a');
+		api.enableHiddenMode();
+		const showA = vi.fn();
+		const showB = vi.fn();
+		const enableB = vi.fn();
+		const disableB = vi.fn();
+		api.relate([
+			{ case: 'a', targets: [{ setRelatedVisible: showA }] },
+			{
+				case: 'b',
+				targets: [{ setRelatedVisible: showB, enable: enableB, disable: disableB }]
+			}
+		]);
+		expect(showA).toHaveBeenLastCalledWith(true);
+		expect(showB).toHaveBeenLastCalledWith(false);
+		expect(disableB).toHaveBeenCalled();
+		api.write('b');
+		expect(showA).toHaveBeenLastCalledWith(false);
+		expect(showB).toHaveBeenLastCalledWith(true);
+		expect(enableB).toHaveBeenCalled();
 	});
 
 	it('relate array case matches multiple values and keeps shared targets enabled', () => {

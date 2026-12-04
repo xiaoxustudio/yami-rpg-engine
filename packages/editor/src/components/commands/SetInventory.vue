@@ -112,7 +112,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import FileVar from '@app/components/common/FileVar.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -179,31 +179,25 @@ onMounted(() => {
 	controls['setInventory-operation']?.relate?.([
 		{
 			case: ['increase-money', 'decrease-money'],
-			targets: [controlRoot(controls['setInventory-money'])]
+			targets: [controls['setInventory-money']]
 		},
 		{
 			case: ['increase-items', 'decrease-items'],
-			targets: [
-				controlRoot(controls['setInventory-itemId']),
-				controlRoot(controls['setInventory-quantity'])
-			]
+			targets: [controls['setInventory-itemId'], controls['setInventory-quantity']]
 		},
 		{
 			case: ['gain-equipment', 'lose-equipment'],
-			targets: [controlRoot(controls['setInventory-equipmentId'])]
+			targets: [controls['setInventory-equipmentId']]
 		},
 		{
 			case: ['gain-equipment-instance', 'lose-equipment-instance'],
-			targets: [controlRoot(controls['setInventory-equipment'])]
+			targets: [controls['setInventory-equipment']]
 		},
 		{
 			case: 'swap',
-			targets: [
-				controlRoot(controls['setInventory-order1']),
-				controlRoot(controls['setInventory-order2'])
-			]
+			targets: [controls['setInventory-order1'], controls['setInventory-order2']]
 		},
-		{ case: 'reference', targets: [controlRoot(controls['setInventory-refActor'])] }
+		{ case: 'reference', targets: [controls['setInventory-refActor']] }
 	]);
 });
 </script>

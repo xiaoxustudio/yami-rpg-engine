@@ -27,7 +27,7 @@ export interface AccessorBaseShape {
 	target: AccessorTarget | null;
 	initialize: (() => void) | null;
 	open: ((target: AccessorTarget) => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 	fields?: AccessorFields | null;
 	checkDataForPlugin?: ((data: unknown) => boolean) | null;
 	createDefaultForPlugin?: (() => { getter: string; type: string }) | null;

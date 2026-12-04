@@ -88,7 +88,7 @@ describe('useRegionGetterWindow（区域访问器窗口 composable：form 状态
 		expect(regionGetter.form.type).toBe('by-id');
 		expect(regionGetter.form.presetId).toBe('region-1');
 		regionGetter.form.presetId = 'region-2';
-		RegionGetterController.confirm!({} as Event);
+		RegionGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'by-id', presetId: 'region-2' });
 		expect(Window.close).toHaveBeenCalledWith('regionGetter');
 		wrapper.unmount();

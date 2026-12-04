@@ -1,9 +1,9 @@
 import { Command } from '@app/commands/command-object.ts';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
+import { type ControlApi } from '@app/composables/control-refs';
 import { commit } from '@app/composables/useCommandSchema';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { Enum } from '@app/enum/enum-window.ts';
-import { hide, show } from '@app/utils/element-utils';
+import { hide, show, elementOf } from '@app/utils/element-utils';
 import { Token } from '@app/commands/token.ts';
 import { CommandSchema } from '@app/commands/schema.ts';
 import { getYamiI18n } from '@app/i18n';
@@ -143,7 +143,8 @@ let controlsOf: RegisterEventControls = () => ({});
  * 控件根元素：`switchTypeAndTagInput` 一类要靠 `previousElementSibling` 找到配对的标签 `<div>`，
  * 这是 DOM 语义，不是控件能力。
  */
-const control = (id: string): HTMLElement | null => controlRoot(controlsOf()[id]);
+const control = (id: string): HTMLElement | null =>
+	elementOf(controlsOf()[id]) as HTMLElement | null;
 
 const form: RegisterEventData = {
 	get target(): RegisterEventData['target'] {

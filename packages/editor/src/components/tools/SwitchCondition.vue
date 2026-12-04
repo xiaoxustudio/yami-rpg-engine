@@ -108,7 +108,7 @@ import {
 	resetSwitchCondition,
 	type SwitchConditionApi
 } from '@app/composables/switch-condition-bridge';
-import { controlRoot, toControl, type ControlApi } from '@app/composables/control-refs';
+import { toControl, type ControlApi } from '@app/composables/control-refs';
 import { onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSwitchConditionSchema } from '@app/composables/useSwitchConditionSchema';
@@ -134,7 +134,7 @@ const bind = (key: string) => (target: unknown) => {
 const of = (key: string): ControlApi | null => controls[key] ?? null;
 
 const onConfirm = () => {
-	SwitchCondition?.confirm?.(new Event('click'));
+	SwitchCondition?.confirm?.();
 };
 
 const bridgeApi: SwitchConditionApi = {
@@ -166,27 +166,27 @@ onMounted(() => {
 	typeEl.enableHiddenMode?.()?.relate?.([
 		{
 			case: 'boolean',
-			targets: [controlRoot(of('boolean'))]
+			targets: [of('boolean')]
 		},
-		{ case: 'number', targets: [controlRoot(of('number'))] },
-		{ case: 'string', targets: [controlRoot(of('string'))] },
+		{ case: 'number', targets: [of('number')] },
+		{ case: 'string', targets: [of('string')] },
 		{
 			case: 'attribute',
-			targets: [controlRoot(of('attribute'))]
+			targets: [of('attribute')]
 		},
-		{ case: 'enum', targets: [controlRoot(of('enum'))] },
+		{ case: 'enum', targets: [of('enum')] },
 		{
 			case: 'keyboard',
-			targets: [controlRoot(of('keyboard'))]
+			targets: [of('keyboard')]
 		},
 		{
 			case: 'gamepad',
-			targets: [controlRoot(of('gamepad'))]
+			targets: [of('gamepad')]
 		},
-		{ case: 'mouse', targets: [controlRoot(of('mouse'))] },
+		{ case: 'mouse', targets: [of('mouse')] },
 		{
 			case: 'variable',
-			targets: [controlRoot(of('variable'))]
+			targets: [of('variable')]
 		}
 	]);
 

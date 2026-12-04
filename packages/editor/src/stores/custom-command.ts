@@ -34,12 +34,12 @@ export const useCustomCommandStore = defineStore('customCommand', () => {
 		return CustomCommand?.createData?.(id);
 	}
 
-	function confirm(event?: Event) {
-		CustomCommand?.confirm?.(event!);
+	function confirm() {
+		CustomCommand?.confirm?.();
 	}
 
-	function apply(event?: Event) {
-		CustomCommand?.apply?.(event!);
+	function apply(clone = true) {
+		CustomCommand?.apply?.(clone);
 	}
 
 	function saveToProject(project: EditorProjectShape) {

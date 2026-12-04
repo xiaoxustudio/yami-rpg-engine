@@ -127,7 +127,7 @@ export interface NumberOperandShape {
 		| null;
 	open: ((operand?: NumberOperandData) => void) | null;
 	save: (() => unknown) | null;
-	confirm: ((event: Event) => unknown) | null;
+	confirm: (() => unknown) | null;
 }
 
 let target: NumberOperandTarget | null = null;
@@ -858,7 +858,7 @@ const save = (): unknown => {
 	return operand;
 };
 
-const confirm = (_event: Event): unknown => {
+const confirm = (): unknown => {
 	return target!.save();
 };
 

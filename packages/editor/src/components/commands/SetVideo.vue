@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import { useSetVideoCommandSchema } from '@app/composables/commands/useSetVideoCommandSchema';
 import { clear } from '@app/utils/element-utils';
 import { VideoProperty } from '@app/commands/property-window/set-video-property-window.ts';
@@ -59,7 +59,7 @@ const onConfirm = () => {
 
 /** 窗口关闭时清理。 */
 const onClosed = () => {
-	clear(controlRoot(controls['setVideo-properties']));
+	clear(controls['setVideo-properties']);
 };
 
 onMounted(() => {

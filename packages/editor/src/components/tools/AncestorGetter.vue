@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="ancestorGetter" @confirm="onConfirm">
+	<WindowFrame id="ancestorGetter" @confirm="onConfirm" @closed="ancestorGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.ancestorGetter.title') }}
@@ -40,14 +40,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { AncestorGetter } from '@app/commands/accessors/ancestor-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { useI18n } from 'vue-i18n';
 import { useAncestorGetterWindow } from '@app/composables/useAncestorGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 
@@ -59,18 +57,9 @@ const form = ancestorGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 AncestorGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	AncestorGetter?.confirm?.(new Event('click'));
+	AncestorGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => ancestorGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

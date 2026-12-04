@@ -304,7 +304,7 @@ const loadItems = (el: InstanceType<typeof SelectBox> | null, items: unknown[]) 
 
 const relate = (
 	el: InstanceType<typeof SelectBox> | null,
-	config: { case: string | string[]; targets: (HTMLElement | null)[] }[]
+	config: { case: string | string[]; targets: unknown[] }[]
 ) => {
 	if (el) {
 		el.enableHiddenMode();
@@ -366,17 +366,13 @@ onMounted(() => {
 	relate(elTextEffectType.value, [
 		{
 			case: 'shadow',
-			targets: [
-				elShadowOffsetX.value?.root ?? null,
-				elShadowOffsetY.value?.root ?? null,
-				elEffectColor.value?.root ?? null
-			]
+			targets: [elShadowOffsetX.value, elShadowOffsetY.value, elEffectColor.value]
 		},
 		{
 			case: 'stroke',
-			targets: [elStrokeWidth.value?.root ?? null, elEffectColor.value?.root ?? null]
+			targets: [elStrokeWidth.value, elEffectColor.value]
 		},
-		{ case: 'outline', targets: [elEffectColor.value?.root ?? null] }
+		{ case: 'outline', targets: [elEffectColor.value] }
 	]);
 	synchronize(elSizeSlider.value, elSize.value);
 	synchronize(elLetterSpacingSlider.value, elLetterSpacing.value);

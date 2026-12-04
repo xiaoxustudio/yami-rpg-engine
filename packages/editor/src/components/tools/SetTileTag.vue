@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="setTileTag" ref="frame" @confirm="onConfirm" @closed="onWindowClosed">
+	<WindowFrame id="setTileTag" @confirm="onConfirm" @closed="onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.setTileTag.title') }}

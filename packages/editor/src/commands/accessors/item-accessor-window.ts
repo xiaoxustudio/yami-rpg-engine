@@ -21,18 +21,18 @@ export const ItemGetter = createAccessor({
 				{
 					case: 'by-key',
 					targets: [
-						this.fields?.get('itemGetter-actor')?.root,
-						this.fields?.get('itemGetter-key')?.root
+						this.fields?.get('itemGetter-actor'),
+						this.fields?.get('itemGetter-key')
 					]
 				},
 				{
 					case: 'by-id',
 					targets: [
-						this.fields?.get('itemGetter-actor')?.root,
-						this.fields?.get('itemGetter-itemId')?.root
+						this.fields?.get('itemGetter-actor'),
+						this.fields?.get('itemGetter-itemId')
 					]
 				},
-				{ case: 'variable', targets: [this.fields?.get('itemGetter-variable')?.root] }
+				{ case: 'variable', targets: [this.fields?.get('itemGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

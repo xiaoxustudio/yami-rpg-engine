@@ -34,6 +34,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TreeList from '@app/components/common/TreeList.vue';
 
+import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
@@ -91,7 +92,7 @@ const onListChange = (event: Event & { value?: unknown }) => {
 };
 
 const onConfirm = () => {
-	Team?.confirm?.(new Event('click'));
+	Team?.confirm?.();
 };
 
 const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
@@ -100,7 +101,7 @@ const listRef = ref<InstanceType<typeof TreeList> | null>(null);
 let handles: TeamHandles | null = null;
 
 onMounted(() => {
-	const root = frame.value?.root ?? null;
+	const root = elementOf(frame.value) as HTMLElement | null;
 	const list = listRef.value?.root ?? null;
 	if (!root || !list) return;
 	handles = { root, list };

@@ -49,7 +49,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'gameData' | 'gameData-index' | 'gameData-operation' | 'gameData-variables';
@@ -86,12 +86,9 @@ onMounted(() => {
 	controls['gameData-operation']?.relate?.([
 		{
 			case: 'save',
-			targets: [
-				controlRoot(controls['gameData-index']),
-				controlRoot(controls['gameData-variables'])
-			]
+			targets: [controls['gameData-index'], controls['gameData-variables']]
 		},
-		{ case: ['load', 'delete'], targets: [controlRoot(controls['gameData-index'])] }
+		{ case: ['load', 'delete'], targets: [controls['gameData-index']] }
 	]);
 });
 </script>

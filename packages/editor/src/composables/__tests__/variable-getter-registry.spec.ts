@@ -89,7 +89,7 @@ describe('变量访问器窗口的控件交接', () => {
 		wrapper.unmount();
 	});
 
-	it('initialize 的 relate 目标取自窗口控件表（local → common-key 控件元素）', async () => {
+	it('initialize 的 relate 目标取自窗口控件表（local → common-key 控件句柄）', async () => {
 		const wrapper = mount(VariableGetter, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
@@ -105,12 +105,14 @@ describe('变量访问器窗口的控件交接', () => {
 		expect(relate).toHaveBeenCalledTimes(1);
 		const cases = relate.mock.calls[0][0] as Array<{ case: string; targets: unknown[] }>;
 		const local = cases.find((c) => c.case === 'local');
-		expect(local?.targets[0]).toBe(byId('variableGetter-common-key'));
+		const localTarget = local?.targets[0] as { setRelatedVisible?: unknown } | undefined;
+		expect(localTarget).not.toBeInstanceOf(HTMLElement);
+		expect(typeof localTarget?.setRelatedVisible).toBe('function');
 		const actor = cases.find((c) => c.case === 'actor');
-		expect(actor?.targets).toEqual([
-			byId('variableGetter-actor'),
-			byId('variableGetter-preset-key')
-		]);
+		const actorTargets = actor?.targets as Array<{ setRelatedVisible?: unknown }>;
+		expect(actorTargets).toHaveLength(2);
+		expect(typeof actorTargets[0]?.setRelatedVisible).toBe('function');
+		expect(typeof actorTargets[1]?.setRelatedVisible).toBe('function');
 
 		wrapper.unmount();
 	});

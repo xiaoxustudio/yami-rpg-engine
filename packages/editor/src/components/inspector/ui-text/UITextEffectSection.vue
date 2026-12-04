@@ -166,17 +166,13 @@ onMounted(() => {
 	elEffectType.value?.relate([
 		{
 			case: 'shadow',
-			targets: [
-				elShadowOffsetX.value?.root ?? null,
-				elShadowOffsetY.value?.root ?? null,
-				elEffectColor.value?.root ?? null
-			]
+			targets: [elShadowOffsetX.value, elShadowOffsetY.value, elEffectColor.value]
 		},
 		{
 			case: 'stroke',
-			targets: [elStrokeWidth.value?.root ?? null, elEffectColor.value?.root ?? null]
+			targets: [elStrokeWidth.value, elEffectColor.value]
 		},
-		{ case: 'outline', targets: [elEffectColor.value?.root ?? null] }
+		{ case: 'outline', targets: [elEffectColor.value] }
 	]);
 });
 </script>

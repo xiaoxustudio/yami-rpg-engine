@@ -19,11 +19,11 @@ export const StateGetter = createAccessor({
 				{
 					case: 'by-id',
 					targets: [
-						this.fields?.get('stateGetter-actor')?.root,
-						this.fields?.get('stateGetter-stateId')?.root
+						this.fields?.get('stateGetter-actor'),
+						this.fields?.get('stateGetter-stateId')
 					]
 				},
-				{ case: 'variable', targets: [this.fields?.get('stateGetter-variable')?.root] }
+				{ case: 'variable', targets: [this.fields?.get('stateGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

@@ -198,7 +198,7 @@ describe('useTextCaptureWindow（文字捕获窗口 composable：六个标签窗
 		expect(Window.open).toHaveBeenCalledWith('font');
 		expect(useTextCaptureWindow().font.form.font).toBe('Arial');
 		useTextCaptureWindow().font.form.font = 'Georgia';
-		Selection.font.confirm!({} as Event);
+		Selection.font.confirm!();
 		expect(insert).toHaveBeenCalledWith('<font:Georgia>');
 		expect(Window.close).toHaveBeenCalledWith('font');
 		wrappers.forEach((w) => w.unmount());

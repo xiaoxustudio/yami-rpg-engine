@@ -22,6 +22,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { YMCustomBox, setElementCapabilities } from '@ui-kit';
 import { customBoxOptions } from '../custom-box-opts';
 import { useEventListener } from '@app/composables/useEventListener';
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 
 interface Props {
 	id?: string;
@@ -79,6 +80,7 @@ const ym = ref<{
 } | null>(null);
 
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): unknown => ym.value?.read();
 const write = (value: unknown): void => ym.value?.write(value);
@@ -122,7 +124,19 @@ const applyFilter = (): void => {
 
 watch(() => props.filter, applyFilter, { flush: 'post' });
 
-defineExpose({ read, write, input, enable, disable, focus, on, setFilter, getFilter, root });
+defineExpose({
+	read,
+	write,
+	input,
+	enable,
+	disable,
+	focus,
+	on,
+	setFilter,
+	getFilter,
+	setRelatedVisible,
+	root
+});
 
 /**
  * `localize` 全局事件。

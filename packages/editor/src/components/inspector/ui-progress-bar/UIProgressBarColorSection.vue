@@ -147,7 +147,7 @@ const loadItems = (el: InstanceType<typeof SelectBox> | null, items: unknown[]) 
 
 const relate = (
 	el: InstanceType<typeof SelectBox> | null,
-	config: { case: string | string[]; targets: (HTMLElement | null)[] }[]
+	config: { case: string | string[]; targets: unknown[] }[]
 ) => {
 	if (el) {
 		el.enableHiddenMode();

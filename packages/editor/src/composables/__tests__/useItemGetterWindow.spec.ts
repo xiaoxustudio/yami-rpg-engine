@@ -124,7 +124,7 @@ describe('useItemGetterWindow（物品访问器窗口 composable：form 状态 +
 		expect(itemGetter.form.type).toBe('by-key');
 		expect(itemGetter.form.key).toBe('enter');
 		itemGetter.form.key = 'space';
-		ItemGetterController.confirm!({} as Event);
+		ItemGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'by-key',
 			actor: { type: 'trigger' },

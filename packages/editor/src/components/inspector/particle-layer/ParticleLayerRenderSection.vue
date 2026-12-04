@@ -166,7 +166,7 @@ onMounted(() => {
 		elSpriteMode.value.relate([
 			{
 				case: ['animation', 'animation-loop'],
-				targets: [elSpriteInterval.value?.root ?? null]
+				targets: [elSpriteInterval.value]
 			}
 		]);
 	}

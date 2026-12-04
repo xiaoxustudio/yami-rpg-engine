@@ -102,7 +102,7 @@ describe('useTriggerGetterWindow（触发器访问器窗口 composable：form �
 		expect(Window.open).toHaveBeenCalledWith('triggerGetter');
 		expect(triggerGetter.form.type).toBe('variable');
 		triggerGetter.form.variable = { type: 'local', key: 'v3' };
-		TriggerGetterController.confirm!({} as Event);
+		TriggerGetterController.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v3' }

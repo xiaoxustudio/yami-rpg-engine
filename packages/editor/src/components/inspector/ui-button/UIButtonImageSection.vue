@@ -327,7 +327,7 @@ const loadItems = (el: InstanceType<typeof SelectBox> | null, items: unknown[]) 
 
 const relate = (
 	el: InstanceType<typeof SelectBox> | null,
-	config: { case: string | string[]; targets: (HTMLElement | null)[] }[]
+	config: { case: string | string[]; targets: unknown[] }[]
 ) => {
 	if (el) {
 		el.enableHiddenMode();
@@ -376,24 +376,14 @@ onMounted(() => {
 		{ name: 'Slice', value: 'slice' }
 	]);
 	relate(elDisplay.value, [
-		{ case: ['stretch', 'tile'], targets: [elFlip.value?.root ?? null] },
+		{ case: ['stretch', 'tile'], targets: [elFlip.value] },
 		{
 			case: 'clip',
-			targets: [
-				elFlip.value?.root ?? null,
-				elNormalClip.value?.root ?? null,
-				elHoverClip.value?.root ?? null,
-				elActiveClip.value?.root ?? null
-			]
+			targets: [elFlip.value, elNormalClip.value, elHoverClip.value, elActiveClip.value]
 		},
 		{
 			case: 'slice',
-			targets: [
-				elNormalClip.value?.root ?? null,
-				elHoverClip.value?.root ?? null,
-				elActiveClip.value?.root ?? null,
-				elBorder.value?.root ?? null
-			]
+			targets: [elNormalClip.value, elHoverClip.value, elActiveClip.value, elBorder.value]
 		}
 	]);
 

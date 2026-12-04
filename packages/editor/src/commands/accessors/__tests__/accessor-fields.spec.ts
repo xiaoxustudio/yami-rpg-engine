@@ -50,7 +50,7 @@ describe('accessor 控件注册表', () => {
 		return control!;
 	};
 
-	it('ActorGetter：SFC 登记控件 → initialize 调用 loadItems 且 relate 收到元素', async () => {
+	it('ActorGetter：SFC 登记控件 → initialize 调用 loadItems 且 relate 收到控件句柄', async () => {
 		const wrapper = mount(ActorGetterWindow, { attachTo: document.body });
 		await nextTick();
 
@@ -66,15 +66,12 @@ describe('accessor 控件注册表', () => {
 
 		expect(relateCalls()).toHaveLength(1);
 		const memberEntry = relateCalls()[0].find((e) => e.case === 'member')!;
-		expect(memberEntry.targets[0]).toBeInstanceOf(HTMLElement);
-		expect(memberEntry.targets[0]).toBe(
-			controlOf(ActorGetter.fields, 'actorGetter-memberId').root
-		);
+		expect(memberEntry.targets[0]).toBe(controlOf(ActorGetter.fields, 'actorGetter-memberId'));
 
 		wrapper.unmount();
 	});
 
-	it('SkillGetter：initialize 通过注册表给 type 控件 loadItems 并 relate 元素', async () => {
+	it('SkillGetter：initialize 通过注册表给 type 控件 loadItems 并 relate 控件句柄', async () => {
 		const wrapper = mount(SkillGetterWindow, { attachTo: document.body });
 		await nextTick();
 
@@ -90,8 +87,7 @@ describe('accessor 控件注册表', () => {
 
 		const byKey = relateCalls()[0].find((e) => e.case === 'by-key')!;
 		expect(byKey.targets).toHaveLength(2);
-		expect(byKey.targets[0]).toBeInstanceOf(HTMLElement);
-		expect(byKey.targets[0]).toBe(controlOf(SkillGetter.fields, 'skillGetter-actor').root);
+		expect(byKey.targets[0]).toBe(controlOf(SkillGetter.fields, 'skillGetter-actor'));
 
 		wrapper.unmount();
 	});

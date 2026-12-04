@@ -23,6 +23,7 @@ import { Select } from '@app/components/select-list.ts';
 import { parseLocalTip } from '@app/localize/dom-localizer';
 import { onLocalize } from '@app/localize/localize-event';
 import { getLocalStore } from '@app/stores/local';
+import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 
 interface SelectBoxElement extends HTMLElement {
 	read(): unknown;
@@ -105,6 +106,8 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const focus = (): void => root.value?.focus();
+const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): unknown => ym.value?.read();
 const write = (value: unknown): void => ym.value?.write(value);
@@ -249,6 +252,8 @@ defineExpose({
 	enableElement,
 	disableElement,
 	on,
+	focus,
+	setRelatedVisible,
 	root
 });
 

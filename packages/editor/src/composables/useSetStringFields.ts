@@ -1,5 +1,5 @@
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
+import { type ControlApi } from '@app/composables/control-refs';
 
 /** 控件表：id → 控件实例（`defineExpose`）。由窗口用 `useControlRefs` 建表后整表传入。 */
 export type SetStringFieldTable = Partial<Record<string, ControlApi | null>>;
@@ -9,8 +9,7 @@ export type SetStringFieldTable = Partial<Record<string, ControlApi | null>>;
  *
  * 入参是**控件表**而不是注册表：函数不认识 id 的存放位置，也不再按 id 去全局找元素，
  * 于是它可以脱离窗口单测，`element-registry-lookups` 也不再从这里长出来。
- * `relate()` 的 targets 是 DOM 语义（`select-box-core` 要读写元素样式与兄弟标签），
- * 所以那一处仍用 `controlRoot(...)` 取根元素。
+ * `relate()` 的 targets 是控件句柄（`setRelatedVisible`），根元素与 label 行由控件自己处理。
  */
 export function setupSetStringFields(fields: SetStringFieldTable): void {
 	useLocalizedOptions('setString-operation', ['set', 'add'], (items) =>
@@ -38,55 +37,55 @@ export function setupSetStringFields(fields: SetStringFieldTable): void {
 	fields['setString-operand-type']?.relate?.([
 		{
 			case: 'constant',
-			targets: [controlRoot(fields['setString-operand-common-value'])]
+			targets: [fields['setString-operand-common-value']]
 		},
 		{
 			case: 'variable',
-			targets: [controlRoot(fields['setString-operand-common-variable'])]
+			targets: [fields['setString-operand-common-variable']]
 		},
 		{
 			case: 'template',
-			targets: [controlRoot(fields['setString-operand-common-value'])]
+			targets: [fields['setString-operand-common-value']]
 		},
 		{
 			case: 'string',
 			targets: [
-				controlRoot(fields['setString-operand-string-method']),
-				controlRoot(fields['setString-operand-common-variable'])
+				fields['setString-operand-string-method'],
+				fields['setString-operand-common-variable']
 			]
 		},
 		{
 			case: 'attribute',
-			targets: [controlRoot(fields['setString-operand-attribute-attributeId'])]
+			targets: [fields['setString-operand-attribute-attributeId']]
 		},
 		{
 			case: 'enum',
-			targets: [controlRoot(fields['setString-operand-enum-stringId'])]
+			targets: [fields['setString-operand-enum-stringId']]
 		},
 		{
 			case: 'object',
-			targets: [controlRoot(fields['setString-operand-object-property'])]
+			targets: [fields['setString-operand-object-property']]
 		},
 		{
 			case: 'element',
 			targets: [
-				controlRoot(fields['setString-operand-element-property']),
-				controlRoot(fields['setString-operand-element-element'])
+				fields['setString-operand-element-property'],
+				fields['setString-operand-element-element']
 			]
 		},
 		{
 			case: 'list',
 			targets: [
-				controlRoot(fields['setString-operand-common-variable']),
-				controlRoot(fields['setString-operand-list-index'])
+				fields['setString-operand-common-variable'],
+				fields['setString-operand-list-index']
 			]
 		},
 		{
 			case: 'parameter',
-			targets: [controlRoot(fields['setString-operand-parameter-key'])]
+			targets: [fields['setString-operand-parameter-key']]
 		},
-		{ case: 'script', targets: [controlRoot(fields['setString-operand-script'])] },
-		{ case: 'other', targets: [controlRoot(fields['setString-operand-other-data'])] }
+		{ case: 'script', targets: [fields['setString-operand-script']] },
+		{ case: 'other', targets: [fields['setString-operand-other-data']] }
 	]);
 	useLocalizedOptions(
 		'setString-operand-string-method',
@@ -104,27 +103,27 @@ export function setupSetStringFields(fields: SetStringFieldTable): void {
 	fields['setString-operand-string-method']?.relate?.([
 		{
 			case: 'char',
-			targets: [controlRoot(fields['setString-operand-string-char-index'])]
+			targets: [fields['setString-operand-string-char-index']]
 		},
 		{
 			case: 'slice',
 			targets: [
-				controlRoot(fields['setString-operand-string-slice-begin']),
-				controlRoot(fields['setString-operand-string-slice-end'])
+				fields['setString-operand-string-slice-begin'],
+				fields['setString-operand-string-slice-end']
 			]
 		},
 		{
 			case: 'pad-start',
 			targets: [
-				controlRoot(fields['setString-operand-string-pad-start-length']),
-				controlRoot(fields['setString-operand-string-pad-start-pad'])
+				fields['setString-operand-string-pad-start-length'],
+				fields['setString-operand-string-pad-start-pad']
 			]
 		},
 		{
 			case: ['replace', 'replace-all'],
 			targets: [
-				controlRoot(fields['setString-operand-string-replace-pattern']),
-				controlRoot(fields['setString-operand-string-replace-replacement'])
+				fields['setString-operand-string-replace-pattern'],
+				fields['setString-operand-string-replace-replacement']
 			]
 		}
 	]);
@@ -160,31 +159,31 @@ export function setupSetStringFields(fields: SetStringFieldTable): void {
 	fields['setString-operand-object-property']?.relate?.([
 		{
 			case: ['actor-team-id', 'actor-file-id', 'actor-animation-motion-name'],
-			targets: [controlRoot(fields['setString-operand-common-actor'])]
+			targets: [fields['setString-operand-common-actor']]
 		},
 		{
 			case: 'skill-file-id',
-			targets: [controlRoot(fields['setString-operand-common-skill'])]
+			targets: [fields['setString-operand-common-skill']]
 		},
 		{
 			case: 'trigger-file-id',
-			targets: [controlRoot(fields['setString-operand-common-trigger'])]
+			targets: [fields['setString-operand-common-trigger']]
 		},
 		{
 			case: 'state-file-id',
-			targets: [controlRoot(fields['setString-operand-common-state'])]
+			targets: [fields['setString-operand-common-state']]
 		},
 		{
 			case: ['equipment-file-id', 'equipment-slot'],
-			targets: [controlRoot(fields['setString-operand-common-equipment'])]
+			targets: [fields['setString-operand-common-equipment']]
 		},
 		{
 			case: 'item-file-id',
-			targets: [controlRoot(fields['setString-operand-common-item'])]
+			targets: [fields['setString-operand-common-item']]
 		},
 		{
 			case: 'file-id',
-			targets: [controlRoot(fields['setString-operand-object-fileId'])]
+			targets: [fields['setString-operand-object-fileId']]
 		}
 	]);
 	useLocalizedOptions(
@@ -223,20 +222,20 @@ export function setupSetStringFields(fields: SetStringFieldTable): void {
 	fields['setString-operand-other-data']?.relate?.([
 		{
 			case: 'showChoices-content',
-			targets: [controlRoot(fields['setString-operand-showChoices-content-choiceIndex'])]
+			targets: [fields['setString-operand-showChoices-content-choiceIndex']]
 		},
 		{
 			case: 'parse-timestamp',
 			targets: [
-				controlRoot(fields['setString-operand-parse-timestamp-variable']),
-				controlRoot(fields['setString-operand-parse-timestamp-format'])
+				fields['setString-operand-parse-timestamp-variable'],
+				fields['setString-operand-parse-timestamp-format']
 			]
 		},
 		{
 			case: 'screenshot',
 			targets: [
-				controlRoot(fields['setString-operand-screenshot-width']),
-				controlRoot(fields['setString-operand-screenshot-height'])
+				fields['setString-operand-screenshot-width'],
+				fields['setString-operand-screenshot-height']
 			]
 		}
 	]);

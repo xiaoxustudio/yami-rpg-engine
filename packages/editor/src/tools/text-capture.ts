@@ -27,7 +27,7 @@ export type {
 interface TagController {
 	// oxlint-disable-next-line no-explicit-any
 	open: (params?: any) => void;
-	confirm?: (event: Event) => void;
+	confirm?: () => void;
 	initialize?: () => void;
 	filter?: string;
 	proxy?: unknown;
@@ -680,7 +680,7 @@ Selection.font = {
 			});
 		});
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().font.confirm();
 	}
 };
@@ -712,7 +712,7 @@ Selection.fontSize = {
 			});
 		});
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().fontSize.confirm();
 	}
 };
@@ -735,7 +735,7 @@ Selection.textPosition = {
 			});
 		});
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().textPosition.confirm();
 	}
 };
@@ -773,7 +773,7 @@ Selection.textEffect = {
 			}
 		);
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().textEffect.confirm();
 	}
 };
@@ -813,7 +813,7 @@ Selection.image = {
 			});
 		});
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().image.confirm();
 	}
 };
@@ -828,7 +828,7 @@ Selection.localVariable = {
 			});
 		});
 	},
-	confirm: function (_event: Event) {
+	confirm: function () {
 		useTextCaptureWindow().localVariable.confirm();
 	}
 };

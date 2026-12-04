@@ -185,7 +185,7 @@ describe('useIfCommandSchema (if command window dynamic rows + insert/edit/save 
 		expect(Window.open).toHaveBeenCalledWith('if-condition');
 		getControl('if-condition-common-variable').input({ type: 'local', key: 'hp' });
 		getControl('if-condition-number-constant-value').write(5);
-		IfCondition.confirm!(new Event('click'));
+		IfCondition.confirm!();
 		const data = list.read() as Array<{
 			conditions: { operand: { value: number } }[];
 		}>;
@@ -215,7 +215,7 @@ describe('useIfCommandSchema (if command window dynamic rows + insert/edit/save 
 		expect(Window.open).toHaveBeenCalledWith('if-branch');
 		getControl('if-branch-mode').input('any');
 		getList('if-branch-conditions').write([makeCondition(9)]);
-		IfBranch.confirm!(new Event('click'));
+		IfBranch.confirm!();
 		await commandWrapper.vm.$nextTick();
 		const saved = vi.fn();
 		Command.save = saved;

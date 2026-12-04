@@ -10,7 +10,7 @@ import {
 	type ToggleableElement
 } from './select-box-core';
 
-export type { RelationEntry, SelectItem } from './select-box-core';
+export type { RelationEntry, RelationTarget, SelectItem } from './select-box-core';
 
 export interface SelectBoxApiOptions {
 	id?: string;

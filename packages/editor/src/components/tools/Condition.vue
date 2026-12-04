@@ -90,7 +90,7 @@ import {
 	resetCondition,
 	type ConditionApi
 } from '@app/composables/condition-bridge';
-import { controlRoot, toControl } from '@app/composables/control-refs';
+import { toControl } from '@app/composables/control-refs';
 import { ConditionListInterface, form } from '@app/tools/condition-list.ts';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
@@ -134,14 +134,12 @@ const bridgeApi: ConditionApi = {
 	relateGroups: (groups) => {
 		const type = typeRef.value;
 		if (!type) return;
-		// `relate()` 的目标是 DOM 语义：用 controlRoot 取根元素
+		// `relate()` 的目标是控件句柄：根元素与 label 行由控件自己处理
 		type.enableHiddenMode?.();
 		(type as unknown as { relate?: (list: unknown[]) => void }).relate?.(
 			groups.map((group) => ({
 				case: group.case,
-				targets: group.targets.map((name) =>
-					controlRoot(toControl(controlsOf()[name] ?? null))
-				)
+				targets: group.targets.map((name) => toControl(controlsOf()[name] ?? null))
 			}))
 		);
 	}

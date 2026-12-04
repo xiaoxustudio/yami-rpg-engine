@@ -1,6 +1,5 @@
-import { reactive } from 'vue';
+import { getGetterWindowsStore } from '@app/stores/getter-windows';
 import { getWindowStore } from '@app/stores/window';
-import { presetGetterBridge } from '@app/composables/preset-getter-bridge';
 import { getFocus } from '@app/utils/element-utils';
 import { PresetObject } from '@app/composables/usePresetObjectWindow';
 
@@ -23,7 +22,8 @@ interface PresetGetterTarget {
 export interface PresetGetterControl {
 	loadItems?: (items: unknown[]) => unknown;
 	enableHiddenMode?: () => { relate?: (entries: unknown) => unknown } | undefined;
-	root?: HTMLElement | null;
+	setRelatedVisible?: (visible: boolean) => void;
+	focus?: () => void;
 }
 
 /** 窗口在 onMounted 里按模板 ref 交过来的三个控件实例。 */
@@ -32,9 +32,6 @@ export interface PresetGetterElements {
 	presetId: PresetGetterControl | null;
 	variable: PresetGetterControl | null;
 }
-
-const rootOf = (control: PresetGetterControl | null | undefined): HTMLElement | null =>
-	control?.root ?? null;
 
 interface PresetGetterWindow {
 	form: PresetGetterForm;
@@ -46,17 +43,33 @@ interface PresetGetterWindow {
 
 interface PresetAccessorConfig {
 	domKey: string;
+	formKey: 'lightGetterForm' | 'objectGetterForm';
 	presetCategory: string;
 	items: { name: string; value: string }[];
 }
 
 function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWindow {
-	const { domKey, presetCategory, items } = config;
-	const form = reactive<PresetGetterForm>({
-		type: 'trigger',
-		presetId: '',
-		variable: { type: 'local', key: '' }
-	});
+	const { domKey, formKey, presetCategory, items } = config;
+	const form: PresetGetterForm = {
+		get type() {
+			return getGetterWindowsStore()[formKey].type;
+		},
+		set type(value) {
+			getGetterWindowsStore()[formKey].type = value;
+		},
+		get presetId() {
+			return getGetterWindowsStore()[formKey].presetId;
+		},
+		set presetId(value) {
+			getGetterWindowsStore()[formKey].presetId = value;
+		},
+		get variable() {
+			return getGetterWindowsStore()[formKey].variable;
+		},
+		set variable(value) {
+			getGetterWindowsStore()[formKey].variable = value;
+		}
+	};
 	let callback: ((getter: Record<string, unknown>) => void) | null = null;
 	/**
 	 * 控件元素：由窗口在 onMounted 时按模板 ref 交过来。
@@ -71,8 +84,8 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 		if (!typeEl) return;
 		typeEl.loadItems?.(items);
 		typeEl.enableHiddenMode?.()?.relate?.([
-			{ case: 'by-id', targets: [rootOf(fields.presetId)] },
-			{ case: 'variable', targets: [rootOf(fields.variable)] }
+			{ case: 'by-id', targets: [fields.presetId] },
+			{ case: 'variable', targets: [fields.variable] }
 		]);
 	};
 
@@ -96,13 +109,11 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 				break;
 		}
 		Object.assign(form, { type, presetId, variable });
-		// 表单桥来自模块（窗口组件 onMounted 时登记），不再从窗口根元素的 DOM 属性上取
-		presetGetterBridge(domKey)?.get()?.setForm?.(form);
-		getFocus(rootOf(fields.type));
+		getFocus(fields.type);
 	};
 
 	const confirm = (): void => {
-		const data = presetGetterBridge(domKey)?.get()?.getForm?.() ?? form;
+		const data = form;
 		let getter: Record<string, unknown> | undefined;
 		switch (data.type) {
 			case 'trigger':
@@ -111,7 +122,7 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 				break;
 			case 'by-id': {
 				if (data.presetId === '') {
-					getFocus(rootOf(fields.presetId));
+					getFocus(fields.presetId);
 					return;
 				}
 				getter = { type: data.type, presetId: data.presetId };
@@ -119,7 +130,7 @@ function createPresetGetterWindow(config: PresetAccessorConfig): PresetGetterWin
 			}
 			case 'variable': {
 				if ((data.variable as { key: string }).key === '') {
-					getFocus(rootOf(fields.variable));
+					getFocus(fields.variable);
 					return;
 				}
 				getter = { type: data.type, variable: data.variable };
@@ -144,6 +155,7 @@ export function useLightGetterWindow(): PresetGetterWindow {
 	if (!lightWindow) {
 		lightWindow = createPresetGetterWindow({
 			domKey: 'lightGetter',
+			formKey: 'lightGetterForm',
 			presetCategory: 'light',
 			items: [
 				{ name: 'Event Trigger Light', value: 'trigger' },
@@ -160,6 +172,7 @@ export function useObjectGetterWindow(): PresetGetterWindow {
 	if (!objectWindow) {
 		objectWindow = createPresetGetterWindow({
 			domKey: 'objectGetter',
+			formKey: 'objectGetterForm',
 			presetCategory: 'any',
 			items: [
 				{ name: 'Event Trigger Object', value: 'trigger' },

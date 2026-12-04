@@ -37,7 +37,7 @@ const fontRef = (el: unknown): void => {
 };
 
 const onConfirm = () => {
-	Selection?.font?.confirm?.(new Event('click'));
+	Selection?.font?.confirm?.();
 };
 </script>
 

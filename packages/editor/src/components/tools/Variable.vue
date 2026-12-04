@@ -50,7 +50,7 @@ const { bind, dispose } = variableNodes.scoped();
 onUnmounted(dispose);
 
 const onConfirm = () => {
-	Variable?.confirm?.(new Event('click'));
+	Variable?.confirm?.();
 };
 
 const { t } = useI18n();
@@ -123,7 +123,7 @@ const onListOpen = (event: YamiEvent) => {
 };
 
 const onApply = () => {
-	Variable?.apply?.(new Event('click'));
+	Variable?.apply?.();
 };
 
 onMounted(() => {

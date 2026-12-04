@@ -1,5 +1,10 @@
 <template>
-	<WindowFrame ref="frame" id="variableGetter2" @confirm="onConfirm" scrollable>
+	<WindowFrame
+		id="variableGetter2"
+		@confirm="onConfirm"
+		@closed="variableGetter.onWindow2Closed"
+		scrollable
+	>
 		<template #title
 			><TitleBar
 				>{{ t('components.variableGetter2.title') }}
@@ -47,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import {
@@ -57,7 +62,6 @@ import {
 import { useControlRefs } from '@app/composables/control-refs';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -76,19 +80,13 @@ const { t } = useI18n();
 
 const variableGetter = useVariableGetterWindow();
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	VariableGetter?.confirm2?.(new Event('click'));
+	VariableGetter?.confirm2?.();
 };
 
 onMounted(() => {
 	// 这扇窗口的 `setForm` / `getForm` 早就没消费方（表单由单例直接写控件），因此只交控件表
 	provideVariableGetterControls('variableGetter2', () => controls);
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => variableGetter.onWindow2Closed());
-	}
 });
 </script>
 

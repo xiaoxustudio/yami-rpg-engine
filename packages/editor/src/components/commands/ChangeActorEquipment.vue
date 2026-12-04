@@ -69,7 +69,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideChangeActorEquipmentBridge,
 	resetChangeActorEquipmentBridge,
@@ -120,28 +120,28 @@ onMounted(() => {
 		{
 			case: 'add',
 			targets: [
-				controlRoot(controls['changeActorEquipment-slot']),
-				controlRoot(controls['changeActorEquipment-equipmentId'])
+				controls['changeActorEquipment-slot'],
+				controls['changeActorEquipment-equipmentId']
 			]
 		},
 		{
 			case: 'remove',
-			targets: [controlRoot(controls['changeActorEquipment-equipmentId'])]
+			targets: [controls['changeActorEquipment-equipmentId']]
 		},
 		{
 			case: 'add-instance',
 			targets: [
-				controlRoot(controls['changeActorEquipment-slot']),
-				controlRoot(controls['changeActorEquipment-equipment'])
+				controls['changeActorEquipment-slot'],
+				controls['changeActorEquipment-equipment']
 			]
 		},
 		{
 			case: 'remove-instance',
-			targets: [controlRoot(controls['changeActorEquipment-equipment'])]
+			targets: [controls['changeActorEquipment-equipment']]
 		},
 		{
 			case: 'remove-slot',
-			targets: [controlRoot(controls['changeActorEquipment-slot'])]
+			targets: [controls['changeActorEquipment-slot']]
 		}
 	]);
 });

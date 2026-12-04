@@ -150,7 +150,7 @@ const onApply = () => {
 };
 
 const onConfirm = () => {
-	Enum?.confirm?.(new Event('click'));
+	Enum?.confirm?.();
 };
 
 onMounted(() => {});

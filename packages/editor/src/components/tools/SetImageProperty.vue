@@ -117,7 +117,7 @@ const { t } = useI18n();
 const form = ImageProperty.form;
 
 const onConfirm = () => {
-	ImageProperty.confirm?.(new Event('click'));
+	ImageProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();

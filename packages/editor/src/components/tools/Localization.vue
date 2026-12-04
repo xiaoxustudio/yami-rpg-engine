@@ -50,7 +50,7 @@ const { bind, dispose } = localizationNodes.scoped();
 onUnmounted(dispose);
 
 const onConfirm = () => {
-	Localization?.confirm?.(new Event('click'));
+	Localization?.confirm?.();
 };
 
 const { t } = useI18n();

@@ -151,7 +151,7 @@ const fieldRef = (id: string) => (el: unknown) => {
 };
 
 const onConfirm = () => {
-	IfCondition?.confirm?.(new Event('click'));
+	IfCondition?.confirm?.();
 };
 
 onMounted(() => {

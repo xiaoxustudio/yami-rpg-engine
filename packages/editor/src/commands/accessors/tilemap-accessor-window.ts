@@ -16,8 +16,8 @@ export const TilemapGetter = createAccessor({
 			?.get('tilemapGetter-type')
 			?.enableHiddenMode?.()
 			?.relate?.([
-				{ case: 'by-id', targets: [this.fields?.get('tilemapGetter-presetId')?.root] },
-				{ case: 'variable', targets: [this.fields?.get('tilemapGetter-variable')?.root] }
+				{ case: 'by-id', targets: [this.fields?.get('tilemapGetter-presetId')] },
+				{ case: 'variable', targets: [this.fields?.get('tilemapGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

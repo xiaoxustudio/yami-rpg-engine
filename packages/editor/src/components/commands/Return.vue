@@ -132,7 +132,7 @@ import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
 import StringVar from '@app/components/common/StringVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideReturnBridge,
 	resetReturnBridge,
@@ -182,18 +182,18 @@ onMounted(() => {
 	]);
 	controls['return-type']?.enableHiddenMode?.();
 	controls['return-type']?.relate?.([
-		{ case: 'boolean', targets: [controlRoot(controls['return-boolean'])] },
-		{ case: 'number', targets: [controlRoot(controls['return-number'])] },
-		{ case: 'string', targets: [controlRoot(controls['return-string'])] },
-		{ case: 'object', targets: [controlRoot(controls['return-object'])] },
-		{ case: 'actor', targets: [controlRoot(controls['return-actor'])] },
-		{ case: 'skill', targets: [controlRoot(controls['return-skill'])] },
-		{ case: 'state', targets: [controlRoot(controls['return-state'])] },
-		{ case: 'equipment', targets: [controlRoot(controls['return-equipment'])] },
-		{ case: 'item', targets: [controlRoot(controls['return-item'])] },
-		{ case: 'trigger', targets: [controlRoot(controls['return-trigger'])] },
-		{ case: 'light', targets: [controlRoot(controls['return-light'])] },
-		{ case: 'element', targets: [controlRoot(controls['return-element'])] }
+		{ case: 'boolean', targets: [controls['return-boolean']] },
+		{ case: 'number', targets: [controls['return-number']] },
+		{ case: 'string', targets: [controls['return-string']] },
+		{ case: 'object', targets: [controls['return-object']] },
+		{ case: 'actor', targets: [controls['return-actor']] },
+		{ case: 'skill', targets: [controls['return-skill']] },
+		{ case: 'state', targets: [controls['return-state']] },
+		{ case: 'equipment', targets: [controls['return-equipment']] },
+		{ case: 'item', targets: [controls['return-item']] },
+		{ case: 'trigger', targets: [controls['return-trigger']] },
+		{ case: 'light', targets: [controls['return-light']] },
+		{ case: 'element', targets: [controls['return-element']] }
 	]);
 });
 </script>

@@ -24,28 +24,28 @@ export const PositionGetter = createAccessor({
 				{
 					case: 'absolute',
 					targets: [
-						this.fields?.get('positionGetter-common-x')?.root,
-						this.fields?.get('positionGetter-common-y')?.root
+						this.fields?.get('positionGetter-common-x'),
+						this.fields?.get('positionGetter-common-y')
 					]
 				},
 				{
 					case: 'relative',
 					targets: [
-						this.fields?.get('positionGetter-common-x')?.root,
-						this.fields?.get('positionGetter-common-y')?.root
+						this.fields?.get('positionGetter-common-x'),
+						this.fields?.get('positionGetter-common-y')
 					]
 				},
-				{ case: 'actor', targets: [this.fields?.get('positionGetter-actor')?.root] },
-				{ case: 'trigger', targets: [this.fields?.get('positionGetter-trigger')?.root] },
-				{ case: 'light', targets: [this.fields?.get('positionGetter-light')?.root] },
+				{ case: 'actor', targets: [this.fields?.get('positionGetter-actor')] },
+				{ case: 'trigger', targets: [this.fields?.get('positionGetter-trigger')] },
+				{ case: 'light', targets: [this.fields?.get('positionGetter-light')] },
 				{
 					case: 'region',
 					targets: [
-						this.fields?.get('positionGetter-region')?.root,
-						this.fields?.get('positionGetter-region-mode')?.root
+						this.fields?.get('positionGetter-region'),
+						this.fields?.get('positionGetter-region-mode')
 					]
 				},
-				{ case: 'object', targets: [this.fields?.get('positionGetter-objectId')?.root] }
+				{ case: 'object', targets: [this.fields?.get('positionGetter-objectId')] }
 			]);
 
 		this.fields?.get('positionGetter-region-mode')?.loadItems?.([

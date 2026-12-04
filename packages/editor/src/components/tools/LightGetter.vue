@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="lightGetter" @confirm="onConfirm">
+	<WindowFrame id="lightGetter" @confirm="onConfirm" @closed="lightGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.lightGetter.title') }}
@@ -13,6 +13,7 @@
 				id="lightGetter-type"
 				ref="typeBox"
 				v-tip="t('components.lightGetter-type.tip')"
+				v-model="form.type"
 			/>
 			<div class="text">{{ t('components.lightGetter-presetId.label') }}</div>
 			<CustomBox
@@ -21,6 +22,7 @@
 				v-tip="t('components.lightGetter-presetId.tip')"
 				type="preset-object"
 				filter="light"
+				v-model="form.presetId"
 			/>
 			<div class="text">{{ t('components.lightGetter-variable.label') }}</div>
 			<CustomBox
@@ -29,24 +31,19 @@
 				v-tip="t('components.lightGetter-variable.tip')"
 				type="variable"
 				filter="object"
+				v-model="form.variable"
 			/>
 		</div>
 	</WindowFrame>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
-import { getFormFields, setFormFields } from '@app/composables/form-fields';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { LightGetter } from '@app/commands/accessors/preset-accessor-factory.ts';
-import {
-	useLightGetterWindow,
-	type PresetGetterForm
-} from '@app/composables/usePresetGetterWindow';
+import { useLightGetterWindow } from '@app/composables/usePresetGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { presetGetterBridge } from '@app/composables/preset-getter-bridge';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 
@@ -55,57 +52,22 @@ const { t } = useI18n();
 const lightGetter = useLightGetterWindow();
 const form = lightGetter.form;
 
-/** 表单读写直接读模板 ref，不经过注册表（与 ExportLanguage 同口径）。 */
-const controlOf = (
-	id: string
-): { read?: () => unknown; write?: (value: unknown) => void } | null =>
-	id === 'lightGetter-type'
-		? typeBox.value
-		: id === 'lightGetter-presetId'
-			? presetIdBox.value
-			: id === 'lightGetter-variable'
-				? variableBox.value
-				: null;
-
-const setForm = (data: Partial<PresetGetterForm>): void =>
-	setFormFields<PresetGetterForm>(form, data, FIELD_BY_ID, controlOf);
-
-const getForm = (): PresetGetterForm =>
-	getFormFields<PresetGetterForm>(form, FIELD_BY_ID, controlOf);
-
-const FIELD_BY_ID: Record<string, keyof PresetGetterForm> = {
-	'lightGetter-type': 'type',
-	'lightGetter-presetId': 'presetId',
-	'lightGetter-variable': 'variable'
-};
-
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 // 控件用模板 ref（组件 defineExpose），不再注册进 ElementRegistry。
 const typeBox = ref<InstanceType<typeof SelectBox> | null>(null);
 const presetIdBox = ref<InstanceType<typeof CustomBox> | null>(null);
 const variableBox = ref<InstanceType<typeof CustomBox> | null>(null);
 
 const onConfirm = () => {
-	LightGetter?.confirm?.(new Event('click'));
+	LightGetter?.confirm?.();
 };
 
 onMounted(() => {
-	// 表单桥走模块（presetGetterBridge），元素上不再挂业务方法。
 	// 控件元素按模板 ref 交给 composable：它不再按 id 去注册表取裸元素
 	lightGetter.initialize?.({
-		type: typeBox.value?.root ?? null,
-		presetId: presetIdBox.value?.root ?? null,
-		variable: variableBox.value?.root ?? null
+		type: typeBox.value,
+		presetId: presetIdBox.value,
+		variable: variableBox.value
 	});
-	const api = { setForm, getForm };
-	const bridge = presetGetterBridge('lightGetter');
-	bridge?.provide(api);
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => lightGetter.onWindowClosed());
-	}
-	onUnmounted(() => bridge?.reset(api));
 });
 </script>
 

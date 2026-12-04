@@ -167,7 +167,7 @@ describe('createPropertyWindow（属性窗口工厂核心契约）', () => {
 		const win = createPropertyWindow(makeConfig());
 		const target = { save: vi.fn(() => ({ key: 'count', value: 99 })) };
 		win.target = target as never;
-		expect(win.confirm!(new Event('click'))).toEqual({ key: 'count', value: 99 });
+		expect(win.confirm!()).toEqual({ key: 'count', value: 99 });
 		expect(target.save).toHaveBeenCalledTimes(1);
 	});
 

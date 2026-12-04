@@ -45,7 +45,7 @@ interface PropertyWindow {
 	parse: ((data: { key: string; value: unknown }, listData?: boolean) => string) | null;
 	open: ((data?: { key: string; value: unknown }) => void) | null;
 	save: (() => { key: string; value: unknown }) | null;
-	confirm: ((event: Event) => { key: string; value: unknown }) | null;
+	confirm: (() => { key: string; value: unknown }) | null;
 }
 
 export function createPropertyWindow(config: PropertyWindowConfig): PropertyWindow {
@@ -188,7 +188,7 @@ export function createPropertyWindow(config: PropertyWindowConfig): PropertyWind
 		return { key, value };
 	};
 
-	PropertyWindow.confirm = function (this: PropertyWindow, _event: Event) {
+	PropertyWindow.confirm = function (this: PropertyWindow) {
 		return PropertyWindow.target?.save?.() as { key: string; value: unknown };
 	};
 

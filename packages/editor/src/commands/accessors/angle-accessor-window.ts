@@ -19,11 +19,11 @@ export const AngleGetter = createAccessor({
 			?.relate?.([
 				{
 					case: 'position',
-					targets: [this.fields?.get('angleGetter-position-position')?.root]
+					targets: [this.fields?.get('angleGetter-position-position')]
 				},
 				{
 					case: ['absolute', 'relative', 'direction'],
-					targets: [this.fields?.get('angleGetter-common-degrees')?.root]
+					targets: [this.fields?.get('angleGetter-common-degrees')]
 				}
 			]);
 	},

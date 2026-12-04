@@ -161,19 +161,19 @@ onMounted(() => {
 	elLayout.value?.relate([
 		{
 			case: 'normal',
-			targets: [elScrollX.value?.root ?? null, elScrollY.value?.root ?? null]
+			targets: [elScrollX.value, elScrollY.value]
 		},
 		{
 			case: ['horizontal-grid', 'vertical-grid'],
 			targets: [
-				elScrollX.value?.root ?? null,
-				elScrollY.value?.root ?? null,
-				elGridWidth.value?.root ?? null,
-				elGridHeight.value?.root ?? null,
-				elGridGapX.value?.root ?? null,
-				elGridGapY.value?.root ?? null,
-				elPaddingX.value?.root ?? null,
-				elPaddingY.value?.root ?? null
+				elScrollX.value,
+				elScrollY.value,
+				elGridWidth.value,
+				elGridHeight.value,
+				elGridGapX.value,
+				elGridGapY.value,
+				elPaddingX.value,
+				elPaddingY.value
 			]
 		}
 	]);

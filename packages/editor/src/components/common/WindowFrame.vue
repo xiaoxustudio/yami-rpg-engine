@@ -23,12 +23,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { YMWindowFrame } from '@ui-kit';
 import { Layout } from '@app/engine/layout/layout';
 import { getLocalStore } from '@app/stores/local';
 import { setLocalElement, type LocalComponentItem } from '@app/localize/dom-localizer';
 import { onLocalize as onLocalizeRequest } from '@app/localize/localize-event';
+import { registerWindowElement, unregisterWindowElement } from '@app/tools/tool-window-host';
 import { Window } from '@app/tools/window-object.ts';
 import { useEventListener } from '@app/composables/useEventListener';
 
@@ -111,8 +112,7 @@ defineExpose({
 	setTitle,
 	absolute,
 	setPosition,
-	on,
-	root
+	on
 });
 
 /** 把语言表里与本窗口相关的条目刷到 DOM 上。 */
@@ -148,6 +148,7 @@ useEventListener(window, 'localize', onLocalize);
 onMounted(() => {
 	const el = root.value;
 	if (!el) return;
+	registerWindowElement(props.id);
 	// 本地化事件契约：标题由控件自己应用（元素只负责 textContent / tip / label）
 	onLocalizeRequest(el, (detail) => {
 		if (detail.kind === 'title' && detail.text !== undefined) setTitle(detail.text);
@@ -159,4 +160,6 @@ onMounted(() => {
 	}
 	onLocalize();
 });
+
+onBeforeUnmount(() => unregisterWindowElement(props.id));
 </script>

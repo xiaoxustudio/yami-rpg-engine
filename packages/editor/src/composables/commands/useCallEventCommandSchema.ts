@@ -1,7 +1,16 @@
 import { elementDataOf, getElementApi } from '@ui-kit';
-import { getFocus, on, read, write } from '@app/utils/element-utils';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
-import { addClass, hide, setTooltip, show } from '@app/utils/element-utils';
+import {
+	addClass,
+	elementOf,
+	getFocus,
+	hide,
+	on,
+	read,
+	setTooltip,
+	show,
+	write
+} from '@app/utils/element-utils';
+import { type ControlApi } from '@app/composables/control-refs';
 import { createTextAreaVar } from '@app/components/textarea-var.ts';
 import { Command } from '@app/commands/command-object.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
@@ -283,10 +292,11 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 	let createdEventId: string | null = null;
 
 	/** 窗口根元素（`WindowFrame` 的 `root`）—— 取 `grid-box` 与改高度都要它。 */
-	const frameRoot = (): HTMLElement | null => controlRoot(options.controls?.()['callEvent']);
+	const frameRoot = (): HTMLElement | null =>
+		elementOf(options.controls?.()['callEvent']) as HTMLElement | null;
 
 	const labelTemplate = (): HTMLElement | null =>
-		controlRoot(options.controls?.()['callEvent-label-template']);
+		elementOf(options.controls?.()['callEvent-label-template']) as HTMLElement | null;
 
 	const getGridBox = (): HTMLElement | null =>
 		(frameRoot()?.querySelector('.grid-box') as HTMLElement | null) ?? null;

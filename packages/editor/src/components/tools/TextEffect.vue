@@ -70,7 +70,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import ColorBox from '@app/components/common/ColorBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -87,7 +87,7 @@ const { t } = useI18n();
 const form = useTextCaptureWindow().textEffect.form;
 
 const onConfirm = () => {
-	Selection?.textEffect?.confirm?.(new Event('click'));
+	Selection?.textEffect?.confirm?.();
 };
 
 /** 候选与隐藏行关系是窗口自己的配置（原在 `Selection.textEffect.initialize` 里按 id 取元素）。 */
@@ -103,19 +103,16 @@ onMounted(() => {
 		{
 			case: 'shadow',
 			targets: [
-				controlRoot(controls['textEffect-shadowOffsetX']),
-				controlRoot(controls['textEffect-shadowOffsetY']),
-				controlRoot(controls['textEffect-color'])
+				controls['textEffect-shadowOffsetX'],
+				controls['textEffect-shadowOffsetY'],
+				controls['textEffect-color']
 			]
 		},
 		{
 			case: 'stroke',
-			targets: [
-				controlRoot(controls['textEffect-strokeWidth']),
-				controlRoot(controls['textEffect-color'])
-			]
+			targets: [controls['textEffect-strokeWidth'], controls['textEffect-color']]
 		},
-		{ case: 'outline', targets: [controlRoot(controls['textEffect-color'])] }
+		{ case: 'outline', targets: [controls['textEffect-color']] }
 	]);
 });
 </script>

@@ -153,7 +153,7 @@ const loadItems = (el: InstanceType<typeof SelectBox> | null, items: unknown[]) 
 
 const relate = (
 	el: InstanceType<typeof SelectBox> | null,
-	config: { case: string | string[]; targets: (HTMLElement | null)[] }[]
+	config: { case: string | string[]; targets: unknown[] }[]
 ) => {
 	if (el) {
 		el.enableHiddenMode();
@@ -166,7 +166,7 @@ onMounted(() => {
 		{ name: 'Stretch', value: 'stretch' },
 		{ name: 'Clip', value: 'clip' }
 	]);
-	relate(elDisplay.value, [{ case: 'clip', targets: [elClip.value?.root ?? null] }]);
+	relate(elDisplay.value, [{ case: 'clip', targets: [elClip.value] }]);
 	loadItems(elType.value, [
 		{ name: 'Horizontal', value: 'horizontal' },
 		{ name: 'Vertical', value: 'vertical' },
@@ -175,12 +175,7 @@ onMounted(() => {
 	relate(elType.value, [
 		{
 			case: 'round',
-			targets: [
-				elCenterX.value?.root ?? null,
-				elCenterY.value?.root ?? null,
-				elStartAngle.value?.root ?? null,
-				elCentralAngle.value?.root ?? null
-			]
+			targets: [elCenterX.value, elCenterY.value, elStartAngle.value, elCentralAngle.value]
 		}
 	]);
 	loadItems(elBlend.value, [

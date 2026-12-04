@@ -67,7 +67,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { controlRoot } from '@app/composables/control-refs';
+
 import {
 	provideFileActorInventory,
 	resetFileActorInventory,
@@ -91,7 +91,6 @@ const onConfirm = () => {
 
 /**
  * 库存窗口的两件事一次交出：类型候选项 + 按类型开关后面几行。
- * `relate()` 的目标是 DOM 语义，用 `controlRoot(...)` 取根元素。
  */
 const typeRef = ref<InstanceType<typeof SelectBox> | null>(null);
 const itemIdRef = ref<InstanceType<typeof SelectBox> | null>(null);
@@ -113,10 +112,10 @@ const bridgeApi: FileActorInventoryApi = {
 		hidden?.relate?.([
 			{
 				case: 'item',
-				targets: [controlRoot(itemIdRef.value), controlRoot(itemQuantityRef.value)]
+				targets: [itemIdRef.value, itemQuantityRef.value]
 			},
-			{ case: 'equipment', targets: [controlRoot(equipmentIdRef.value)] },
-			{ case: 'money', targets: [controlRoot(moneyRef.value)] }
+			{ case: 'equipment', targets: [equipmentIdRef.value] },
+			{ case: 'money', targets: [moneyRef.value] }
 		]);
 	}
 };

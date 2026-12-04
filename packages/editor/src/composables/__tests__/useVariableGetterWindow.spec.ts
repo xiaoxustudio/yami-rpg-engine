@@ -169,7 +169,7 @@ describe('useVariableGetterWindow（变量访问器窗口 composable：form 状�
 		expect(variableGetter.form.type).toBe('local');
 		expect(variableGetter.form.commonKey).toBe('v1');
 		variableGetter.form.commonKey = 'v2';
-		VariableGetter.confirm!({} as Event);
+		VariableGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'local', key: 'v2' });
 		expect(Window.close).toHaveBeenCalledWith('variableGetter');
 		wrapper.unmount();

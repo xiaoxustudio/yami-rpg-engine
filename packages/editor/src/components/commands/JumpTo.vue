@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
+import { elementOf } from '@app/utils/element-utils';
 
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -40,7 +41,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'jumpTo' | 'jumpTo-label' | 'jumpTo-operation';
@@ -64,16 +65,13 @@ const onConfirm = () => {
 
 onMounted(() => {
 	// TextSuggestion 要的是 DOM（监听 focus/blur/keydown + 读 rect），所以这里取根元素而不是控件实例。
-	TextSuggestion.listen!(
-		controlRoot(controls['jumpTo-label']) as TextSuggestionTarget,
-		loadLabels
-	);
+	TextSuggestion.listen!(elementOf(controls['jumpTo-label']) as TextSuggestionTarget, loadLabels);
 	useLocalizedOptions('jumpTo-operation', ['jump', 'save-jump', 'return'], (items) =>
 		controls['jumpTo-operation']?.loadItems?.(items)
 	);
 	controls['jumpTo-operation']?.enableHiddenMode?.();
 	controls['jumpTo-operation']?.relate?.([
-		{ case: ['jump', 'save-jump'], targets: [controlRoot(controls['jumpTo-label'])] }
+		{ case: ['jump', 'save-jump'], targets: [controls['jumpTo-label']] }
 	]);
 });
 </script>

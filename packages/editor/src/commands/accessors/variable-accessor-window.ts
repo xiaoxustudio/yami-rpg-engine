@@ -1,4 +1,4 @@
-﻿import { Window } from '@app/tools/window-object.ts';
+import { Window } from '@app/tools/window-object.ts';
 import { useVariableGetterWindow } from '@app/composables/useVariableGetterWindow';
 
 interface VariableGetterTarget {
@@ -64,8 +64,8 @@ interface VariableGetterShape {
 	createVarListGenerator: (filterObject: VariableGetterShape) => () => VarListEntry[];
 	typeWrite: (event: Event & { value: string }) => void;
 	typeInput: (event: Event & { value: string }) => void;
-	confirm: (event: Event) => void;
-	confirm2: (event: Event) => void;
+	confirm: () => void;
+	confirm2: () => void;
 	_confirmCore: (prefix: string) => void;
 }
 
@@ -138,11 +138,11 @@ VariableGetter.typeInput = function (
 	useVariableGetterWindow().typeInput(event);
 };
 
-VariableGetter.confirm = function (this: VariableGetterShape, _event: Event): void {
+VariableGetter.confirm = function (this: VariableGetterShape): void {
 	useVariableGetterWindow().confirm();
 };
 
-VariableGetter.confirm2 = function (this: VariableGetterShape, _event: Event): void {
+VariableGetter.confirm2 = function (this: VariableGetterShape): void {
 	useVariableGetterWindow().confirm2();
 };
 

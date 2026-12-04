@@ -7,6 +7,7 @@ import type { AngleGetterForm } from '@app/composables/useAngleGetterWindow';
 import type { ElementGetterForm } from '@app/composables/useElementGetterWindow';
 import type { EquipmentGetterForm } from '@app/composables/useEquipmentGetterWindow';
 import type { ItemGetterForm } from '@app/composables/useItemGetterWindow';
+import type { PresetGetterForm } from '@app/composables/usePresetGetterWindow';
 import type { PositionGetterForm } from '@app/composables/usePositionGetterWindow';
 import type { RegionGetterForm } from '@app/composables/useRegionGetterWindow';
 import type { SkillGetterForm } from '@app/composables/useSkillGetterWindow';
@@ -57,6 +58,18 @@ export const useGetterWindowsStore = defineStore('getterWindows', () => {
 		actor: { type: 'trigger' },
 		key: '',
 		itemId: '',
+		variable: { type: 'local', key: '' }
+	});
+
+	const lightGetterForm = reactive<PresetGetterForm>({
+		type: 'trigger',
+		presetId: '',
+		variable: { type: 'local', key: '' }
+	});
+
+	const objectGetterForm = reactive<PresetGetterForm>({
+		type: 'trigger',
+		presetId: '',
 		variable: { type: 'local', key: '' }
 	});
 
@@ -123,6 +136,8 @@ export const useGetterWindowsStore = defineStore('getterWindows', () => {
 		elementGetterForm,
 		equipmentGetterForm,
 		itemGetterForm,
+		lightGetterForm,
+		objectGetterForm,
 		positionGetterForm,
 		regionGetterForm,
 		skillGetterForm,

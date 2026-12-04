@@ -33,28 +33,28 @@ export const ElementGetter = createAccessor({
 			?.get('elementGetter-type')
 			?.enableHiddenMode?.()
 			?.relate?.([
-				{ case: 'by-id', targets: [this.fields?.get('elementGetter-presetId')?.root] },
+				{ case: 'by-id', targets: [this.fields?.get('elementGetter-presetId')] },
 				{
 					case: 'by-ancestor-and-id',
 					targets: [
-						this.fields?.get('elementGetter-ancestor')?.root,
-						this.fields?.get('elementGetter-presetId')?.root
+						this.fields?.get('elementGetter-ancestor'),
+						this.fields?.get('elementGetter-presetId')
 					]
 				},
 				{
 					case: ['by-index', 'by-button-index'],
 					targets: [
-						this.fields?.get('elementGetter-ancestor')?.root,
-						this.fields?.get('elementGetter-index')?.root
+						this.fields?.get('elementGetter-ancestor'),
+						this.fields?.get('elementGetter-index')
 					]
 				},
 				{
 					case: 'selected-button',
-					targets: [this.fields?.get('elementGetter-ancestor')?.root]
+					targets: [this.fields?.get('elementGetter-ancestor')]
 				},
 				{
 					case: ['parent', 'variable'],
-					targets: [this.fields?.get('elementGetter-variable')?.root]
+					targets: [this.fields?.get('elementGetter-variable')]
 				}
 			]);
 	},

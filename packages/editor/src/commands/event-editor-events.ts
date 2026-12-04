@@ -267,7 +267,7 @@ EventEditor.commandListScroll = function (this: EventEditorShape, _event: YamiMo
 	EventEditor.updateGutter!();
 };
 
-EventEditor.confirm = function (this: EventEditorShape, _event: YamiMouseEvent) {
+EventEditor.confirm = function (this: EventEditorShape) {
 	this.apply!();
 	Window.close!('event');
 }.bind(EventEditor);

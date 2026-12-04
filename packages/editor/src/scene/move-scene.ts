@@ -16,7 +16,7 @@ export const SceneShift: {
 	initialize: (() => void) | null;
 	open: ((callback: ((x: number, y: number) => void) | null) => void) | null;
 	windowClosed: ((event: Event) => void) | null;
-	confirm: ((event: Event) => void) | null;
+	confirm: (() => void) | null;
 } = {
 	callback: null,
 	initialize: null,
@@ -48,7 +48,7 @@ SceneShift.windowClosed = function (_event: Event) {
 	SceneShift.callback = null;
 };
 
-SceneShift.confirm = function (_event: Event) {
+SceneShift.confirm = function () {
 	const { x, y } = getSceneShiftBridge()?.getForm() ?? ({} as SceneShiftForm);
 	if (x === 0 && y === 0) {
 		return requestFocus('scene-shift-x');

@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="export-apk" ref="frame" no-buttons @closed="onWindowClosed">
+	<WindowFrame id="export-apk" no-buttons @closed="onWindowClosed">
 		<template #title
 			><TitleBar
 				>构建APK

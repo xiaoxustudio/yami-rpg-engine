@@ -146,11 +146,11 @@ const onParamInput = (_value: string) => {
 };
 
 const onApply = () => {
-	(CustomCommand?.apply as ((event?: Event) => void) | null)?.();
+	CustomCommand?.apply?.();
 };
 
 const onConfirm = () => {
-	CustomCommand?.confirm?.(new Event('click'));
+	CustomCommand?.confirm?.();
 };
 
 onMounted(() => {});

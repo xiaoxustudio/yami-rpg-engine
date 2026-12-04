@@ -16,7 +16,7 @@ export const ImportLanguage: {
 	open: () => void;
 	importLanguagePack: (language: string, string: string) => void;
 	parseLanguagePack: (string: string) => Record<string, string>;
-	confirm: (event: Event) => void;
+	confirm: () => void;
 } = {
 	filePath: '',
 	initialize: () => {},
@@ -92,7 +92,7 @@ ImportLanguage.parseLanguagePack = function (this: typeof ImportLanguage, string
 	return map;
 };
 
-ImportLanguage.confirm = function (this: typeof ImportLanguage, _event: Event) {
+ImportLanguage.confirm = function (this: typeof ImportLanguage) {
 	const get = (key: string) => t('confirmation.' + key);
 	const filename = Path.basename!(ImportLanguage.filePath);
 	const language = getImportLanguageBridge()?.getLanguage();

@@ -151,16 +151,11 @@ onMounted(() => {
 	elType.value?.relate([
 		{
 			case: 'text',
-			targets: [elText.value?.root ?? null, elMaxLength.value?.root ?? null]
+			targets: [elText.value, elMaxLength.value]
 		},
 		{
 			case: 'number',
-			targets: [
-				elNumber.value?.root ?? null,
-				elMin.value?.root ?? null,
-				elMax.value?.root ?? null,
-				elDecimals.value?.root ?? null
-			]
+			targets: [elNumber.value, elMin.value, elMax.value, elDecimals.value]
 		}
 	]);
 });

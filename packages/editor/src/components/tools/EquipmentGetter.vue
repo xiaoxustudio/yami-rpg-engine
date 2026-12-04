@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="equipmentGetter" @confirm="onConfirm">
+	<WindowFrame id="equipmentGetter" @confirm="onConfirm" @closed="equipmentGetter.onWindowClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.equipmentGetter.title') }}
@@ -57,14 +57,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EquipmentGetter } from '@app/commands/accessors/equipment-accessor-window.ts';
 import { createAccessorFields } from '@app/commands/accessors/accessor-factory.ts';
 import { useEquipmentGetterWindow } from '@app/composables/useEquipmentGetterWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectVar from '@app/components/common/SelectVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -77,18 +75,9 @@ const form = equipmentGetter.form;
 const { fields, fieldRef } = createAccessorFields();
 EquipmentGetter.fields = fields;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-
 const onConfirm = () => {
-	EquipmentGetter?.confirm?.(new Event('click'));
+	EquipmentGetter?.confirm?.();
 };
-
-onMounted(() => {
-	const el = frame.value?.root;
-	if (el) {
-		on(el, 'closed', () => equipmentGetter.onWindowClosed());
-	}
-});
 </script>
 
 <style>

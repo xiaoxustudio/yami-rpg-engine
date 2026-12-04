@@ -1,4 +1,3 @@
-﻿import { $ } from '@app/utils/dom';
 import {
 	useLightGetterWindow,
 	useObjectGetterWindow
@@ -9,7 +8,7 @@ interface PresetAccessorShape {
 	target: AccessorTarget | null;
 	initialize: ((this: PresetAccessorShape) => void) | null;
 	open: ((this: PresetAccessorShape, target: AccessorTarget) => void) | null;
-	confirm: ((this: PresetAccessorShape, event: Event) => void) | null;
+	confirm: (() => void) | null;
 }
 
 interface PresetGetterWindowLike {
@@ -18,10 +17,7 @@ interface PresetGetterWindowLike {
 	confirm: () => void;
 }
 
-function createPresetAccessor(
-	domKey: string,
-	getWindow: () => PresetGetterWindowLike
-): PresetAccessorShape {
+function createPresetAccessor(getWindow: () => PresetGetterWindowLike): PresetAccessorShape {
 	const accessor = {
 		target: null,
 		initialize: null,
@@ -30,7 +26,6 @@ function createPresetAccessor(
 	} as PresetAccessorShape;
 
 	accessor.initialize = function (this: PresetAccessorShape) {
-		if (!$(`#${domKey}-type`)) return;
 		getWindow().initialize();
 	};
 
@@ -39,13 +34,13 @@ function createPresetAccessor(
 		getWindow().open(target);
 	};
 
-	accessor.confirm = function (this: PresetAccessorShape, _event: Event) {
+	accessor.confirm = function (this: PresetAccessorShape) {
 		getWindow().confirm();
 	};
 
 	return accessor;
 }
 
-export const LightGetter = createPresetAccessor('lightGetter', useLightGetterWindow);
+export const LightGetter = createPresetAccessor(useLightGetterWindow);
 
-export const ObjectGetter = createPresetAccessor('objectGetter', useObjectGetterWindow);
+export const ObjectGetter = createPresetAccessor(useObjectGetterWindow);

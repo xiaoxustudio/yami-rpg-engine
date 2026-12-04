@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame ref="frame" id="imageClip" @confirm="onConfirm">
+	<WindowFrame ref="frame" id="imageClip" @confirm="onConfirm" @closed="imageClip.onWindowClosed">
 		<template #title
 			><TitleBar
 				>Image Clip
@@ -49,10 +49,10 @@ import { ImageClip } from '@app/tools/image-crop-window.ts';
 import { useImageClipWindow } from '@app/composables/useImageClipWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
-import { on } from '@app/utils/element-utils';
 import MarqueeArea from '@app/components/common/MarqueeArea.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 
+import { elementOf } from '@app/utils/element-utils';
 const imageClip = useImageClipWindow();
 const form = imageClip.form;
 
@@ -72,10 +72,9 @@ const onConfirm = () => {
 let handles: Parameters<typeof provideImageCropHandles>[0] | null = null;
 
 onMounted(() => {
-	const win = frame.value?.root;
+	const win = elementOf(frame.value) as HTMLElement | null;
 	const marquee = (marqueeRef.value?.root ?? null) as CropMarquee | null;
 	if (!win || !screenEl.value || !imageEl.value || !marquee) return;
-	on(win, 'closed', () => imageClip.onWindowClosed());
 	handles = {
 		win,
 		screen: screenEl.value,

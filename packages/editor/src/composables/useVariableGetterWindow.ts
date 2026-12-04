@@ -1,8 +1,8 @@
 import { getGetterWindowsStore } from '@app/stores/getter-windows';
 import { elementDataOf } from '@ui-kit';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
+import { type ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
-import { getFocus, on, read } from '@app/utils/element-utils';
+import { getFocus, on, read, elementOf } from '@app/utils/element-utils';
 import { getVariable } from '@app/utils/safe';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Attribute } from '@app/attribute/attribute-window.ts';
@@ -38,7 +38,7 @@ export const provideVariableGetterControls = (
  * 交出的表，而不是 `ElementRegistry`。
  */
 const el = (prefix: string, id: string): YamiElement | null =>
-	controlRoot(controlTables[prefix]?.()[`${prefix}-${id}`] ?? null) as YamiElement | null;
+	elementOf(controlTables[prefix]?.()[`${prefix}-${id}`] ?? null) as YamiElement | null;
 
 /** 控件级能力只从组件实例上拿（元素上只剩 `enableHiddenMode().relate` 的 targets 语义）。 */
 const ctrl = (prefix: string, id: string): ControlApi | null =>
@@ -254,65 +254,66 @@ const initializeWindow = (prefix: string): void => {
 	initializedTypeEls.add(typeEl);
 	if (prefix === 'variableGetter2') {
 		// 同一次装配里每个控件只寻址一次：`preset-key` 原来在 4 个 case 里各取一遍。
-		const commonKeyEl = el(prefix, 'common-key');
-		const globalKeyEl = el(prefix, 'global-key');
-		const elementEl = el(prefix, 'element');
-		const presetKeyEl = el(prefix, 'preset-key');
+		const commonKeyCtrl = ctrl(prefix, 'common-key');
+		const globalKeyCtrl = ctrl(prefix, 'global-key');
+		const elementCtrl = ctrl(prefix, 'element');
+		const presetKeyCtrl = ctrl(prefix, 'preset-key');
 		// enableHiddenMode 只在实例上：元素不再挂方法
 		(
 			getTypeApi(prefix)?.enableHiddenMode?.() as
 				| { relate(entries: unknown): void }
 				| undefined
 		)?.relate([
-			{ case: 'local', targets: [commonKeyEl] },
-			{ case: 'global', targets: [globalKeyEl] },
+			{ case: 'local', targets: [commonKeyCtrl] },
+			{ case: 'global', targets: [globalKeyCtrl] },
 			{
 				case: 'element',
-				targets: [elementEl, presetKeyEl]
+				targets: [elementCtrl, presetKeyCtrl]
 			}
 		]);
 		return;
 	}
 
 	const commonKeyEl = el(prefix, 'common-key');
-	const globalKeyEl = el(prefix, 'global-key');
-	const presetKeyEl = el(prefix, 'preset-key');
-	const actorEl = el(prefix, 'actor');
-	const skillEl = el(prefix, 'skill');
-	const stateEl = el(prefix, 'state');
-	const equipmentEl = el(prefix, 'equipment');
-	const itemEl = el(prefix, 'item');
-	const elementEl = el(prefix, 'element');
+	const commonKeyCtrl = ctrl(prefix, 'common-key');
+	const globalKeyCtrl = ctrl(prefix, 'global-key');
+	const presetKeyCtrl = ctrl(prefix, 'preset-key');
+	const actorCtrl = ctrl(prefix, 'actor');
+	const skillCtrl = ctrl(prefix, 'skill');
+	const stateCtrl = ctrl(prefix, 'state');
+	const equipmentCtrl = ctrl(prefix, 'equipment');
+	const itemCtrl = ctrl(prefix, 'item');
+	const elementCtrl = ctrl(prefix, 'element');
 
 	// enableHiddenMode 只在实例上：元素不再挂方法
 	(
 		getTypeApi(prefix)?.enableHiddenMode?.() as { relate(entries: unknown): void } | undefined
 	)?.relate([
-		{ case: 'local', targets: [commonKeyEl] },
-		{ case: 'global', targets: [globalKeyEl] },
+		{ case: 'local', targets: [commonKeyCtrl] },
+		{ case: 'global', targets: [globalKeyCtrl] },
 		{
 			case: 'actor',
-			targets: [actorEl, presetKeyEl]
+			targets: [actorCtrl, presetKeyCtrl]
 		},
 		{
 			case: 'skill',
-			targets: [skillEl, presetKeyEl]
+			targets: [skillCtrl, presetKeyCtrl]
 		},
 		{
 			case: 'state',
-			targets: [stateEl, presetKeyEl]
+			targets: [stateCtrl, presetKeyCtrl]
 		},
 		{
 			case: 'equipment',
-			targets: [equipmentEl, presetKeyEl]
+			targets: [equipmentCtrl, presetKeyCtrl]
 		},
 		{
 			case: 'item',
-			targets: [itemEl, presetKeyEl]
+			targets: [itemCtrl, presetKeyCtrl]
 		},
 		{
 			case: 'element',
-			targets: [elementEl, presetKeyEl]
+			targets: [elementCtrl, presetKeyCtrl]
 		}
 	]);
 
@@ -629,21 +630,13 @@ const typeInput = (event: Event & { value: string }): void => {
 		case 'item':
 		case 'equipment':
 		case 'element': {
-			const keyBox = ctrl('variableGetter', 'preset-key') as
-				| (Record<string, unknown> & {
-						root?: HTMLElement | null;
-						read?: () => unknown;
-						write?: (value: unknown) => void;
-				  })
-				| null;
-			const selectBox = keyBox?.root?.querySelector('.select-box') as HTMLElement | null;
-			if (!selectBox) break;
-			const attrName = selectBox.textContent ?? '';
-			// 元素上不再有 dataItems（能力在实例/旁表）：从元素数据里取当前项。
-			const items = (elementDataOf<{ dataItems?: VarTypeItem[] }>(selectBox).dataItems ??
-				[]) as VarTypeItem[];
+			const keyBox = ctrl('variableGetter', 'preset-key');
+			const selection = keyBox?.getSelectionState?.();
+			if (!selection) break;
+			const attrName = selection.text;
+			const items = selection.items as VarTypeItem[];
 			keyBox?.write?.(keyBox.read?.());
-			if (elementDataOf<{ invalid?: boolean }>(selectBox).invalid) {
+			if (selection.invalid) {
 				let defValue = items[0]?.value;
 				for (const item of items) {
 					if (item.name === attrName) {
@@ -666,7 +659,7 @@ const confirmCore = (prefix: string): void => {
 	// 「聚焦到出错的控件」在原实现里每个分支各寻址一次（7 处）；收紧成一处映射，
 	// 既没有重复寻址，也让「哪个字段没填」的映射集中可见。
 	const focusControl = (field: 'common-key' | 'global-key' | 'preset-key'): void => {
-		getFocus(el(prefix, field));
+		getFocus(ctrl(prefix, field));
 	};
 	const { target, filter } = state;
 	const data = form;

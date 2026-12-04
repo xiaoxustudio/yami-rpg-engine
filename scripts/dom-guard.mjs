@@ -127,13 +127,13 @@ function scan() {
 		const counts = {};
 		// 「真实命中」口径：排除注释 / 字符串 / `.vue` 的 template+style。
 		// 另存一份原文口径（rawCounts）只作参考——两者的差额就是「写在注释里的历史记录」。
-		for (const p of PATTERNS) counts[p.key] = countCodeMatches(source, p.re);
+		for (const p of PATTERNS) counts[p.key] = countCodeMatches(source, p.re, p);
 		const rawCounts = {};
 		for (const p of PATTERNS) rawCounts[p.key] = countMatches(source, p.re);
 		const aux = {};
-		for (const p of AUX_PATTERNS) aux[p.key] = countCodeMatches(source, p.re);
+		for (const p of AUX_PATTERNS) aux[p.key] = countCodeMatches(source, p.re, p);
 		const info = {};
-		for (const p of INFO_PATTERNS) info[p.key] = countCodeMatches(source, p.re);
+		for (const p of INFO_PATTERNS) info[p.key] = countCodeMatches(source, p.re, p);
 		const lintCount = PATTERNS.filter((p) => p.lint).reduce((sum, p) => sum + counts[p.key], 0);
 		const total = PATTERNS.reduce((sum, p) => sum + counts[p.key], 0);
 		rows.push({

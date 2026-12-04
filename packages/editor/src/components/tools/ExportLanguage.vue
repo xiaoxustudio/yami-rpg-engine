@@ -32,7 +32,7 @@ import { ExportLanguage } from '@app/local/export-language-window.ts';
 import { getFormFields, setFormFields } from '@app/composables/form-fields';
 
 const onConfirm = () => {
-	ExportLanguage?.confirm?.(new Event('click'));
+	ExportLanguage?.confirm?.();
 };
 import { onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';

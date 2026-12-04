@@ -64,7 +64,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 import {
 	provideGetTargetBridge,
 	resetGetTargetBridge,
@@ -134,14 +134,11 @@ onMounted(() => {
 	controls['getTarget-condition']?.relate?.([
 		{
 			case: ['min-attribute-value', 'max-attribute-value'],
-			targets: [controlRoot(controls['getTarget-attribute'])]
+			targets: [controls['getTarget-attribute']]
 		},
 		{
 			case: ['min-attribute-ratio', 'max-attribute-ratio'],
-			targets: [
-				controlRoot(controls['getTarget-attribute']),
-				controlRoot(controls['getTarget-divisor'])
-			]
+			targets: [controls['getTarget-attribute'], controls['getTarget-divisor']]
 		}
 	]);
 });

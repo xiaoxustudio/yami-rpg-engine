@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="reference" ref="frame" no-buttons @closed="onWindowClosed">
+	<WindowFrame id="reference" no-buttons @closed="onWindowClosed">
 		<template #title
 			><TitleBar
 				>Reference

@@ -1,6 +1,6 @@
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
-import { controlRoot, type ControlApi } from '@app/composables/control-refs';
-import { getFocus, hasClass, hide, on, show } from '@app/utils/element-utils.ts';
+import { type ControlApi } from '@app/composables/control-refs';
+import { elementOf, getFocus, hasClass, hide, on, show } from '@app/utils/element-utils.ts';
 import { Command } from '@app/commands/command-object.ts';
 import { commit } from '@app/composables/useCommandSchema';
 import { Editor } from '@app/services/project/editor.ts';
@@ -25,8 +25,9 @@ type ScriptControls = () => Partial<Record<string, ControlApi | null>>;
  */
 let controlsOf: ScriptControls = () => ({});
 
-/** `script` / `script-script` 这些 id 在模板里都是普通 DOM 节点，`controlRoot` 直接给回元素本身。 */
-const control = (id: string): HTMLElement | null => controlRoot(controlsOf()[id]);
+/** `script` / `script-script` 这些 id 在模板里都是普通 DOM 节点，`elementOf` 直接给回元素本身。 */
+const control = (id: string): HTMLElement | null =>
+	elementOf(controlsOf()[id]) as HTMLElement | null;
 
 Command.cases.script = new CommandSchema({
 	name: 'script',

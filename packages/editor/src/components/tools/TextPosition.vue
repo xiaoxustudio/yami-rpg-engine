@@ -58,7 +58,7 @@ const { t } = useI18n();
 const form = useTextCaptureWindow().textPosition.form;
 
 const onConfirm = () => {
-	Selection?.textPosition?.confirm?.(new Event('click'));
+	Selection?.textPosition?.confirm?.();
 };
 
 /** 候选与联动是窗口自己的配置（原在 `Selection.textPosition.initialize` 里按 id 取元素）。 */

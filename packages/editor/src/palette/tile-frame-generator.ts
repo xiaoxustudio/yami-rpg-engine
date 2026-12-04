@@ -16,7 +16,7 @@ interface FrameGeneratorShape {
 		  ) => void)
 		| null;
 	windowClosed: ((this: FrameGeneratorShape, event: Event) => void) | null;
-	confirm: ((this: FrameGeneratorShape, event: Event) => void) | null;
+	confirm: ((this: FrameGeneratorShape) => void) | null;
 }
 
 export const FrameGenerator: FrameGeneratorShape = {
@@ -56,7 +56,7 @@ FrameGenerator.windowClosed = function (this: typeof FrameGenerator, _event: Eve
 	this.callback = null;
 }.bind(FrameGenerator);
 
-FrameGenerator.confirm = function (this: typeof FrameGenerator, _event: Event) {
+FrameGenerator.confirm = function (this: typeof FrameGenerator) {
 	const strideX = this.form.strideX;
 	const strideY = this.form.strideY;
 	const count = this.form.count;

@@ -54,7 +54,7 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import StringVar from '@app/components/common/StringVar.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
-import { controlRoot, useControlRefs } from '@app/composables/control-refs';
+import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id =
@@ -90,31 +90,19 @@ onMounted(() => {
 	controls['commandLine-type']?.relate?.([
 		{
 			case: 'get',
-			targets: [
-				controlRoot(controls['commandLine-key']),
-				controlRoot(controls['commandLine-variable'])
-			]
+			targets: [controls['commandLine-key'], controls['commandLine-variable']]
 		},
 		{
 			case: 'rm',
-			targets: [
-				controlRoot(controls['commandLine-key']),
-				controlRoot(controls['commandLine-value'])
-			]
+			targets: [controls['commandLine-key'], controls['commandLine-value']]
 		},
 		{
 			case: 'set',
-			targets: [
-				controlRoot(controls['commandLine-key']),
-				controlRoot(controls['commandLine-value'])
-			]
+			targets: [controls['commandLine-key'], controls['commandLine-value']]
 		},
 		{
 			case: 'has',
-			targets: [
-				controlRoot(controls['commandLine-key']),
-				controlRoot(controls['commandLine-variable'])
-			]
+			targets: [controls['commandLine-key'], controls['commandLine-variable']]
 		}
 	]);
 });

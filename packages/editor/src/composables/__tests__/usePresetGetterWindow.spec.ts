@@ -58,6 +58,7 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 			variable: { type: 'local', key: 'v1' }
 		}));
 		LightGetter.open!(target as never);
+		await wrapper.vm.$nextTick();
 		expect(Window.open).toHaveBeenCalledWith('lightGetter');
 		const lightGetter = useLightGetterWindow();
 		expect(lightGetter.form.type).toBe('variable');
@@ -65,7 +66,7 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 		expect(getControl('lightGetter-type').read()).toBe('variable');
 		expect(getControl('lightGetter-variable').read()).toEqual({ type: 'local', key: 'v1' });
 		getControl('lightGetter-variable').write({ type: 'local', key: 'v2' });
-		LightGetter.confirm!({} as Event);
+		LightGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({
 			type: 'variable',
 			variable: { type: 'local', key: 'v2' }
@@ -81,7 +82,7 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 		LightGetter.open!(target as never);
 		getControl('lightGetter-type').write('by-id');
 		getControl('lightGetter-presetId').write('');
-		LightGetter.confirm!({} as Event);
+		LightGetter.confirm!();
 		expect(target.input).not.toHaveBeenCalled();
 		expect(Window.close).not.toHaveBeenCalled();
 		wrapper.unmount();
@@ -97,7 +98,7 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 		LightGetter.open!(target as never);
 		getControl('lightGetter-type').write('variable');
 		getControl('lightGetter-variable').write({ type: 'local', key: '' });
-		LightGetter.confirm!({} as Event);
+		LightGetter.confirm!();
 		expect(target.input).not.toHaveBeenCalled();
 		expect(Window.close).not.toHaveBeenCalled();
 		wrapper.unmount();
@@ -111,7 +112,7 @@ describe('usePresetGetterWindow（preset 工厂：lightGetter/objectGetter compo
 		expect(Window.open).toHaveBeenCalledWith('objectGetter');
 		const objectGetter = useObjectGetterWindow();
 		expect(objectGetter.form.type).toBe('trigger');
-		ObjectGetter.confirm!({} as Event);
+		ObjectGetter.confirm!();
 		expect(target.input).toHaveBeenCalledWith({ type: 'trigger' });
 		expect(Window.close).toHaveBeenCalledWith('objectGetter');
 		wrapper.unmount();

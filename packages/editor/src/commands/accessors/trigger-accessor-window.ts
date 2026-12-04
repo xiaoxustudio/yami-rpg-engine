@@ -15,7 +15,7 @@ export const TriggerGetter = createAccessor({
 			?.get('triggerGetter-type')
 			?.enableHiddenMode?.()
 			?.relate?.([
-				{ case: 'variable', targets: [this.fields?.get('triggerGetter-variable')?.root] }
+				{ case: 'variable', targets: [this.fields?.get('triggerGetter-variable')] }
 			]);
 	},
 	open(target: AccessorTarget) {

@@ -17,7 +17,7 @@ export const createAccessorFields = (): {
 export interface AccessorConfig<TTarget extends AccessorTarget = AccessorTarget> {
 	initialize?: (this: AccessorBaseShape) => void;
 	open: (this: AccessorBaseShape, target: TTarget) => void;
-	confirm?: (this: AccessorBaseShape, event: Event) => void;
+	confirm?: (this: AccessorBaseShape) => void;
 	checkDataForPlugin?: (data: unknown) => boolean;
 	createDefaultForPlugin?: () => { getter: string; type: string };
 }
@@ -39,8 +39,8 @@ export function createAccessor<
 		this.target = target;
 		config.open.call(this, target as TTarget);
 	};
-	accessor.confirm = function (event: Event) {
-		config.confirm?.call(this, event);
+	accessor.confirm = function () {
+		config.confirm?.call(this);
 	};
 	if (config.checkDataForPlugin) accessor.checkDataForPlugin = config.checkDataForPlugin;
 	if (config.createDefaultForPlugin)

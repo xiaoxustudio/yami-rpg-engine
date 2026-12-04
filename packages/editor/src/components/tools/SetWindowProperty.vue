@@ -106,7 +106,7 @@ const { t } = useI18n();
 const form = WindowProperty.form;
 
 const onConfirm = () => {
-	WindowProperty.confirm?.(new Event('click'));
+	WindowProperty.confirm?.();
 };
 
 const { fields, fieldRef } = createAccessorFields();
