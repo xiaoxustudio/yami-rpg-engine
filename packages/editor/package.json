@@ -97,16 +97,6 @@
 			"!dist-electron/**/*.map",
 			"package.json"
 		],
-		"extraResources": [
-			{
-				"from": "node_modules/typescript",
-				"to": "app/node_modules/typescript"
-			},
-			{
-				"from": "node_modules/@typescript/typescript-win32-x64",
-				"to": "app/node_modules/@typescript/typescript-win32-x64"
-			}
-		],
 		"asar": false,
 		"extraFiles": [],
 		"publish": [
