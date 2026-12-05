@@ -390,6 +390,7 @@
 		"menuHelp": {
 			"documentation": "Documentation",
 			"about": "About",
+			"checkUpdate": "Check for Updates",
 			"updateLog": "Update Log"
 		},
 		"menuOpenYami": {

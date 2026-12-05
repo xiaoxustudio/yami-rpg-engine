@@ -36,7 +36,11 @@ const invoke: YamiInvokeApi = {
 	showSaveDialog: (options: unknown) =>
 		ipcRenderer.invoke(CHANNELS.invoke.showSaveDialog, options),
 	trashItem: (filePath: string) => ipcRenderer.invoke(CHANNELS.invoke.trashItem, filePath),
-	relaunchApp: () => ipcRenderer.invoke(CHANNELS.invoke.relaunchApp)
+	relaunchApp: () => ipcRenderer.invoke(CHANNELS.invoke.relaunchApp),
+	updaterGetState: () => ipcRenderer.invoke(CHANNELS.invoke.updaterGetState),
+	updaterCheck: () => ipcRenderer.invoke(CHANNELS.invoke.updaterCheck),
+	updaterDownload: () => ipcRenderer.invoke(CHANNELS.invoke.updaterDownload),
+	updaterInstall: () => ipcRenderer.invoke(CHANNELS.invoke.updaterInstall)
 };
 
 const sync: YamiSyncApi = {

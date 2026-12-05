@@ -16,7 +16,11 @@ export const CHANNELS = {
 		showOpenDialog: 'show-open-dialog',
 		showSaveDialog: 'show-save-dialog',
 		trashItem: 'trash-item',
-		relaunchApp: 'relaunch-app'
+		relaunchApp: 'relaunch-app',
+		updaterGetState: 'updater-get-state',
+		updaterCheck: 'updater-check',
+		updaterDownload: 'updater-download',
+		updaterInstall: 'updater-install'
 	},
 	on: {
 		getServerState: 'get-server-state',
@@ -55,7 +59,8 @@ export const CHANNELS = {
 		beforeCloseWindow: 'before-close-window',
 		apkLog: 'apk-log',
 		tscLog: 'tsc-log',
-		playerWindowClosed: 'player-window-closed'
+		playerWindowClosed: 'player-window-closed',
+		updaterState: 'updater-state'
 	}
 } as const;
 

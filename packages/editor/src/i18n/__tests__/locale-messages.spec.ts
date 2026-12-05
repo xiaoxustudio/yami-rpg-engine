@@ -109,7 +109,10 @@ describe('语言文件消息可编译 / 不失真（@ | {} 字面量转义）', 
 			filename: { key: 'confirmation.deleteSingleFile', value: 'a.scene' },
 			number: { key: 'confirmation.deleteMultipleFiles', value: '3' },
 			size: { key: 'confirmation.oversizeImage', value: '2048' },
-			langname: { key: 'confirmation.importLanguagePack', value: 'English' }
+			langname: { key: 'confirmation.importLanguagePack', value: 'English' },
+			version: { key: 'components.updater.current-version', value: '1.0.19' },
+			percent: { key: 'components.updater.transfer', value: '42' },
+			speed: { key: 'components.updater.transfer', value: '1.0 MB/s' }
 		};
 
 		const missing = [...INTERPOLATION_NAMES].filter((name) => !samples[name]);

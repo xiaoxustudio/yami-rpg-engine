@@ -161,6 +161,18 @@ jobs:
                   cp resources.lock.json release/resources.lock.json
                   ls -lh release
 
+            - name: 校验自动更新元数据
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  for file in latest.yml latest-linux.yml; do
+                    if [ ! -f "release/$file" ]; then
+                      echo "缺少自动更新元数据：$file" >&2
+                      ls -lh release >&2
+                      exit 1
+                    fi
+                  done
+
             - name: 生成 Release Notes
               shell: bash
               run: |

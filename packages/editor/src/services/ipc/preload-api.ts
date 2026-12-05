@@ -1,4 +1,5 @@
 import type { DirLocation, ServerConfig, ToExcelBody } from './channels.ts';
+import type { UpdaterState } from './updater-api.ts';
 
 export interface ApkLogEntry {
 	done: boolean;
@@ -17,7 +18,8 @@ export const SEND_CHANNELS = [
 	'before-close-window',
 	'apk-log',
 	'tsc-log',
-	'player-window-closed'
+	'player-window-closed',
+	'updater-state'
 ] as const;
 
 export type SendChannel = (typeof SEND_CHANNELS)[number];
@@ -40,6 +42,10 @@ export interface YamiInvokeApi {
 	showSaveDialog(options: unknown): Promise<unknown>;
 	trashItem(filePath: string): Promise<unknown>;
 	relaunchApp(): Promise<{ success: boolean; message?: string }>;
+	updaterGetState(): Promise<UpdaterState>;
+	updaterCheck(): Promise<UpdaterState>;
+	updaterDownload(): Promise<UpdaterState>;
+	updaterInstall(): Promise<UpdaterState>;
 }
 
 export interface YamiSyncApi {

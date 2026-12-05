@@ -75,11 +75,9 @@ window.addEventListener('localize', () => {
 	void Resources.initialize();
 	if (!NoResourceObj['arpg-ts-english']?.check && !NoResourceObj['arpg-ts-chinese']?.check) {
 		void Resources.open();
-		void Resources.checkEditorVersion();
 	}
 	if (SettingConfig.config?.update?.checkOnStart !== false) {
 		void Resources.checkVersion();
-		void Resources.checkEditorVersion();
 	}
 	Resources.loaded = true;
 });

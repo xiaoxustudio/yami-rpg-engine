@@ -9,7 +9,6 @@ import { RESOURCE_REPO, fetchResourceReleases, type RemoteResource } from './res
 import { Net } from '@app/services/ipc/net.ts';
 import {
 	fs,
-	CommunityVersion,
 	PackMeta,
 	TemplatesPath,
 	isNoResource,
@@ -240,42 +239,6 @@ export const Resources = new (class {
 		fs.writeFileSync(tempPath, JSON.stringify(val));
 	}
 
-	async checkEditorVersion() {
-		const get = (key: string) => t('confirmation.' + key);
-		const url = `${this.fastGithubPrefix}Open-Yami-Community/yami-rpg-editor/refs/heads/main/Project/Script/module/packmeta.json`;
-		const jsonParse = await Net.get(url, {
-			headers: {
-				type: 'application/json',
-				cache: 'no-cache'
-			}
-		}).catch((error) => {
-			console.warn(`checkEditorVersion: ${error.message}`);
-			return null;
-		});
-		if (!jsonParse) return;
-		const version = jsonParse.data?.['Community'] ?? '25010100';
-		let text = '';
-		let isUpdate = false;
-		if (CommunityVersion !== version) {
-			text = `编辑器 ${CommunityVersion} -> ${version}`;
-			isUpdate = true;
-		}
-		if (isUpdate) {
-			const updateText = this.getFirstAnnouncementContent(await this.getRemoteAnnouncement());
-			const updateMessage = `${text} \n${'——'.repeat(20)}\n\n${updateText}`;
-			Window.confirm!(
-				{
-					message: `${updateMessage} \n${'——'.repeat(20)}\n 编辑器本体需要更新 \n 请到指定地址重新下载编辑器`
-				},
-				[
-					{
-						label: get('yes')
-					}
-				]
-			);
-		}
-	}
-
 	async checkVersion() {
 		setPackMeta(this.readTemplate());
 		const get = (key: string) => t('confirmation.' + key);
@@ -296,7 +259,6 @@ export const Resources = new (class {
 		} catch (error: unknown) {
 			console.warn('checkVersion failed:', error);
 		}
-		void this.checkEditorVersion();
 	}
 
 	/** 行模型初值 */

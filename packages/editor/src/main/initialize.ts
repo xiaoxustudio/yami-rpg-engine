@@ -17,6 +17,7 @@ import { initI18n, loadI18n } from '@app/i18n';
 import { markBoot, reportBootTimeline } from '@app/utils/boot-timeline';
 import { showBootProgress } from '@app/main/boot-progress';
 import { emitCustom } from '@app/events/custom-events';
+import { initializeAutoUpdate } from '@app/services/updater/auto-update.ts';
 
 type ClusterShape = typeof import('@app/tools/window-cluster');
 
@@ -110,6 +111,7 @@ Editor.initialize = async function (this: typeof Editor) {
 		markBoot('init-core');
 		this.loadConfig!();
 		markBoot('load-config');
+		initializeAutoUpdate();
 		Layout.manager.switch('home');
 		markBoot('home-visible');
 		reportBootTimeline();

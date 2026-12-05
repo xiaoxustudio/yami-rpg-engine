@@ -85,6 +85,7 @@ export const toolWindowLoaders: Record<string, () => Promise<{ default: Componen
 	tilemapGetter: () => import('../components/tools/TilemapGetter.vue'),
 	triggerGetter: () => import('../components/tools/TriggerGetter.vue'),
 	'update-log': () => import('../components/tools/UpdateLog.vue'),
+	updater: () => import('../components/tools/Updater.vue'),
 	variable: () => import('../components/tools/Variable.vue'),
 	variableGetter: () => import('../components/tools/VariableGetter.vue'),
 	variableGetter2: () => import('../components/tools/VariableGetter2.vue'),

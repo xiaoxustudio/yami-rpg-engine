@@ -12,7 +12,10 @@ export const INTERPOLATION_NAMES: ReadonlySet<string> = new Set([
 	'filename',
 	'number',
 	'size',
-	'langname'
+	'langname',
+	'version',
+	'percent',
+	'speed'
 ]);
 
 const literalBraces = (inner: string): string => `{'{'}${inner}{'}'}`;
@@ -57,10 +60,23 @@ function flattenComponents(
 		put('label', comp.label);
 		put('tip', comp.tip);
 		put('content', comp.content);
-		// placeholder：输入类组件（Block.vue / GameData.vue / ShowText.vue…）用
-		// `t('components.<id>.placeholder')` 填占位文案。漏掉这一条时 `t()` 会原样返回 key，
-		// 界面上直接显示 `components.block-note.placeholder`（2026-10-30 由运行期缺失观测抓到）。
 		put('placeholder', comp.placeholder);
+		for (const key of Object.keys(comp)) {
+			if (
+				key === 'title' ||
+				key === 'label' ||
+				key === 'tip' ||
+				key === 'content' ||
+				key === 'placeholder' ||
+				key === 'options'
+			) {
+				continue;
+			}
+			const value = comp[key];
+			if (typeof value === 'string') {
+				out[`components.${id}.${key}`] = escapeMessage(value);
+			}
+		}
 		const options = comp.options;
 		if (options !== undefined && typeof options === 'object') {
 			for (const optKey of Object.keys(options as Record<string, unknown>)) {

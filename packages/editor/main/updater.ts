@@ -1,46 +1,194 @@
-import { app, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
-import { getEditorWindow } from './window-registry.ts';
+import type { ProgressInfo, UpdateInfo } from 'electron-updater';
+import { CHANNELS } from '../src/services/ipc/channels.ts';
+import {
+	createUpdaterState,
+	type UpdaterDisabledReason,
+	type UpdaterState
+} from '../src/services/ipc/updater-api.ts';
 
 let started = false;
+let state: UpdaterState = createUpdaterState();
+let lastProgressBroadcast = 0;
+
+function supportedPlatform(): boolean {
+	return process.platform === 'win32' || process.platform === 'linux';
+}
+
+function broadcast(): void {
+	for (const window of BrowserWindow.getAllWindows()) {
+		if (!window.isDestroyed()) {
+			window.webContents.send(CHANNELS.send.updaterState, state);
+		}
+	}
+}
+
+function setState(patch: Partial<UpdaterState>, broadcastNow = true): void {
+	state = { ...state, ...patch };
+	if (broadcastNow) broadcast();
+}
+
+function disable(reason: UpdaterDisabledReason): void {
+	setState({
+		phase: 'disabled',
+		disabledReason: reason,
+		error: null,
+		checkedAt: null
+	});
+}
+
+function normalizeReleaseNotes(info: UpdateInfo): string | null {
+	const notes = info.releaseNotes;
+	if (!notes) return null;
+	if (typeof notes === 'string') return notes;
+	const parts = notes.map((entry) => (entry.note ?? '').trim()).filter((note) => note.length > 0);
+	return parts.length > 0 ? parts.join('\n\n') : null;
+}
+
+function describeError(error: unknown): string {
+	if (error instanceof Error) return error.message;
+	return String(error);
+}
+
+function applyReleaseInfo(info: UpdateInfo): void {
+	setState({
+		phase: 'available',
+		version: info.version,
+		releaseName: info.releaseName ?? `v${info.version}`,
+		releaseNotes: normalizeReleaseNotes(info),
+		error: null,
+		checkedAt: new Date().toISOString()
+	});
+}
+
+async function checkForUpdates(): Promise<UpdaterState> {
+	if (state.phase === 'disabled') return state;
+	setState({
+		phase: 'checking',
+		version: null,
+		releaseName: null,
+		releaseNotes: null,
+		percent: 0,
+		bytesPerSecond: 0,
+		transferred: 0,
+		total: 0,
+		error: null
+	});
+	try {
+		await autoUpdater.checkForUpdates();
+	} catch (error: unknown) {
+		setState({
+			phase: 'error',
+			error: describeError(error),
+			checkedAt: new Date().toISOString()
+		});
+	}
+	return state;
+}
+
+async function downloadUpdate(): Promise<UpdaterState> {
+	if (state.phase !== 'available') return state;
+	setState({ phase: 'downloading', percent: 0, error: null });
+	try {
+		await autoUpdater.downloadUpdate();
+	} catch (error: unknown) {
+		setState({ phase: 'error', error: describeError(error) });
+	}
+	return state;
+}
+
+function installUpdate(): UpdaterState {
+	if (state.phase === 'downloaded') {
+		autoUpdater.quitAndInstall();
+	}
+	return state;
+}
+
+function registerHandlers(): void {
+	ipcMain.handle(CHANNELS.invoke.updaterGetState, () => state);
+	ipcMain.handle(CHANNELS.invoke.updaterCheck, () => checkForUpdates());
+	ipcMain.handle(CHANNELS.invoke.updaterDownload, () => downloadUpdate());
+	ipcMain.handle(CHANNELS.invoke.updaterInstall, () => installUpdate());
+}
+
+function wireEvents(): void {
+	autoUpdater.on('checking-for-update', () => {
+		setState({ phase: 'checking', error: null });
+	});
+	autoUpdater.on('update-available', (info: UpdateInfo) => {
+		applyReleaseInfo(info);
+	});
+	autoUpdater.on('update-not-available', () => {
+		setState({
+			phase: 'up-to-date',
+			version: null,
+			releaseName: null,
+			releaseNotes: null,
+			error: null,
+			checkedAt: new Date().toISOString()
+		});
+	});
+	autoUpdater.on('download-progress', (progress: ProgressInfo) => {
+		const now = Date.now();
+		const force = progress.percent >= 100;
+		const shouldBroadcast = force || now - lastProgressBroadcast >= 200;
+		if (shouldBroadcast) lastProgressBroadcast = now;
+		setState(
+			{
+				phase: 'downloading',
+				percent: progress.percent,
+				bytesPerSecond: progress.bytesPerSecond,
+				transferred: progress.transferred,
+				total: progress.total,
+				error: null
+			},
+			shouldBroadcast
+		);
+	});
+	autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
+		setState({
+			phase: 'downloaded',
+			version: info.version,
+			releaseName: info.releaseName ?? `v${info.version}`,
+			releaseNotes: normalizeReleaseNotes(info),
+			percent: 100,
+			error: null,
+			checkedAt: new Date().toISOString()
+		});
+	});
+	autoUpdater.on('error', (error: Error) => {
+		setState({
+			phase: 'error',
+			error: error.message,
+			checkedAt: new Date().toISOString()
+		});
+	});
+}
+
+export function getUpdaterState(): UpdaterState {
+	return state;
+}
 
 export function initAutoUpdater(): void {
-	if (started || !app.isPackaged || process.platform !== 'win32') return;
+	if (started) return;
 	started = true;
 
-	autoUpdater.autoDownload = true;
+	state = createUpdaterState(app.getVersion());
+	registerHandlers();
+
+	if (!app.isPackaged) {
+		disable('development');
+		return;
+	}
+	if (!supportedPlatform()) {
+		disable('unsupported-platform');
+		return;
+	}
+
+	autoUpdater.autoDownload = false;
 	autoUpdater.autoInstallOnAppQuit = true;
 	autoUpdater.allowPrerelease = app.getVersion().includes('-');
 
-	autoUpdater.on('error', (error) => {
-		console.warn('[updater] 检查更新失败：', error.message);
-	});
-	autoUpdater.on('update-available', (info) => {
-		console.log('[updater] 发现新版本：', info.version);
-	});
-	autoUpdater.on('update-not-available', () => {
-		console.log('[updater] 已是最新版本');
-	});
-	autoUpdater.on('update-downloaded', async (info) => {
-		const window = getEditorWindow();
-		const options = {
-			type: 'info' as const,
-			title: '更新已就绪',
-			message: `新版本 ${info.version} 已下载完成。`,
-			detail: '重启后应用更新；选择“稍后”会在下次退出时自动安装。',
-			buttons: ['立即重启', '稍后'],
-			defaultId: 0,
-			cancelId: 1
-		};
-		const result = window
-			? await dialog.showMessageBox(window, options)
-			: await dialog.showMessageBox(options);
-		if (result.response === 0) autoUpdater.quitAndInstall();
-	});
-
-	setTimeout(() => {
-		void autoUpdater.checkForUpdates().catch((error: unknown) => {
-			console.warn('[updater] 启动检查失败：', (error as Error)?.message);
-		});
-	}, 15000);
+	wireEvents();
 }

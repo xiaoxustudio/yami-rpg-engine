@@ -1,6 +1,6 @@
 {
 	"name": "@yami/editor",
-	"version": "1.0.18",
+	"version": "1.0.19-beta.1",
 	"description": "2D Game Editor",
 	"author": "Yami",
 	"repository": {
@@ -112,8 +112,8 @@
 		"publish": [
 			{
 				"provider": "github",
-				"owner": "yami-pro",
-				"repo": "yami-rpg-editor"
+				"owner": "xiaoxustudio",
+				"repo": "yami-rpg-engine"
 			}
 		],
 		"nsis": {

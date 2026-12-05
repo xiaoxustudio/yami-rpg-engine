@@ -26,7 +26,11 @@ export const YamiIpc: YamiBridgeApi = {
 		showOpenDialog: (options: unknown) => bridge.invoke.showOpenDialog(options),
 		showSaveDialog: (options: unknown) => bridge.invoke.showSaveDialog(options),
 		trashItem: (filePath: string) => bridge.invoke.trashItem(filePath),
-		relaunchApp: () => bridge.invoke.relaunchApp()
+		relaunchApp: () => bridge.invoke.relaunchApp(),
+		updaterGetState: () => bridge.invoke.updaterGetState(),
+		updaterCheck: () => bridge.invoke.updaterCheck(),
+		updaterDownload: () => bridge.invoke.updaterDownload(),
+		updaterInstall: () => bridge.invoke.updaterInstall()
 	},
 	sync: {
 		getServerState: () => bridge.sync.getServerState(),

@@ -1,20 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHANNELS } from '../../src/services/ipc/channels.ts';
 
-const showMessageBox = vi.fn(async () => ({ response: 0 }));
+const handlers = new Map<string, (...args: unknown[]) => unknown>();
+const updaterEvents = new Map<string, (...args: unknown[]) => void>();
 const checkForUpdates = vi.fn(async () => undefined);
+const downloadUpdate = vi.fn(async () => []);
 const quitAndInstall = vi.fn();
-const handlers = new Map<string, (...args: unknown[]) => void>();
+const getWindows = vi.fn(() => []);
 
-const appState = { isPackaged: true };
+const appState = { isPackaged: true, version: '1.0.18' };
 
 vi.mock('electron', () => ({
 	app: {
 		get isPackaged() {
 			return appState.isPackaged;
 		},
-		getVersion: () => '1.0.18'
+		getVersion: () => appState.version
 	},
-	dialog: { showMessageBox }
+	BrowserWindow: {
+		getAllWindows: () => getWindows()
+	},
+	ipcMain: {
+		handle: (channel: string, handler: (...args: unknown[]) => unknown) => {
+			handlers.set(channel, handler);
+		}
+	}
 }));
 
 vi.mock('electron-updater', () => ({
@@ -23,19 +33,15 @@ vi.mock('electron-updater', () => ({
 		autoInstallOnAppQuit: true,
 		allowPrerelease: false,
 		checkForUpdates: () => checkForUpdates(),
+		downloadUpdate: () => downloadUpdate(),
 		quitAndInstall: () => quitAndInstall(),
 		on: (name: string, handler: (...args: unknown[]) => void) => {
-			handlers.set(name, handler);
+			updaterEvents.set(name, handler);
 		}
 	}
 }));
 
-vi.mock('../window-registry.ts', () => ({
-	getEditorWindow: () => null
-}));
-
-/** `process.platform` 只读，用 defineProperty 临时改成 win32（CI 跑 Linux）。 */
-function withPlatform<T>(platform: NodeJS.Platform, run: () => Promise<T> | T) {
+function withPlatform<T>(platform: NodeJS.Platform, run: () => Promise<T> | T): Promise<T> {
 	const descriptor = Object.getOwnPropertyDescriptor(process, 'platform');
 	Object.defineProperty(process, 'platform', { value: platform, configurable: true });
 	return Promise.resolve(run()).finally(() => {
@@ -46,90 +52,118 @@ function withPlatform<T>(platform: NodeJS.Platform, run: () => Promise<T> | T) {
 async function loadUpdater() {
 	vi.resetModules();
 	handlers.clear();
+	updaterEvents.clear();
 	return import('../updater');
 }
 
-describe('自动更新初始化（main/updater.ts）', () => {
+const invoke = async (channel: string) => {
+	const handler = handlers.get(channel);
+	if (!handler) throw new Error(`missing handler: ${channel}`);
+	return handler();
+};
+
+describe('自动更新（main/updater.ts）', () => {
 	beforeEach(() => {
-		vi.useFakeTimers();
-		showMessageBox.mockClear();
 		checkForUpdates.mockClear();
+		downloadUpdate.mockClear();
 		quitAndInstall.mockClear();
+		getWindows.mockClear();
 		appState.isPackaged = true;
+		appState.version = '1.0.18';
 	});
 
 	afterEach(() => {
-		vi.useRealTimers();
+		vi.restoreAllMocks();
 	});
 
-	it('未打包时不检查更新', async () => {
+	it('未打包时进入 disabled，检查接口不触发 electron-updater', async () => {
 		appState.isPackaged = false;
-		const { initAutoUpdater } = await loadUpdater();
-		await withPlatform('win32', async () => {
+		const { initAutoUpdater, getUpdaterState } = await loadUpdater();
+		await withPlatform('win32', () => {
 			initAutoUpdater();
-			vi.advanceTimersByTime(60000);
 		});
+		expect(getUpdaterState()).toMatchObject({
+			phase: 'disabled',
+			disabledReason: 'development'
+		});
+		await invoke(CHANNELS.invoke.updaterCheck);
 		expect(checkForUpdates).not.toHaveBeenCalled();
 	});
 
-	it('非 win32 平台直接跳过（发布渠道还没覆盖 macOS / Linux）', async () => {
-		const { initAutoUpdater } = await loadUpdater();
-		await withPlatform('linux', async () => {
+	it('非 Windows / Linux 平台进入 disabled', async () => {
+		const { initAutoUpdater, getUpdaterState } = await loadUpdater();
+		await withPlatform('darwin', () => {
 			initAutoUpdater();
-			vi.advanceTimersByTime(60000);
 		});
-		expect(checkForUpdates).not.toHaveBeenCalled();
-	});
-
-	it('打包后的 win32：启动 15s 后检查一次，且重复初始化只生效一次', async () => {
-		const { initAutoUpdater } = await loadUpdater();
-		await withPlatform('win32', async () => {
-			initAutoUpdater();
-			initAutoUpdater();
-			vi.advanceTimersByTime(14999);
-			expect(checkForUpdates).not.toHaveBeenCalled();
-			vi.advanceTimersByTime(1);
-			await Promise.resolve();
-			expect(checkForUpdates).toHaveBeenCalledTimes(1);
+		expect(getUpdaterState()).toMatchObject({
+			phase: 'disabled',
+			disabledReason: 'unsupported-platform'
 		});
 	});
 
-	it('下载完成后询问用户，选「立即重启」会 quitAndInstall', async () => {
+	it('Linux 打包环境可检查更新，且只注册一次 IPC', async () => {
 		const { initAutoUpdater } = await loadUpdater();
+		await withPlatform('linux', () => {
+			initAutoUpdater();
+			initAutoUpdater();
+		});
+		expect(handlers.size).toBe(4);
+		await invoke(CHANNELS.invoke.updaterCheck);
+		expect(checkForUpdates).toHaveBeenCalledTimes(1);
+	});
+
+	it('检查 → 可用 → 下载 → 下载完成 → 安装 的状态流', async () => {
+		const { initAutoUpdater, getUpdaterState } = await loadUpdater();
 		await withPlatform('win32', async () => {
 			initAutoUpdater();
-			const onDownloaded = handlers.get('update-downloaded');
-			expect(onDownloaded).toBeTypeOf('function');
-			showMessageBox.mockResolvedValueOnce({ response: 0 });
-			onDownloaded?.({ version: '1.0.19' });
-			await Promise.resolve();
-			expect(showMessageBox).toHaveBeenCalledTimes(1);
+			expect(getUpdaterState().phase).toBe('idle');
+
+			updaterEvents.get('update-available')?.({
+				version: '1.0.19',
+				releaseName: 'v1.0.19',
+				releaseNotes: 'fix things'
+			});
+			expect(getUpdaterState()).toMatchObject({
+				phase: 'available',
+				version: '1.0.19',
+				releaseNotes: 'fix things'
+			});
+
+			await invoke(CHANNELS.invoke.updaterDownload);
+			expect(downloadUpdate).toHaveBeenCalledTimes(1);
+
+			updaterEvents.get('download-progress')?.({
+				percent: 42,
+				bytesPerSecond: 1024,
+				transferred: 42,
+				total: 100
+			});
+			expect(getUpdaterState()).toMatchObject({ phase: 'downloading', percent: 42 });
+
+			updaterEvents.get('update-downloaded')?.({ version: '1.0.19' });
+			expect(getUpdaterState().phase).toBe('downloaded');
+
+			await invoke(CHANNELS.invoke.updaterInstall);
 			expect(quitAndInstall).toHaveBeenCalledTimes(1);
 		});
 	});
 
-	it('下载完成后选「稍后」不重启（下次退出时由 autoInstallOnAppQuit 安装）', async () => {
-		const { initAutoUpdater } = await loadUpdater();
+	it('更新错误写入 state，不向上抛', async () => {
+		const { initAutoUpdater, getUpdaterState } = await loadUpdater();
 		await withPlatform('win32', async () => {
 			initAutoUpdater();
-			showMessageBox.mockResolvedValueOnce({ response: 1 });
-			handlers.get('update-downloaded')?.({ version: '1.0.19' });
-			await Promise.resolve();
-			expect(quitAndInstall).not.toHaveBeenCalled();
+			updaterEvents.get('error')?.(new Error('network down'));
 		});
+		expect(getUpdaterState()).toMatchObject({ phase: 'error', error: 'network down' });
 	});
 
-	it('更新检查失败只记一条 warn，不向上抛（启动流程不能被更新器拖垮）', async () => {
-		const { initAutoUpdater } = await loadUpdater();
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		checkForUpdates.mockRejectedValueOnce(new Error('network down'));
+	it('检查请求失败时落到 error 状态', async () => {
+		checkForUpdates.mockRejectedValueOnce(new Error('boom'));
+		const { initAutoUpdater, getUpdaterState } = await loadUpdater();
 		await withPlatform('win32', async () => {
 			initAutoUpdater();
-			vi.advanceTimersByTime(15000);
-			await Promise.resolve();
-			await Promise.resolve();
+			await invoke(CHANNELS.invoke.updaterCheck);
 		});
-		expect(warn).toHaveBeenCalled();
-		warn.mockRestore();
+		expect(getUpdaterState()).toMatchObject({ phase: 'error', error: 'boom' });
 	});
 });

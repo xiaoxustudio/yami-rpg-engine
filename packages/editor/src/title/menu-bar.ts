@@ -27,6 +27,7 @@ import { ExportLanguage } from '@app/local/export-language-window.ts';
 import { ImportLanguage } from '@app/local/import-language-window.ts';
 import { Localization } from '@app/local/local-window.ts';
 import { UpdateLog } from '@app/log/update-log-window.ts';
+import { checkForUpdates } from '@app/services/updater/auto-update';
 import { Editor } from '@app/services/project/editor.ts';
 import { ApkBuilder } from '@app/module/apkbuilder.ts';
 import { Resources } from '@app/module/resource.ts';
@@ -659,6 +660,13 @@ Menubar.popupHelpMenu = function (this: typeof Menubar, target: HTMLElement) {
 						writeTitleText('node-version', process.versions.node);
 						writeTitleText('v8-version', process.versions.v8);
 						writeTitleText('os-version', osversion);
+					}
+				},
+				{
+					label: get('checkUpdate'),
+					click: () => {
+						Window.open!('updater');
+						void checkForUpdates();
 					}
 				},
 				{

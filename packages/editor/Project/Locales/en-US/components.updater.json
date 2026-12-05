@@ -1,0 +1,21 @@
+{
+	"components": {
+		"updater": {
+			"title": "Check for Updates",
+			"current-version": "Current version: {version}",
+			"idle": "You can check whether a new version is available.",
+			"checking": "Checking for updates…",
+			"available": "New version available: {version}",
+			"downloading": "Downloading update…",
+			"downloaded": "Version {version} has been downloaded. Restart to install.",
+			"up-to-date": "You are on the latest version.",
+			"error": "Failed to check for updates",
+			"disabled-development": "Updates are unavailable in development or unpackaged builds. Run the installed app instead.",
+			"disabled-platform": "Automatic updates are not supported on this platform.",
+			"check": "Check for Updates",
+			"download": "Download Update",
+			"install": "Restart and Install",
+			"transfer": "Downloaded {percent}% · {speed} · {size} total"
+		}
+	}
+}

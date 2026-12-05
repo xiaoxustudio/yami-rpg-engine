@@ -22,7 +22,11 @@ window.yami = {
 		showOpenDialog: vi.fn(),
 		showSaveDialog: vi.fn(),
 		trashItem: vi.fn(),
-		relaunchApp: vi.fn()
+		relaunchApp: vi.fn(),
+		updaterGetState: vi.fn(),
+		updaterCheck: vi.fn(),
+		updaterDownload: vi.fn(),
+		updaterInstall: vi.fn()
 	},
 	sync: {
 		getServerState: vi.fn(),
