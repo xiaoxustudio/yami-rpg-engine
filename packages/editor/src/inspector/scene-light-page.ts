@@ -76,10 +76,10 @@ import { Scene } from '@app/scene/scene-window.ts';
 			Scene.list.unselect(this.target);
 			Scene.updateTarget!();
 			this.target = null;
-			clear(sceneLightNodes.pick('conditions'));
-			clear(sceneLightNodes.pick('events'));
-			clear(sceneLightNodes.pick('scripts'));
-			clear(sceneLightNodes.pick('parameterPane'));
+			clear(sceneLightNodes.pickHandle('conditions'));
+			clear(sceneLightNodes.pickHandle('events'));
+			clear(sceneLightNodes.pickHandle('scripts'));
+			clear(sceneLightNodes.pickHandle('parameterPane'));
 		}
 	};
 

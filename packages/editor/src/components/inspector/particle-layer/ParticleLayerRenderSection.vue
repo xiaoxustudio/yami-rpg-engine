@@ -121,11 +121,11 @@ useLocalizedOptions('particleLayer-light', ['raw', 'global', 'ambient'], (items)
 );
 
 onMounted(() => {
-	particleLayerPageNodes.set('blend', elBlend.value?.root ?? null);
-	particleLayerPageNodes.set('light', elLight.value?.root ?? null);
-	particleLayerPageNodes.set('sort', elSort.value?.root ?? null);
-	particleLayerPageNodes.set('spriteMode', elSpriteMode.value?.root ?? null);
-	particleLayerPageNodes.set('spriteInterval', elSpriteInterval.value?.root ?? null);
+	particleLayerPageNodes.set('blend', elBlend.value);
+	particleLayerPageNodes.set('light', elLight.value);
+	particleLayerPageNodes.set('sort', elSort.value);
+	particleLayerPageNodes.set('spriteMode', elSpriteMode.value);
+	particleLayerPageNodes.set('spriteInterval', elSpriteInterval.value);
 	elSort.value?.loadItems([
 		{
 			name: t('components.particleLayer-sort.options.youngest-in-front.name'),

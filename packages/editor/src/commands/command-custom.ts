@@ -98,12 +98,16 @@ Command.custom = {
 		}
 
 		this.windowFrame = getWindowHandle('scriptCommand') ?? undefined;
-		const paneEl = scriptCommandNodes.pick('parameterPane') as YamiElement | null;
+		const paneEl = scriptCommandNodes
+			.pickHandle('parameterPane')
+			?.element() as YamiElement | null;
 		this.parameterPaneEl = paneEl;
 		this.parameterPane = (
 			paneEl ? (controlApiOfElement(paneEl) as unknown as ParameterPane | null) : null
 		) as typeof Command.custom.parameterPane;
-		this.parameterGrid = scriptCommandNodes.pick('parameterGrid') as YamiElement;
+		this.parameterGrid = scriptCommandNodes
+			.pickHandle('parameterGrid')
+			?.element() as YamiElement;
 
 		if (!this.parameterPane) {
 			// 脚本指令窗口是懒挂载的：initAll 时控件还不在注册表里，挂载后再接一次
@@ -113,7 +117,9 @@ Command.custom = {
 		const scriptList: ScriptObject[] = [this.loadedScript];
 		const grid = this.parameterGrid;
 
-		const box = scriptCommandNodes.pick('parameterDetail') as unknown as ParameterWrapBox;
+		const box = scriptCommandNodes
+			.pickHandle('parameterDetail')
+			?.element() as unknown as ParameterWrapBox;
 		if (!box) return;
 		const wrap: ParameterWrap = { box, grid, children: [] };
 		box.wrap = wrap;

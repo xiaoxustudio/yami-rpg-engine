@@ -119,10 +119,10 @@ const managerData = (el: unknown): InspectorManagerData => elementDataOf<Inspect
 			Scene.list.unselect(this.target);
 			Scene.updateTarget!();
 			this.target = null;
-			clear(sceneTilemapNodes.pick('conditions'));
-			clear(sceneTilemapNodes.pick('events'));
-			clear(sceneTilemapNodes.pick('scripts'));
-			clear(sceneTilemapNodes.pick('parameterPane'));
+			clear(sceneTilemapNodes.pickHandle('conditions'));
+			clear(sceneTilemapNodes.pickHandle('events'));
+			clear(sceneTilemapNodes.pickHandle('scripts'));
+			clear(sceneTilemapNodes.pickHandle('parameterPane'));
 		}
 	};
 
@@ -187,7 +187,7 @@ const managerData = (el: unknown): InspectorManagerData => elementDataOf<Inspect
 	) {
 		const lightBox =
 			SceneTilemap.lightBox ??
-			(sceneTilemapNodes.pick('light') as typeof SceneTilemap.lightBox);
+			(sceneTilemapNodes.pickHandle('light')?.element() as typeof SceneTilemap.lightBox);
 		if (!lightBox?.lightItems) return;
 		SceneTilemap.lightBox = lightBox;
 		const type = event.value === 'object' ? 'sprite' : 'tile';

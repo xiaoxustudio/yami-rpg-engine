@@ -48,13 +48,13 @@ const onListChange = () => {
 };
 
 onMounted(() => {
-	fileTriggerNodes.set('events', elEvents.value?.root ?? null);
-	fileTriggerNodes.set('scripts', elScripts.value?.root ?? null);
-	fileTriggerNodes.set('parameterPane', elParameterPane.value?.root ?? null);
+	fileTriggerNodes.set('events', elEvents.value);
+	fileTriggerNodes.set('scripts', elScripts.value);
+	fileTriggerNodes.set('parameterPane', elParameterPane.value);
 	const editor = Inspector.fileTrigger;
 	if (!editor) return;
 	elEvents.value?.bind(new EventListInterface(editor));
 	elScripts.value?.bind(new ScriptListInterface());
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 });
 </script>

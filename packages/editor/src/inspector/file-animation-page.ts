@@ -34,7 +34,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 	};
 
 	FileAnimation.initialize = function () {};
-	FileAnimation.button = animationNodes.pick('switchSettings') as HTMLElement;
+	FileAnimation.button = animationNodes.pickHandle('switchSettings')?.element() as HTMLElement;
 	FileAnimation.owner = {
 		setTarget: (target: unknown) => {
 			if (FileAnimation.target !== target) {

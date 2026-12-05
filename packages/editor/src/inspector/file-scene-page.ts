@@ -44,7 +44,7 @@ import { GL } from '@app/engine/webgl/webgl-init.ts';
 	};
 
 	FileScene.initialize = function () {};
-	FileScene.button = sceneNodes.pick('switchSettings') as HTMLElement;
+	FileScene.button = sceneNodes.pickHandle('switchSettings')?.element() as HTMLElement;
 	FileScene.owner = {
 		setTarget: (target: unknown) => {
 			if (FileScene.target !== target) {
@@ -131,9 +131,9 @@ import { GL } from '@app/engine/webgl/webgl-init.ts';
 			this.target = null;
 
 			removeClass(this.button, 'selected');
-			clear(fileSceneNodes.pick('events'));
-			clear(fileSceneNodes.pick('scripts'));
-			clear(fileSceneNodes.pick('parameterPane'));
+			clear(fileSceneNodes.pickHandle('events'));
+			clear(fileSceneNodes.pickHandle('scripts'));
+			clear(fileSceneNodes.pickHandle('parameterPane'));
 		}
 	};
 

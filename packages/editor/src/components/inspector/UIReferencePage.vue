@@ -57,9 +57,7 @@ const elSynchronous = ref<InstanceType<typeof CheckBox> | null>(null);
 onMounted(() => {
 	const uiReference = Inspector.uiReference;
 	if (uiReference) {
-		const elements = [elPrefabId.value?.root, elSynchronous.value?.root].filter(
-			(el): el is HTMLElement => el != null
-		);
+		const elements = [elPrefabId.value, elSynchronous.value].filter((el) => el != null);
 		bindInput(elements, getUIStore(), uiReference);
 	}
 	const bridgeApi: PageSyncApi = { sync };

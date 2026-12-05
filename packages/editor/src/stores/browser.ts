@@ -365,7 +365,7 @@ export const useBrowserStore = defineStore('browser', () => {
 			return;
 		}
 		initRetryCount = 0;
-		Browser.page = projectNodes.pick('page') as HTMLElement;
+		Browser.page = projectNodes.pickHandle('page')?.element() as HTMLElement;
 		Browser.searcher = Browser.links?.head?.searcher ?? null;
 		Browser.page?.addEventListener('resize', pageResize);
 		Browser.body?.on?.('keydown', bodyKeydown as (event: unknown) => void);

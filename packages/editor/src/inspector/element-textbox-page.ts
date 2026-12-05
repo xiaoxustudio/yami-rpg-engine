@@ -82,7 +82,9 @@ import { UIOwner } from './ui-owner.ts';
 		if (this.target !== node) {
 			this.target = node;
 
-			const number = uiTextBoxPageNodes.pick('number') as NumberBoxHostElement;
+			const number = uiTextBoxPageNodes
+				.pickHandle('number')
+				?.element() as NumberBoxHostElement;
 			(number.input! as HTMLInputElement).min = node.min;
 			(number.input! as HTMLInputElement).max = node.max;
 			number.decimals = node.decimals;
@@ -139,7 +141,7 @@ import { UIOwner } from './ui-owner.ts';
 				if (node[key] !== value) {
 					(node as Record<string, unknown>)[key] = value;
 					node.instances.setProperty(key, value);
-					const numberEl = uiTextBoxPageNodes.pick('number') as
+					const numberEl = uiTextBoxPageNodes.pickHandle('number')?.element() as
 						| (NumberBoxHostElement & { input?: Record<string, unknown> })
 						| null;
 					if (numberEl?.input) numberEl.input[key] = value;
@@ -149,9 +151,9 @@ import { UIOwner } from './ui-owner.ts';
 				if (node.decimals !== value) {
 					node.decimals = value as number;
 					node.instances.setProperty(key, value);
-					const decimalsEl = uiTextBoxPageNodes.pick(
-						'number'
-					) as NumberBoxHostElement | null;
+					const decimalsEl = uiTextBoxPageNodes
+						.pickHandle('number')
+						?.element() as NumberBoxHostElement | null;
 					if (decimalsEl) decimalsEl.decimals = value as number;
 				}
 				break;

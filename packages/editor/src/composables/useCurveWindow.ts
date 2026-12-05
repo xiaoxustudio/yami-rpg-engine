@@ -103,10 +103,10 @@ let curveMap: CurveMapInstance | null = null;
 
 const initialize = (): void => {
 	// 骨架节点来自缓动面板交出的表（`pick` 带 id 兜底：引擎初始化可能早于面板挂载）
-	page = animationNodes.pick('easing');
-	head = animationNodes.pick('easingHead');
-	list = animationNodes.pick('easingId') as CurveList | null;
-	canvas = animationNodes.pick('easingCanvas') as CurveCanvas | null;
+	page = animationNodes.pickHandle('easing')?.element() ?? null;
+	head = animationNodes.pickHandle('easingHead')?.element() ?? null;
+	list = animationNodes.pickHandle('easingId')?.element() as CurveList | null;
+	canvas = animationNodes.pickHandle('easingCanvas')?.element() as CurveCanvas | null;
 	hide(page);
 	hide(list);
 	if (!page || !list || !canvas) return;
@@ -138,7 +138,7 @@ const initialize = (): void => {
 	window.addEventListener('datachange', datachange as EventListener);
 	on(page, 'resize', windowResize as (event?: Event) => void);
 	on(
-		animationNodes.pick('easingSettings'),
+		animationNodes.pickHandle('easingSettings'),
 		'pointerdown',
 		settingsPointerdown as (event: PointerEvent) => void
 	);

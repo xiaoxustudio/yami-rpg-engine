@@ -194,12 +194,12 @@ const elAreaHeight = ref<InstanceType<typeof NumberBox> | null>(null);
 const elAreaRadius = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	particleLayerPageNodes.set('areaType', elAreaType.value?.root ?? null);
-	particleLayerPageNodes.set('areaX', elAreaX.value?.root ?? null);
-	particleLayerPageNodes.set('areaY', elAreaY.value?.root ?? null);
-	particleLayerPageNodes.set('areaWidth', elAreaWidth.value?.root ?? null);
-	particleLayerPageNodes.set('areaHeight', elAreaHeight.value?.root ?? null);
-	particleLayerPageNodes.set('areaRadius', elAreaRadius.value?.root ?? null);
+	particleLayerPageNodes.set('areaType', elAreaType.value);
+	particleLayerPageNodes.set('areaX', elAreaX.value);
+	particleLayerPageNodes.set('areaY', elAreaY.value);
+	particleLayerPageNodes.set('areaWidth', elAreaWidth.value);
+	particleLayerPageNodes.set('areaHeight', elAreaHeight.value);
+	particleLayerPageNodes.set('areaRadius', elAreaRadius.value);
 	elAreaType.value?.loadItems([
 		{
 			name: t('components.particleLayer-area-type.options.point.name'),

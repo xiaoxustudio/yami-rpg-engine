@@ -97,9 +97,9 @@ import type { TriggerForm } from '@app/composables/useFileTriggerPage';
 			this.target = null;
 			this.meta = null;
 			this.motions = null;
-			clear(fileTriggerNodes.pick('events'));
-			clear(fileTriggerNodes.pick('scripts'));
-			clear(fileTriggerNodes.pick('parameterPane'));
+			clear(fileTriggerNodes.pickHandle('events'));
+			clear(fileTriggerNodes.pickHandle('scripts'));
+			clear(fileTriggerNodes.pickHandle('parameterPane'));
 		}
 	};
 

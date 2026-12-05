@@ -132,7 +132,7 @@ const bridgeApi: FileActorMetaApi = {
 			elScripts.value,
 			elParameterPane.value
 		]) {
-			clear((control as { root?: HTMLElement } | null)?.root ?? null);
+			clear(control);
 		}
 	}
 };
@@ -148,6 +148,6 @@ onMounted(() => {
 	if (editor.inventory) elInventory.value?.bind(editor.inventory);
 	elEvents.value?.bind(new EventListInterface(editor));
 	elScripts.value?.bind(new ScriptListInterface());
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 });
 </script>

@@ -85,7 +85,7 @@ import {
 	resetFileEventPageBridge,
 	type FileEventPageBridge
 } from '@app/composables/file-event-page-bridge';
-import { hide, show } from '@app/utils/element-utils';
+import { elementOf, hide, show } from '@app/utils/element-utils';
 import { useI18n } from 'vue-i18n';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
@@ -131,14 +131,22 @@ const onParametersChange = (): void => {
 };
 
 /** 按事件类型开关某一行的显隐（控件 + 它左边的 `.text` 标签）。 */
-const setRowVisible = (control: HTMLElement | null, visible: boolean): void => {
+const setRowVisible = (target: unknown, visible: boolean): void => {
+	if (
+		target &&
+		typeof (target as { setRelatedVisible?: unknown }).setRelatedVisible === 'function'
+	) {
+		(target as { setRelatedVisible: (value: boolean) => void }).setRelatedVisible(visible);
+		return;
+	}
+	const control = elementOf(target);
 	const label = control?.previousElementSibling as HTMLElement | null;
 	if (visible) {
-		show(label);
-		show(control);
+		show(label as HTMLElement);
+		show(control as HTMLElement);
 	} else {
-		hide(label);
-		hide(control);
+		hide(label as HTMLElement);
+		hide(control as HTMLElement);
 	}
 };
 
@@ -153,10 +161,10 @@ const bridgeApi: FileEventPageBridge = {
 		elParameters.value?.clear();
 	},
 	setEnabledVisible: (visible) => {
-		setRowVisible(elEnabled.value?.root ?? null, visible);
+		setRowVisible(elEnabled.value, visible);
 	},
 	setPriorityVisible: (visible) => {
-		setRowVisible(elPriority.value?.root ?? null, visible);
+		setRowVisible(elPriority.value, visible);
 	}
 };
 

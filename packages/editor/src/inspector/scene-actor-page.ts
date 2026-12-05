@@ -67,7 +67,7 @@ import { radians } from '@app/utils/math';
 		if (this.target !== actor) {
 			this.target = actor;
 
-			const elTeamId = sceneActorNodes.pick('teamId') as YamiElement;
+			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element() as YamiElement;
 			elTeamId.loadItems(Data.createTeamItems!());
 
 			const write = getElementWriter('sceneActor', actor);
@@ -148,7 +148,7 @@ import { radians } from '@app/utils/math';
 
 	SceneActor.datachange = function (this: typeof SceneActor, event: Event & { key: string }) {
 		if (this.target && event.key === 'teams') {
-			const elTeamId = sceneActorNodes.pick('teamId') as YamiElement;
+			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element() as YamiElement;
 			elTeamId.loadItems(Data.createTeamItems!());
 			this.target.teamId = '';
 			elTeamId.update();

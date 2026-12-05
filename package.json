@@ -44,6 +44,7 @@
 		"dom:guard:fix": "node scripts/dom-guard.mjs fix",
 		"window:guard": "node scripts/window-readiness-guard.mjs",
 		"window:guard:selftest": "node scripts/window-readiness-guard.mjs --selftest",
+		"inspector:root:guard": "node scripts/inspector-root-guard.mjs",
 		"i18n:guard": "node scripts/i18n-key-guard.mjs",
 		"i18n:guard:selftest": "node scripts/i18n-key-guard.mjs --selftest",
 		"migration:ledger": "node scripts/migration-ledger.mjs",
@@ -72,6 +73,9 @@
 		"format": "oxfmt -c ./.oxfmtrc.json --write packages/editor packages/ui-kit",
 		"format:check": "oxfmt -c ./.oxfmtrc.json --check packages/editor packages/ui-kit"
 	},
+	"dependencies": {
+		"cross-env": "^10.1.0"
+	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.2.4",
 		"@commitlint/config-conventional": "^21.2.4",
@@ -82,8 +86,5 @@
 		"oxlint": "^1.95.0",
 		"oxlint-tsgolint": "^7.0.2008"
 	},
-	"packageManager": "pnpm@12.15.0",
-	"dependencies": {
-		"cross-env": "^10.1.0"
-	}
+	"packageManager": "pnpm@12.15.0"
 }

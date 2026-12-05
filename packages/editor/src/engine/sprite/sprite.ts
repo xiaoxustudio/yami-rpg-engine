@@ -132,8 +132,10 @@ const listen = (
 };
 
 Sprite.initialize = function (this: typeof Sprite) {
-	const canvas = spriteNodes.pick('canvas') as (HTMLCanvasElement & { dpr?: number }) | null;
-	const screen = spriteNodes.pick('screen') as SpriteScreen | null;
+	const canvas = spriteNodes.pickHandle('canvas')?.element() as
+		| (HTMLCanvasElement & { dpr?: number })
+		| null;
+	const screen = spriteNodes.pickHandle('screen')?.element() as SpriteScreen | null;
 	// 骨架节点由 `AnimSpriteFrameSpriteSection` 挂载时交给 `spriteNodes`。页面还没挂载时这里
 	// 取不到画布 —— 直接返回，等下一次 initialize。取不到就调用 `getContext` 会直接抛
 	// （旧代码按 `engineEls` 取画布，迁移后那条链已断，canvas 恒为 null）。
@@ -147,14 +149,14 @@ Sprite.initialize = function (this: typeof Sprite) {
 	if (!context) return;
 
 	if (this.canvas !== canvas || this.context !== context) {
-		this.body = spriteNodes.pick('body') as YamiElement;
-		this.window = spriteNodes.pick('frame') as YamiElement;
+		this.body = spriteNodes.pickHandle('body')?.element() as YamiElement;
+		this.window = spriteNodes.pickHandle('frame')?.element() as YamiElement;
 		hide(this.window);
 		this.canvas = canvas;
-		this.info = spriteNodes.pick('info') as YamiElement;
-		this.slider = spriteNodes.pick('zoom') as YamiElement;
+		this.info = spriteNodes.pickHandle('info')?.element() as YamiElement;
+		this.slider = spriteNodes.pickHandle('zoom')?.element() as YamiElement;
 		this.screen = screen;
-		this.marquee = spriteNodes.pick('marquee') as SpriteMarquee;
+		this.marquee = spriteNodes.pickHandle('marquee')?.element() as SpriteMarquee;
 		this.context = context;
 		this.zoomTimer = new Timer({
 			duration: 80,
@@ -173,8 +175,16 @@ Sprite.initialize = function (this: typeof Sprite) {
 		});
 		addScrollbars(screen);
 		on(screen, 'userscroll', this.screenUserscroll);
-		listen(spriteNodes.pick('propertiesDetail'), 'toggle', this.windowResize);
-		listen(spriteNodes.pick('spriteDetail'), 'toggle', this.windowResize);
+		listen(
+			spriteNodes.pickHandle('propertiesDetail')?.element() ?? null,
+			'toggle',
+			this.windowResize
+		);
+		listen(
+			spriteNodes.pickHandle('spriteDetail')?.element() ?? null,
+			'toggle',
+			this.windowResize
+		);
 	}
 	// 全局监听只接一次：面板反复挂载不该重复注册 themechange。
 	if (!this._wired) {

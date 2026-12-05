@@ -135,20 +135,20 @@ const elOffsetX = ref<InstanceType<typeof NumberBox> | null>(null);
 const elOffsetY = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	animationPageNodes.set('uiMotion', elMotion.value?.root ?? null);
+	animationPageNodes.set('uiMotion', elMotion.value);
 	motionReady.value = true;
 	const uiAnimation = Inspector.uiAnimation;
 	if (!uiAnimation) return;
 	const elements = [
-		elAnimation.value?.root,
-		elMotion.value?.root,
-		elAutoplay.value?.root,
-		elRotatable.value?.root,
-		elAngle.value?.root,
-		elFrame.value?.root,
-		elOffsetX.value?.root,
-		elOffsetY.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elAnimation.value,
+		elMotion.value,
+		elAutoplay.value,
+		elRotatable.value,
+		elAngle.value,
+		elFrame.value,
+		elOffsetX.value,
+		elOffsetY.value
+	].filter((el) => el != null);
 	bindInput(elements, getUIStore(), uiAnimation);
 
 	const bridgeApi: PageSyncApi = { sync };

@@ -41,21 +41,21 @@ onMounted(() => {
 	const uiTextBox = Inspector.uiTextBox;
 	if (!uiTextBox) return;
 	const elements = [
-		uiTextBoxPageNodes.pick('type'),
-		uiTextBoxPageNodes.pick('align'),
-		uiTextBoxPageNodes.pick('text'),
-		uiTextBoxPageNodes.pick('maxLength'),
-		uiTextBoxPageNodes.pick('number'),
-		uiTextBoxPageNodes.pick('min'),
-		uiTextBoxPageNodes.pick('max'),
-		uiTextBoxPageNodes.pick('decimals'),
-		uiTextBoxPageNodes.pick('padding'),
-		uiTextBoxPageNodes.pick('size'),
-		uiTextBoxPageNodes.pick('font'),
-		uiTextBoxPageNodes.pick('color'),
-		uiTextBoxPageNodes.pick('selectionColor'),
-		uiTextBoxPageNodes.pick('selectionBgColor')
-	].filter((el): el is HTMLElement => el != null);
+		uiTextBoxPageNodes.pickHandle('type'),
+		uiTextBoxPageNodes.pickHandle('align'),
+		uiTextBoxPageNodes.pickHandle('text'),
+		uiTextBoxPageNodes.pickHandle('maxLength'),
+		uiTextBoxPageNodes.pickHandle('number'),
+		uiTextBoxPageNodes.pickHandle('min'),
+		uiTextBoxPageNodes.pickHandle('max'),
+		uiTextBoxPageNodes.pickHandle('decimals'),
+		uiTextBoxPageNodes.pickHandle('padding'),
+		uiTextBoxPageNodes.pickHandle('size'),
+		uiTextBoxPageNodes.pickHandle('font'),
+		uiTextBoxPageNodes.pickHandle('color'),
+		uiTextBoxPageNodes.pickHandle('selectionColor'),
+		uiTextBoxPageNodes.pickHandle('selectionBgColor')
+	].filter((el) => el != null);
 	bindInput(elements, getUIStore(), uiTextBox);
 
 	const bridgeApi: PageSyncApi = { sync };

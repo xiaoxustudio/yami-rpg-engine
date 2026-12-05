@@ -65,7 +65,10 @@ describe('inspector 页批量取控件走注册表', () => {
 		for (const key of Object.keys(sceneLightNodes.ids) as Array<
 			keyof typeof sceneLightNodes.ids
 		>) {
-			expect(sceneLightNodes.pick(key), `sceneLightNodes.${key} 应可读`).toBeTruthy();
+			expect(
+				sceneLightNodes.pickHandle(key)?.element(),
+				`sceneLightNodes.${key} 应可读`
+			).toBeTruthy();
 		}
 
 		wrapper.unmount();
@@ -78,12 +81,15 @@ describe('inspector 页批量取控件走注册表', () => {
 			expect(inspectorEls.get(id), `${id} 不该再登记`).toBeFalsy();
 			expect(document.getElementById(id), `${id} 模板里应存在`).toBeTruthy();
 		}
-		expect(uiImagePageNodes.pick('display')).toBeTruthy();
+		expect(uiImagePageNodes.pickHandle('display')?.element()).toBeTruthy();
 		// 每个 key 都能取到元素（bindInput / bindSliders 才有东西可绑）
 		for (const key of Object.keys(uiImagePageNodes.ids) as Array<
 			keyof typeof uiImagePageNodes.ids
 		>) {
-			expect(uiImagePageNodes.pick(key), `uiImagePageNodes.${key} 应可读`).toBeTruthy();
+			expect(
+				uiImagePageNodes.pickHandle(key)?.element(),
+				`uiImagePageNodes.${key} 应可读`
+			).toBeTruthy();
 		}
 
 		wrapper.unmount();

@@ -421,31 +421,31 @@ const elHeightBox = ref<HTMLElement | null>(null);
 const elAngleBox = ref<HTMLElement | null>(null);
 
 onMounted(() => {
-	sceneLightNodes.set('type', elType.value?.root ?? null);
-	sceneLightNodes.set('blend', elBlend.value?.root ?? null);
-	sceneLightNodes.set('range', elRange.value?.root ?? null);
-	sceneLightNodes.set('intensity', elIntensity.value?.root ?? null);
-	sceneLightNodes.set('mask', elMask.value?.root ?? null);
-	sceneLightNodes.set('anchorX', elAnchorX.value?.root ?? null);
-	sceneLightNodes.set('anchorY', elAnchorY.value?.root ?? null);
-	sceneLightNodes.set('width', elWidth.value?.root ?? null);
-	sceneLightNodes.set('height', elHeight.value?.root ?? null);
-	sceneLightNodes.set('angle', elAngle.value?.root ?? null);
-	sceneLightNodes.set('red', elRed.value?.root ?? null);
-	sceneLightNodes.set('green', elGreen.value?.root ?? null);
-	sceneLightNodes.set('blue', elBlue.value?.root ?? null);
-	sceneLightNodes.set('direct', elDirect.value?.root ?? null);
-	sceneLightNodes.set('rangeSlider', elRangeSlider.value?.root ?? null);
-	sceneLightNodes.set('intensitySlider', elIntensitySlider.value?.root ?? null);
-	sceneLightNodes.set('anchorXSlider', elAnchorXSlider.value?.root ?? null);
-	sceneLightNodes.set('anchorYSlider', elAnchorYSlider.value?.root ?? null);
-	sceneLightNodes.set('widthSlider', elWidthSlider.value?.root ?? null);
-	sceneLightNodes.set('heightSlider', elHeightSlider.value?.root ?? null);
-	sceneLightNodes.set('angleSlider', elAngleSlider.value?.root ?? null);
-	sceneLightNodes.set('redSlider', elRedSlider.value?.root ?? null);
-	sceneLightNodes.set('greenSlider', elGreenSlider.value?.root ?? null);
-	sceneLightNodes.set('blueSlider', elBlueSlider.value?.root ?? null);
-	sceneLightNodes.set('directSlider', elDirectSlider.value?.root ?? null);
+	sceneLightNodes.set('type', elType.value);
+	sceneLightNodes.set('blend', elBlend.value);
+	sceneLightNodes.set('range', elRange.value);
+	sceneLightNodes.set('intensity', elIntensity.value);
+	sceneLightNodes.set('mask', elMask.value);
+	sceneLightNodes.set('anchorX', elAnchorX.value);
+	sceneLightNodes.set('anchorY', elAnchorY.value);
+	sceneLightNodes.set('width', elWidth.value);
+	sceneLightNodes.set('height', elHeight.value);
+	sceneLightNodes.set('angle', elAngle.value);
+	sceneLightNodes.set('red', elRed.value);
+	sceneLightNodes.set('green', elGreen.value);
+	sceneLightNodes.set('blue', elBlue.value);
+	sceneLightNodes.set('direct', elDirect.value);
+	sceneLightNodes.set('rangeSlider', elRangeSlider.value);
+	sceneLightNodes.set('intensitySlider', elIntensitySlider.value);
+	sceneLightNodes.set('anchorXSlider', elAnchorXSlider.value);
+	sceneLightNodes.set('anchorYSlider', elAnchorYSlider.value);
+	sceneLightNodes.set('widthSlider', elWidthSlider.value);
+	sceneLightNodes.set('heightSlider', elHeightSlider.value);
+	sceneLightNodes.set('angleSlider', elAngleSlider.value);
+	sceneLightNodes.set('redSlider', elRedSlider.value);
+	sceneLightNodes.set('greenSlider', elGreenSlider.value);
+	sceneLightNodes.set('blueSlider', elBlueSlider.value);
+	sceneLightNodes.set('directSlider', elDirectSlider.value);
 	try {
 		elType.value?.loadItems([
 			{

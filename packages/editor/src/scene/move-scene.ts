@@ -28,7 +28,7 @@ export const SceneShift: {
 SceneShift.initialize = function () {
 	// 场景平移窗口是懒挂载的：首次注册时窗口可能还没挂载，等挂载后再挂 closed 监听
 	onToolWindowMounted('scene-shift', () => {
-		const shiftEl = sceneShiftNodes.pick('frame') as HTMLElement;
+		const shiftEl = sceneShiftNodes.pickHandle('frame')?.element() as HTMLElement;
 		if (!shiftEl || shiftEl === boundShiftEl) return;
 		boundShiftEl = shiftEl;
 		shiftEl.addEventListener('closed', this.windowClosed!);

@@ -77,25 +77,25 @@ onMounted(() => {
 	const uiImage = Inspector.uiImage;
 	if (!uiImage) return;
 	const elements = [
-		uiImagePageNodes.pick('image'),
-		uiImagePageNodes.pick('display'),
-		uiImagePageNodes.pick('flip'),
-		uiImagePageNodes.pick('blend'),
-		uiImagePageNodes.pick('shiftX'),
-		uiImagePageNodes.pick('shiftY'),
-		uiImagePageNodes.pick('clip'),
-		uiImagePageNodes.pick('border'),
-		uiImagePageNodes.pick('tint0'),
-		uiImagePageNodes.pick('tint1'),
-		uiImagePageNodes.pick('tint2'),
-		uiImagePageNodes.pick('tint3')
-	].filter((el): el is HTMLElement => el != null);
+		uiImagePageNodes.pickHandle('image'),
+		uiImagePageNodes.pickHandle('display'),
+		uiImagePageNodes.pickHandle('flip'),
+		uiImagePageNodes.pickHandle('blend'),
+		uiImagePageNodes.pickHandle('shiftX'),
+		uiImagePageNodes.pickHandle('shiftY'),
+		uiImagePageNodes.pickHandle('clip'),
+		uiImagePageNodes.pickHandle('border'),
+		uiImagePageNodes.pickHandle('tint0'),
+		uiImagePageNodes.pickHandle('tint1'),
+		uiImagePageNodes.pickHandle('tint2'),
+		uiImagePageNodes.pickHandle('tint3')
+	].filter((el) => el != null);
 	const sliders = [
-		uiImagePageNodes.pick('tint0Slider'),
-		uiImagePageNodes.pick('tint1Slider'),
-		uiImagePageNodes.pick('tint2Slider'),
-		uiImagePageNodes.pick('tint3Slider')
-	].filter((el): el is HTMLElement => el != null);
+		uiImagePageNodes.pickHandle('tint0Slider'),
+		uiImagePageNodes.pickHandle('tint1Slider'),
+		uiImagePageNodes.pickHandle('tint2Slider'),
+		uiImagePageNodes.pickHandle('tint3Slider')
+	].filter((el) => el != null);
 	bindInput(elements, getUIStore(), uiImage);
 	bindSliders(sliders);
 

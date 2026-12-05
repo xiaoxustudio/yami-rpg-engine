@@ -103,8 +103,8 @@ export const useSelectorStore = defineStore('selector', () => {
 		Selector.body?.on?.('popup', bodyPopup);
 		const searcher = Selector.head?.searcher;
 		textBoxApiOf(searcher?.root)?.on?.('keydown', searcherKeydown);
-		(selectorNodes.pick('panel') as YamiElement)?.on?.('closed', windowClosed);
-		(selectorNodes.pick('panel') as YamiElement)?.on?.('resize', windowResize);
+		(selectorNodes.pickHandle('panel')?.element() as YamiElement)?.on?.('closed', windowClosed);
+		(selectorNodes.pickHandle('panel')?.element() as YamiElement)?.on?.('resize', windowResize);
 		EventBus.once('editor_loaded', () => {
 			applyLocalizedTip(Selector.head?.searcher?.root, 'selector-search');
 		});

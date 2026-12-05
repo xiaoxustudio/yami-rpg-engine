@@ -33,37 +33,37 @@ onMounted(() => {
 	onUnmounted(() => inspectorPageSync.sceneLight.reset(bridgeApi));
 	try {
 		const elements = [
-			sceneLightNodes.pick('name'),
-			sceneLightNodes.pick('type'),
-			sceneLightNodes.pick('blend'),
-			sceneLightNodes.pick('x'),
-			sceneLightNodes.pick('y'),
-			sceneLightNodes.pick('range'),
-			sceneLightNodes.pick('intensity'),
-			sceneLightNodes.pick('mask'),
-			sceneLightNodes.pick('anchorX'),
-			sceneLightNodes.pick('anchorY'),
-			sceneLightNodes.pick('width'),
-			sceneLightNodes.pick('height'),
-			sceneLightNodes.pick('angle'),
-			sceneLightNodes.pick('red'),
-			sceneLightNodes.pick('green'),
-			sceneLightNodes.pick('blue'),
-			sceneLightNodes.pick('direct')
-		].filter((el): el is HTMLElement => el != null);
+			sceneLightNodes.pickHandle('name'),
+			sceneLightNodes.pickHandle('type'),
+			sceneLightNodes.pickHandle('blend'),
+			sceneLightNodes.pickHandle('x'),
+			sceneLightNodes.pickHandle('y'),
+			sceneLightNodes.pickHandle('range'),
+			sceneLightNodes.pickHandle('intensity'),
+			sceneLightNodes.pickHandle('mask'),
+			sceneLightNodes.pickHandle('anchorX'),
+			sceneLightNodes.pickHandle('anchorY'),
+			sceneLightNodes.pickHandle('width'),
+			sceneLightNodes.pickHandle('height'),
+			sceneLightNodes.pickHandle('angle'),
+			sceneLightNodes.pickHandle('red'),
+			sceneLightNodes.pickHandle('green'),
+			sceneLightNodes.pickHandle('blue'),
+			sceneLightNodes.pickHandle('direct')
+		].filter((el) => el != null);
 		const sliders = [
-			sceneLightNodes.pick('rangeSlider'),
-			sceneLightNodes.pick('intensitySlider'),
-			sceneLightNodes.pick('anchorXSlider'),
-			sceneLightNodes.pick('anchorYSlider'),
-			sceneLightNodes.pick('widthSlider'),
-			sceneLightNodes.pick('heightSlider'),
-			sceneLightNodes.pick('angleSlider'),
-			sceneLightNodes.pick('redSlider'),
-			sceneLightNodes.pick('greenSlider'),
-			sceneLightNodes.pick('blueSlider'),
-			sceneLightNodes.pick('directSlider')
-		].filter((el): el is HTMLElement => el != null);
+			sceneLightNodes.pickHandle('rangeSlider'),
+			sceneLightNodes.pickHandle('intensitySlider'),
+			sceneLightNodes.pickHandle('anchorXSlider'),
+			sceneLightNodes.pickHandle('anchorYSlider'),
+			sceneLightNodes.pickHandle('widthSlider'),
+			sceneLightNodes.pickHandle('heightSlider'),
+			sceneLightNodes.pickHandle('angleSlider'),
+			sceneLightNodes.pickHandle('redSlider'),
+			sceneLightNodes.pickHandle('greenSlider'),
+			sceneLightNodes.pickHandle('blueSlider'),
+			sceneLightNodes.pickHandle('directSlider')
+		].filter((el) => el != null);
 		bindInput(elements, editor, Scene);
 		bindSliders(sliders);
 	} catch (e) {

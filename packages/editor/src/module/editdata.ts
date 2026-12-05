@@ -43,7 +43,7 @@ export const EditDataInstance = new (class {
 		theme: ''
 	};
 	isCreated = false;
-	mark = editDataNodes.pick('mark') as YamiElement;
+	mark = editDataNodes.pickHandle('mark')?.element() as YamiElement;
 	editorParent: HTMLElement | null = null;
 	editorDom: HTMLElement | null = null;
 	eventListDom: EventListCursorDom | null = null;
@@ -53,12 +53,13 @@ export const EditDataInstance = new (class {
 
 	bindDom() {
 		if (this.editorParent) return;
-		this.mark = editDataNodes.pick('mark') as YamiElement;
-		this.editorParent = editDataNodes.pick('root') as YamiElement;
-		this.editorDom = editDataNodes.pick('current') as YamiElement;
+		this.mark = editDataNodes.pickHandle('mark')?.element() as YamiElement;
+		this.editorParent = editDataNodes.pickHandle('root')?.element() as YamiElement;
+		this.editorDom = editDataNodes.pickHandle('current')?.element() as YamiElement;
 		this.eventListDom =
-			(eventEditorNodes.pick('commands') as EventListCursorDom | null) ?? null;
-		on(editDataNodes.pick('root') as YamiElement, 'resize', () => {
+			(eventEditorNodes.pickHandle('commands')?.element() as EventListCursorDom | null) ??
+			null;
+		on(editDataNodes.pickHandle('root'), 'resize', () => {
 			this.resize();
 		});
 
@@ -104,7 +105,7 @@ export const EditDataInstance = new (class {
 		});
 	}
 	isMaximized() {
-		return hasClass(editDataNodes.pick('root') as YamiElement, 'maximized');
+		return hasClass(editDataNodes.pickHandle('root')?.element() as YamiElement, 'maximized');
 	}
 	resize() {
 		const content = this.editorDom!;

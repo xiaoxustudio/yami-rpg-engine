@@ -50,10 +50,10 @@ Variable.sortWrite = function (event: Event & { value?: number }) {
 	switch (event.value) {
 		case 0:
 		case 1:
-			disable(variableNodes.pick('typeObject') as YamiElement);
+			disable(variableNodes.pickHandle('typeObject')?.element() as YamiElement);
 			break;
 		case 2:
-			enable(variableNodes.pick('typeObject') as YamiElement);
+			enable(variableNodes.pickHandle('typeObject')?.element() as YamiElement);
 			break;
 	}
 };

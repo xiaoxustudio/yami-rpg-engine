@@ -116,7 +116,7 @@ onMounted(() => {
 	elAttributes.value?.bind(new AttributeListInterface());
 	elEvents.value?.bind(new EventListInterface(editor));
 	elScripts.value?.bind(new ScriptListInterface());
-	const scriptsEl = elScripts.value?.root;
+	const scriptsEl = elScripts.value;
 	if (scriptsEl) {
 		elParameterPane.value?.bind(scriptsEl);
 	}

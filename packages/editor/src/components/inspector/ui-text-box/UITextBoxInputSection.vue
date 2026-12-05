@@ -110,14 +110,14 @@ const elMax = ref<InstanceType<typeof NumberBox> | null>(null);
 const elDecimals = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	uiTextBoxPageNodes.set('type', elType.value?.root ?? null);
-	uiTextBoxPageNodes.set('align', elAlign.value?.root ?? null);
-	uiTextBoxPageNodes.set('text', elText.value?.root ?? null);
-	uiTextBoxPageNodes.set('maxLength', elMaxLength.value?.root ?? null);
-	uiTextBoxPageNodes.set('min', elMin.value?.root ?? null);
-	uiTextBoxPageNodes.set('max', elMax.value?.root ?? null);
-	uiTextBoxPageNodes.set('decimals', elDecimals.value?.root ?? null);
-	uiTextBoxPageNodes.set('number', elNumber.value?.root ?? null);
+	uiTextBoxPageNodes.set('type', elType.value);
+	uiTextBoxPageNodes.set('align', elAlign.value);
+	uiTextBoxPageNodes.set('text', elText.value);
+	uiTextBoxPageNodes.set('maxLength', elMaxLength.value);
+	uiTextBoxPageNodes.set('min', elMin.value);
+	uiTextBoxPageNodes.set('max', elMax.value);
+	uiTextBoxPageNodes.set('decimals', elDecimals.value);
+	uiTextBoxPageNodes.set('number', elNumber.value);
 	elType.value?.loadItems([
 		{
 			name: t('components.uiTextBox-type.options.text.name'),

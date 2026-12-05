@@ -42,7 +42,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 			const id = Animation.meta.guid;
 			const items = Animation.getSpriteListItems!(id) as unknown[];
 			(
-				animationPageNodes.pick('sprite') as
+				animationPageNodes.pickHandle('sprite')?.element() as
 					| (HTMLElement & { loadItems?: (items: unknown[]) => void })
 					| null
 			)?.loadItems?.(items);

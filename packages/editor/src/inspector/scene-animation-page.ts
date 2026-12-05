@@ -86,10 +86,10 @@ import { radians } from '@app/utils/math';
 			Scene.updateTarget!();
 			this.target = null;
 			this.motions = null;
-			clear(sceneAnimationNodes.pick('conditions'));
-			clear(sceneAnimationNodes.pick('events'));
-			clear(sceneAnimationNodes.pick('scripts'));
-			clear(sceneAnimationNodes.pick('parameterPane'));
+			clear(sceneAnimationNodes.pickHandle('conditions'));
+			clear(sceneAnimationNodes.pickHandle('events'));
+			clear(sceneAnimationNodes.pickHandle('scripts'));
+			clear(sceneAnimationNodes.pickHandle('parameterPane'));
 		}
 	};
 
@@ -178,7 +178,7 @@ import { radians } from '@app/utils/math';
 		this: typeof SceneAnimation,
 		event: { value: string }
 	) {
-		const elMotion = sceneAnimationNodes.pick('motion') as
+		const elMotion = sceneAnimationNodes.pickHandle('motion')?.element() as
 			| (HTMLElement & { loadItems?: (items: unknown[]) => void })
 			| null;
 		const items = Animation.getMotionListItems!(event.value);

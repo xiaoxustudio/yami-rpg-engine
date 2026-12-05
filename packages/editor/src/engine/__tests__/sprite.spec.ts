@@ -72,6 +72,10 @@ const spriteNodeStubs = vi.hoisted(() => ({
 vi.mock('@app/composables/sprite-nodes', () => ({
 	spriteNodes: {
 		pick: (key: string) => spriteNodeStubs.nodes[key] ?? null,
+		pickHandle: (key: string) => {
+			const node = spriteNodeStubs.nodes[key] ?? null;
+			return node ? { element: () => node } : null;
+		},
 		get: (key: string) => spriteNodeStubs.nodes[key] ?? null,
 		set: (key: string, el: HTMLElement | null) => {
 			spriteNodeStubs.nodes[key] = el;

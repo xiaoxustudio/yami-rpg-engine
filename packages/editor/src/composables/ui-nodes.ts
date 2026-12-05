@@ -36,7 +36,8 @@ export const uiNodes = createSkeletonTable<UiNodeKey>({
 
 /** 兼容旧调用点（早先引入的 `getUiNode` / `setUiNode` / `clearUiNode` / `UI_NODE_IDS` 名字）。 */
 export const UI_NODE_IDS = uiNodes.ids;
-export const getUiNode = (key: UiNodeKey): HTMLElement | null => uiNodes.pick(key);
+export const getUiNode = (key: UiNodeKey): HTMLElement | null =>
+	uiNodes.pickHandle(key)?.element() ?? null;
 export const setUiNode = (key: UiNodeKey, element: HTMLElement | null): void =>
 	uiNodes.set(key, element);
 export const clearUiNode = (key: UiNodeKey, element: HTMLElement | null): void =>

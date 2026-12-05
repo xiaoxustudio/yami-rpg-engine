@@ -126,13 +126,13 @@ onMounted(() => {
 	if (!animJointFrame) return;
 
 	const elements = [
-		elX.value?.root,
-		elY.value?.root,
-		elRotation.value?.root,
-		elScaleX.value?.root,
-		elScaleY.value?.root,
-		elOpacity.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elX.value,
+		elY.value,
+		elRotation.value,
+		elScaleX.value,
+		elScaleY.value,
+		elOpacity.value
+	].filter((el) => el != null);
 	bindInput(elements, animJointFrame, Animation, (data: Record<string, unknown>) => {
 		data.type = 'inspector-frame-change';
 		data.motion = animJointFrame.motion;

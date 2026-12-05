@@ -89,7 +89,7 @@ export let homeElem: HTMLElement | null = null;
 window.addEventListener(
 	'vue-app-mounted',
 	() => {
-		homeElem = homeNodes.pick('version') as HTMLElement;
+		homeElem = homeNodes.pickHandle('version')?.element() as HTMLElement;
 		if (homeElem) {
 			homeElem.textContent = `当前社区版本：${CommunityVersion} 当前编辑器版本：${Updater.latestEditorVersion} 
 当前项目版本：${Updater.latestProjectVersion}`;

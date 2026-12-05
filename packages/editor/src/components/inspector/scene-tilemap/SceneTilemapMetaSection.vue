@@ -49,6 +49,7 @@ import DetailSummary from '@app/components/common/DetailSummary.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import ParameterPane from '@app/components/common/ParameterPane.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const elConditions = ref<InstanceType<typeof ParamList> | null>(null);
@@ -57,20 +58,22 @@ const elScripts = ref<InstanceType<typeof ParamList> | null>(null);
 const elParameterPane = ref<InstanceType<typeof ParameterPane> | null>(null);
 
 onMounted(() => {
-	sceneTilemapNodes.set('conditions', elConditions.value?.root ?? null);
-	sceneTilemapNodes.set('events', elEvents.value?.root ?? null);
-	sceneTilemapNodes.set('scripts', elScripts.value?.root ?? null);
-	sceneTilemapNodes.set('parameterPane', elParameterPane.value?.root ?? null);
+	sceneTilemapNodes.set('conditions', elConditions.value);
+	sceneTilemapNodes.set('events', elEvents.value);
+	sceneTilemapNodes.set('scripts', elScripts.value);
+	sceneTilemapNodes.set('parameterPane', elParameterPane.value);
 	const editor = Inspector.sceneTilemap;
 	if (!editor) return;
 	elConditions.value?.bind(new ConditionListInterface(editor, Scene));
 	elEvents.value?.bind(new EventListInterface(editor, Scene));
 	elScripts.value?.bind(new ScriptListInterface(editor as { target?: { id: string } }, Scene));
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 	[
-		sceneTilemapNodes.pick('conditions'),
-		sceneTilemapNodes.pick('events'),
-		sceneTilemapNodes.pick('scripts')
-	].forEach((el) => el?.addEventListener('change', Scene.listChange));
+		sceneTilemapNodes.pickHandle('conditions'),
+		sceneTilemapNodes.pickHandle('events'),
+		sceneTilemapNodes.pickHandle('scripts')
+	].forEach((el) => {
+		if (el) on(el, 'change', Scene.listChange);
+	});
 });
 </script>

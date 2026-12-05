@@ -358,17 +358,17 @@ const elHoverTintBox = ref<HTMLElement | null>(null);
 const elActiveTintBox = ref<HTMLElement | null>(null);
 
 onMounted(() => {
-	uiButtonNodes.set('display', elDisplay.value?.root ?? null);
-	uiButtonNodes.set('normalClip', elNormalClip.value?.root ?? null);
-	uiButtonNodes.set('hoverClip', elHoverClip.value?.root ?? null);
-	uiButtonNodes.set('activeClip', elActiveClip.value?.root ?? null);
-	uiButtonNodes.set('flip', elFlip.value?.root ?? null);
-	uiButtonNodes.set('border', elBorder.value?.root ?? null);
-	uiButtonNodes.set('imagePadding', elImagePadding.value?.root ?? null);
-	uiButtonNodes.set('imageOpacity', elImageOpacity.value?.root ?? null);
-	uiButtonNodes.set('imageEffect', elImageEffect.value?.root ?? null);
-	uiButtonNodes.set('imagePaddingSlider', elImagePaddingSlider.value?.root ?? null);
-	uiButtonNodes.set('imageOpacitySlider', elImageOpacitySlider.value?.root ?? null);
+	uiButtonNodes.set('display', elDisplay.value);
+	uiButtonNodes.set('normalClip', elNormalClip.value);
+	uiButtonNodes.set('hoverClip', elHoverClip.value);
+	uiButtonNodes.set('activeClip', elActiveClip.value);
+	uiButtonNodes.set('flip', elFlip.value);
+	uiButtonNodes.set('border', elBorder.value);
+	uiButtonNodes.set('imagePadding', elImagePadding.value);
+	uiButtonNodes.set('imageOpacity', elImageOpacity.value);
+	uiButtonNodes.set('imageEffect', elImageEffect.value);
+	uiButtonNodes.set('imagePaddingSlider', elImagePaddingSlider.value);
+	uiButtonNodes.set('imageOpacitySlider', elImageOpacitySlider.value);
 	loadItems(elDisplay.value, [
 		{ name: 'Stretch', value: 'stretch' },
 		{ name: 'Tile', value: 'tile' },

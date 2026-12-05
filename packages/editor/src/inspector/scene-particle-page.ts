@@ -74,10 +74,10 @@ import { radians } from '@app/utils/math';
 			Scene.list.unselect(this.target);
 			Scene.updateTarget!();
 			this.target = null;
-			clear(sceneParticleNodes.pick('conditions'));
-			clear(sceneParticleNodes.pick('events'));
-			clear(sceneParticleNodes.pick('scripts'));
-			clear(sceneParticleNodes.pick('parameterPane'));
+			clear(sceneParticleNodes.pickHandle('conditions'));
+			clear(sceneParticleNodes.pickHandle('events'));
+			clear(sceneParticleNodes.pickHandle('scripts'));
+			clear(sceneParticleNodes.pickHandle('parameterPane'));
 		}
 	};
 

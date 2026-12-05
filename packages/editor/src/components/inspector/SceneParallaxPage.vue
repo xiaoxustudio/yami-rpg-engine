@@ -34,38 +34,38 @@ onMounted(() => {
 	inspectorPageSync.sceneParallax.provide(bridgeApi);
 	onUnmounted(() => inspectorPageSync.sceneParallax.reset(bridgeApi));
 	const elements = [
-		sceneParallaxPageNodes.pick('name'),
-		sceneParallaxPageNodes.pick('image'),
-		sceneParallaxPageNodes.pick('layer'),
-		sceneParallaxPageNodes.pick('order'),
-		sceneParallaxPageNodes.pick('light'),
-		sceneParallaxPageNodes.pick('blend'),
-		sceneParallaxPageNodes.pick('opacity'),
-		sceneParallaxPageNodes.pick('x'),
-		sceneParallaxPageNodes.pick('y'),
-		sceneParallaxPageNodes.pick('scaleX'),
-		sceneParallaxPageNodes.pick('scaleY'),
-		sceneParallaxPageNodes.pick('repeatX'),
-		sceneParallaxPageNodes.pick('repeatY'),
-		sceneParallaxPageNodes.pick('anchorX'),
-		sceneParallaxPageNodes.pick('anchorY'),
-		sceneParallaxPageNodes.pick('offsetX'),
-		sceneParallaxPageNodes.pick('offsetY'),
-		sceneParallaxPageNodes.pick('parallaxFactorX'),
-		sceneParallaxPageNodes.pick('parallaxFactorY'),
-		sceneParallaxPageNodes.pick('shiftSpeedX'),
-		sceneParallaxPageNodes.pick('shiftSpeedY'),
-		sceneParallaxPageNodes.pick('tint0'),
-		sceneParallaxPageNodes.pick('tint1'),
-		sceneParallaxPageNodes.pick('tint2'),
-		sceneParallaxPageNodes.pick('tint3')
-	].filter((el): el is HTMLElement => el != null);
+		sceneParallaxPageNodes.pickHandle('name'),
+		sceneParallaxPageNodes.pickHandle('image'),
+		sceneParallaxPageNodes.pickHandle('layer'),
+		sceneParallaxPageNodes.pickHandle('order'),
+		sceneParallaxPageNodes.pickHandle('light'),
+		sceneParallaxPageNodes.pickHandle('blend'),
+		sceneParallaxPageNodes.pickHandle('opacity'),
+		sceneParallaxPageNodes.pickHandle('x'),
+		sceneParallaxPageNodes.pickHandle('y'),
+		sceneParallaxPageNodes.pickHandle('scaleX'),
+		sceneParallaxPageNodes.pickHandle('scaleY'),
+		sceneParallaxPageNodes.pickHandle('repeatX'),
+		sceneParallaxPageNodes.pickHandle('repeatY'),
+		sceneParallaxPageNodes.pickHandle('anchorX'),
+		sceneParallaxPageNodes.pickHandle('anchorY'),
+		sceneParallaxPageNodes.pickHandle('offsetX'),
+		sceneParallaxPageNodes.pickHandle('offsetY'),
+		sceneParallaxPageNodes.pickHandle('parallaxFactorX'),
+		sceneParallaxPageNodes.pickHandle('parallaxFactorY'),
+		sceneParallaxPageNodes.pickHandle('shiftSpeedX'),
+		sceneParallaxPageNodes.pickHandle('shiftSpeedY'),
+		sceneParallaxPageNodes.pickHandle('tint0'),
+		sceneParallaxPageNodes.pickHandle('tint1'),
+		sceneParallaxPageNodes.pickHandle('tint2'),
+		sceneParallaxPageNodes.pickHandle('tint3')
+	].filter((el) => el != null);
 	const sliders = [
-		sceneParallaxPageNodes.pick('tint0Slider'),
-		sceneParallaxPageNodes.pick('tint1Slider'),
-		sceneParallaxPageNodes.pick('tint2Slider'),
-		sceneParallaxPageNodes.pick('tint3Slider')
-	].filter((el): el is HTMLElement => el != null);
+		sceneParallaxPageNodes.pickHandle('tint0Slider'),
+		sceneParallaxPageNodes.pickHandle('tint1Slider'),
+		sceneParallaxPageNodes.pickHandle('tint2Slider'),
+		sceneParallaxPageNodes.pickHandle('tint3Slider')
+	].filter((el) => el != null);
 	bindInput(elements, editor, Scene);
 	bindSliders(sliders);
 

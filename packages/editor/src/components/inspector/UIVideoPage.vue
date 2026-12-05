@@ -149,12 +149,12 @@ onMounted(() => {
 	]);
 
 	const elements = [
-		elVideo.value?.root,
-		elPlaybackRate.value?.root,
-		elLoop.value?.root,
-		elFlip.value?.root,
-		elBlend.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elVideo.value,
+		elPlaybackRate.value,
+		elLoop.value,
+		elFlip.value,
+		elBlend.value
+	].filter((el) => el != null);
 	bindInput(elements, getUIStore(), editor);
 
 	const bridgeApi: PageSyncApi = { sync };

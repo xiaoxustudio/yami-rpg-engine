@@ -169,7 +169,11 @@ describe('useUIStore（UI 状态反转：store 为源）', () => {
 		it('登记后立即读出该元素（这正是桥接方案失败的那条路径）', () => {
 			const store = getUIStore();
 			for (const [key, id] of derived) {
-				const el = { tag: id, unselect: () => undefined, focus: () => undefined };
+				const el = Object.assign(document.createElement('div'), {
+					tag: id,
+					unselect: () => undefined,
+					focus: () => undefined
+				});
 				const restore = seed(id, el);
 				try {
 					expect(store.elements[key], `${id} 登记后 ${key} 应读出该元素`).toBe(el);
@@ -181,8 +185,8 @@ describe('useUIStore（UI 状态反转：store 为源）', () => {
 
 		it('跟随节点表**当前**内容，而不是首次读到的快照', () => {
 			const store = getUIStore();
-			const first = { tag: 'first' };
-			const second = { tag: 'second' };
+			const first = Object.assign(document.createElement('div'), { tag: 'first' });
+			const second = Object.assign(document.createElement('div'), { tag: 'second' });
 			const restore = seed('ui-list', first);
 			try {
 				expect(store.elements.list).toBe(first);
@@ -200,7 +204,7 @@ describe('useUIStore（UI 状态反转：store 为源）', () => {
 			const restore = seed('ui-list', null);
 			try {
 				expect(store.elements.list, '预置：登记前应为 null').toBe(null);
-				const el = { tag: 'late' };
+				const el = Object.assign(document.createElement('div'), { tag: 'late' });
 				setUiNode('list', el as unknown as HTMLElement);
 				expect(
 					store.elements.list,

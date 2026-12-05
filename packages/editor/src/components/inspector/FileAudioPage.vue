@@ -139,6 +139,7 @@ import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 import SliderBox from '@app/components/common/SliderBox.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const { form, sync, onParamInput: onParamInputEvent } = useFileAudioPage();
@@ -212,8 +213,8 @@ onMounted(() => {
 		themechangeHandler.value = onThemeChange;
 		themechangeEnabled.value = true;
 		// 页面根由 PageManager 渲染：按 DOM id 取（不再按 id 摸 inspectorEls）
-		const el = inspectorPageRoots.pick('fileAudio');
-		el?.addEventListener('resize', fileAudio.windowResize);
+		const el = inspectorPageRoots.pickHandle('fileAudio');
+		if (el) on(el, 'resize', fileAudio.windowResize);
 	}
 
 	const bridgeApi: PageSyncApi = { sync };

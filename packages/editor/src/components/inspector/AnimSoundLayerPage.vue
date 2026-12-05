@@ -58,7 +58,7 @@ onMounted(() => {
 				value: 'inherit'
 			}
 		]);
-		const el = elPlaybackRate.value?.root;
+		const el = elPlaybackRate.value;
 		if (el) {
 			bindInput([el], animSoundLayer, Animation, (data: Record<string, unknown>) => {
 				data.type = 'inspector-layer-change';

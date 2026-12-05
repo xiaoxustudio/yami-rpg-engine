@@ -54,9 +54,9 @@ const initialize = function (this: UIShape) {
 		bindUiListConfig(this.list);
 	}
 	if (listElement) {
-		elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes.pick(
-			'elementPage'
-		) as YamiElement;
+		elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes
+			.pickHandle('elementPage')
+			?.element() as YamiElement;
 		elementDataOf<{ head: HTMLElement }>(listElement).head = getUiNode(
 			'listHead'
 		) as YamiElement;
@@ -402,7 +402,9 @@ export const rebindUiList = function (this: UIShape): void {
 
 const bindListConfigColumns = function (listElement: HTMLElement, list: UIListNodeShape): void {
 	bindUiListConfig(list);
-	elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes.pick('elementPage');
+	elementDataOf<{ page?: HTMLElement | null }>(listElement).page = uiNodes
+		.pickHandle('elementPage')
+		?.element();
 	elementDataOf<{ head?: HTMLElement | null }>(listElement).head = getUiNode('listHead');
 	getListConfig(listElement).removable = true;
 	getListConfig(listElement).renamable = true;

@@ -79,7 +79,9 @@ Particle.keydown = function (event: KeyboardEvent) {
 						Particle.restartKey = true;
 						Particle.restart!();
 						addClass(
-							particlePanelNodes.pick('controlRestart') as YamiElement,
+							particlePanelNodes
+								.pickHandle('controlRestart')
+								?.element() as YamiElement,
 							'selected'
 						);
 						window.addEventListener('keyup', Particle.restartKeyup!);
@@ -105,7 +107,10 @@ Particle.restartKeyup = function (event: KeyboardEvent) {
 		case undefined:
 			if (Particle.restartKey) {
 				Particle.restartKey = false;
-				removeClass(particlePanelNodes.pick('controlRestart') as YamiElement, 'selected');
+				removeClass(
+					particlePanelNodes.pickHandle('controlRestart')?.element() as YamiElement,
+					'selected'
+				);
 				window.removeEventListener('keyup', Particle.restartKeyup!);
 				window.removeEventListener('blur', Particle.restartKeyup!);
 			}

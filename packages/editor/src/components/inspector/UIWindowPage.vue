@@ -42,17 +42,17 @@ onMounted(() => {
 	const uiWindow = Inspector.uiWindow;
 	if (!uiWindow) return;
 	const elements = [
-		uiWindowPageNodes.pick('layout'),
-		uiWindowPageNodes.pick('scrollX'),
-		uiWindowPageNodes.pick('scrollY'),
-		uiWindowPageNodes.pick('gridWidth'),
-		uiWindowPageNodes.pick('gridHeight'),
-		uiWindowPageNodes.pick('gridGapX'),
-		uiWindowPageNodes.pick('gridGapY'),
-		uiWindowPageNodes.pick('paddingX'),
-		uiWindowPageNodes.pick('paddingY'),
-		uiWindowPageNodes.pick('overflow')
-	].filter((el): el is HTMLElement => el != null);
+		uiWindowPageNodes.pickHandle('layout'),
+		uiWindowPageNodes.pickHandle('scrollX'),
+		uiWindowPageNodes.pickHandle('scrollY'),
+		uiWindowPageNodes.pickHandle('gridWidth'),
+		uiWindowPageNodes.pickHandle('gridHeight'),
+		uiWindowPageNodes.pickHandle('gridGapX'),
+		uiWindowPageNodes.pickHandle('gridGapY'),
+		uiWindowPageNodes.pickHandle('paddingX'),
+		uiWindowPageNodes.pickHandle('paddingY'),
+		uiWindowPageNodes.pickHandle('overflow')
+	].filter((el) => el != null);
 	bindInput(elements, getUIStore(), uiWindow);
 
 	const bridgeApi: PageSyncApi = { sync };

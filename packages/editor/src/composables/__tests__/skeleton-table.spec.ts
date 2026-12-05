@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSkeletonTable } from '../skeleton-table';
 
 /**
@@ -14,17 +14,55 @@ describe('createSkeletonTable.pick', () => {
 		newEl.id = 'sk-list-a';
 		document.body.appendChild(newEl);
 
-		expect(table.pick('list')).toBe(newEl);
+		expect(table.pickHandle('list')?.element()).toBe(newEl);
 
 		table.set('list', newEl);
-		expect(table.pick('list')).toBe(newEl);
+		expect(table.pickHandle('list')?.element()).toBe(newEl);
 	});
 
 	it('没有已挂载版本时退回表里的节点（引擎侧用 isConnected 判断就绪）', () => {
 		const table = createSkeletonTable({ list: 'sk-list-b' });
 		const detached = document.createElement('div');
 		table.set('list', detached);
-		expect(table.pick('list')).toBe(detached);
-		expect(table.pick('list')?.isConnected).toBe(false);
+		expect(table.pickHandle('list')?.element()).toBe(detached);
+		expect(table.pickHandle('list')?.element()?.isConnected).toBe(false);
+	});
+
+	it('注册控件时产出句柄，get/pick 仍返回根元素', () => {
+		const table = createSkeletonTable({ list: 'sk-list-c' });
+		const el = document.createElement('div');
+		const write = vi.fn();
+		const clear = vi.fn();
+		const setVisible = vi.fn();
+		const control = {
+			root: el,
+			read: () => 'v',
+			write,
+			clear,
+			setRelatedVisible: setVisible
+		};
+		table.set('list', control);
+
+		expect(table.get('list')).toBe(el);
+		expect(table.pickHandle('list')?.element()).toBe(el);
+		const handle = table.getHandle('list');
+		expect(handle?.read()).toBe('v');
+		handle?.write('next');
+		expect(write).toHaveBeenCalledWith('next');
+		handle?.setVisible(false);
+		expect(setVisible).toHaveBeenCalledWith(false);
+		handle?.clear();
+		expect(clear).toHaveBeenCalled();
+	});
+
+	it('pickHandle 在未挂载时按 id 兜底产出元素句柄', () => {
+		const table = createSkeletonTable({ list: 'sk-list-d' });
+		const el = document.createElement('div');
+		el.id = 'sk-list-d';
+		document.body.appendChild(el);
+
+		const handle = table.pickHandle('list');
+		expect(handle?.element()).toBe(el);
+		expect(handle?.isConnected()).toBe(true);
 	});
 });

@@ -60,9 +60,7 @@ const elVolume = ref<InstanceType<typeof NumberBox> | null>(null);
 onMounted(() => {
 	const animSoundFrame = Inspector.animSoundFrame;
 	if (animSoundFrame) {
-		const elements = [elSound.value?.root, elVolume.value?.root].filter(
-			(el): el is HTMLElement => el != null
-		);
+		const elements = [elSound.value, elVolume.value].filter((el) => el != null);
 		bindInput(elements, animSoundFrame, Animation, (data: Record<string, unknown>) => {
 			data.type = 'inspector-frame-change';
 			data.motion = animSoundFrame.motion;

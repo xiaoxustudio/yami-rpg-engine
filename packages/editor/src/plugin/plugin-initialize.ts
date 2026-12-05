@@ -12,13 +12,15 @@ import { clone as deepClone } from '@app/utils/object';
 
 function ensureDomBound() {
 	if (PluginManager.list) return;
-	const list = pluginNodes.pick('list') as YamiElement;
+	const list = pluginNodes.pickHandle('list')?.element() as YamiElement;
 	if (!list) return;
 	PluginManager.list = list;
-	PluginManager.overviewPane = pluginNodes.pick('overviewDetail') as YamiElement;
+	PluginManager.overviewPane = pluginNodes.pickHandle('overviewDetail')?.element() as YamiElement;
 	hide(PluginManager.overviewPane);
-	PluginManager.overview = pluginNodes.pick('overview') as YamiElement;
-	PluginManager.parameterPane = pluginNodes.pick('parameterPane') as ParameterPaneHost | null;
+	PluginManager.overview = pluginNodes.pickHandle('overview')?.element() as YamiElement;
+	PluginManager.parameterPane = pluginNodes
+		.pickHandle('parameterPane')
+		?.element() as ParameterPaneHost | null;
 	hide(PluginManager.parameterPane);
 	list.updateTextNode = PluginManager.list_updateTextNode as (
 		...args: unknown[]
@@ -58,8 +60,8 @@ PluginManager.initialize = function (this: typeof PluginManager) {
 		this.parameterPane.bind(list);
 	}
 
-	on(pluginNodes.pick('root') as YamiElement, 'close', this.windowClose!);
-	on(pluginNodes.pick('root') as YamiElement, 'closed', this.windowClosed!);
+	on(pluginNodes.pickHandle('root'), 'close', this.windowClose!);
+	on(pluginNodes.pickHandle('root'), 'closed', this.windowClosed!);
 	on(list, 'keydown', this.listKeydown!);
 	on(list, 'unselect', this.listUnselect!);
 	on(this.overview, 'pointerdown', this.overviewPointerdown!);

@@ -162,15 +162,15 @@ onMounted(() => {
 	onUnmounted(() => inspectorPageSync.animParticleFrame.reset(bridgeApi));
 
 	const elements = [
-		elX.value?.root,
-		elY.value?.root,
-		elRotation.value?.root,
-		elScaleX.value?.root,
-		elScaleY.value?.root,
-		elOpacity.value?.root,
-		elScale.value?.root,
-		elSpeed.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elX.value,
+		elY.value,
+		elRotation.value,
+		elScaleX.value,
+		elScaleY.value,
+		elOpacity.value,
+		elScale.value,
+		elSpeed.value
+	].filter((el) => el != null);
 	bindInput(elements, editor, Animation, (data: Record<string, unknown>) => {
 		data.type = 'inspector-frame-change';
 		data.motion = editor.motion;

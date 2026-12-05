@@ -158,18 +158,20 @@ export const CustomCommand = {
 
 function ensureDomBound() {
 	if (CustomCommand.list) return;
-	const listElement = customCommandNodes.pick('list');
+	const listElement = customCommandNodes.pickHandle('list')?.element();
 	const list = (treeListHandleOf(listElement) as CustomCommandList | null) ?? null;
 	if (!list) return;
 	CustomCommand.list = list;
-	CustomCommand.overviewPane = customCommandNodes.pick(
-		'overviewPane'
-	) as CustomCommandShape['overviewPane'];
+	CustomCommand.overviewPane = customCommandNodes
+		.pickHandle('overviewPane')
+		?.element() as CustomCommandShape['overviewPane'];
 	hide(CustomCommand.overviewPane);
-	CustomCommand.overview = customCommandNodes.pick('overview') as CustomCommandShape['overview'];
-	CustomCommand.settingsPane = customCommandNodes.pick(
-		'settingsPane'
-	) as CustomCommandShape['settingsPane'];
+	CustomCommand.overview = customCommandNodes
+		.pickHandle('overview')
+		?.element() as CustomCommandShape['overview'];
+	CustomCommand.settingsPane = customCommandNodes
+		.pickHandle('settingsPane')
+		?.element() as CustomCommandShape['settingsPane'];
 	hide(CustomCommand.settingsPane);
 	list.delete = PluginManager.list_delete as (item: CustomCommandData | null) => void;
 	list.updateTextNode = PluginManager.list_updateTextNode as (...args: unknown[]) => void;
@@ -191,9 +193,9 @@ CustomCommand.initialize = function (this: CustomCommandShape): void {
 	list.bind(() => this.data);
 	getListConfig(list).updaters.push(list.updateTextNode as (item: unknown) => void);
 
-	const frame = customCommandNodes.pick('frame');
-	frame?.addEventListener('close', this.windowClose!);
-	frame?.addEventListener('closed', this.windowClosed!);
+	const frame = customCommandNodes.pickHandle('frame');
+	on(frame, 'close', this.windowClose!);
+	on(frame, 'closed', this.windowClosed!);
 	on(list, 'keydown', this.listKeydown!);
 	on(list, 'unselect', this.listUnselect!);
 };

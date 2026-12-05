@@ -56,7 +56,7 @@ export const UIEngine = {} as UIEngineShape;
 
 UIEngine.setZoom = (function IIFE() {
 	return function (this: UIShape, zoom: number) {
-		const slider = uiNodes.pick('zoom') as HTMLElement;
+		const slider = uiNodes.pickHandle('zoom');
 		if (getUIStore().zoom !== zoom) {
 			let scale;
 			switch (zoom) {

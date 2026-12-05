@@ -62,11 +62,9 @@ onMounted(() => {
 	inspectorPageSync.fileUI.provide(bridgeApi);
 	onUnmounted(() => inspectorPageSync.fileUI.reset(bridgeApi));
 
-	const elements = [elWidth.value?.root, elHeight.value?.root].filter(
-		(el): el is HTMLElement => el != null
-	);
-	fileUiPageNodes.set('width', elWidth.value?.root ?? null);
-	fileUiPageNodes.set('height', elHeight.value?.root ?? null);
+	const elements = [elWidth.value, elHeight.value].filter((el) => el != null);
+	fileUiPageNodes.set('width', elWidth.value);
+	fileUiPageNodes.set('height', elHeight.value);
 	bindInput(elements, editor, editor.owner as { history: unknown });
 
 	sync();

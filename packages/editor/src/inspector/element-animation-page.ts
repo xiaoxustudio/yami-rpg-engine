@@ -121,7 +121,7 @@ import type { YamiEvent } from '@app/types/editor-event';
 	};
 
 	UIAnimation.animationIdWrite = function (this: typeof UIAnimation, event: YamiEvent) {
-		const elMotion = animationPageNodes.pick('uiMotion') as YamiElement;
+		const elMotion = animationPageNodes.pickHandle('uiMotion')?.element() as YamiElement;
 		elMotion.loadItems(Animation.getMotionListItems!(event.value));
 		write(elMotion, read(elMotion));
 	};

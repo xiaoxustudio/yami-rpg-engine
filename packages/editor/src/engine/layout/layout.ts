@@ -885,7 +885,7 @@ Layout.logDiagnostics = function (this: typeof Layout, verbose?: boolean) {
 			problems.push(...findGroupOverlaps(probes));
 		}
 	}
-	const browser = projectNodes.pick('browser') as HTMLElement | null;
+	const browser = projectNodes.pickHandle('browser')?.element() as HTMLElement | null;
 	if (browser !== null) {
 		const br = browser.getBoundingClientRect();
 		lines.push(`#project-browser: ${describe(browser)}`);

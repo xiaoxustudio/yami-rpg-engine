@@ -1,7 +1,7 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { fileUiPageNodes } from '@app/composables/inspector-page-nodes';
 import { uiNodes } from '@app/composables/ui-nodes';
-import { addClass, read, removeClass } from '@app/utils/element-utils';
+import { addClass, on, read, removeClass } from '@app/utils/element-utils';
 import { Data } from '@app/data/data-object.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { getUIStore } from '@app/stores/ui';
@@ -34,8 +34,8 @@ import { getUIStore } from '@app/stores/ui';
 	};
 
 	FileUI.initialize = function (this: typeof FileUI) {
-		if (!uiNodes.pick('switchSettings')) return;
-		this.button = uiNodes.pick('switchSettings') as HTMLElement;
+		if (!uiNodes.pickHandle('switchSettings')?.element()) return;
+		this.button = uiNodes.pickHandle('switchSettings')?.element() as HTMLElement;
 		this.owner = {
 			setTarget: (target: Record<string, unknown>) => {
 				if (this.target !== target) {
@@ -50,13 +50,12 @@ import { getUIStore } from '@app/stores/ui';
 			}
 		};
 
-		const elements = [fileUiPageNodes.pick('width'), fileUiPageNodes.pick('height')].filter(
-			(el): el is HTMLElement => el != null
-		);
-		elements.forEach((el) => el.addEventListener('focus', Inspector.inputFocus));
-		elements.forEach((el) =>
-			el.addEventListener('blur', Inspector.inputBlur!(this, this.owner))
-		);
+		const elements = [
+			fileUiPageNodes.pickHandle('width'),
+			fileUiPageNodes.pickHandle('height')
+		].filter((el) => el != null);
+		elements.forEach((el) => on(el, 'focus', Inspector.inputFocus));
+		elements.forEach((el) => on(el, 'blur', Inspector.inputBlur!(this, this.owner)));
 	};
 
 	FileUI.create = function (this: typeof FileUI) {

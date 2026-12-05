@@ -125,7 +125,7 @@ import type { ParticleForm } from '@app/composables/useParticleLayerPage';
 			this.target = layer;
 
 			(
-				particleLayerPageNodes.pick('colorEasingId') as
+				particleLayerPageNodes.pickHandle('colorEasingId')?.element() as
 					| (HTMLElement & { loadItems?: (items: unknown[]) => unknown })
 					| null
 			)?.loadItems?.(Data.createEasingItems!());

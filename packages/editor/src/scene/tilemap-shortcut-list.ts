@@ -64,22 +64,22 @@ export class TilemapShortcuts {
 	static initialize(): void {
 		this.elements = {
 			get 1() {
-				return sceneNodes.pick('tilemap1') as YamiElement;
+				return sceneNodes.pickHandle('tilemap1')?.element() as YamiElement;
 			},
 			get 2() {
-				return sceneNodes.pick('tilemap2') as YamiElement;
+				return sceneNodes.pickHandle('tilemap2')?.element() as YamiElement;
 			},
 			get 3() {
-				return sceneNodes.pick('tilemap3') as YamiElement;
+				return sceneNodes.pickHandle('tilemap3')?.element() as YamiElement;
 			},
 			get 4() {
-				return sceneNodes.pick('tilemap4') as YamiElement;
+				return sceneNodes.pickHandle('tilemap4')?.element() as YamiElement;
 			},
 			get 5() {
-				return sceneNodes.pick('tilemap5') as YamiElement;
+				return sceneNodes.pickHandle('tilemap5')?.element() as YamiElement;
 			},
 			get 6() {
-				return sceneNodes.pick('tilemap6') as YamiElement;
+				return sceneNodes.pickHandle('tilemap6')?.element() as YamiElement;
 			}
 		};
 		const { elements } = this;

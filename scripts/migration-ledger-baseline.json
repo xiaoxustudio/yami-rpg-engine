@@ -247,8 +247,8 @@
 			"label": ".vue 内自有元素监听（余量已是豁免项，仅需不增）",
 			"target": "stable",
 			"value": {
-				"total": 74,
-				"files": 40
+				"total": 63,
+				"files": 29
 			}
 		},
 		"window-custom-events": {

@@ -8,7 +8,7 @@ export function showBootProgress(label: string, current?: number, total?: number
 			? `${label} ${current}/${total}`
 			: label
 	);
-	const bar = windowProgressNodes.pick('bar');
+	const bar = windowProgressNodes.pickHandle('bar')?.element();
 	if (!bar) return;
 	if (current !== undefined && total !== undefined && total > 0) {
 		bar.style.width = `${Math.round((current / total) * 100)}%`;

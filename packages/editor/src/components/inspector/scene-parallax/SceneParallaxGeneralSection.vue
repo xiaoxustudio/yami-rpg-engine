@@ -142,8 +142,8 @@ useLocalizedOptions('sceneParallax-blend', ['normal', 'additive', 'subtract'], (
 );
 
 onMounted(() => {
-	sceneParallaxPageNodes.set('layer', elLayer.value?.root ?? null);
-	sceneParallaxPageNodes.set('light', elLight.value?.root ?? null);
-	sceneParallaxPageNodes.set('blend', elBlend.value?.root ?? null);
+	sceneParallaxPageNodes.set('layer', elLayer.value);
+	sceneParallaxPageNodes.set('light', elLight.value);
+	sceneParallaxPageNodes.set('blend', elBlend.value);
 });
 </script>

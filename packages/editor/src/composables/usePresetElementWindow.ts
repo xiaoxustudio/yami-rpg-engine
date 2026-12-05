@@ -52,16 +52,16 @@ let nodes: PresetElementNode[] | null = null;
 let initializedElement: PresetElementList | null = null;
 
 function initialize(): void {
-	const current = presetElementNodes.pick('list') as PresetElementList | null;
+	const current = presetElementNodes.pickHandle('list')?.element() as PresetElementList | null;
 	if (!current) return;
 	if (initializedElement === current) return;
 	initializedElement = treeListOf(current);
-	ui = presetElementNodes.pick('ui') as YamiElement;
+	ui = presetElementNodes.pickHandle('ui')?.element() as YamiElement;
 	list = treeListOf(current)!;
-	searcher = presetElementNodes.pick('searcher') as YamiElement;
+	searcher = presetElementNodes.pickHandle('searcher')?.element() as YamiElement;
 	list.bind(() => nodes);
 	on(searcher, 'keydown', searcherKeydown);
-	presetElementNodes.pick('frame')?.addEventListener('closed', windowClosed);
+	on(presetElementNodes.pickHandle('frame'), 'closed', windowClosed);
 }
 
 function open(openTarget: PresetElementTarget): void {

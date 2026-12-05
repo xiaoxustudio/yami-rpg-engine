@@ -77,10 +77,10 @@ import { Scene } from '@app/scene/scene-window.ts';
 
 			switch (tileset.type) {
 				case 'normal':
-					enable(fileTilesetNodes.pick('image'));
+					enable(fileTilesetNodes.pickHandle('image')?.element());
 					break;
 				case 'auto':
-					disable(fileTilesetNodes.pick('image'));
+					disable(fileTilesetNodes.pickHandle('image')?.element());
 					break;
 			}
 

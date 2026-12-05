@@ -51,6 +51,7 @@ import DetailSummary from '@app/components/common/DetailSummary.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import ParameterPane from '@app/components/common/ParameterPane.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const elConditions = ref<InstanceType<typeof ParamList> | null>(null);
@@ -59,20 +60,22 @@ const elScripts = ref<InstanceType<typeof ParamList> | null>(null);
 const elParameterPane = ref<InstanceType<typeof ParameterPane> | null>(null);
 
 onMounted(() => {
-	sceneAnimationNodes.set('conditions', elConditions.value?.root ?? null);
-	sceneAnimationNodes.set('events', elEvents.value?.root ?? null);
-	sceneAnimationNodes.set('scripts', elScripts.value?.root ?? null);
-	sceneAnimationNodes.set('parameterPane', elParameterPane.value?.root ?? null);
+	sceneAnimationNodes.set('conditions', elConditions.value);
+	sceneAnimationNodes.set('events', elEvents.value);
+	sceneAnimationNodes.set('scripts', elScripts.value);
+	sceneAnimationNodes.set('parameterPane', elParameterPane.value);
 	const editor = Inspector.sceneAnimation;
 	if (!editor) return;
 	elConditions.value?.bind(new ConditionListInterface(editor, Scene));
 	elEvents.value?.bind(new EventListInterface(editor, Scene));
 	elScripts.value?.bind(new ScriptListInterface(editor as { target?: { id: string } }, Scene));
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 	[
-		sceneAnimationNodes.pick('conditions'),
-		sceneAnimationNodes.pick('events'),
-		sceneAnimationNodes.pick('scripts')
-	].forEach((el) => el?.addEventListener('change', Scene.listChange));
+		sceneAnimationNodes.pickHandle('conditions'),
+		sceneAnimationNodes.pickHandle('events'),
+		sceneAnimationNodes.pickHandle('scripts')
+	].forEach((el) => {
+		if (el) on(el, 'change', Scene.listChange);
+	});
 });
 </script>

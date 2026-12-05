@@ -258,6 +258,7 @@ import { Sprite } from '@app/engine/sprite/sprite.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { Animation } from '@app/animation/animation-window.ts';
 import { inspectorPageSync, type PageSyncApi } from '@app/composables/inspector-page-sync';
+import { elementOf } from '@app/utils/element-utils';
 import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
@@ -302,10 +303,12 @@ onMounted(() => {
 	const tintSliders = [elTint0Slider, elTint1Slider, elTint2Slider, elTint3Slider];
 	const tintNumbers = [elTint0, elTint1, elTint2, elTint3];
 	tintSliders.forEach((slider, index) => {
-		const target = tintNumbers[index].value?.root;
+		const target = tintNumbers[index].value;
 		if (!target) return;
+		const element = elementOf(target);
+		if (!element) return;
 		slider.value?.synchronize(
-			target as HTMLElement & {
+			element as HTMLElement & {
 				write(value: number | string): void;
 				input: HTMLInputElement;
 			}
@@ -313,27 +316,27 @@ onMounted(() => {
 	});
 
 	const elements = [
-		elAnchorX.value?.root,
-		elAnchorY.value?.root,
-		elPivotX.value?.root,
-		elPivotY.value?.root,
-		elX.value?.root,
-		elY.value?.root,
-		elRotation.value?.root,
-		elScaleX.value?.root,
-		elScaleY.value?.root,
-		elOpacity.value?.root,
-		elTint0.value?.root,
-		elTint1.value?.root,
-		elTint2.value?.root,
-		elTint3.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elAnchorX.value,
+		elAnchorY.value,
+		elPivotX.value,
+		elPivotY.value,
+		elX.value,
+		elY.value,
+		elRotation.value,
+		elScaleX.value,
+		elScaleY.value,
+		elOpacity.value,
+		elTint0.value,
+		elTint1.value,
+		elTint2.value,
+		elTint3.value
+	].filter((el) => el != null);
 	const sliders = [
-		elTint0Slider.value?.root,
-		elTint1Slider.value?.root,
-		elTint2Slider.value?.root,
-		elTint3Slider.value?.root
-	].filter((el): el is HTMLElement => el != null);
+		elTint0Slider.value,
+		elTint1Slider.value,
+		elTint2Slider.value,
+		elTint3Slider.value
+	].filter((el) => el != null);
 	bindInput(elements, animSpriteFrame, Animation, (data: Record<string, unknown>) => {
 		data.type = 'inspector-frame-change';
 		data.motion = animSpriteFrame.motion;

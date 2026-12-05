@@ -218,16 +218,16 @@ const elPrioritySlider = ref<InstanceType<typeof SliderBox> | null>(null);
 const elPriority = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	sceneParticlePageNodes.set('angle', elAngle.value?.root ?? null);
-	sceneParticlePageNodes.set('scale', elScale.value?.root ?? null);
-	sceneParticlePageNodes.set('speed', elSpeed.value?.root ?? null);
-	sceneParticlePageNodes.set('opacity', elOpacity.value?.root ?? null);
-	sceneParticlePageNodes.set('priority', elPriority.value?.root ?? null);
-	sceneParticlePageNodes.set('angleSlider', elAngleSlider.value?.root ?? null);
-	sceneParticlePageNodes.set('scaleSlider', elScaleSlider.value?.root ?? null);
-	sceneParticlePageNodes.set('speedSlider', elSpeedSlider.value?.root ?? null);
-	sceneParticlePageNodes.set('opacitySlider', elOpacitySlider.value?.root ?? null);
-	sceneParticlePageNodes.set('prioritySlider', elPrioritySlider.value?.root ?? null);
+	sceneParticlePageNodes.set('angle', elAngle.value);
+	sceneParticlePageNodes.set('scale', elScale.value);
+	sceneParticlePageNodes.set('speed', elSpeed.value);
+	sceneParticlePageNodes.set('opacity', elOpacity.value);
+	sceneParticlePageNodes.set('priority', elPriority.value);
+	sceneParticlePageNodes.set('angleSlider', elAngleSlider.value);
+	sceneParticlePageNodes.set('scaleSlider', elScaleSlider.value);
+	sceneParticlePageNodes.set('speedSlider', elSpeedSlider.value);
+	sceneParticlePageNodes.set('opacitySlider', elOpacitySlider.value);
+	sceneParticlePageNodes.set('prioritySlider', elPrioritySlider.value);
 	try {
 		elAngleSlider.value?.synchronize(elAngle.value);
 		elScaleSlider.value?.synchronize(elScale.value);

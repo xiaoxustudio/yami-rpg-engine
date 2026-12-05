@@ -118,7 +118,7 @@ onMounted(() => {
 	elAttributes.value?.bind(new AttributeListInterface());
 	elEvents.value?.bind(new EventListInterface(editor));
 	elScripts.value?.bind(new ScriptListInterface());
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 
 	sync();
 });

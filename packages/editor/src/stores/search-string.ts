@@ -40,14 +40,14 @@ export const SearchString = new (class {
 	private bindButtons() {
 		getSearchStringStore().syncState();
 		if (this._bound) return;
-		const win = searchStringNodes.pick('frame') as YamiElement;
+		const win = searchStringNodes.pickHandle('frame')?.element() as YamiElement;
 		if (!win) return;
 		this._bound = true;
 		this.window = win;
-		this.log = searchStringNodes.pick('log') as YamiElement;
-		this.search = searchStringNodes.pick('search') as YamiElement;
-		this.previousButton = searchStringNodes.pick('previous') as YamiElement;
-		this.nextButton = searchStringNodes.pick('next') as YamiElement;
+		this.log = searchStringNodes.pickHandle('log')?.element() as YamiElement;
+		this.search = searchStringNodes.pickHandle('search')?.element() as YamiElement;
+		this.previousButton = searchStringNodes.pickHandle('previous')?.element() as YamiElement;
+		this.nextButton = searchStringNodes.pickHandle('next')?.element() as YamiElement;
 		on(win, 'keydown', (e: KeyboardEvent) => {
 			if (e.key == 'Enter' && this.lastArr.length > 0) {
 				this.next();

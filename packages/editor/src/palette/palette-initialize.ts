@@ -13,20 +13,21 @@ import { useTileNodeWindow } from '@app/composables/useTileNodeWindow';
 import type { YamiElement } from '@app/types/element-api';
 
 Palette.initialize = function (this: typeof Palette) {
-	if (!paletteNodes.pick('frame')) return;
+	if (!paletteNodes.pickHandle('frame')?.element()) return;
 	this.page = (queryElementsByIds(['fileTileset'])[0] ?? null) as YamiElement;
-	this.head = paletteNodes.pick('head') as YamiElement;
-	this.body = paletteNodes.pick('body') as YamiElement;
-	this.window = hide(paletteNodes.pick('frame') as YamiElement);
-	this.canvas = paletteNodes.pick('canvas') as PaletteCanvasElement;
-	this.screen = paletteNodes.pick('screen') as YamiElement;
-	this.marquee = paletteNodes.pick('marquee') as YamiElement & PaletteMarqueeExtensions;
-	this.itemScroll = paletteNodes.pick('scroll') as YamiElement;
-	this.itemPriority = paletteNodes.pick('priority') as YamiElement;
-	this.itemTag = paletteNodes.pick('tag') as YamiElement;
-	this.itemTerrain = paletteNodes.pick('terrain') as YamiElement;
-	this.itemEdit = paletteNodes.pick('edit') as YamiElement;
-	this.zoomSlider = paletteNodes.pick('zoom') as YamiElement;
+	this.head = paletteNodes.pickHandle('head')?.element() as YamiElement;
+	this.body = paletteNodes.pickHandle('body')?.element() as YamiElement;
+	this.window = hide(paletteNodes.pickHandle('frame')?.element() as YamiElement);
+	this.canvas = paletteNodes.pickHandle('canvas')?.element() as PaletteCanvasElement;
+	this.screen = paletteNodes.pickHandle('screen')?.element() as YamiElement;
+	this.marquee = paletteNodes.pickHandle('marquee')?.element() as YamiElement &
+		PaletteMarqueeExtensions;
+	this.itemScroll = paletteNodes.pickHandle('scroll')?.element() as YamiElement;
+	this.itemPriority = paletteNodes.pickHandle('priority')?.element() as YamiElement;
+	this.itemTag = paletteNodes.pickHandle('tag')?.element() as YamiElement;
+	this.itemTerrain = paletteNodes.pickHandle('terrain')?.element() as YamiElement;
+	this.itemEdit = paletteNodes.pickHandle('edit')?.element() as YamiElement;
+	this.zoomSlider = paletteNodes.pickHandle('zoom')?.element() as YamiElement;
 	addScrollbars(this.screen);
 
 	this.context = this.canvas.getContext('2d', { desynchronized: true })!;
@@ -134,7 +135,7 @@ Palette.initialize = function (this: typeof Palette) {
 
 	window.addEventListener('themechange', this.themechange);
 	on(this.page, 'resize', this.windowResize);
-	on(paletteNodes.pick('detail') as YamiElement, 'toggle', this.windowResize);
+	on(paletteNodes.pickHandle('detail'), 'toggle', this.windowResize);
 	on(this.screen, 'userscroll', this.screenUserscroll);
 	on(this.screen, 'blur', this.screenBlur);
 

@@ -61,10 +61,10 @@ import { Scene } from '@app/scene/scene-window.ts';
 			Scene.list.unselect(this.target);
 			Scene.updateTarget!();
 			this.target = null;
-			clear(sceneRegionNodes.pick('conditions'));
-			clear(sceneRegionNodes.pick('events'));
-			clear(sceneRegionNodes.pick('scripts'));
-			clear(sceneRegionNodes.pick('parameterPane'));
+			clear(sceneRegionNodes.pickHandle('conditions'));
+			clear(sceneRegionNodes.pickHandle('events'));
+			clear(sceneRegionNodes.pickHandle('scripts'));
+			clear(sceneRegionNodes.pickHandle('parameterPane'));
 		}
 	};
 

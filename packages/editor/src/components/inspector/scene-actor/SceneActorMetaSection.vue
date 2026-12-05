@@ -43,7 +43,7 @@ import {
 	resetSceneActorMeta,
 	type SceneActorMetaApi
 } from '@app/composables/inspector-section-bridges';
-import { clear, hide, show } from '@app/utils/element-utils';
+import { clear, hide, on, show } from '@app/utils/element-utils';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 import { ConditionListInterface } from '@app/tools/condition-list.ts';
@@ -70,12 +70,12 @@ const bridgeApi: SceneActorMetaApi = {
 			elScripts.value,
 			elParameterPane.value
 		]) {
-			clear(control?.root ?? null);
+			clear(control);
 		}
 	},
 	setScriptsDetailVisible: (visible) => {
-		const detail = scriptsDetailRef.value?.root ?? null;
-		const pane = elParameterPane.value?.root ?? null;
+		const detail = scriptsDetailRef.value;
+		const pane = elParameterPane.value;
 		if (visible) {
 			show(detail);
 			show(pane);
@@ -94,10 +94,9 @@ onMounted(() => {
 	elConditions.value?.bind(new ConditionListInterface(editor, Scene));
 	elEvents.value?.bind(new EventListInterface(editor, Scene));
 	elScripts.value?.bind(new ScriptListInterface(editor as { target?: { id: string } }, Scene));
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+	elParameterPane.value?.bind(elScripts.value);
 	for (const control of [elConditions.value, elEvents.value, elScripts.value]) {
-		const root = control?.root ?? null;
-		if (root) root.addEventListener('change', Scene.listChange);
+		if (control) on(control, 'change', Scene.listChange);
 	}
 });
 </script>

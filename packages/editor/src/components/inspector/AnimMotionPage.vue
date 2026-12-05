@@ -78,7 +78,7 @@ const elLoop = ref<InstanceType<typeof CheckBox> | null>(null);
 const elLoopStart = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	animationPageNodes.set('motionMode', elMode.value?.root ?? null);
+	animationPageNodes.set('motionMode', elMode.value);
 	const animMotion = Inspector.animMotion;
 	if (!animMotion) return;
 
@@ -132,14 +132,12 @@ onMounted(() => {
 		}
 	]);
 
-	const loopStartEl = elLoopStart.value?.root;
+	const loopStartEl = elLoopStart.value;
 	if (loopStartEl) {
 		elLoop.value?.relate([loopStartEl]);
 	}
 
-	const elements = [elSkip.value?.root, elLoop.value?.root, elLoopStart.value?.root].filter(
-		(el): el is HTMLElement => el != null
-	);
+	const elements = [elSkip.value, elLoop.value, elLoopStart.value].filter((el) => el != null);
 	bindInput(elements, animMotion, Animation);
 
 	const bridgeApi: PageSyncApi = { sync };

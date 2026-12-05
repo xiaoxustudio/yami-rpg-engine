@@ -239,7 +239,7 @@ const refreshLocalizedItems = () => {
 			if (legacyName) return legacyName;
 			return t(`components.${id}.options.${key}.label`);
 		};
-		const lightRoot = elLight.value?.root as
+		const lightRoot = elLight.value as
 			| (HTMLElement & {
 					lightItems: { all: unknown[]; tile: unknown[]; sprite: unknown[] };
 			  })
@@ -270,9 +270,9 @@ const refreshLocalizedItems = () => {
 };
 
 onMounted(() => {
-	sceneTilemapPageNodes.set('layer', elLayer.value?.root ?? null);
-	sceneTilemapPageNodes.set('light', elLight.value?.root ?? null);
-	sceneTilemapPageNodes.set('blend', elBlend.value?.root ?? null);
+	sceneTilemapPageNodes.set('layer', elLayer.value);
+	sceneTilemapPageNodes.set('light', elLight.value);
+	sceneTilemapPageNodes.set('blend', elBlend.value);
 	const editor = Inspector.sceneTilemap;
 	if (!editor) return;
 	elLayer.value?.loadItems([
@@ -293,7 +293,7 @@ onMounted(() => {
 		}
 	]);
 	if (elLight.value) {
-		editor.lightBox = elLight.value.root;
+		editor.lightBox = elLight.value;
 		refreshLocalizedItems();
 	}
 

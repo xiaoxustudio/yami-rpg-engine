@@ -26,7 +26,7 @@ const { form, onParamInput } = inject(uiWindowContextKey)!;
 const elOverflow = ref<InstanceType<typeof SelectBox> | null>(null);
 
 onMounted(() => {
-	uiWindowPageNodes.set('overflow', elOverflow.value?.root ?? null);
+	uiWindowPageNodes.set('overflow', elOverflow.value);
 	elOverflow.value?.loadItems([
 		{
 			name: t('components.uiWindow-overflow.options.visible.name'),

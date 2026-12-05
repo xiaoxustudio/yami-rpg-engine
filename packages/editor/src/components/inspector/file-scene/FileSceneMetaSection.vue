@@ -36,6 +36,7 @@ import DetailSummary from '@app/components/common/DetailSummary.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import ParameterPane from '@app/components/common/ParameterPane.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const elEvents = ref<InstanceType<typeof ParamList> | null>(null);
@@ -43,17 +44,17 @@ const elScripts = ref<InstanceType<typeof ParamList> | null>(null);
 const elParameterPane = ref<InstanceType<typeof ParameterPane> | null>(null);
 
 onMounted(() => {
-	fileSceneNodes.set('events', elEvents.value?.root ?? null);
-	fileSceneNodes.set('scripts', elScripts.value?.root ?? null);
-	fileSceneNodes.set('parameterPane', elParameterPane.value?.root ?? null);
+	fileSceneNodes.set('events', elEvents.value);
+	fileSceneNodes.set('scripts', elScripts.value);
+	fileSceneNodes.set('parameterPane', elParameterPane.value);
 	const editor = Inspector.fileScene;
 	if (!editor) return;
 	const owner = editor.owner;
 	elEvents.value?.bind(new EventListInterface(editor, owner));
 	elScripts.value?.bind(new ScriptListInterface(editor, owner));
-	elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
-	[fileSceneNodes.pick('events'), fileSceneNodes.pick('scripts')].forEach((el) =>
-		el?.addEventListener('change', Scene.listChange)
-	);
+	elParameterPane.value?.bind(elScripts.value);
+	[fileSceneNodes.pickHandle('events'), fileSceneNodes.pickHandle('scripts')].forEach((el) => {
+		if (el) on(el, 'change', Scene.listChange);
+	});
 });
 </script>

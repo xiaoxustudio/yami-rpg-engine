@@ -57,6 +57,9 @@ jobs:
             - name: DOM 迁移矩阵（明细，落盘 scripts/dom-migration-tracker.md）
               run: pnpm run dom:guard:tracker
 
+            - name: inspector root 守卫（引擎节点句柄契约）
+              run: pnpm run inspector:root:guard
+
             # 窗口就绪：工具窗口按需挂载，控件 API 在 onMounted 接线。R1 禁止「打开懒挂载窗口后
             # 直接写控件」（首次打开必丢/必崩，应走 Window.openWith）；R2 对「注册表取值后非可选
             # 解引用」做只降不升的棘轮。

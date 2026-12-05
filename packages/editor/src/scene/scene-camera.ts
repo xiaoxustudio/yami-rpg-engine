@@ -17,7 +17,7 @@ Scene.updateTransform = SceneCameraEngine.updateTransform;
 
 Scene.setZoom = (function IIFE() {
 	return function (this: typeof Scene, zoom: number) {
-		const slider = sceneNodes.pick('zoom') as HTMLElement;
+		const slider = sceneNodes.pickHandle('zoom');
 		if (this.zoom !== zoom) {
 			let scale;
 			switch (zoom) {

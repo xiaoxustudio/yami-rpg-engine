@@ -29,14 +29,14 @@ interface CheckBoxElement extends HTMLElement {
 	input(value: boolean): void;
 	enable(): void;
 	disable(): void;
-	relate(elements: HTMLElement[]): void;
+	relate(elements: unknown[]): void;
 	on(
 		type: string,
 		listener: (event: Event) => void,
 		options?: boolean | AddEventListenerOptions
 	): void;
 	dataValue: boolean;
-	relations: HTMLElement[];
+	relations: unknown[];
 }
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
@@ -64,7 +64,7 @@ const emit = defineEmits<{
 
 const state = reactive({
 	dataValue: false,
-	relations: [] as HTMLElement[],
+	relations: [] as unknown[],
 	writeEventEnabled: false,
 	inputEventEnabled: false
 });
@@ -127,7 +127,7 @@ const disable = (): void => {
 	}
 };
 
-const relate = (elements: HTMLElement[]): void => {
+const relate = (elements: unknown[]): void => {
 	state.relations = elements;
 };
 
@@ -141,7 +141,7 @@ const toggleRelatedElements = (): void => {
 			if (typeof extended.enable === 'function') {
 				extended.enable();
 			} else {
-				enableElement(element);
+				enableElement(element as HTMLElement);
 			}
 		}
 	} else {
@@ -153,7 +153,7 @@ const toggleRelatedElements = (): void => {
 			if (typeof extended.disable === 'function') {
 				extended.disable();
 			} else {
-				disableElement(element);
+				disableElement(element as HTMLElement);
 			}
 		}
 	}
@@ -201,7 +201,7 @@ onMounted(() => {
 	});
 	Object.defineProperty(el, 'relations', {
 		get: () => state.relations,
-		set: (value: HTMLElement[]) => {
+		set: (value: unknown[]) => {
 			state.relations = value;
 		}
 	});

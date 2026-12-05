@@ -249,18 +249,18 @@ const elPrioritySlider = ref<InstanceType<typeof SliderBox> | null>(null);
 const elPriority = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	sceneAnimationPageNodes.set('animationId', elAnimationId.value?.root ?? null);
-	sceneAnimationPageNodes.set('rotatable', elRotatable.value?.root ?? null);
-	sceneAnimationPageNodes.set('angle', elAngle.value?.root ?? null);
-	sceneAnimationPageNodes.set('scale', elScale.value?.root ?? null);
-	sceneAnimationPageNodes.set('speed', elSpeed.value?.root ?? null);
-	sceneAnimationPageNodes.set('opacity', elOpacity.value?.root ?? null);
-	sceneAnimationPageNodes.set('priority', elPriority.value?.root ?? null);
-	sceneAnimationPageNodes.set('angleSlider', elAngleSlider.value?.root ?? null);
-	sceneAnimationPageNodes.set('scaleSlider', elScaleSlider.value?.root ?? null);
-	sceneAnimationPageNodes.set('speedSlider', elSpeedSlider.value?.root ?? null);
-	sceneAnimationPageNodes.set('opacitySlider', elOpacitySlider.value?.root ?? null);
-	sceneAnimationPageNodes.set('prioritySlider', elPrioritySlider.value?.root ?? null);
+	sceneAnimationPageNodes.set('animationId', elAnimationId.value);
+	sceneAnimationPageNodes.set('rotatable', elRotatable.value);
+	sceneAnimationPageNodes.set('angle', elAngle.value);
+	sceneAnimationPageNodes.set('scale', elScale.value);
+	sceneAnimationPageNodes.set('speed', elSpeed.value);
+	sceneAnimationPageNodes.set('opacity', elOpacity.value);
+	sceneAnimationPageNodes.set('priority', elPriority.value);
+	sceneAnimationPageNodes.set('angleSlider', elAngleSlider.value);
+	sceneAnimationPageNodes.set('scaleSlider', elScaleSlider.value);
+	sceneAnimationPageNodes.set('speedSlider', elSpeedSlider.value);
+	sceneAnimationPageNodes.set('opacitySlider', elOpacitySlider.value);
+	sceneAnimationPageNodes.set('prioritySlider', elPrioritySlider.value);
 	elRotatable.value?.loadItems([
 		{
 			name: t('components.sceneAnimation-rotatable.options.true.name'),

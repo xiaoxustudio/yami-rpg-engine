@@ -32,21 +32,21 @@ onMounted(() => {
 	inspectorPageSync.sceneTilemap.provide(bridgeApi);
 	onUnmounted(() => inspectorPageSync.sceneTilemap.reset(bridgeApi));
 	const elements = [
-		sceneTilemapPageNodes.pick('name'),
-		sceneTilemapPageNodes.pick('layer'),
-		sceneTilemapPageNodes.pick('order'),
-		sceneTilemapPageNodes.pick('light'),
-		sceneTilemapPageNodes.pick('blend'),
-		sceneTilemapPageNodes.pick('x'),
-		sceneTilemapPageNodes.pick('y'),
-		sceneTilemapPageNodes.pick('anchorX'),
-		sceneTilemapPageNodes.pick('anchorY'),
-		sceneTilemapPageNodes.pick('offsetX'),
-		sceneTilemapPageNodes.pick('offsetY'),
-		sceneTilemapPageNodes.pick('parallaxFactorX'),
-		sceneTilemapPageNodes.pick('parallaxFactorY'),
-		sceneTilemapPageNodes.pick('opacity')
-	].filter((el): el is HTMLElement => el != null);
+		sceneTilemapPageNodes.pickHandle('name'),
+		sceneTilemapPageNodes.pickHandle('layer'),
+		sceneTilemapPageNodes.pickHandle('order'),
+		sceneTilemapPageNodes.pickHandle('light'),
+		sceneTilemapPageNodes.pickHandle('blend'),
+		sceneTilemapPageNodes.pickHandle('x'),
+		sceneTilemapPageNodes.pickHandle('y'),
+		sceneTilemapPageNodes.pickHandle('anchorX'),
+		sceneTilemapPageNodes.pickHandle('anchorY'),
+		sceneTilemapPageNodes.pickHandle('offsetX'),
+		sceneTilemapPageNodes.pickHandle('offsetY'),
+		sceneTilemapPageNodes.pickHandle('parallaxFactorX'),
+		sceneTilemapPageNodes.pickHandle('parallaxFactorY'),
+		sceneTilemapPageNodes.pickHandle('opacity')
+	].filter((el) => el != null);
 	bindInput(elements, editor, Scene);
 
 	sync();

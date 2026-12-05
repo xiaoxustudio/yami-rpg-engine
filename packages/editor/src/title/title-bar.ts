@@ -169,8 +169,8 @@ export const Title = {
 } satisfies Partial<TitleShape> as TitleShape;
 
 Title.initialize = function (this: TitleShape) {
-	this.target = shellNodes.pick('title') as YamiElement;
-	this.tabBar = shellNodes.pick('tabBar') as TitleTabBarShape;
+	this.target = shellNodes.pickHandle('title')?.element() as YamiElement;
+	this.tabBar = shellNodes.pickHandle('tabBar')?.element() as TitleTabBarShape;
 	if (this.tabBar) this.tabBar.data = [];
 	void YamiIpc.invoke.updateMaxMinIcon().then((mode: string) => {
 		switch (mode) {
@@ -186,7 +186,7 @@ Title.initialize = function (this: TitleShape) {
 		}
 	});
 
-	this.target.element = shellNodes.pick('appRegion') as HTMLElement;
+	this.target.element = shellNodes.pickHandle('appRegion')?.element() as HTMLElement;
 
 	this.pointerenter!();
 
@@ -399,7 +399,7 @@ Title.dispatchThemechangeEvent = (function IIFE() {
 })();
 
 Title.playGame = async function (this: TitleShape) {
-	const element = shellNodes.pick('play') as YamiElement;
+	const element = shellNodes.pickHandle('play')?.element() as YamiElement;
 	if (Editor.state === 'open' && !getTitleStore().playing) {
 		getTitleStore().setPlaying(true);
 		addClass(element, 'selected');
@@ -619,7 +619,7 @@ Title.tabBarPointerdown = function (this: TitleShape, _event: YamiEvent) {
 			Layout.readyToFocus(Scene.screen);
 			break;
 		case 'ui':
-			Layout.readyToFocus(uiNodes.pick('screen') as never);
+			Layout.readyToFocus(uiNodes.pickHandle('screen')?.element() as never);
 			break;
 		case 'animation':
 			Layout.readyToFocus(Animation.screen);
@@ -647,7 +647,7 @@ Title.tabBarSelect = function (this: TitleShape, event: YamiEvent) {
 			Layout.manager.switch('ui');
 			void getUIStore()
 				.open(context)
-				.then(() => uiNodes.pick('screen')?.focus())
+				.then(() => uiNodes.pickHandle('screen')?.element()?.focus())
 				.catch((error: unknown) => console.warn('[ui] open failed:', error));
 			break;
 		case 'animation':

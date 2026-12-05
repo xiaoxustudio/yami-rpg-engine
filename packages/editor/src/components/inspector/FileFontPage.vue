@@ -44,6 +44,7 @@ import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const { form, sync } = useFileFontPage();
@@ -69,9 +70,9 @@ onMounted(() => {
 		...(gridEl.value?.querySelectorAll<HTMLElement>('.fileFont-preview') ?? [])
 	] as NonNullable<typeof fileFont.previews>;
 	// 页面根由 PageManager 渲染：按 DOM id 取（不再按 id 摸 inspectorEls）
-	const el = inspectorPageRoots.pick('fileFont');
+	const el = inspectorPageRoots.pickHandle('fileFont');
 	// 页面根元素由页面管理器登记，`resize` 事件也由它派发；这里只挂监听，不再往元素上挂方法。
-	if (el) el.addEventListener('resize', fileFont.windowResize);
+	if (el) on(el, 'resize', fileFont.windowResize);
 	provideFileFontPageBridge(bridgeApi);
 	onUnmounted(() => resetFileFontPageBridge(bridgeApi));
 	sync();

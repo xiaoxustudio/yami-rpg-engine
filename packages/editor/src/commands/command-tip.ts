@@ -121,14 +121,16 @@ export const CommandSuggestion = {
 
 function ensureDomBound() {
 	if (CommandSuggestion.widget) return;
-	const widget = commandSuggestionNodes.pick('widget') as CommandSuggestionWidget | null;
+	const widget = commandSuggestionNodes
+		.pickHandle('widget')
+		?.element() as CommandSuggestionWidget | null;
 	if (!widget) return;
 	CommandSuggestion.widget = widget;
-	CommandSuggestion.searcher = commandSuggestionNodes.pick(
-		'searcher'
-	) as CommandSuggestionSearcher;
+	CommandSuggestion.searcher = commandSuggestionNodes
+		.pickHandle('searcher')
+		?.element() as CommandSuggestionSearcher;
 	CommandSuggestion.list = treeListOf(
-		commandSuggestionNodes.pick('suggestions')
+		commandSuggestionNodes.pickHandle('suggestions')?.element()
 	) as CommandSuggestionList;
 	bindListMethods();
 }

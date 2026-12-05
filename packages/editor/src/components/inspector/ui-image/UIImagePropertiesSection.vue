@@ -237,19 +237,19 @@ const synchronize = (
 };
 
 onMounted(() => {
-	uiImagePageNodes.set('display', elDisplay.value?.root ?? null);
-	uiImagePageNodes.set('flip', elFlip.value?.root ?? null);
-	uiImagePageNodes.set('blend', elBlend.value?.root ?? null);
-	uiImagePageNodes.set('clip', elClip.value?.root ?? null);
-	uiImagePageNodes.set('border', elBorder.value?.root ?? null);
-	uiImagePageNodes.set('tint0', elTint0.value?.root ?? null);
-	uiImagePageNodes.set('tint1', elTint1.value?.root ?? null);
-	uiImagePageNodes.set('tint2', elTint2.value?.root ?? null);
-	uiImagePageNodes.set('tint3', elTint3.value?.root ?? null);
-	uiImagePageNodes.set('tint0Slider', elTint0Slider.value?.root ?? null);
-	uiImagePageNodes.set('tint1Slider', elTint1Slider.value?.root ?? null);
-	uiImagePageNodes.set('tint2Slider', elTint2Slider.value?.root ?? null);
-	uiImagePageNodes.set('tint3Slider', elTint3Slider.value?.root ?? null);
+	uiImagePageNodes.set('display', elDisplay.value);
+	uiImagePageNodes.set('flip', elFlip.value);
+	uiImagePageNodes.set('blend', elBlend.value);
+	uiImagePageNodes.set('clip', elClip.value);
+	uiImagePageNodes.set('border', elBorder.value);
+	uiImagePageNodes.set('tint0', elTint0.value);
+	uiImagePageNodes.set('tint1', elTint1.value);
+	uiImagePageNodes.set('tint2', elTint2.value);
+	uiImagePageNodes.set('tint3', elTint3.value);
+	uiImagePageNodes.set('tint0Slider', elTint0Slider.value);
+	uiImagePageNodes.set('tint1Slider', elTint1Slider.value);
+	uiImagePageNodes.set('tint2Slider', elTint2Slider.value);
+	uiImagePageNodes.set('tint3Slider', elTint3Slider.value);
 	elDisplay.value?.loadItems([
 		{
 			name: t('components.uiImage-display.options.stretch.name'),

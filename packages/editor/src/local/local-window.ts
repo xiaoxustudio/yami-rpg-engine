@@ -145,18 +145,18 @@ export const Localization = {
 
 function ensureDomBound() {
 	if (Localization.list) return;
-	const list = localizationNodes.pick('list') as YamiElement;
+	const list = localizationNodes.pickHandle('list')?.element() as YamiElement;
 	if (!list) return;
 	const api = treeListHandleOf(list) as TreeListElement | null;
 	if (!api) return;
 	// 方法面补挂在**句柄**上：元素只做 DOM 与 list-config 的 key（补挂到元素上，
 	// `Localization.list.restoreScroll` 之类的调用点拿到的就是 undefined）
 	Localization.list = api;
-	Localization.panel = localizationNodes.pick('inspector') as HTMLElement & {
+	Localization.panel = localizationNodes.pickHandle('inspector')?.element() as HTMLElement & {
 		item: LocalizationItem | null;
 	};
 	hide(Localization.panel);
-	Localization.searcher = localizationNodes.pick('searcher') as HTMLElement;
+	Localization.searcher = localizationNodes.pickHandle('searcher')?.element() as HTMLElement;
 	api.saveScroll = Localization.list_saveScroll;
 	api.restoreScroll = Localization.list_restoreScroll;
 	api.cancelSearch = Localization.list_cancelSearch;
@@ -216,7 +216,7 @@ Localization.initialize = function () {
 		this.changed = true;
 	};
 
-	on(localizationNodes.pick('root') as YamiElement, 'close', this.windowClose);
+	on(localizationNodes.pickHandle('root'), 'close', this.windowClose);
 
 	on(list, 'keydown', this.listKeydown);
 	on(list, 'pointerdown', this.listPointerdown);
@@ -227,8 +227,8 @@ Localization.initialize = function () {
 	on(this.searcher, 'input', this.searcherInput);
 	on(this.searcher, 'compositionend', this.searcherInput);
 
-	on(localizationNodes.pick('toExcel') as YamiElement, 'click', this.toExcel);
-	on(localizationNodes.pick('fromExcel') as YamiElement, 'click', this.fromExcel);
+	on(localizationNodes.pickHandle('toExcel'), 'click', this.toExcel);
+	on(localizationNodes.pickHandle('fromExcel'), 'click', this.fromExcel);
 
 	ExportLanguage.initialize();
 	ImportLanguage.initialize();

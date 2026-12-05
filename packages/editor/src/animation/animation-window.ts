@@ -460,61 +460,82 @@ export const Animation = {
 	scrollRight: null!,
 	scrollBottom: null!,
 	page:
-		(animationNodes.pick('animation') as AnimationShape['page']) ??
+		(animationNodes.pickHandle('animation')?.element() as AnimationShape['page']) ??
 		({} as AnimationShape['page']),
-	head: (animationNodes.pick('head') as AnimationShape['head']) ?? ({} as AnimationShape['head']),
-	body: (animationNodes.pick('body') as AnimationShape['body']) ?? ({} as AnimationShape['body']),
+	head:
+		(animationNodes.pickHandle('head')?.element() as AnimationShape['head']) ??
+		({} as AnimationShape['head']),
+	body:
+		(animationNodes.pickHandle('body')?.element() as AnimationShape['body']) ??
+		({} as AnimationShape['body']),
 	screen:
-		(animationNodes.pick('screen') as AnimationShape['screen']) ??
+		(animationNodes.pickHandle('screen')?.element() as AnimationShape['screen']) ??
 		({} as AnimationShape['screen']),
 	marquee:
-		(animationNodes.pick('marquee') as AnimationShape['marquee']) ??
+		(animationNodes.pickHandle('marquee')?.element() as AnimationShape['marquee']) ??
 		({} as AnimationShape['marquee']),
 	dirList: (getAnimationDirList() ?? {}) as AnimationShape['dirList'],
 	searcher:
-		(animationNodes.pick('searcher') as AnimationShape['searcher']) ??
+		(animationNodes.pickHandle('searcher')?.element() as AnimationShape['searcher']) ??
 		({} as AnimationShape['searcher']),
 	list:
-		(treeListOf(animationNodes.pick('list')) as AnimationShape['list']) ??
+		(treeListOf(animationNodes.pickHandle('list')?.element()) as AnimationShape['list']) ??
 		({} as AnimationShape['list']),
 	layerList:
-		(treeListOf(animationNodes.pick('layerList')) as AnimationShape['layerList']) ??
-		({} as AnimationShape['layerList']),
+		(treeListOf(
+			animationNodes.pickHandle('layerList')?.element()
+		) as AnimationShape['layerList']) ?? ({} as AnimationShape['layerList']),
 	timeline:
-		(animationNodes.pick('timeline') as AnimationShape['timeline']) ??
+		(animationNodes.pickHandle('timeline')?.element() as AnimationShape['timeline']) ??
 		({} as AnimationShape['timeline']),
 	toolbar:
-		(animationNodes.pick('timelineToolbar') as AnimationShape['toolbar']) ??
+		(animationNodes.pickHandle('timelineToolbar')?.element() as AnimationShape['toolbar']) ??
 		({} as AnimationShape['toolbar']),
 	outerRuler:
-		(animationNodes.pick('timelineRulerOuter') as AnimationShape['outerRuler']) ??
-		({} as AnimationShape['outerRuler']),
+		(animationNodes
+			.pickHandle('timelineRulerOuter')
+			?.element() as AnimationShape['outerRuler']) ?? ({} as AnimationShape['outerRuler']),
 	innerRuler:
-		(animationNodes.pick('timelineRulerInner') as AnimationShape['innerRuler']) ??
-		({} as AnimationShape['innerRuler']),
+		(animationNodes
+			.pickHandle('timelineRulerInner')
+			?.element() as AnimationShape['innerRuler']) ?? ({} as AnimationShape['innerRuler']),
 	outerTimelineList:
-		(animationNodes.pick('timelineListOuter') as AnimationShape['outerTimelineList']) ??
+		(animationNodes
+			.pickHandle('timelineListOuter')
+			?.element() as AnimationShape['outerTimelineList']) ??
 		({} as AnimationShape['outerTimelineList']),
 	innerTimelineList:
-		(animationNodes.pick('timelineListInner') as AnimationShape['innerTimelineList']) ??
+		(animationNodes
+			.pickHandle('timelineListInner')
+			?.element() as AnimationShape['innerTimelineList']) ??
 		({} as AnimationShape['innerTimelineList']),
 	timelineCursor:
-		(animationNodes.pick('timelineCursor') as AnimationShape['timelineCursor']) ??
+		(animationNodes
+			.pickHandle('timelineCursor')
+			?.element() as AnimationShape['timelineCursor']) ??
 		({} as AnimationShape['timelineCursor']),
 	timelineMarquee:
-		(animationNodes.pick('timelineMarquee') as AnimationShape['timelineMarquee']) ??
+		(animationNodes
+			.pickHandle('timelineMarquee')
+			?.element() as AnimationShape['timelineMarquee']) ??
 		({} as AnimationShape['timelineMarquee']),
 	timelineMarqueeShift:
-		(animationNodes.pick('timelineMarqueeShift') as AnimationShape['timelineMarqueeShift']) ??
+		(animationNodes
+			.pickHandle('timelineMarqueeShift')
+			?.element() as AnimationShape['timelineMarqueeShift']) ??
 		({} as AnimationShape['timelineMarqueeShift']),
 	outerPointerArea:
-		(animationNodes.pick('timelinePointerAreaOuter') as AnimationShape['outerPointerArea']) ??
+		(animationNodes
+			.pickHandle('timelinePointerAreaOuter')
+			?.element() as AnimationShape['outerPointerArea']) ??
 		({} as AnimationShape['outerPointerArea']),
 	innerPointerArea:
-		(animationNodes.pick('timelinePointerAreaInner') as AnimationShape['innerPointerArea']) ??
+		(animationNodes
+			.pickHandle('timelinePointerAreaInner')
+			?.element() as AnimationShape['innerPointerArea']) ??
 		({} as AnimationShape['innerPointerArea']),
 	pointer:
-		(animationNodes.pick('timelinePointer') as AnimationShape['pointer']) ??
+		(animationNodes.pickHandle('timelinePointer')?.element() as AnimationShape['pointer']) ??
 		({} as AnimationShape['pointer']),
 	dirTags: null,
 	dragging: null,
@@ -554,16 +575,16 @@ export const Animation = {
 	Player: null
 } satisfies Partial<AnimationShape> as Partial<AnimationShape> as AnimationShape;
 
-elementDataOf<{ page?: HTMLElement | null }>(Animation.list).page = animationNodes.pick(
-	'motion'
-) as YamiElement;
-elementDataOf<{ head: HTMLElement }>(Animation.list).head = animationNodes.pick(
-	'listHead'
-) as YamiElement;
+elementDataOf<{ page?: HTMLElement | null }>(Animation.list).page = animationNodes
+	.pickHandle('motion')
+	?.element() as YamiElement;
+elementDataOf<{ head: HTMLElement }>(Animation.list).head = animationNodes
+	.pickHandle('listHead')
+	?.element() as YamiElement;
 
-elementDataOf<{ head: HTMLElement }>(Animation.timeline).head = animationNodes.pick(
-	'timelineHead'
-) as YamiElement;
+elementDataOf<{ head: HTMLElement }>(Animation.timeline).head = animationNodes
+	.pickHandle('timelineHead')
+	?.element() as YamiElement;
 
 elementDataOf<{ dragging: PointerEvent | null }>(Animation.outerTimelineList).dragging = null;
 

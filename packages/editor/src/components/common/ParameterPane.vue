@@ -80,7 +80,7 @@ const setTooltip = (el: HTMLElement, tip: string): void => setTooltipUtil(el, ti
 
 const ym = ref<{
 	root: HTMLElement | null;
-	bind(scriptList: HTMLElement): void;
+	bind(scriptList: unknown): void;
 	rewrite(parameters: Record<string, unknown>, key: string): void;
 	update(): void;
 	clear(): void;
@@ -95,9 +95,12 @@ const ym = ref<{
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 
 const bind = (scriptList: unknown): void => {
-	// 页面交出的是列表根元素：先换成包装层，再取它暴露的 YMParamList 实例；
+	// 页面交出的是控件实例或列表根元素：先换成包装层，再取它暴露的 YMParamList 实例；
 	// 拆分后 object/data 只在实例上，元素只剩 DOM。
-	const wrapper = controlApiOfElement(scriptList) as { self?: unknown } | null;
+	const wrapper =
+		scriptList instanceof Element
+			? (controlApiOfElement(scriptList) as { self?: unknown } | null)
+			: (scriptList as { self?: unknown } | null);
 	const handle = toValue(wrapper?.self) ?? wrapper ?? scriptList;
 	ym.value?.bind(handle as never);
 };

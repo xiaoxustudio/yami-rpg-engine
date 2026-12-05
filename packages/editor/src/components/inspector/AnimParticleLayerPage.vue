@@ -116,12 +116,9 @@ onMounted(() => {
 		{ name: 'Front of Sprites', value: 'after' }
 	]);
 
-	const elements = [
-		elParticleId.value?.root,
-		elPosition.value?.root,
-		elAngle.value?.root,
-		elOrder.value?.root
-	].filter((el): el is HTMLElement => el != null);
+	const elements = [elParticleId.value, elPosition.value, elAngle.value, elOrder.value].filter(
+		(el) => el != null
+	);
 	bindInput(elements, editor, Animation, (data: Record<string, unknown>) => {
 		data.type = 'inspector-layer-change';
 		data.motion = editor.motion;

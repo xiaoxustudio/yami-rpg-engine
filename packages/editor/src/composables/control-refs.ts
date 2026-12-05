@@ -48,6 +48,7 @@ export interface ControlApi extends FormFieldControl {
 	 * 没有这个可写成员，`control.filter = x` 会静默 no-op 且类型检查也拦不住。
 	 */
 	setFilter?: (value: string) => void;
+	focus?: () => void;
 	getFocus?: (mode?: string) => void;
 	input?: (...args: unknown[]) => unknown;
 	update?: (...args: unknown[]) => unknown;

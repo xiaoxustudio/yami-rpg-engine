@@ -523,16 +523,16 @@ const elTint3Slider = ref<InstanceType<typeof SliderBox> | null>(null);
 const elTint3 = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	particleLayerPageNodes.set('colorMode', elColorMode.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint0', elTint0.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint1', elTint1.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint2', elTint2.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint3', elTint3.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint0Slider', elTint0Slider.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint1Slider', elTint1Slider.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint2Slider', elTint2Slider.value?.root ?? null);
-	particleLayerPageNodes.set('colorTint3Slider', elTint3Slider.value?.root ?? null);
-	particleLayerPageNodes.set('colorEasingId', elColorEasingId.value?.root ?? null);
+	particleLayerPageNodes.set('colorMode', elColorMode.value);
+	particleLayerPageNodes.set('colorTint0', elTint0.value);
+	particleLayerPageNodes.set('colorTint1', elTint1.value);
+	particleLayerPageNodes.set('colorTint2', elTint2.value);
+	particleLayerPageNodes.set('colorTint3', elTint3.value);
+	particleLayerPageNodes.set('colorTint0Slider', elTint0Slider.value);
+	particleLayerPageNodes.set('colorTint1Slider', elTint1Slider.value);
+	particleLayerPageNodes.set('colorTint2Slider', elTint2Slider.value);
+	particleLayerPageNodes.set('colorTint3Slider', elTint3Slider.value);
+	particleLayerPageNodes.set('colorEasingId', elColorEasingId.value);
 	elColorMode.value?.loadItems([
 		{
 			name: t('components.particleLayer-color-mode.options.fixed.name'),

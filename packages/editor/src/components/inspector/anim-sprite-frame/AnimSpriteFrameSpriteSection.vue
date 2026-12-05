@@ -74,15 +74,15 @@ const canvasRef = ref<HTMLElement | null>(null);
 const screenRef = ref<{ root?: HTMLElement } | null>(null);
 const marqueeRef = ref<{ root?: HTMLElement } | null>(null);
 
-const rootsOf = (): Array<[SpriteNodeKey, HTMLElement | null]> => [
-	['spriteDetail', spriteDetailRef.value?.root ?? null],
+const rootsOf = (): Array<[SpriteNodeKey, unknown]> => [
+	['spriteDetail', spriteDetailRef.value],
 	['info', infoRef.value],
-	['zoom', zoomRef.value?.root ?? null],
+	['zoom', zoomRef.value],
 	['body', bodyRef.value],
 	['frame', frameRef.value],
 	['canvas', canvasRef.value],
-	['screen', screenRef.value?.root ?? null],
-	['marquee', marqueeRef.value?.root ?? null]
+	['screen', screenRef.value],
+	['marquee', marqueeRef.value]
 ];
 
 onMounted(() => {

@@ -34,46 +34,48 @@ import type { YamiElement } from '@app/types/element-api';
 import { roundTo } from '@app/utils/math';
 
 Animation.initialize = function (this: typeof Animation) {
-	this.page = animationNodes.pick('animation') as typeof this.page;
-	this.head = animationNodes.pick('head') as typeof this.head;
-	this.screen = animationNodes.pick('screen') as typeof this.screen;
+	this.page = animationNodes.pickHandle('animation')?.element() as typeof this.page;
+	this.head = animationNodes.pickHandle('head')?.element() as typeof this.head;
+	this.screen = animationNodes.pickHandle('screen')?.element() as typeof this.screen;
 	const oldMarquee = this.marquee;
-	this.marquee = animationNodes.pick('marquee') as typeof this.marquee;
+	this.marquee = animationNodes.pickHandle('marquee')?.element() as typeof this.marquee;
 	if (oldMarquee && this.marquee && oldMarquee !== this.marquee) {
 		Object.assign(this.marquee, oldMarquee);
 	}
-	this.body = animationNodes.pick('body') as AnimationElement;
+	this.body = animationNodes.pickHandle('body')?.element() as AnimationElement;
 	this.dirList = (getAnimationDirList() ?? {}) as typeof this.dirList;
-	this.searcher = animationNodes.pick('searcher') as typeof this.searcher;
+	this.searcher = animationNodes.pickHandle('searcher')?.element() as typeof this.searcher;
 	const oldList = this.list;
-	this.list = treeListOf(animationNodes.pick('list')) as typeof this.list;
+	this.list = treeListOf(animationNodes.pickHandle('list')?.element()) as typeof this.list;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
-	elementDataOf<{ page?: HTMLElement | null }>(this.list).page = animationNodes.pick(
-		'motion'
-	) as YamiElement;
-	elementDataOf<{ head: HTMLElement }>(this.list).head = animationNodes.pick(
-		'listHead'
-	) as YamiElement;
+	elementDataOf<{ page?: HTMLElement | null }>(this.list).page = animationNodes
+		.pickHandle('motion')
+		?.element() as YamiElement;
+	elementDataOf<{ head: HTMLElement }>(this.list).head = animationNodes
+		.pickHandle('listHead')
+		?.element() as YamiElement;
 	const oldLayerList = this.layerList;
-	this.layerList = treeListOf(animationNodes.pick('layerList')) as typeof this.layerList;
+	this.layerList = treeListOf(
+		animationNodes.pickHandle('layerList')?.element()
+	) as typeof this.layerList;
 	if (oldLayerList && this.layerList && oldLayerList !== this.layerList) {
 		Object.assign(this.layerList, oldLayerList);
 	}
 	const oldTimeline = this.timeline;
-	this.timeline = animationNodes.pick('timeline') as typeof this.timeline;
+	this.timeline = animationNodes.pickHandle('timeline')?.element() as typeof this.timeline;
 	if (oldTimeline && this.timeline && oldTimeline !== this.timeline) {
 		Object.assign(this.timeline, oldTimeline);
 	}
-	elementDataOf<{ head: HTMLElement }>(this.timeline).head = animationNodes.pick(
-		'timelineHead'
-	) as YamiElement;
-	this.toolbar = animationNodes.pick('timelineToolbar') as typeof this.toolbar;
+	elementDataOf<{ head: HTMLElement }>(this.timeline).head = animationNodes
+		.pickHandle('timelineHead')
+		?.element() as YamiElement;
+	this.toolbar = animationNodes.pickHandle('timelineToolbar')?.element() as typeof this.toolbar;
 	const oldOuterTimelineList = this.outerTimelineList;
-	this.outerTimelineList = animationNodes.pick(
-		'timelineListOuter'
-	) as typeof this.outerTimelineList;
+	this.outerTimelineList = animationNodes
+		.pickHandle('timelineListOuter')
+		?.element() as typeof this.outerTimelineList;
 	if (
 		oldOuterTimelineList &&
 		this.outerTimelineList &&
@@ -82,9 +84,9 @@ Animation.initialize = function (this: typeof Animation) {
 		Object.assign(this.outerTimelineList, oldOuterTimelineList);
 	}
 	const oldInnerTimelineList = this.innerTimelineList;
-	this.innerTimelineList = animationNodes.pick(
-		'timelineListInner'
-	) as typeof this.innerTimelineList;
+	this.innerTimelineList = animationNodes
+		.pickHandle('timelineListInner')
+		?.element() as typeof this.innerTimelineList;
 	if (
 		oldInnerTimelineList &&
 		this.innerTimelineList &&
@@ -93,27 +95,35 @@ Animation.initialize = function (this: typeof Animation) {
 		Object.assign(this.innerTimelineList, oldInnerTimelineList);
 	}
 	const oldTimelineCursor = this.timelineCursor;
-	this.timelineCursor = animationNodes.pick('timelineCursor') as typeof this.timelineCursor;
+	this.timelineCursor = animationNodes
+		.pickHandle('timelineCursor')
+		?.element() as typeof this.timelineCursor;
 	if (oldTimelineCursor && this.timelineCursor && oldTimelineCursor !== this.timelineCursor) {
 		Object.assign(this.timelineCursor, oldTimelineCursor);
 	}
 	const oldTimelineMarquee = this.timelineMarquee;
-	this.timelineMarquee = animationNodes.pick('timelineMarquee') as typeof this.timelineMarquee;
+	this.timelineMarquee = animationNodes
+		.pickHandle('timelineMarquee')
+		?.element() as typeof this.timelineMarquee;
 	if (oldTimelineMarquee && this.timelineMarquee && oldTimelineMarquee !== this.timelineMarquee) {
 		Object.assign(this.timelineMarquee, oldTimelineMarquee);
 	}
-	this.timelineMarqueeShift = animationNodes.pick(
-		'timelineMarqueeShift'
-	) as typeof this.timelineMarqueeShift;
-	this.outerRuler = animationNodes.pick('timelineRulerOuter') as typeof this.outerRuler;
-	this.innerRuler = animationNodes.pick('timelineRulerInner') as typeof this.innerRuler;
-	this.outerPointerArea = animationNodes.pick(
-		'timelinePointerAreaOuter'
-	) as typeof this.outerPointerArea;
-	this.innerPointerArea = animationNodes.pick(
-		'timelinePointerAreaInner'
-	) as typeof this.innerPointerArea;
-	this.pointer = animationNodes.pick('timelinePointer') as typeof this.pointer;
+	this.timelineMarqueeShift = animationNodes
+		.pickHandle('timelineMarqueeShift')
+		?.element() as typeof this.timelineMarqueeShift;
+	this.outerRuler = animationNodes
+		.pickHandle('timelineRulerOuter')
+		?.element() as typeof this.outerRuler;
+	this.innerRuler = animationNodes
+		.pickHandle('timelineRulerInner')
+		?.element() as typeof this.innerRuler;
+	this.outerPointerArea = animationNodes
+		.pickHandle('timelinePointerAreaOuter')
+		?.element() as typeof this.outerPointerArea;
+	this.innerPointerArea = animationNodes
+		.pickHandle('timelinePointerAreaInner')
+		?.element() as typeof this.innerPointerArea;
+	this.pointer = animationNodes.pickHandle('timelinePointer')?.element() as typeof this.pointer;
 	if (this.screen) addSetScrollMethod(this.screen);
 	hide(this.body);
 	hide(this.timeline);

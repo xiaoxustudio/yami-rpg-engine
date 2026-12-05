@@ -87,10 +87,10 @@ import { Scene } from '@app/scene/scene-window.ts';
 			Scene.list.unselect(this.target);
 			Scene.updateTarget!();
 			this.target = null;
-			clear(sceneParallaxNodes.pick('conditions'));
-			clear(sceneParallaxNodes.pick('events'));
-			clear(sceneParallaxNodes.pick('scripts'));
-			clear(sceneParallaxNodes.pick('parameterPane'));
+			clear(sceneParallaxNodes.pickHandle('conditions'));
+			clear(sceneParallaxNodes.pickHandle('events'));
+			clear(sceneParallaxNodes.pickHandle('scripts'));
+			clear(sceneParallaxNodes.pickHandle('parameterPane'));
 		}
 	};
 

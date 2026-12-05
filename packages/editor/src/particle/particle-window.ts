@@ -247,23 +247,23 @@ export interface ParticleShape {
 
 export const Particle = {
 	// 骨架节点由 `ParticlePanel.vue` 交出的表持有；`initialize()` 会再取一次（懒挂载）
-	page: particlePanelNodes.pick('page') as YamiElement,
-	head: particlePanelNodes.pick('head') as HTMLElement & {
+	page: particlePanelNodes.pickHandle('page')?.element() as YamiElement,
+	head: particlePanelNodes.pickHandle('head')?.element() as HTMLElement & {
 		left: number;
 		width: number;
 		padding?: number;
 	},
-	body: hide(particlePanelNodes.pick('body') as YamiElement),
-	info: particlePanelNodes.pick('info') as YamiElement,
-	screen: particlePanelNodes.pick('screen') as YamiElement & {
+	body: hide(particlePanelNodes.pickHandle('body')?.element() as YamiElement),
+	info: particlePanelNodes.pickHandle('info')?.element() as YamiElement,
+	screen: particlePanelNodes.pickHandle('screen')?.element() as YamiElement & {
 		rawScrollLeft: number;
 		rawScrollTop: number;
 		pointerevent: unknown;
 	},
-	marquee: particlePanelNodes.pick('marquee') as YamiElement & {
+	marquee: particlePanelNodes.pickHandle('marquee')?.element() as YamiElement & {
 		pointerevent: unknown;
 	},
-	list: (particleNodes.pick('list') as never) || ({} as never),
+	list: (particleNodes.pickHandle('list')?.element() as never) || ({} as never),
 	dragging: null,
 	history: null,
 	restartKey: false,

@@ -236,16 +236,17 @@ export interface SceneContextShape {
 type PresetNodeShape = { presetId: string; children?: unknown } & Record<string, unknown>;
 
 export const Scene = {
-	page: sceneNodes.pick('page') as YamiElement,
-	head: sceneNodes.pick('head') as YamiElement,
-	body: hide(sceneNodes.pick('body') as YamiElement),
-	info: sceneNodes.pick('info') as YamiElement,
-	screen: sceneNodes.pick('screen') as YamiElement,
+	page: sceneNodes.pickHandle('page')?.element() as YamiElement,
+	head: sceneNodes.pickHandle('head')?.element() as YamiElement,
+	body: hide(sceneNodes.pickHandle('body')?.element() as YamiElement),
+	info: sceneNodes.pickHandle('info')?.element() as YamiElement,
+	screen: sceneNodes.pickHandle('screen')?.element() as YamiElement,
 	marquee:
-		(sceneNodes.pick('marquee') as (HTMLElement & SceneMarqueeExtensions) | null) ??
-		({} as SceneShape['marquee']),
-	searcher: sceneNodes.pick('searcher') as YamiElement,
-	list: (sceneNodes.pick('list') as never as never) || ({} as never),
+		(sceneNodes.pickHandle('marquee')?.element() as
+			| (HTMLElement & SceneMarqueeExtensions)
+			| null) ?? ({} as SceneShape['marquee']),
+	searcher: sceneNodes.pickHandle('searcher')?.element() as YamiElement,
+	list: (sceneNodes.pickHandle('list')?.element() as never as never) || ({} as never),
 	dragging: null,
 	brush: null,
 	symbol: null,
@@ -504,39 +505,39 @@ const marqueeData = (el: unknown): SceneMarqueeData => elementDataOf<SceneMarque
 Scene.marquee.pointerevent = null;
 Scene.marquee.previewTiles = false;
 
-const sceneListElement = sceneNodes.pick('list');
+const sceneListElement = sceneNodes.pickHandle('list')?.element();
 if (sceneListElement) {
-	elementDataOf<{ page?: HTMLElement | null }>(sceneListElement).page = sceneNodes.pick(
-		'objectPage'
-	) as YamiElement;
-	elementDataOf<{ head: HTMLElement }>(sceneListElement).head = sceneNodes.pick(
-		'listHead'
-	) as YamiElement;
+	elementDataOf<{ page?: HTMLElement | null }>(sceneListElement).page = sceneNodes
+		.pickHandle('objectPage')
+		?.element() as YamiElement;
+	elementDataOf<{ head: HTMLElement }>(sceneListElement).head = sceneNodes
+		.pickHandle('listHead')
+		?.element() as YamiElement;
 }
 
 Scene.initialize = function (this: SceneShape) {
-	this.page = sceneNodes.pick('page') as YamiElement;
-	this.head = sceneNodes.pick('head') as YamiElement;
-	this.body = hide(sceneNodes.pick('body') as YamiElement);
-	this.info = sceneNodes.pick('info') as YamiElement;
-	this.screen = sceneNodes.pick('screen') as YamiElement;
+	this.page = sceneNodes.pickHandle('page')?.element() as YamiElement;
+	this.head = sceneNodes.pickHandle('head')?.element() as YamiElement;
+	this.body = hide(sceneNodes.pickHandle('body')?.element() as YamiElement);
+	this.info = sceneNodes.pickHandle('info')?.element() as YamiElement;
+	this.screen = sceneNodes.pickHandle('screen')?.element() as YamiElement;
 	const oldMarquee = this.marquee;
-	this.marquee = sceneNodes.pick('marquee') as never;
+	this.marquee = sceneNodes.pickHandle('marquee')?.element() as never;
 	if (oldMarquee && this.marquee && oldMarquee !== this.marquee) {
 		Object.assign(this.marquee, oldMarquee);
 	}
-	this.searcher = sceneNodes.pick('searcher') as YamiElement;
+	this.searcher = sceneNodes.pickHandle('searcher')?.element() as YamiElement;
 	const oldList = this.list;
-	this.list = treeListOf(sceneNodes.pick('list')) as never;
+	this.list = treeListOf(sceneNodes.pickHandle('list')?.element()) as never;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
-	elementDataOf<{ page?: HTMLElement | null }>(this.list.element).page = sceneNodes.pick(
-		'objectPage'
-	) as YamiElement;
-	elementDataOf<{ head: HTMLElement }>(this.list.element).head = sceneNodes.pick(
-		'listHead'
-	) as YamiElement;
+	elementDataOf<{ page?: HTMLElement | null }>(this.list.element).page = sceneNodes
+		.pickHandle('objectPage')
+		?.element() as YamiElement;
+	elementDataOf<{ head: HTMLElement }>(this.list.element).head = sceneNodes
+		.pickHandle('listHead')
+		?.element() as YamiElement;
 	if (this.screen) addScrollbars(this.screen);
 
 	this.translationTimer = new Timer({
@@ -961,7 +962,7 @@ Scene.initialize = function (this: SceneShape) {
 	on(this.searcher, 'compositionend', this.searcherInput);
 	on(list, 'keydown', this.listKeydown);
 	on(list, 'pointerdown', this.listPointerdown);
-	const listElement = list.element ?? sceneNodes.pick('list');
+	const listElement = list.element ?? sceneNodes.pickHandle('list')?.element();
 	if (listElement) {
 		on(list, 'pointerdown', Reference.getPointerdownListener!(listElement), {
 			capture: true

@@ -28,7 +28,9 @@ export function useFileImagePage() {
 	};
 
 	const updateImage = (): void => {
-		const image = inspectorPageRoots.pick('fileImageImage') as HTMLImageElement | null;
+		const image = inspectorPageRoots
+			.pickHandle('fileImageImage')
+			?.element() as HTMLImageElement | null;
 		if (!image) return;
 		hide(image);
 		const frame = image.parentElement!;

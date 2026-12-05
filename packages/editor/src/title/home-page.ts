@@ -104,8 +104,8 @@ Home.initialize = function (this: typeof Home) {
 
 Home.updateCenterPosition = function (this: typeof Home) {
 	if (Layout.manager?.index === 'home') {
-		const elPage = homeNodes.pick('page') as YamiElement;
-		const elContent = homeNodes.pick('content') as YamiElement;
+		const elPage = homeNodes.pickHandle('page')?.element() as YamiElement;
+		const elContent = homeNodes.pickHandle('content')?.element() as YamiElement;
 		const pageRect = rect(elPage);
 		const contentRect = rect(elContent);
 		const left = (pageRect.width - contentRect.width) / 2;

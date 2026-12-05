@@ -120,18 +120,20 @@ export const Variable = variable as VariableModule;
 
 function ensureDomBound() {
 	if (Variable.list) return;
-	const list = variableNodes.pick('list') as YamiElement;
+	const list = variableNodes.pickHandle('list')?.element() as YamiElement;
 	if (!list) return;
 	Variable.list = treeListOf(list)!;
-	Variable.panel = variableNodes.pick('properties') as YamiElement;
+	Variable.panel = variableNodes.pickHandle('properties')?.element() as YamiElement;
 	hide(Variable.panel);
-	Variable.manager = variableNodes.pick('valueManager') as unknown as PageManagerApi;
-	Variable.searcher = variableNodes.pick('searcher') as YamiElement;
-	Variable.inputs.name = variableNodes.pick('name') as YamiElement;
-	Variable.inputs.value = variableNodes.pick('valueBox') as YamiElement;
-	Variable.inputs.number = variableNodes.pick('valueNumber') as YamiElement;
-	Variable.inputs.string = variableNodes.pick('valueString') as YamiElement;
-	Variable.inputs.note = variableNodes.pick('note') as YamiElement;
+	Variable.manager = variableNodes
+		.pickHandle('valueManager')
+		?.element() as unknown as PageManagerApi;
+	Variable.searcher = variableNodes.pickHandle('searcher')?.element() as YamiElement;
+	Variable.inputs.name = variableNodes.pickHandle('name')?.element() as YamiElement;
+	Variable.inputs.value = variableNodes.pickHandle('valueBox')?.element() as YamiElement;
+	Variable.inputs.number = variableNodes.pickHandle('valueNumber')?.element() as YamiElement;
+	Variable.inputs.string = variableNodes.pickHandle('valueString')?.element() as YamiElement;
+	Variable.inputs.note = variableNodes.pickHandle('note')?.element() as YamiElement;
 	Variable.list.saveScroll = Variable.list_saveScroll;
 	Variable.list.restoreScroll = Variable.list_restoreScroll;
 	Variable.list.cancelSearch = Variable.list_cancelSearch;
@@ -312,8 +314,8 @@ Variable.initialize = function () {
 		getVariableStore().state.changed = true;
 	};
 
-	on(variableNodes.pick('root') as YamiElement, 'close', this.windowClose!);
-	on(variableNodes.pick('root') as YamiElement, 'closed', this.windowClosed!);
+	on(variableNodes.pickHandle('root'), 'close', this.windowClose!);
+	on(variableNodes.pickHandle('root'), 'closed', this.windowClosed!);
 	on(list, 'keydown', this.listKeydown!);
 	on(list, 'pointerdown', this.listPointerdown!);
 	on(list, 'pointerdown', Reference.getPointerdownListener!(list), {

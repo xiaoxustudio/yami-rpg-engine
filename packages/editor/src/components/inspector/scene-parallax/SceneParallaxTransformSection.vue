@@ -304,14 +304,14 @@ const elTint3Slider = ref<InstanceType<typeof SliderBox> | null>(null);
 const elTint3 = ref<InstanceType<typeof NumberBox> | null>(null);
 
 onMounted(() => {
-	sceneParallaxPageNodes.set('tint0', elTint0.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint1', elTint1.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint2', elTint2.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint3', elTint3.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint0Slider', elTint0Slider.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint1Slider', elTint1Slider.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint2Slider', elTint2Slider.value?.root ?? null);
-	sceneParallaxPageNodes.set('tint3Slider', elTint3Slider.value?.root ?? null);
+	sceneParallaxPageNodes.set('tint0', elTint0.value);
+	sceneParallaxPageNodes.set('tint1', elTint1.value);
+	sceneParallaxPageNodes.set('tint2', elTint2.value);
+	sceneParallaxPageNodes.set('tint3', elTint3.value);
+	sceneParallaxPageNodes.set('tint0Slider', elTint0Slider.value);
+	sceneParallaxPageNodes.set('tint1Slider', elTint1Slider.value);
+	sceneParallaxPageNodes.set('tint2Slider', elTint2Slider.value);
+	sceneParallaxPageNodes.set('tint3Slider', elTint3Slider.value);
 	elTint0Slider.value?.synchronize(elTint0.value);
 	elTint1Slider.value?.synchronize(elTint1.value);
 	elTint2Slider.value?.synchronize(elTint2.value);

@@ -163,11 +163,11 @@ const synchronize = (
 };
 
 onMounted(() => {
-	sceneActorNodes.set('type', elType.value?.root ?? null);
-	sceneActorNodes.set('angle', elAngle.value?.root ?? null);
-	sceneActorNodes.set('scale', elScale.value?.root ?? null);
-	sceneActorNodes.set('angleSlider', elAngleSlider.value?.root ?? null);
-	sceneActorNodes.set('scaleSlider', elScaleSlider.value?.root ?? null);
+	sceneActorNodes.set('type', elType.value);
+	sceneActorNodes.set('angle', elAngle.value);
+	sceneActorNodes.set('scale', elScale.value);
+	sceneActorNodes.set('angleSlider', elAngleSlider.value);
+	sceneActorNodes.set('scaleSlider', elScaleSlider.value);
 	elType.value?.loadItems([
 		{
 			name: t('components.sceneActor-type.options.local.name'),

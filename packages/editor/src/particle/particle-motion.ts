@@ -30,14 +30,14 @@ Particle.redo = function () {
 Particle.setSpeed = (function IIFE() {
 	return function (this: ParticleShape, speed: number) {
 		getParticleStore().speed = speed;
-		const numberBox = particlePanelNodes.pick('speed') as YamiElement;
+		const numberBox = particlePanelNodes.pickHandle('speed');
 		if (numberBox) write(numberBox, speed);
 	};
 })();
 
 Particle.setZoom = (function IIFE() {
 	return function (this: ParticleShape, zoom: number) {
-		const slider = particlePanelNodes.pick('zoom') as YamiElement;
+		const slider = particlePanelNodes.pickHandle('zoom');
 		if (getParticleStore().zoom !== zoom) {
 			let scale;
 			switch (zoom) {
@@ -648,7 +648,7 @@ Particle.stopRendering = function () {
 
 Particle.switchWireframe = (function IIFE() {
 	return function (this: ParticleShape, enabled: boolean = !getParticleStore().showWireframe) {
-		const item = particlePanelNodes.pick('viewWireframe') as YamiElement;
+		const item = particlePanelNodes.pickHandle('viewWireframe')?.element() as YamiElement;
 		if (enabled) {
 			addClass(item, 'selected');
 		} else {
@@ -661,7 +661,7 @@ Particle.switchWireframe = (function IIFE() {
 
 Particle.switchAnchor = (function IIFE() {
 	return function (this: ParticleShape, enabled: boolean = !getParticleStore().showAnchor) {
-		const item = particlePanelNodes.pick('viewAnchor') as YamiElement;
+		const item = particlePanelNodes.pickHandle('viewAnchor')?.element() as YamiElement;
 		if (enabled) {
 			addClass(item, 'selected');
 		} else {
@@ -674,7 +674,7 @@ Particle.switchAnchor = (function IIFE() {
 
 Particle.switchPause = (function IIFE() {
 	return function (this: ParticleShape, enabled: boolean = !getParticleStore().paused) {
-		const item = particlePanelNodes.pick('controlPause') as YamiElement;
+		const item = particlePanelNodes.pickHandle('controlPause')?.element() as YamiElement;
 		getParticleStore().paused = enabled;
 		if (enabled) {
 			addClass(item, 'selected');

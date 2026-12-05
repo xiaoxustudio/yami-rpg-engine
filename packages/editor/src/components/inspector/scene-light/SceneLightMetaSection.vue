@@ -49,6 +49,7 @@ import DetailSummary from '@app/components/common/DetailSummary.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import ParameterPane from '@app/components/common/ParameterPane.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const elConditions = ref<InstanceType<typeof ParamList> | null>(null);
@@ -57,10 +58,10 @@ const elScripts = ref<InstanceType<typeof ParamList> | null>(null);
 const elParameterPane = ref<InstanceType<typeof ParameterPane> | null>(null);
 
 onMounted(() => {
-	sceneLightNodes.set('conditions', elConditions.value?.root ?? null);
-	sceneLightNodes.set('events', elEvents.value?.root ?? null);
-	sceneLightNodes.set('scripts', elScripts.value?.root ?? null);
-	sceneLightNodes.set('parameterPane', elParameterPane.value?.root ?? null);
+	sceneLightNodes.set('conditions', elConditions.value);
+	sceneLightNodes.set('events', elEvents.value);
+	sceneLightNodes.set('scripts', elScripts.value);
+	sceneLightNodes.set('parameterPane', elParameterPane.value);
 	const editor = Inspector.sceneLight;
 	if (!editor) return;
 	try {
@@ -69,12 +70,14 @@ onMounted(() => {
 		elScripts.value?.bind(
 			new ScriptListInterface(editor as { target?: { id: string } }, Scene)
 		);
-		elParameterPane.value?.bind(elScripts.value?.root as HTMLElement);
+		elParameterPane.value?.bind(elScripts.value);
 		[
-			sceneLightNodes.pick('conditions'),
-			sceneLightNodes.pick('events'),
-			sceneLightNodes.pick('scripts')
-		].forEach((el) => el?.addEventListener('change', Scene.listChange));
+			sceneLightNodes.pickHandle('conditions'),
+			sceneLightNodes.pickHandle('events'),
+			sceneLightNodes.pickHandle('scripts')
+		].forEach((el) => {
+			if (el) on(el, 'change', Scene.listChange);
+		});
 	} catch (e) {
 		console.warn('[SceneLightPage] meta init skipped:', (e as Error)?.message);
 	}

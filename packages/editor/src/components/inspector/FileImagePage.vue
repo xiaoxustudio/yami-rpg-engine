@@ -40,6 +40,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 
+import { on } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const { form, sync, updateImage, windowResize } = useFileImagePage();
@@ -53,12 +54,12 @@ onMounted(() => {
 	}
 
 	// 页面根由 PageManager 渲染：按 DOM id 取（不再按 id 摸 inspectorEls）
-	const el = inspectorPageRoots.pick('fileImage');
+	const el = inspectorPageRoots.pickHandle('fileImage');
 	const bridgeApi: PageSyncApi = { sync, updateImage };
 	inspectorPageSync.fileImage.provide(bridgeApi);
 	onUnmounted(() => inspectorPageSync.fileImage.reset(bridgeApi));
 	if (!el) return;
-	el.addEventListener('resize', windowResize);
+	on(el, 'resize', windowResize);
 	sync();
 });
 </script>

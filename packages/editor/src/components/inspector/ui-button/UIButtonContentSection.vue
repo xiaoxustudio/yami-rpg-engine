@@ -334,19 +334,19 @@ const elStrokeWidth = ref<InstanceType<typeof NumberBox> | null>(null);
 const elEffectColor = ref<InstanceType<typeof ColorBox> | null>(null);
 
 onMounted(() => {
-	uiButtonNodes.set('direction', elDirection.value?.root ?? null);
-	uiButtonNodes.set('size', elSize.value?.root ?? null);
-	uiButtonNodes.set('letterSpacing', elLetterSpacing.value?.root ?? null);
-	uiButtonNodes.set('textPadding', elTextPadding.value?.root ?? null);
-	uiButtonNodes.set('typeface', elTypeface.value?.root ?? null);
-	uiButtonNodes.set('textEffectType', elTextEffectType.value?.root ?? null);
-	uiButtonNodes.set('textEffectShadowOffsetX', elShadowOffsetX.value?.root ?? null);
-	uiButtonNodes.set('textEffectShadowOffsetY', elShadowOffsetY.value?.root ?? null);
-	uiButtonNodes.set('textEffectStrokeWidth', elStrokeWidth.value?.root ?? null);
-	uiButtonNodes.set('textEffectColor', elEffectColor.value?.root ?? null);
-	uiButtonNodes.set('sizeSlider', elSizeSlider.value?.root ?? null);
-	uiButtonNodes.set('letterSpacingSlider', elLetterSpacingSlider.value?.root ?? null);
-	uiButtonNodes.set('textPaddingSlider', elTextPaddingSlider.value?.root ?? null);
+	uiButtonNodes.set('direction', elDirection.value);
+	uiButtonNodes.set('size', elSize.value);
+	uiButtonNodes.set('letterSpacing', elLetterSpacing.value);
+	uiButtonNodes.set('textPadding', elTextPadding.value);
+	uiButtonNodes.set('typeface', elTypeface.value);
+	uiButtonNodes.set('textEffectType', elTextEffectType.value);
+	uiButtonNodes.set('textEffectShadowOffsetX', elShadowOffsetX.value);
+	uiButtonNodes.set('textEffectShadowOffsetY', elShadowOffsetY.value);
+	uiButtonNodes.set('textEffectStrokeWidth', elStrokeWidth.value);
+	uiButtonNodes.set('textEffectColor', elEffectColor.value);
+	uiButtonNodes.set('sizeSlider', elSizeSlider.value);
+	uiButtonNodes.set('letterSpacingSlider', elLetterSpacingSlider.value);
+	uiButtonNodes.set('textPaddingSlider', elTextPaddingSlider.value);
 	loadItems(elDirection.value, [
 		{ name: 'Horizontal', value: 'horizontal-tb' },
 		{ name: 'Vertical', value: 'vertical-lr' }

@@ -30,7 +30,9 @@ export const ApkBuilder = new (class {
 		void YamiIpc.invoke.buildApk(config);
 	}
 	notifyLogContent() {
-		(exportApkNodes.pick('content') as { update?: () => void } | null)?.update?.();
+		(
+			exportApkNodes.pickHandle('content')?.element() as { update?: () => void } | null
+		)?.update?.();
 	}
 	apkLog(log: ApkLogEntry) {
 		this.notifyLogContent();

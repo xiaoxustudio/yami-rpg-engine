@@ -78,15 +78,18 @@ interface ColorSlots {
 }
 
 Color.initialize = function (this: typeof Color) {
-	if (!colorNodes.pick('hex')) return;
-	textBoxApiOf(colorNodes.pick('hex'))?.setMaxLength?.(8);
+	if (!colorNodes.pickHandle('hex')?.element()) return;
+	textBoxApiOf(colorNodes.pickHandle('hex')?.element())?.setMaxLength?.(8);
 
 	const colorIndex = radioProxyMap['color-index'] as RadioProxyElement | undefined;
 	if (colorIndex) colorIndex.cancelable = true;
 
-	(colorNodes.pick('root') as YamiElement)?.addEventListener('closed', this.windowClosed);
-	on(colorNodes.pick('paletteFrame') as YamiElement, 'pointerdown', this.palettePointerdown);
-	on(colorNodes.pick('pillarFrame') as YamiElement, 'pointerdown', this.pillarPointerdown);
+	(colorNodes.pickHandle('root')?.element() as YamiElement)?.addEventListener(
+		'closed',
+		this.windowClosed
+	);
+	on(colorNodes.pickHandle('paletteFrame'), 'pointerdown', this.palettePointerdown);
+	on(colorNodes.pickHandle('pillarFrame'), 'pointerdown', this.pillarPointerdown);
 	$('[name="color-index"]').forEach((el) =>
 		el.addEventListener('pointerdown', this.indexedColorPointerdown!)
 	);
@@ -120,7 +123,7 @@ Color.open = function (this: typeof Color, ...args: unknown[]) {
 };
 
 Color.drawPalette = function (this: typeof Color) {
-	const canvas = colorNodes.pick('paletteCanvas') as HTMLCanvasElement;
+	const canvas = colorNodes.pickHandle('paletteCanvas')?.element() as HTMLCanvasElement;
 	if (!elementDataOf<{ initialized?: boolean }>(canvas).initialized) {
 		elementDataOf<{ initialized?: boolean }>(canvas).initialized = true;
 
@@ -168,7 +171,7 @@ Color.drawPalette = function (this: typeof Color) {
 
 Color.drawPillar = function (this: typeof Color, ...args: unknown[]) {
 	const [r, g, b] = args[0] as [number, number, number];
-	const canvas = colorNodes.pick('pillarCanvas') as HTMLCanvasElement;
+	const canvas = colorNodes.pickHandle('pillarCanvas')?.element() as HTMLCanvasElement;
 	const context = canvas.getContext('2d', { willReadFrequently: true })!;
 	const gradient = context.createLinearGradient(0, 0.5, 0, 255.5);
 	gradient.addColorStop(0, `rgba(${r}, ${g}, ${b})`);
@@ -179,14 +182,15 @@ Color.drawPillar = function (this: typeof Color, ...args: unknown[]) {
 
 Color.drawViewer = function (this: typeof Color, ...args: unknown[]) {
 	const [r, g, b, a] = args[0] as [number, number, number, number];
-	(colorNodes.pick('viewer') as YamiElement).style.backgroundColor =
-		`rgba(${r}, ${g}, ${b}, ${a / 255})`;
+	const viewer = colorNodes.pickHandle('viewer')?.element() as YamiElement | undefined;
+	if (!viewer) return;
+	viewer.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${a / 255})`;
 };
 
 Color.setPaletteCursor = function (this: typeof Color, ...args: unknown[]) {
 	const x = args[0] as number;
 	const y = args[1] as number;
-	const cursor = colorNodes.pick('paletteCursor') as YamiElement;
+	const cursor = colorNodes.pickHandle('paletteCursor')?.element() as YamiElement;
 	this.paletteX = x;
 	this.paletteY = y;
 	cursor.style.left = `${x - 5}px`;
@@ -195,7 +199,7 @@ Color.setPaletteCursor = function (this: typeof Color, ...args: unknown[]) {
 
 Color.setPillarCursor = function (this: typeof Color, ...args: unknown[]) {
 	const y = args[0] as number;
-	const cursor = colorNodes.pick('pillarCursor') as YamiElement;
+	const cursor = colorNodes.pickHandle('pillarCursor')?.element() as YamiElement;
 	this.pillarY = y;
 	cursor.style.top = `${y}px`;
 };
@@ -203,7 +207,7 @@ Color.setPillarCursor = function (this: typeof Color, ...args: unknown[]) {
 Color.getRGBFromPalette = function (this: typeof Color) {
 	const x = Math.round(this.paletteX);
 	const y = Math.round(this.paletteY);
-	const canvas = colorNodes.pick('paletteCanvas') as HTMLCanvasElement;
+	const canvas = colorNodes.pickHandle('paletteCanvas')?.element() as HTMLCanvasElement;
 	const context = canvas.getContext('2d')!;
 	const [r, g, b, _a] = context.getImageData(x, y, 1, 1).data;
 	return [r, g, b];
@@ -211,7 +215,7 @@ Color.getRGBFromPalette = function (this: typeof Color) {
 
 Color.getRGBFromPillar = function (this: typeof Color) {
 	const y = Math.round(this.pillarY);
-	const canvas = colorNodes.pick('pillarCanvas') as HTMLCanvasElement;
+	const canvas = colorNodes.pickHandle('pillarCanvas')?.element() as HTMLCanvasElement;
 	const context = canvas.getContext('2d')!;
 	const [r, g, b, _a] = context.getImageData(0, y, 1, 1).data;
 	return [r, g, b];
@@ -298,7 +302,7 @@ Color.palettePointerdown = function (this: typeof Color, event: ColorDrag) {
 				window.addEventListener('pointerup', this.pointerup);
 				window.addEventListener('pointermove', this.pointermove);
 			}
-			const canvas = colorNodes.pick('paletteCanvas') as HTMLCanvasElement;
+			const canvas = colorNodes.pickHandle('paletteCanvas')?.element() as HTMLCanvasElement;
 			const coords = getRelativeCoords(event, canvas);
 			const x = clamp(coords.x, 0, 255);
 			const y = clamp(coords.y, 0, 193);
@@ -327,7 +331,7 @@ Color.pillarPointerdown = function (this: typeof Color, event: ColorDrag) {
 				window.addEventListener('pointerup', this.pointerup);
 				window.addEventListener('pointermove', this.pointermove);
 			}
-			const canvas = colorNodes.pick('pillarCanvas') as HTMLCanvasElement;
+			const canvas = colorNodes.pickHandle('pillarCanvas')?.element() as HTMLCanvasElement;
 			const coords = getRelativeCoords(event, canvas);
 			const y = clamp(coords.y, 0, 255);
 			this.setPillarCursor(y);

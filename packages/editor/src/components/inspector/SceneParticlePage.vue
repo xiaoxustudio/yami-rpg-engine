@@ -33,23 +33,23 @@ onMounted(() => {
 	onUnmounted(() => inspectorPageSync.sceneParticle.reset(bridgeApi));
 	try {
 		const elements = [
-			sceneParticlePageNodes.pick('name'),
-			sceneParticlePageNodes.pick('particleId'),
-			sceneParticlePageNodes.pick('x'),
-			sceneParticlePageNodes.pick('y'),
-			sceneParticlePageNodes.pick('angle'),
-			sceneParticlePageNodes.pick('scale'),
-			sceneParticlePageNodes.pick('speed'),
-			sceneParticlePageNodes.pick('opacity'),
-			sceneParticlePageNodes.pick('priority')
-		].filter((el): el is HTMLElement => el != null);
+			sceneParticlePageNodes.pickHandle('name'),
+			sceneParticlePageNodes.pickHandle('particleId'),
+			sceneParticlePageNodes.pickHandle('x'),
+			sceneParticlePageNodes.pickHandle('y'),
+			sceneParticlePageNodes.pickHandle('angle'),
+			sceneParticlePageNodes.pickHandle('scale'),
+			sceneParticlePageNodes.pickHandle('speed'),
+			sceneParticlePageNodes.pickHandle('opacity'),
+			sceneParticlePageNodes.pickHandle('priority')
+		].filter((el) => el != null);
 		const sliders = [
-			sceneParticlePageNodes.pick('angleSlider'),
-			sceneParticlePageNodes.pick('scaleSlider'),
-			sceneParticlePageNodes.pick('speedSlider'),
-			sceneParticlePageNodes.pick('opacitySlider'),
-			sceneParticlePageNodes.pick('prioritySlider')
-		].filter((el): el is HTMLElement => el != null);
+			sceneParticlePageNodes.pickHandle('angleSlider'),
+			sceneParticlePageNodes.pickHandle('scaleSlider'),
+			sceneParticlePageNodes.pickHandle('speedSlider'),
+			sceneParticlePageNodes.pickHandle('opacitySlider'),
+			sceneParticlePageNodes.pickHandle('prioritySlider')
+		].filter((el) => el != null);
 		bindInput(elements, editor, Scene);
 		bindSliders(sliders);
 	} catch (e) {

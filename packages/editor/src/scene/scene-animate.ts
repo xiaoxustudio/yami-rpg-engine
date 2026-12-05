@@ -25,7 +25,7 @@ Scene.switchLayer = (function IIFE() {
 	let items: Record<string, HTMLElement | null> = { tilemap: null };
 	let selection: HTMLElement | null | undefined = undefined;
 	const query = () => {
-		layerGroup = sceneNodes.pick('layerGroup') as YamiElement;
+		layerGroup = sceneNodes.pickHandle('layerGroup')?.element() as YamiElement;
 		items = { tilemap: null };
 		if (layerGroup) {
 			for (const item of layerGroup.children) {
@@ -83,7 +83,7 @@ Scene.switchBrush = (function IIFE() {
 	let items: Record<string, HTMLElement> | null = null;
 	let selection: HTMLElement | null | undefined = null;
 	const query = () => {
-		list = sceneNodes.pick('brush') as YamiElement;
+		list = sceneNodes.pickHandle('brush')?.element() as YamiElement;
 		items = {} as Record<string, HTMLElement>;
 		if (list) {
 			for (const item of list.children) {
@@ -125,7 +125,7 @@ Scene.switchBrush = (function IIFE() {
 })();
 
 Scene.switchGrid = function (this: typeof Scene, enabled = !this.showGrid) {
-	const item = sceneNodes.pick('switchGrid') as YamiElement;
+	const item = sceneNodes.pickHandle('switchGrid')?.element() as YamiElement;
 	if (enabled) {
 		addClass(item, 'selected');
 	} else {
@@ -136,7 +136,7 @@ Scene.switchGrid = function (this: typeof Scene, enabled = !this.showGrid) {
 };
 
 Scene.switchLight = function (this: typeof Scene, enabled = !this.showLight) {
-	const item = sceneNodes.pick('switchLight') as YamiElement;
+	const item = sceneNodes.pickHandle('switchLight')?.element() as YamiElement;
 	if (enabled) {
 		addClass(item, 'selected');
 	} else {
@@ -147,7 +147,7 @@ Scene.switchLight = function (this: typeof Scene, enabled = !this.showLight) {
 };
 
 Scene.switchAnimation = function (this: typeof Scene, enabled = !this.showAnimation) {
-	const item = sceneNodes.pick('switchAnimation') as YamiElement;
+	const item = sceneNodes.pickHandle('switchAnimation')?.element() as YamiElement;
 	this.showAnimation = enabled;
 	if (enabled) {
 		addClass(item, 'selected');

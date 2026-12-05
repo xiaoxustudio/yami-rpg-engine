@@ -4,7 +4,7 @@ import { arrayListNodes } from '@app/composables/window-nodes';
 import { getWindowHandle } from '@app/composables/window-handles';
 import { h } from 'vue';
 import { getWindowStore } from '@app/stores/window';
-import { read } from '@app/utils/element-utils';
+import { on, read } from '@app/utils/element-utils';
 import { renderDetached } from '@app/utils/dom';
 import { requestFocus } from '@app/directives/focus';
 import { getYamiI18n } from '@app/i18n';
@@ -238,7 +238,7 @@ const listInterface: ArrayListInterface = {
 	}
 };
 
-const getList = (): YamiElement => arrayListNodes.pick('list') as YamiElement;
+const getList = (): YamiElement => arrayListNodes.pickHandle('list')?.element() as YamiElement;
 
 /** 列表方法在组件实例上（节点表存的是宿主元素）：按元素反查能力对象。 */
 interface ArrayListListApi {
@@ -254,8 +254,8 @@ const initialize = (): void => {
 	if (!list) return;
 	list.bind?.(listInterface);
 
-	arrayListNodes.pick('frame')?.addEventListener?.('close', windowClose);
-	arrayListNodes.pick('frame')?.addEventListener?.('closed', windowClosed);
+	on(arrayListNodes.pickHandle('frame'), 'close', windowClose);
+	on(arrayListNodes.pickHandle('frame'), 'closed', windowClosed);
 };
 
 const open = (target: ArrayListTarget): void => {

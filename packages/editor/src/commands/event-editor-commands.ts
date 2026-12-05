@@ -87,8 +87,8 @@ EventEditor.getItemByEvent = function (this: EventEditorShape, event: EventEdito
 EventEditor.openCommandList = function (this: EventEditorShape, item: EventListItem) {
 	this.bindCommandList?.();
 	this.fetchCommandBuffer!(item);
-	const fieldset = eventEditorNodes.pick('fieldset') as YamiElement | null;
-	const typeEl = eventEditorNodes.pick('type') as YamiElement | null;
+	const fieldset = eventEditorNodes.pickHandle('fieldset')?.element() as YamiElement | null;
+	const typeEl = eventEditorNodes.pickHandle('type')?.element() as YamiElement | null;
 	if (fieldset) show(fieldset);
 	if (typeEl) show(typeEl);
 
@@ -128,8 +128,8 @@ EventEditor.openCommandList = function (this: EventEditorShape, item: EventListI
 
 EventEditor.closeCommandList = function (this: EventEditorShape) {
 	clear(this.commandList);
-	const fieldset = eventEditorNodes.pick('fieldset') as YamiElement | null;
-	const typeEl = eventEditorNodes.pick('type') as YamiElement | null;
+	const fieldset = eventEditorNodes.pickHandle('fieldset')?.element() as YamiElement | null;
+	const typeEl = eventEditorNodes.pickHandle('type')?.element() as YamiElement | null;
 	if (fieldset) hide(fieldset);
 	if (typeEl) hide(typeEl);
 };

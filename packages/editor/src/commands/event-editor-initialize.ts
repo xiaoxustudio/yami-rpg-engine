@@ -27,14 +27,16 @@ function ensureDomBound() {
 	// `Event.vue` 挂载时才把节点交给 `eventEditorNodes`：表里取不到就是窗口还没挂载，
 	// 调用方必须走 `Window.openWith('event', …)` 的 prepare（旧代码读的是已无人写入的
 	// 注册表，`list` 恒为 undefined，运行期在 `unpackOpenEvents` 的 `createGlobalEventItem` 上崩）。
-	const list = treeListOf(eventEditorNodes.pick('openList')) as
+	const list = treeListOf(eventEditorNodes.pickHandle('openList')?.element()) as
 		| (EventEditorList & TreeListHost)
 		| null;
 	if (!list) return;
 	EventEditor.list = list;
-	EventEditor.commandList = eventEditorNodes.pick('commands') as EventCommandListShape;
-	EventEditor.outerGutter = eventEditorNodes.pick('gutterOuter') as YamiElement;
-	EventEditor.innerGutter = eventEditorNodes.pick('gutterInner') as YamiElement;
+	EventEditor.commandList = eventEditorNodes
+		.pickHandle('commands')
+		?.element() as EventCommandListShape;
+	EventEditor.outerGutter = eventEditorNodes.pickHandle('gutterOuter')?.element() as YamiElement;
+	EventEditor.innerGutter = eventEditorNodes.pickHandle('gutterInner')?.element() as YamiElement;
 	getElementData(list.element).lastScrollTop = 0;
 	EventEditor.list.close = null;
 	EventEditor.list.closeMultiple = null;
@@ -219,7 +221,7 @@ const boundCommandLists = new WeakSet<HTMLElement>();
  * 这里做成可重试、幂等（WeakSet 防重复），initialize 与每次 openCommandList 都调一次。
  */
 const bindCommandList = function (this: EventEditorShape): void {
-	const el = eventEditorNodes.pick('commands');
+	const el = eventEditorNodes.pickHandle('commands')?.element();
 	if (!el) return;
 	this.commandList = el as EventEditorShape['commandList'];
 	if (boundCommandLists.has(el)) return;
@@ -512,7 +514,7 @@ EventEditor.initialize = function (this: EventEditorShape) {
 	this.innerGutter.style.paddingBottom = `${PADDING_BOTTOM}px`;
 
 	window.addEventListener('localize', this.windowLocalize!);
-	const frame = eventEditorNodes.pick('root');
+	const frame = eventEditorNodes.pickHandle('root');
 	if (frame) {
 		on(frame, 'close', this.windowClose!);
 		on(frame, 'closed', this.windowClosed!);
@@ -521,7 +523,7 @@ EventEditor.initialize = function (this: EventEditorShape) {
 	on(this.list, 'pointerdown', this.listPointerdown!, { capture: true });
 	on(this.list, 'select', this.listSelect!);
 	on(this.list, 'popup', this.listPopup!);
-	const typeEl = eventEditorNodes.pick('type');
+	const typeEl = eventEditorNodes.pickHandle('type');
 	if (typeEl) on(typeEl, 'input', this.typeInput!);
 	this.bindCommandList!();
 };

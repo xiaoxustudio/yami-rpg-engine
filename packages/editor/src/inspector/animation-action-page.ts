@@ -60,7 +60,7 @@ import { write } from '@app/utils/element-utils.ts';
 
 	AnimMotion.write = function (this: typeof AnimMotion, options: Record<string, unknown>) {
 		if (options.mode !== undefined) {
-			write(animationPageNodes.pick('motionMode'), options.mode);
+			write(animationPageNodes.pickHandle('motionMode'), options.mode);
 		}
 	};
 

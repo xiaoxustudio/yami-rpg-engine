@@ -90,8 +90,9 @@ function createEmptyList(): TextSuggestionList {
 
 export const TextSuggestion: TextSuggestionShape = {
 	list:
-		(textSuggestionNodes.pick('suggestions') as unknown as TextSuggestionList) ??
-		createEmptyList(),
+		(textSuggestionNodes
+			.pickHandle('suggestions')
+			?.element() as unknown as TextSuggestionList) ?? createEmptyList(),
 	inserting: false,
 	target: null,
 	data: null,
@@ -115,7 +116,7 @@ TextSuggestion.list.selectDefaultCommand = null;
 
 TextSuggestion.initialize = function (this: TextSuggestionShape): void {
 	const element = treeListOf(
-		textSuggestionNodes.pick('suggestions')
+		textSuggestionNodes.pickHandle('suggestions')?.element()
 	) as TextSuggestionList | null;
 	if (element && element !== this.list) {
 		element.updateNodeElement = this.list.updateNodeElement;

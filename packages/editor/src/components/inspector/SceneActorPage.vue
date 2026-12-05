@@ -41,19 +41,19 @@ onMounted(() => {
 	datachangeHandler.value = editor.datachange as EventListener;
 	datachangeEnabled.value = true;
 	const elements = [
-		sceneActorNodes.pick('name'),
-		sceneActorNodes.pick('type'),
-		sceneActorNodes.pick('actorId'),
-		sceneActorNodes.pick('teamId'),
-		sceneActorNodes.pick('x'),
-		sceneActorNodes.pick('y'),
-		sceneActorNodes.pick('angle'),
-		sceneActorNodes.pick('scale')
-	].filter((el): el is HTMLElement => el != null);
+		sceneActorNodes.pickHandle('name'),
+		sceneActorNodes.pickHandle('type'),
+		sceneActorNodes.pickHandle('actorId'),
+		sceneActorNodes.pickHandle('teamId'),
+		sceneActorNodes.pickHandle('x'),
+		sceneActorNodes.pickHandle('y'),
+		sceneActorNodes.pickHandle('angle'),
+		sceneActorNodes.pickHandle('scale')
+	].filter((el) => el != null);
 	const sliders = [
-		sceneActorNodes.pick('angleSlider'),
-		sceneActorNodes.pick('scaleSlider')
-	].filter((el): el is HTMLElement => el != null);
+		sceneActorNodes.pickHandle('angleSlider'),
+		sceneActorNodes.pickHandle('scaleSlider')
+	].filter((el) => el != null);
 	bindInput(elements, editor, Scene);
 	bindSliders(sliders);
 

@@ -15,25 +15,25 @@ import type { YamiElement } from '@app/types/element-api';
 import { roundTo } from '@app/utils/math';
 
 Particle.initialize = function () {
-	this.page = particlePanelNodes.pick('page') as YamiElement;
-	this.head = particlePanelNodes.pick('head') as YamiElement & {
+	this.page = particlePanelNodes.pickHandle('page')?.element() as YamiElement;
+	this.head = particlePanelNodes.pickHandle('head')?.element() as YamiElement & {
 		width: number;
 	};
-	this.body = hide(particlePanelNodes.pick('body') as YamiElement);
-	this.info = particlePanelNodes.pick('info') as YamiElement;
-	this.screen = particlePanelNodes.pick('screen') as YamiElement & {
+	this.body = hide(particlePanelNodes.pickHandle('body')?.element() as YamiElement);
+	this.info = particlePanelNodes.pickHandle('info')?.element() as YamiElement;
+	this.screen = particlePanelNodes.pickHandle('screen')?.element() as YamiElement & {
 		rawScrollLeft: number;
 		rawScrollTop: number;
 	};
 	const oldMarquee = this.marquee;
-	this.marquee = particlePanelNodes.pick('marquee') as YamiElement & {
+	this.marquee = particlePanelNodes.pickHandle('marquee')?.element() as YamiElement & {
 		pointerevent: unknown;
 	};
 	if (oldMarquee && this.marquee && oldMarquee !== this.marquee) {
 		Object.assign(this.marquee, oldMarquee);
 	}
 	const oldList = this.list;
-	this.list = (treeListOf(particleNodes.pick('list')) ?? null) as never;
+	this.list = (treeListOf(particleNodes.pickHandle('list')?.element()) ?? null) as never;
 	if (oldList && this.list && oldList !== this.list) {
 		Object.assign(this.list, oldList);
 	}
@@ -122,7 +122,7 @@ Particle.initialize = function () {
 	window.addEventListener('keydown', this.keydown!);
 	on(this.page, 'resize', this.windowResize!);
 	on(GL.canvas, 'webglcontextrestored', this.webglRestored!);
-	on(particlePanelNodes.pick('speed') as YamiElement, 'input', this.speedInput!);
+	on(particlePanelNodes.pickHandle('speed'), 'input', this.speedInput!);
 	on(this.screen, 'userscroll', this.screenUserscroll!);
 	on(this.screen, 'blur', this.screenBlur!);
 	on(this.marquee, 'pointermove', this.marqueePointermove!);

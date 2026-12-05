@@ -197,7 +197,7 @@ onMounted(() => {
 		requestAnimationFrame(() => updateListHead());
 	});
 	// 搜索框宽度依赖布局尺寸：观察页面 frame，尺寸一变化就重算（懒挂载/切页/拖拽/窗口缩放）
-	const pageEl = uiNodes.pick('elementPage');
+	const pageEl = uiNodes.pickHandle('elementPage')?.element();
 	if (pageEl && typeof ResizeObserver !== 'undefined') {
 		pageObserver = new ResizeObserver(() => updateListHead());
 		pageObserver.observe(pageEl);

@@ -208,7 +208,7 @@ Window.open = function (this: typeof Window, id: string) {
 	if (!frames.includes(element)) {
 		getWindowHandle(element.id)?.open?.();
 		if (!Title.target) {
-			Title.target = shellNodes.pick('title') as typeof Title.target;
+			Title.target = shellNodes.pickHandle('title')?.element() as typeof Title.target;
 		}
 		if (Title.target) {
 			Title.target.tabIndex = -1;

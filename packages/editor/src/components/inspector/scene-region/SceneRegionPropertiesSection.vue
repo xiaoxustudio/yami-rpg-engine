@@ -96,13 +96,13 @@ onMounted(() => {
 	if (!editor) return;
 	try {
 		const elements = [
-			elName.value?.root,
-			elColor.value?.root,
-			elX.value?.root,
-			elY.value?.root,
-			elWidth.value?.root,
-			elHeight.value?.root
-		].filter((el): el is HTMLElement => el != null);
+			elName.value,
+			elColor.value,
+			elX.value,
+			elY.value,
+			elWidth.value,
+			elHeight.value
+		].filter((el) => el != null);
 		bindInput(elements, editor, Scene);
 	} catch (e) {
 		console.warn('[SceneRegionPage] properties init skipped:', (e as Error)?.message);

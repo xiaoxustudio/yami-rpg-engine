@@ -73,13 +73,11 @@ useLocalizedOptions('animSpriteLayer-light', ['raw', 'global', 'anchor'], (items
 );
 
 onMounted(() => {
-	animationPageNodes.set('sprite', elSprite.value?.root ?? null);
+	animationPageNodes.set('sprite', elSprite.value);
 	const animSpriteLayer = Inspector.animSpriteLayer;
 	if (!animSpriteLayer) return;
 
-	const elements = [elSprite.value?.root, elBlend.value?.root, elLight.value?.root].filter(
-		(el): el is HTMLElement => el != null
-	);
+	const elements = [elSprite.value, elBlend.value, elLight.value].filter((el) => el != null);
 	bindInput(elements, animSpriteLayer, Animation, (data: Record<string, unknown>) => {
 		data.type = 'inspector-layer-change';
 		data.motion = animSpriteLayer.motion;

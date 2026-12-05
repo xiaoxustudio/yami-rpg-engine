@@ -32,25 +32,25 @@ onMounted(() => {
 	inspectorPageSync.sceneAnimation.provide(bridgeApi);
 	onUnmounted(() => inspectorPageSync.sceneAnimation.reset(bridgeApi));
 	const elements = [
-		sceneAnimationPageNodes.pick('name'),
-		sceneAnimationPageNodes.pick('animationId'),
-		sceneAnimationPageNodes.pick('motion'),
-		sceneAnimationPageNodes.pick('rotatable'),
-		sceneAnimationPageNodes.pick('x'),
-		sceneAnimationPageNodes.pick('y'),
-		sceneAnimationPageNodes.pick('angle'),
-		sceneAnimationPageNodes.pick('scale'),
-		sceneAnimationPageNodes.pick('speed'),
-		sceneAnimationPageNodes.pick('opacity'),
-		sceneAnimationPageNodes.pick('priority')
-	].filter((el): el is HTMLElement => el != null);
+		sceneAnimationPageNodes.pickHandle('name'),
+		sceneAnimationPageNodes.pickHandle('animationId'),
+		sceneAnimationPageNodes.pickHandle('motion'),
+		sceneAnimationPageNodes.pickHandle('rotatable'),
+		sceneAnimationPageNodes.pickHandle('x'),
+		sceneAnimationPageNodes.pickHandle('y'),
+		sceneAnimationPageNodes.pickHandle('angle'),
+		sceneAnimationPageNodes.pickHandle('scale'),
+		sceneAnimationPageNodes.pickHandle('speed'),
+		sceneAnimationPageNodes.pickHandle('opacity'),
+		sceneAnimationPageNodes.pickHandle('priority')
+	].filter((el) => el != null);
 	const sliders = [
-		sceneAnimationPageNodes.pick('angleSlider'),
-		sceneAnimationPageNodes.pick('scaleSlider'),
-		sceneAnimationPageNodes.pick('speedSlider'),
-		sceneAnimationPageNodes.pick('opacitySlider'),
-		sceneAnimationPageNodes.pick('prioritySlider')
-	].filter((el): el is HTMLElement => el != null);
+		sceneAnimationPageNodes.pickHandle('angleSlider'),
+		sceneAnimationPageNodes.pickHandle('scaleSlider'),
+		sceneAnimationPageNodes.pickHandle('speedSlider'),
+		sceneAnimationPageNodes.pickHandle('opacitySlider'),
+		sceneAnimationPageNodes.pickHandle('prioritySlider')
+	].filter((el) => el != null);
 	bindInput(elements, editor, Scene);
 	bindSliders(sliders);
 

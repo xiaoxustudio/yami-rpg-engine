@@ -62,18 +62,20 @@ let nodes: PresetObjectNode[] | null = null;
 let initializedElement: PresetObjectListElement | null = null;
 
 function initialize(): void {
-	const current = presetObjectNodes.pick('list') as PresetObjectListElement | null;
+	const current = presetObjectNodes
+		.pickHandle('list')
+		?.element() as PresetObjectListElement | null;
 	if (!current) return;
 	if (initializedElement === current) return;
 	initializedElement = treeListOf(current);
-	scene = presetObjectNodes.pick('scene') as YamiElement;
+	scene = presetObjectNodes.pickHandle('scene')?.element() as YamiElement;
 	list = treeListOf(current)!;
-	searcher = presetObjectNodes.pick('searcher') as YamiElement;
+	searcher = presetObjectNodes.pickHandle('searcher')?.element() as YamiElement;
 	list.bind(() => nodes);
 	// 按钮能力在实例上（元素只剩 DOM）
 	(controlApiOfElement(searcher) as { addCloseButton?(): void } | null)?.addCloseButton?.();
 	on(searcher, 'keydown', searcherKeydown);
-	presetObjectNodes.pick('frame')?.addEventListener('closed', windowClosed);
+	on(presetObjectNodes.pickHandle('frame'), 'closed', windowClosed);
 }
 
 function open(openTarget: PresetObjectTarget): void {
