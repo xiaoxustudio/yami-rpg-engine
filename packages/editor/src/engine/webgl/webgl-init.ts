@@ -38,6 +38,7 @@ interface WebGLPrototypeBufferData {
 	};
 
 	window.addEventListener('themechange', function (event: YamiEvent) {
+		if (!GL) return;
 		const { r, g, b } = background[event.value];
 		GL.BACKGROUND_RED = r / 255;
 		GL.BACKGROUND_GREEN = g / 255;
@@ -62,10 +63,16 @@ interface WebGLPrototypeBufferData {
 		preserveDrawingBuffer: true
 	};
 
-	GL = canvas.getContext('webgl2', options);
+	const webgl2 = canvas.getContext('webgl2', options);
+	GL = webgl2;
 	if (!GL) {
 		GL = canvas.getContext('webgl', options);
-
+	}
+	if (!GL) {
+		console.error('[webgl] 无法创建 WebGL 上下文，渲染功能不可用');
+		return;
+	}
+	if (!webgl2) {
 		GL.getExtension('OES_element_index_uint');
 
 		const vertex_array_object = GL.getExtension('OES_vertex_array_object');

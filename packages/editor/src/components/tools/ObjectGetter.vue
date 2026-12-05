@@ -38,10 +38,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ObjectGetter } from '@app/commands/accessors/preset-accessor-factory.ts';
-import { useObjectGetterWindow } from '@app/composables/usePresetGetterWindow';
+import {
+	useObjectGetterWindow,
+	type PresetGetterForm
+} from '@app/composables/usePresetGetterWindow';
+import { getFormFields, setFormFields } from '@app/composables/form-fields';
+import { createFormBridge } from '@app/composables/form-bridge';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
@@ -57,6 +62,25 @@ const typeBox = ref<InstanceType<typeof SelectBox> | null>(null);
 const presetIdBox = ref<InstanceType<typeof CustomBox> | null>(null);
 const variableBox = ref<InstanceType<typeof CustomBox> | null>(null);
 
+const FIELD_BY_ID: Record<string, keyof PresetGetterForm> = {
+	'objectGetter-type': 'type',
+	'objectGetter-presetId': 'presetId',
+	'objectGetter-variable': 'variable'
+};
+
+const controlOf = (id: string) => {
+	if (id === 'objectGetter-type') return typeBox.value;
+	if (id === 'objectGetter-presetId') return presetIdBox.value;
+	if (id === 'objectGetter-variable') return variableBox.value;
+	return null;
+};
+
+const setForm = (data: Partial<PresetGetterForm>): void =>
+	setFormFields(form, data, FIELD_BY_ID, controlOf);
+const getForm = (): PresetGetterForm => getFormFields(form, FIELD_BY_ID, controlOf);
+const bridgeApi = { setForm, getForm };
+const bridge = createFormBridge<typeof bridgeApi>('objectGetter');
+
 const onConfirm = () => {
 	ObjectGetter?.confirm?.();
 };
@@ -68,7 +92,10 @@ onMounted(() => {
 		presetId: presetIdBox.value,
 		variable: variableBox.value
 	});
+	bridge.provide(bridgeApi);
 });
+
+onUnmounted(() => bridge.reset(bridgeApi));
 </script>
 
 <style>
