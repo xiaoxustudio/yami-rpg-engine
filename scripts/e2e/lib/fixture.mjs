@@ -59,11 +59,10 @@ export async function prepareWorkspace({ keep = false, sabotage = false } = {}) 
 		theme: 'dark',
 		language: 'zh-CN',
 		project: '',
-		// 打开工程走首页「最近项目」卡片；不预填 project 是因为启动流程总是先落回 home
-		// （src/main/initialize.ts 里 Layout.manager.switch('home')），预填只会让人误解。
 		recent: [{ name: 'e2e-fixture', path: projectFile, date: new Date().toISOString() }],
 		dialogs: { new: home, open: home, deploy: home, import: home, export: home },
-		zoom: 1
+		zoom: 1,
+		update: { checkOnStart: false }
 	};
 	await fs.writeFile(
 		path.join(home, '.openyami', 'config.json'),
