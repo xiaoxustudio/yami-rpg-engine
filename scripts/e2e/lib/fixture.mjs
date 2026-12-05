@@ -68,6 +68,10 @@ export async function prepareWorkspace({ keep = false, sabotage = false } = {}) 
 		path.join(home, '.openyami', 'config.json'),
 		JSON.stringify(config, null, 2)
 	);
+	await fs.writeFile(
+		path.join(home, '.openyami', 'yami-config.json'),
+		JSON.stringify({ update: { checkOnStart: false } }, null, 2)
+	);
 
 	const cleanup = async () => {
 		if (keep) return;
