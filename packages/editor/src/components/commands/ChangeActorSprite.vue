@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useChangeActorSpriteCommandSchema } from '@app/composables/commands/useChangeActorSpriteCommandSchema';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
@@ -94,9 +94,18 @@ const bridgeApi: ChangeActorSpriteBridge = {
 	}
 };
 
+provideChangeActorSpriteBridge(bridgeApi);
+onUnmounted(() => resetChangeActorSpriteBridge(bridgeApi));
+
+watch(
+	() => form.animationId,
+	(id) => {
+		if (id) writeHandler({ value: id as string });
+	}
+);
+
 onMounted(() => {
-	provideChangeActorSpriteBridge(bridgeApi);
-	onUnmounted(() => resetChangeActorSpriteBridge(bridgeApi));
+	if (form.animationId) writeHandler({ value: form.animationId as string });
 });
 </script>
 

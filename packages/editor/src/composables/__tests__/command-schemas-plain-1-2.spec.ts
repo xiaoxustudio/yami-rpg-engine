@@ -187,6 +187,33 @@ vi.mock('@app/stores/local', () => ({
 			wrapper.unmount();
 		});
 
+		it('动画写入后精灵图下拉拿到候选项', async () => {
+			const wrapper = mount(ChangeActorSprite, { attachTo: document.body });
+			await wrapper.vm.$nextTick();
+			const animationControl = controlApi('changeActorSprite-animationId') as {
+				input(value: unknown): void;
+			};
+			animationControl.input('a1');
+			await wrapper.vm.$nextTick();
+			const sprite = document.getElementById('changeActorSprite-spriteId');
+			expect(dataItemsOf(sprite)?.map((item) => item.value)).toEqual(['s0']);
+			wrapper.unmount();
+		});
+
+		it('窗口打开后 edit 载入 animationId 也要填充精灵图候选项', async () => {
+			const wrapper = mount(ChangeActorSprite, { attachTo: document.body });
+			await wrapper.vm.$nextTick();
+			CommandSchema.edit(target, {
+				id: 'changeActorSprite',
+				params: { actor: { type: 'player' }, animationId: 'a1', spriteId: 's1' }
+			});
+			await wrapper.vm.$nextTick();
+			await wrapper.vm.$nextTick();
+			const sprite = document.getElementById('changeActorSprite-spriteId');
+			expect(dataItemsOf(sprite)?.map((item) => item.value)).toEqual(['s0']);
+			wrapper.unmount();
+		});
+
 		it('save 校验：animationId/spriteId 必填，为空不保存', async () => {
 			const wrapper = mount(ChangeActorSprite, { attachTo: document.body });
 			await wrapper.vm.$nextTick();
