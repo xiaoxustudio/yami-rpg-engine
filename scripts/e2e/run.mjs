@@ -207,6 +207,22 @@ async function main() {
 			return `${count} 张卡片`;
 		});
 
+		await step('关闭启动期更新/资源弹窗', async () => {
+			const closed = await cdp.evaluate(`(() => {
+				const ids = ['resource', 'confirmation'];
+				const result = [];
+				for (const id of ids) {
+					if (document.querySelector('.window-frame.open#' + id)) {
+						window.Window.close(id);
+						result.push(id);
+					}
+				}
+				return result;
+			})()`);
+			await sleep(300);
+			return closed.length ? closed.join(' + ') : '无弹窗';
+		});
+
 		await step('打开工程 → directory 工作区', async () => {
 			const clicked = await cdp.evaluate(`(() => {
 				const items = [...document.querySelectorAll('#home-recent-list .home-recent-item')];
