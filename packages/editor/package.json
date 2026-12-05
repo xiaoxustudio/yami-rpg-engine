@@ -2,7 +2,10 @@
 	"name": "@yami/editor",
 	"version": "1.0.19-beta.1",
 	"description": "2D Game Editor",
-	"author": "Yami",
+	"author": {
+		"name": "Yami",
+		"email": "xiaoxustudio@users.noreply.github.com"
+	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/yami-pro/yami-rpg-editor.git"
