@@ -46,7 +46,9 @@ interface ImageClipSlots {
 	target: CropTarget | null;
 	symbol: symbol | null;
 	dragging: CropDrag | null;
+	bound: boolean;
 	initialize: () => void;
+	reset: () => void;
 	open: (...args: unknown[]) => Promise<void>;
 	loadImage: () => void;
 	updateImage: () => void;
@@ -67,27 +69,34 @@ interface ImageClipSlots {
 	confirm: (event: Event) => void;
 }
 
-function ensureDomBound() {
-	if (ImageClip.window) return;
+function ensureDomBound(): boolean {
 	const handles = getImageCropHandles();
-	if (!handles) return;
+	if (!handles) return false;
 	ImageClip.window = handles.win as YamiElement;
 	ImageClip.screen = handles.screen as YamiElement;
 	ImageClip.image = handles.image;
 	hide(ImageClip.image!);
 	ImageClip.marquee = handles.marquee;
 	hide(ImageClip.marquee!);
+	return true;
 }
 
 ImageClip.initialize = function (this: typeof ImageClip) {
-	ensureDomBound();
-	if (!this.window) return;
+	if (this.bound) return;
+	if (!ensureDomBound()) return;
+	this.bound = true;
 	window.addEventListener('dprchange', this.dprchange);
 	this.window.addEventListener('closed', this.windowClosed);
 	this.window.addEventListener('resize', this.windowResize);
 	on(this.screen, 'keydown', this.screenKeydown);
 	this.marquee.addEventListener('pointerdown', this.marqueePointerdown);
 	attachDoubleclick(this.marquee, this.marqueeDoubleclick);
+	if (this.target) this.loadImage!();
+};
+
+ImageClip.reset = function (this: typeof ImageClip) {
+	window.removeEventListener('dprchange', this.dprchange);
+	this.bound = false;
 };
 
 ImageClip.open = async function (this: typeof ImageClip, ...args: unknown[]) {
@@ -98,6 +107,7 @@ ImageClip.open = async function (this: typeof ImageClip, ...args: unknown[]) {
 		this.target?.input?.(value);
 	});
 
+	this.initialize!();
 	this.loadImage!();
 };
 
@@ -109,6 +119,7 @@ ImageClip.loadImage = function (this: typeof ImageClip) {
 	const path = File.getPath!(guid);
 	if (path) {
 		const image = this.image;
+		if (!image) return;
 		image.src = File.route!(path);
 
 		const symbol = (this.symbol = Symbol());

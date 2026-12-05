@@ -16,6 +16,7 @@ const resetSlots = () => {
 	ImageClip.screen = undefined as unknown as typeof ImageClip.screen;
 	ImageClip.image = undefined as unknown as typeof ImageClip.image;
 	ImageClip.marquee = undefined as unknown as typeof ImageClip.marquee;
+	ImageClip.bound = false;
 };
 
 const stubListeners = () => {
@@ -62,6 +63,7 @@ describe('裁剪窗口：句柄表接缝', () => {
 		expect(handles?.screen.id).toBe('imageClip-screen');
 		expect(handles?.image.id).toBe('imageClip-image');
 		expect(handles?.marquee.id).toBe('imageClip-marquee');
+		expect(ImageClip.window, '挂载即完成绑定，不依赖启动期 initialize').toBe(handles?.win);
 
 		wrapper.unmount();
 		expect(getImageCropHandles(), '卸载后应注销').toBeNull();

@@ -82,9 +82,12 @@ onMounted(() => {
 		marquee
 	};
 	provideImageCropHandles(handles);
-	onUnmounted(() => {
-		if (handles) resetImageCropHandles(handles);
-	});
+	ImageClip.initialize?.();
+});
+
+onUnmounted(() => {
+	if (handles) resetImageCropHandles(handles);
+	ImageClip.reset?.();
 });
 </script>
 
