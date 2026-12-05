@@ -239,10 +239,16 @@ async function main() {
 				timeoutMs: options.openTimeoutMs
 			});
 			const actual = await cdp.evaluate(ACTIVE_WORKSPACE);
-			assert(
-				workspaceName,
-				`工程没有切到 directory 工作区（当前：${actual ?? '仍在 home / 未渲染'}）`
-			);
+			if (!workspaceName) {
+				const diag = await cdp.evaluate(`(() => ({
+					progress: document.querySelector('#windowProgress')?.className ?? null,
+					openWindows: [...document.querySelectorAll('.window-frame.open')].map((el) => el.id),
+					marks: (window.__BOOT_MARKS__ ?? []).map((mark) => mark.name).slice(-12)
+				}))()`);
+				throw new Error(
+					`工程没有切到 directory 工作区（当前：${actual ?? '仍在 home / 未渲染'}；诊断：${JSON.stringify(diag)}）`
+				);
+			}
 
 			const tree = await cdp.evaluate(
 				`document.querySelectorAll('#workspace-page-manager .group').length`
