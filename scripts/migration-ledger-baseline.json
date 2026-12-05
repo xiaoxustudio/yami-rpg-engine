@@ -93,7 +93,7 @@
 			"value": {
 				"total": 0,
 				"patterns": 14,
-				"coveredFiles": 229
+				"coveredFiles": 230
 			}
 		},
 		"dom-whitelist-size": {
