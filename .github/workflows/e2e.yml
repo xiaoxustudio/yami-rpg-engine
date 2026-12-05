@@ -67,5 +67,6 @@ jobs:
               with:
                   name: e2e-failure
                   path: scripts/e2e/.artifacts/
+                  include-hidden-files: true
                   if-no-files-found: ignore
                   retention-days: 7
