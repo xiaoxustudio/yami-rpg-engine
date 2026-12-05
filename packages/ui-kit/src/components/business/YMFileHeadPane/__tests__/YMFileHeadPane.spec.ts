@@ -78,6 +78,29 @@ describe('YMFileHeadPane', () => {
 		await wrapper.find('.upper-level-directory').trigger('click');
 		expect(links.browser.backToParentFolder).toHaveBeenCalled();
 	});
+
+	it('点击中间层面包屑加载该层文件夹，而不是根目录', async () => {
+		const a = makeFolder('a');
+		const b = makeFolder('b', a);
+		const c = makeFolder('c', b);
+		a.subfolders = [b];
+		b.subfolders = [c];
+		const links = makeLinks({ selections: [c] });
+		const wrapper = mount(YMFileHeadPane, {
+			props: { links, isFolderItem: (obj: unknown) => obj === a || obj === b },
+			attachTo: document.body
+		});
+		(wrapper.vm as HeadApi).updateAddress();
+		await wrapper.vm.$nextTick();
+		const address = wrapper.element as HTMLElement;
+		const parts = Array.from(address.querySelectorAll<HTMLElement>('file-head-address-folder'));
+		expect(parts.map((part) => part.textContent)).toEqual(['a', 'b', 'c']);
+		parts[1].dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }));
+		await wrapper.vm.$nextTick();
+		parts[1].dispatchEvent(new PointerEvent('pointerup', { button: 0, bubbles: true }));
+		expect(links.nav.load).toHaveBeenCalledWith(b);
+		wrapper.unmount();
+	});
 });
 
 describe('YMFileHeadPane 的卸载清理', () => {

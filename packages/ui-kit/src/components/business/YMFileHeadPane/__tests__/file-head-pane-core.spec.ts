@@ -31,7 +31,7 @@ describe('file-head-pane-core', () => {
 			expect(nodes[0]).toMatchObject({ text: 'a', file: a, disabled: true });
 		});
 
-		it('normal 且单条父链：按根→叶顺序输出 folder/arrow 交替，file/target 指向根', () => {
+		it('normal 且单条父链：按根→叶顺序输出 folder/arrow 交替，file/target 指向各自层级', () => {
 			const a: FileItem = { name: 'a', subfolders: [] };
 			const b = node('b', a);
 			const c = node('c', b);
@@ -48,9 +48,10 @@ describe('file-head-pane-core', () => {
 			expect(folderTypes(nodes)).toEqual(['folder', 'arrow', 'folder', 'arrow', 'folder']);
 			expect(nodes.map((n) => n.text)).toEqual(['a', undefined, 'b', undefined, 'c']);
 			expect(nodes[0]).toMatchObject({ type: 'folder', file: a });
-			expect(nodes[1]).toMatchObject({ type: 'arrow', target: a, folders: a.subfolders });
-			expect(nodes[4]).toMatchObject({ type: 'folder', file: a, disabled: true });
-			expect(nodes[3]).toMatchObject({ type: 'arrow', target: a, folders: b.subfolders });
+			expect(nodes[1]).toMatchObject({ type: 'arrow', target: b, folders: a.subfolders });
+			expect(nodes[2]).toMatchObject({ type: 'folder', file: b });
+			expect(nodes[3]).toMatchObject({ type: 'arrow', target: c, folders: b.subfolders });
+			expect(nodes[4]).toMatchObject({ type: 'folder', file: c, disabled: true });
 		});
 
 		it('normal 且多选：folder 节点间插入 & link', () => {

@@ -33,22 +33,20 @@ export function createFileHeadPaneCore(): FileHeadPaneCore {
 		nextId: () => number
 	): AddressNode[] => {
 		const chain: AddressNode[] = [];
+		let current: FileItem = folder;
 		while (true) {
-			chain.push({ id: nextId(), type: 'folder', text: folder.name });
-			const { parent } = folder;
+			chain.push({ id: nextId(), type: 'folder', text: current.name, file: current });
+			const { parent } = current;
 			if (isFolderItem(parent)) {
-				chain.push({ id: nextId(), type: 'arrow', folders: parent!.subfolders });
-				folder = parent!;
+				chain.push({
+					id: nextId(),
+					type: 'arrow',
+					folders: parent!.subfolders,
+					target: current
+				});
+				current = parent!;
 			} else {
 				break;
-			}
-		}
-		const root = folder;
-		for (const node of chain) {
-			if (node.type === 'folder') {
-				node.file = root;
-			} else {
-				node.target = root;
 			}
 		}
 		chain[0].disabled = true;
