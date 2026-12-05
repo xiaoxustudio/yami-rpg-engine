@@ -16,7 +16,8 @@ export const GlobalClipboard: GlobalClipboardHost = {
 		return YamiIpc.sync.clipboardRead(format);
 	},
 	write(format: string, object: unknown): void {
-		YamiIpc.sync.clipboardWrite(format, object);
+		const text = JSON.stringify(object);
+		YamiIpc.sync.clipboardWrite(format, text === undefined ? null : JSON.parse(text));
 	},
 	writeText(text: string): void {
 		YamiIpc.sync.clipboardWriteText(text);
