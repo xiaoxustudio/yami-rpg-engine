@@ -286,16 +286,6 @@ onMounted(() => {
 	height: 522px;
 }
 
-#home-version {
-	position: absolute;
-	margin-top: 40px;
-	width: 100%;
-	height: 100px;
-	font-weight: bold;
-	color: var(--home-title-color);
-	font-weight: bold;
-}
-
 #home-title {
 	position: absolute;
 	width: 100%;

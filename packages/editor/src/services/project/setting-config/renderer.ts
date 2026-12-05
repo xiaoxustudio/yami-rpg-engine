@@ -1,5 +1,6 @@
 import { getSettingWindowBridge } from '@app/composables/setting-window-bridge';
 import { addClass, on, removeClass, setTooltip, write } from '@app/utils/element-utils.ts';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { setLocalElement } from '@app/localize/dom-localizer';
 import { getYamiI18n } from '@app/i18n';
 
@@ -150,7 +151,10 @@ export class SettingRenderer {
 		if (!el) return;
 		const get = (key: string) => t('confirmation.' + key);
 		const items = await opt.optionsFn({ get, config: this.host.config });
-		el.loadItems(items);
+		const control = controlApiOfElement(el) as {
+			loadItems?: (items: unknown[]) => void;
+		} | null;
+		control?.loadItems?.(items);
 		write(el, this.readConfig(sectionPath, opt.key));
 	}
 

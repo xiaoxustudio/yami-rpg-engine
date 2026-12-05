@@ -105,7 +105,6 @@ Editor.initialize = async function (this: typeof Editor) {
 		primeWindows(clusterRef as Record<string, unknown>);
 		const cluster = clusterRef;
 		const { Layout } = cluster;
-		if (this.config) this.checkForEditorUpdates!();
 
 		initCore(cluster);
 		markBoot('init-core');

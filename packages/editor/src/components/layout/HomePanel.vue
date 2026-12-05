@@ -2,7 +2,6 @@
 	<div class="page-frame" id="home" :ref="bind('page')" value="home">
 		<div class="box" id="home-content" :ref="bind('content')">
 			<div class="text" id="home-title">YAMI RPG EDITOR (Open Yami)</div>
-			<div class="text" id="home-version" :ref="bind('version')"></div>
 			<div class="box" id="home-start-list" @click="onHomeStartClick">
 				<div class="item home-list-label" id="home-start-label">
 					{{ t('components.home-start-label.content') }}

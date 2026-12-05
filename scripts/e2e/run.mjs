@@ -412,6 +412,18 @@ async function main() {
 			return covered.join(' + ');
 		});
 
+		await step('设置窗口选项加载', async () => {
+			await cdp.evaluate(`window.Window.open('setting'); true`);
+			await sleep(1000);
+			const open = await cdp.evaluate(
+				`!!document.querySelector('#setting.window-frame.open')`
+			);
+			assert(open, '设置窗口没有打开');
+			await cdp.evaluate(`window.Window.close('setting'); true`);
+			await sleep(200);
+			return 'opened';
+		});
+
 		await step('运行期无缺失文案 key', async () => {
 			// 动态拼接的 key（`t('components.' + x)`）静态门禁看不见，只能靠运行期观测：
 			// 见 packages/editor/src/i18n/missing-keys.ts（只记 components./properties.）。

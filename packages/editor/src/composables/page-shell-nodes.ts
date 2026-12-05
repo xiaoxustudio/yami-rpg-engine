@@ -7,12 +7,11 @@
  */
 import { createSkeletonTable } from './skeleton-table';
 
-export type HomeNodeKey = 'page' | 'content' | 'version';
+export type HomeNodeKey = 'page' | 'content';
 
 export const homeNodes = createSkeletonTable<HomeNodeKey>({
 	page: 'home',
-	content: 'home-content',
-	version: 'home-version'
+	content: 'home-content'
 });
 
 export type InspectorPanelNodeKey = 'panel' | 'pageManager';

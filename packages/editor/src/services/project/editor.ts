@@ -32,7 +32,6 @@ interface EditorShape {
 	saveProject: EditorMethod;
 	loadProject: EditorMethod;
 	saveManifest: EditorMethod;
-	checkForEditorUpdates: EditorMethod;
 	checkForProjectUpdates: EditorMethod;
 	isProjectVersionSupported: EditorMethod;
 	hooks: EditorProjectHooks;
@@ -68,7 +67,6 @@ export const Editor = {
 	saveProject: null,
 	loadProject: null,
 	saveManifest: null,
-	checkForEditorUpdates: null,
 	checkForProjectUpdates: null,
 	isProjectVersionSupported: null
 } satisfies Partial<EditorShape> as EditorShape;

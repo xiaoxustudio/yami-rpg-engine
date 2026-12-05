@@ -44,6 +44,7 @@ function saveConfig(this: typeof Editor) {
 function loadConfig(this: typeof Editor) {
 	const { config } = this;
 	if (config) {
+		delete (config as { version?: string }).version;
 		const colors = (config.colors ??= {});
 		const colorDefaults: Record<string, string> = {
 			sceneBackground: '00000000',

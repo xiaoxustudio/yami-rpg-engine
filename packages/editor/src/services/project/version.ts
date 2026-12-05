@@ -5,18 +5,6 @@ import { Updater } from '@app/services/updater/updater.ts';
 
 const File = getLazyWindow('file', () => import('@app/tools/window-cluster').then((m) => m.File));
 
-function checkForEditorUpdates(this: typeof Editor) {
-	if (!Editor.config) return;
-	const ver1 = Editor.config!.version;
-	const ver2 = Updater.latestEditorVersion;
-	const verNum1 = Updater.getVersionNumber!(ver1!);
-	const verNum2 = Updater.getVersionNumber!(ver2!);
-	if (verNum1 < verNum2) {
-		Editor.config!.version = ver2!;
-		console.warn(`升级编辑器版本：${ver1} -> ${ver2}`);
-	}
-}
-
 async function checkForProjectUpdates(this: typeof Editor) {
 	const ver1 = Editor.project!.version;
 	const ver2 = Updater.latestProjectVersion;
@@ -60,7 +48,6 @@ function isProjectVersionSupported(this: typeof Editor) {
 }
 
 export function initProjectVersion(): void {
-	Editor.checkForEditorUpdates = checkForEditorUpdates;
 	Editor.checkForProjectUpdates = checkForProjectUpdates;
 	Editor.isProjectVersionSupported = isProjectVersionSupported;
 }

@@ -1,5 +1,4 @@
 import Path from 'node:path';
-import { homeNodes } from '@app/composables/page-shell-nodes';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import fsExtra from 'fs-extra';
@@ -33,7 +32,6 @@ if (typeof fs.existsSync === 'function' && !fs.existsSync(TemplatesPath))
 
 export function isNoResource() {
 	const bak = JSON.parse(JSON.stringify(PackMeta));
-	delete bak['Editor'];
 	delete bak['Project'];
 	delete bak['Community'];
 	const p = {} as Record<string, { check: boolean }> & { '@': boolean };
@@ -82,21 +80,7 @@ window.addEventListener('localize', () => {
 	Resources.loaded = true;
 });
 
-export let homeElem: HTMLElement | null = null;
-
-window.addEventListener(
-	'vue-app-mounted',
-	() => {
-		homeElem = homeNodes.pickHandle('version')?.element() as HTMLElement;
-		if (homeElem) {
-			homeElem.textContent = `当前社区版本：${CommunityVersion} 当前编辑器版本：${Updater.latestEditorVersion} 
-当前项目版本：${Updater.latestProjectVersion}`;
-		}
-	},
-	{ once: true }
-);
 (() => {
-	PackMeta['Editor'] = Updater.latestEditorVersion;
 	PackMeta['Project'] = Updater.latestProjectVersion;
 	PackMeta['Community'] = CommunityVersion;
 	fs.writeFileSync(packmetaPath(), JSON.stringify(PackMeta));

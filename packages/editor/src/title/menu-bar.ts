@@ -28,6 +28,7 @@ import { ImportLanguage } from '@app/local/import-language-window.ts';
 import { Localization } from '@app/local/local-window.ts';
 import { UpdateLog } from '@app/log/update-log-window.ts';
 import { checkForUpdates } from '@app/services/updater/auto-update';
+import { Updater } from '@app/services/updater/updater.ts';
 import { Editor } from '@app/services/project/editor.ts';
 import { ApkBuilder } from '@app/module/apkbuilder.ts';
 import { Resources } from '@app/module/resource.ts';
@@ -654,7 +655,7 @@ Menubar.popupHelpMenu = function (this: typeof Menubar, target: HTMLElement) {
 						if (winos && bits) osversion += ' ' + bits;
 						if (!osversion) osversion = 'unknown';
 						Window.open!('about');
-						writeTitleText('editor-version', Editor.config!.version!);
+						writeTitleText('editor-version', Updater.latestEditorVersion);
 						writeTitleText('electron-version', process.versions.electron);
 						writeTitleText('chrome-version', process.versions.chrome);
 						writeTitleText('node-version', process.versions.node);

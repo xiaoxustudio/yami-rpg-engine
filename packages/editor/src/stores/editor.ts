@@ -6,7 +6,6 @@ type EditorState = 'closed' | 'open';
 
 export interface EditorConfigShape {
 	language?: string;
-	version?: string;
 	project?: string;
 	projectPath?: string;
 	zoom?: number;
