@@ -162,7 +162,7 @@ Home.parseRecentProjects = function (this: typeof Home) {
 		const dirname = Path.dirname!(path);
 		new Promise<string>((resolve, reject) => {
 			if (FS.existsSync!(path)) {
-				const dPath = `${dirname}/data/config.json`;
+				const dPath = `${dirname}/Data/config.json`;
 				resolve(FSP.readFile!(dPath, 'utf8'));
 			} else {
 				reject(new URIError());
