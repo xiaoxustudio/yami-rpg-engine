@@ -1,39 +1,27 @@
 import Path from 'node:path';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
 import fsExtra from 'fs-extra';
 import nodeYauzl from 'yauzl';
 import { Resources } from './resource.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
-import { Updater } from '@app/services/updater/updater.ts';
-import OriginPackmeta from './packmeta.json';
 
 const GlobalPath =
 	typeof Path.resolve === 'function' ? Path.resolve(os.homedir?.() ?? '', '.openyami') : '';
-const moduleUrl = new URL(import.meta.url);
-const moduleDir = moduleUrl.protocol === 'file:' ? Path.dirname(fileURLToPath(moduleUrl)) : './';
 
 const fs = fsExtra;
 const yauzl = nodeYauzl;
 
 export { yauzl, fs, GlobalPath };
 
-export const CommunityVersion = '26072501';
+export const RESOURCE_KEYS = ['arpg-ts-chinese', 'arpg-ts-english', 'script', 'Apk'] as const;
 
-const packmetaPath = () => {
-	return Path.join(moduleDir, 'packmeta.json');
-};
-
-export let PackMeta: Record<string, string> = OriginPackmeta;
+export let PackMeta: Record<string, string> = {};
 export const TemplatesPath =
 	typeof Path.resolve === 'function' ? Path.resolve(GlobalPath, 'Templates') : '';
 if (typeof fs.existsSync === 'function' && !fs.existsSync(TemplatesPath))
 	fs.mkdirSync(TemplatesPath, { recursive: true });
 
 export function isNoResource() {
-	const bak = JSON.parse(JSON.stringify(PackMeta));
-	delete bak['Project'];
-	delete bak['Community'];
 	const p = {} as Record<string, { check: boolean }> & { '@': boolean };
 	Object.defineProperty(p, '@', {
 		value: false,
@@ -42,17 +30,17 @@ export function isNoResource() {
 	});
 	try {
 		const checkArr: boolean[] = [];
-		Object.keys(bak).map((v) => {
-			p[v] ??= {} as { check: boolean };
-			p[v]['check'] = false;
-			const _path = Path.resolve(TemplatesPath, v) ?? '';
+		for (const key of RESOURCE_KEYS) {
+			p[key] ??= {} as { check: boolean };
+			p[key]['check'] = false;
+			const _path = Path.resolve(TemplatesPath, key) ?? '';
 			if (fs.existsSync(_path)) {
-				p[v]['check'] = true;
+				p[key]['check'] = true;
 				checkArr.push(true);
 			} else {
 				checkArr.push(false);
 			}
-		});
+		}
 		if (checkArr.every((v) => v)) p['@'] = true;
 		return p;
 	} catch {
@@ -79,9 +67,3 @@ window.addEventListener('localize', () => {
 	}
 	Resources.loaded = true;
 });
-
-(() => {
-	PackMeta['Project'] = Updater.latestProjectVersion;
-	PackMeta['Community'] = CommunityVersion;
-	fs.writeFileSync(packmetaPath(), JSON.stringify(PackMeta));
-})();

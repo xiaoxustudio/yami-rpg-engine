@@ -91,7 +91,7 @@ jobs:
             - name: workflow 可执行性（包脚本 / scripts 引用）
               run: pnpm run workflows:check
 
-            # E2E fixture 的工程数据 schema 版本必须与代码/模板/packmeta 一致（四处来源的约定
+            # E2E fixture 的工程数据 schema 版本必须与代码/模板一致（三处来源的约定
             # 见 scripts/e2e/fixture-check.mjs）。纯文本读取、零依赖，所以放在快门禁里；
             # 真机 E2E 在独立 workflow 跑，这条负责在 schema 升级时第一时间报出来。
             - name: E2E fixture 版本守卫自测（门禁自身的口径）

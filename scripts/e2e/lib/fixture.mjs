@@ -9,7 +9,7 @@
  * 组装产物约 426MB（Assets 占 417MB），在 CI 里复制/提交都不现实。
  * `fixture/` 只保留打开工程必需的数据（Data/*.json + game.yamirpg + 空资产目录），
  * 约 300KB。fixture 的 Data 取自模板的 zh-CN 组装产物（1.0.147 数据 schema），
- * 模板数据 schema 变更时随 `pnpm pack:resources` 一起更新它。
+ * 模板数据 schema 变更时随模板构建一起更新它。
  */
 import fs from 'node:fs/promises';
 import os from 'node:os';

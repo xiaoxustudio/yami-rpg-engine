@@ -48,9 +48,6 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            - name: 资源锁一致性
-              run: pnpm resources:check
-
             - name: 校验 tag / 版本 / main 归属
               shell: bash
               run: |
