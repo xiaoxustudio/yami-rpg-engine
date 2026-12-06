@@ -140,7 +140,8 @@ jobs:
                   REPO: ${{ github.repository }}
               run: |
                   set -euo pipefail
-                  case "$TAG" in
+                  VER="${TAG#*-v}"
+                  case "$VER" in
                     *-*) gh release edit "$TAG" --repo "$REPO" --draft=false --prerelease --latest=false ;;
                     *) gh release edit "$TAG" --repo "$REPO" --draft=false --latest=false ;;
                   esac
