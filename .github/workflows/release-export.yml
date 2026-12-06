@@ -48,6 +48,9 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
+            - name: 资源锁一致性
+              run: pnpm resources:check
+
             - name: 校验 tag / 版本 / main 归属
               shell: bash
               run: |
@@ -114,6 +117,26 @@ jobs:
                       --repo "$REPO" \
                       --title "$TAG" \
                       --draft \
+                      --latest=false \
                       ${PRE} \
                       --generate-notes
                   fi
+
+    publish:
+        name: 发布导出壳 Release
+        needs: release
+        runs-on: ubuntu-latest
+        steps:
+            - name: 发布 Draft
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+                  REPO: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  VER="${TAG#export-v}"
+                  case "$VER" in
+                    *-*) gh release edit "$TAG" --repo "$REPO" --draft=false --prerelease --latest=false ;;
+                    *) gh release edit "$TAG" --repo "$REPO" --draft=false --latest=false ;;
+                  esac
