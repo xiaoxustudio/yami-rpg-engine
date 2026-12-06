@@ -845,7 +845,7 @@ const recycle = (wrap: RecycleWrap): void => {
 			wrap.input.remove();
 			inputData(wrap.input).parameters = null;
 			inputData(wrap.input).key = null;
-			wrap.input.clear!();
+			getElementApi<{ clear?: () => void }>(wrap.input)?.clear?.();
 			self.selectBoxes.push(wrap);
 			break;
 		case 'color-box':
