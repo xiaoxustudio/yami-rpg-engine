@@ -66,25 +66,33 @@ describe('parseResourceReleases（GitHub Release → 资源列表）', () => {
 		);
 	});
 
-	it('忽略 draft / prerelease，并选择最新的正式 Release', () => {
+	it('忽略 draft / prerelease，并按 SemVer 而不是发布时间选择最新正式 Release', () => {
 		const resources = parseResourceReleases([
-			release('template-v1.0.20', [asset('arpg-ts-chinese_pack.zip')], {
+			release('template-v1.0.10', [asset('arpg-ts-chinese_pack.zip')], {
+				published_at: '2026-01-05T00:00:00Z'
+			}),
+			release('template-v1.0.9', [asset('arpg-ts-chinese_pack.zip')], {
 				published_at: '2026-01-01T00:00:00Z'
 			}),
-			release('template-v1.0.21', [asset('arpg-ts-chinese_pack.zip')], {
+			release('template-v2.0.0-beta.1', [asset('arpg-ts-chinese_pack.zip')], {
 				prerelease: true,
-				published_at: '2026-01-03T00:00:00Z'
-			}),
-			release('template-v1.0.22', [asset('arpg-ts-chinese_pack.zip')], {
-				published_at: '2026-01-02T00:00:00Z'
-			}),
-			release('template-v1.0.23', [asset('arpg-ts-chinese_pack.zip')], {
-				draft: true,
-				published_at: '2026-01-04T00:00:00Z'
+				published_at: '2026-01-06T00:00:00Z'
 			})
 		]);
 		expect(resources).toHaveLength(1);
-		expect(resources[0].version).toBe('1.0.22');
+		expect(resources[0].version).toBe('1.0.10');
+	});
+
+	it('忽略 draft 与非法 SemVer tag', () => {
+		const resources = parseResourceReleases([
+			release('template-v1.0.20', [asset('arpg-ts-chinese_pack.zip')]),
+			release('template-v1.0.21', [asset('arpg-ts-chinese_pack.zip')], {
+				draft: true,
+				published_at: '2026-01-04T00:00:00Z'
+			}),
+			release('template-invalid', [asset('arpg-ts-chinese_pack.zip')])
+		]);
+		expect(resources[0].version).toBe('1.0.20');
 	});
 });
 

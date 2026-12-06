@@ -86,9 +86,14 @@ export interface YamiEventApi {
 	once(channel: SendChannel, listener: (...args: unknown[]) => void): void;
 }
 
+export interface YamiFilesApi {
+	getPathForFile(file: File): string;
+}
+
 export interface YamiBridgeApi {
 	invoke: YamiInvokeApi;
 	sync: YamiSyncApi;
 	send: YamiSendApi;
 	events: YamiEventApi;
+	files: YamiFilesApi;
 }

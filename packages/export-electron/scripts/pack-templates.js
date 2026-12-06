@@ -13,7 +13,7 @@ const targets = [
 	{ platform: 'mac-universal', source: path.join(pkgRoot, 'dist/mac-universal') }
 ].filter((target) => !only || target.platform === only);
 
-function zipFolder(src, out) {
+function zipFolder(src, out, metadata) {
 	return new Promise((resolve, reject) => {
 		if (!fs.existsSync(src)) {
 			reject(new Error(`源目录不存在: ${src}`));
@@ -25,6 +25,7 @@ function zipFolder(src, out) {
 		output.on('close', resolve);
 		archive.on('error', reject);
 		archive.pipe(output);
+		archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'resource.json' });
 		archive.directory(src, false);
 		void archive.finalize();
 	});
@@ -51,7 +52,14 @@ void (async () => {
 		// oxlint-disable-next-line no-await-in-loop
 		const zipName = `electron-${target.platform}_${pkg.version}.zip`;
 		// oxlint-disable-next-line no-await-in-loop
-		await zipFolder(target.source, path.join(outDir, zipName));
+		await zipFolder(target.source, path.join(outDir, zipName), {
+			kind: 'export',
+			path: `electron-${target.platform}`,
+			version: pkg.version,
+			electronVersion: pkg.yami?.electronVersion ?? '',
+			minEditorVersion: pkg.yami?.minEditorVersion ?? '',
+			platform: target.platform
+		});
 		// oxlint-disable-next-line no-await-in-loop
 		const hash = await sha256(path.join(outDir, zipName));
 		const manifest = {

@@ -69,5 +69,8 @@ export const YamiIpc: YamiBridgeApi = {
 	events: {
 		on: (channel: SendChannel, listener) => bridge.events.on(channel, listener),
 		once: (channel: SendChannel, listener) => bridge.events.once(channel, listener)
+	},
+	files: {
+		getPathForFile: (file: File) => bridge.files.getPathForFile(file)
 	}
 };

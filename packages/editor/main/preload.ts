@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
 import { SEND_CHANNELS } from '../src/services/ipc/preload-api.ts';
 import type { DirLocation, ServerConfig, ToExcelBody } from '../src/services/ipc/channels.ts';
@@ -7,6 +7,7 @@ import type {
 	SendChannel,
 	YamiBridgeApi,
 	YamiEventApi,
+	YamiFilesApi,
 	YamiInvokeApi,
 	YamiSendApi,
 	YamiSyncApi
@@ -98,7 +99,20 @@ const events: YamiEventApi = {
 	}
 };
 
-const api: YamiBridgeApi = { invoke, sync, send, events };
+const files: YamiFilesApi = {
+	getPathForFile: (file: File) => {
+		try {
+			if (typeof webUtils?.getPathForFile === 'function') {
+				return webUtils.getPathForFile(file);
+			}
+		} catch {
+			return (file as File & { path?: string }).path ?? '';
+		}
+		return (file as File & { path?: string }).path ?? '';
+	}
+};
+
+const api: YamiBridgeApi = { invoke, sync, send, events, files };
 
 if (process.contextIsolated) {
 	contextBridge.exposeInMainWorld('yami', api);

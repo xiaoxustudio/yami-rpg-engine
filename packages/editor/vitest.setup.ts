@@ -62,6 +62,9 @@ window.yami = {
 	events: {
 		on: vi.fn(),
 		once: vi.fn()
+	},
+	files: {
+		getPathForFile: vi.fn(() => '')
 	}
 };
 

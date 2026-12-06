@@ -19,12 +19,16 @@ const electronMock = vi.hoisted(() => {
 			exposed.api = api;
 		})
 	};
-	return { exposed, ipcRenderer, contextBridge };
+	const webUtils = {
+		getPathForFile: vi.fn(() => '/tmp/resource.zip')
+	};
+	return { exposed, ipcRenderer, contextBridge, webUtils };
 });
 
 vi.mock('electron', () => ({
 	contextBridge: electronMock.contextBridge,
-	ipcRenderer: electronMock.ipcRenderer
+	ipcRenderer: electronMock.ipcRenderer,
+	webUtils: electronMock.webUtils
 }));
 
 const getExposedApi = (): YamiBridgeApi => {
@@ -116,6 +120,16 @@ describe('preload IPC 桥（安全边界）', () => {
 			'content',
 			true
 		);
+	});
+
+	it('files.getPathForFile 走 Electron webUtils', async () => {
+		setContextIsolated(true);
+		vi.resetModules();
+		await import('../preload.ts');
+		const api = getExposedApi();
+		const file = new File(['zip'], 'res.zip');
+		expect(api.files.getPathForFile(file)).toBe('/tmp/resource.zip');
+		expect(electronMock.webUtils.getPathForFile).toHaveBeenCalledWith(file);
 	});
 
 	it('sync 走 ipcRenderer.sendSync', async () => {

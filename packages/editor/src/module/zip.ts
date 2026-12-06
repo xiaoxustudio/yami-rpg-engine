@@ -12,6 +12,46 @@ type ZipFileShape = {
 	): void;
 };
 
+export const readZipEntry = (zipPath: string, entryName: string) =>
+	new Promise<string | null>((resolve, reject) => {
+		yauzl.open(zipPath, { lazyEntries: true }, (err: unknown, zipfile: ZipFileShape) => {
+			if (err) return reject(err);
+			let settled = false;
+			let found = false;
+			zipfile.on('entry', (entry: ZipEntryShape) => {
+				if (entry.fileName !== entryName) {
+					zipfile.readEntry();
+					return;
+				}
+				found = true;
+				zipfile.openReadStream(
+					entry,
+					(streamError: unknown, stream: NodeJS.ReadableStream) => {
+						if (streamError) return reject(streamError);
+						const chunks: Buffer[] = [];
+						let size = 0;
+						stream.on('data', (chunk: Buffer) => {
+							size += chunk.length;
+							if (size <= 64 * 1024) chunks.push(chunk);
+						});
+						stream.on('end', () => {
+							settled = true;
+							resolve(
+								size <= 64 * 1024 ? Buffer.concat(chunks).toString('utf8') : null
+							);
+						});
+						stream.on('error', reject);
+					}
+				);
+			});
+			zipfile.on('end', () => {
+				if (!settled && !found) resolve(null);
+			});
+			zipfile.on('error', reject);
+			zipfile.readEntry();
+		});
+	});
+
 export const unzipWithProgress = async ({
 	zipPath,
 	outputDir,
@@ -32,7 +72,13 @@ export const unzipWithProgress = async ({
 			});
 			zipfile.readEntry();
 			zipfile.on('entry', (entry: ZipEntryShape) => {
-				const destPath = Path.join(outputDir, entry.fileName);
+				const root = Path.resolve(outputDir);
+				const destPath = Path.resolve(root, entry.fileName);
+				const relative = Path.relative(root, destPath);
+				if (relative.startsWith('..') || Path.isAbsolute(relative)) {
+					reject(new Error(`zip entry escapes output directory: ${entry.fileName}`));
+					return;
+				}
 
 				if (entry.fileName.endsWith('/')) {
 					fs.ensureDirSync(destPath);

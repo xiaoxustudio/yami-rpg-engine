@@ -49,7 +49,7 @@ function hashFile(filePath: string, algorithms: string[]): Promise<Record<string
 	});
 }
 
-function zipFolder(src: string, out: string): Promise<void> {
+function zipFolder(src: string, out: string, metadata: Record<string, unknown>): Promise<void> {
 	return new Promise((resolvePromise, reject) => {
 		if (!fs.existsSync(src)) {
 			return reject(new Error(`源目录不存在: ${src}`));
@@ -60,6 +60,7 @@ function zipFolder(src: string, out: string): Promise<void> {
 		output.on('close', resolvePromise);
 		archive.on('error', reject);
 		archive.pipe(output);
+		archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'resource.json' });
 		archive.directory(src, false);
 		void archive.finalize();
 	});
@@ -100,7 +101,13 @@ function assembleAndPackPlugin(): Plugin {
 			if (process.env.YAMI_DEV_ASSEMBLE === '1') return;
 
 			const zipPath = resolve(ROOT, `build/${target.resource}_pack.zip`);
-			await zipFolder(assembleDir, zipPath);
+			await zipFolder(assembleDir, zipPath, {
+				kind: 'template',
+				path: target.resource,
+				version: pkg.version,
+				minEditorVersion: pkg.yami?.minEditorVersion ?? '',
+				projectVersion: pkg.yami?.projectVersion ?? ''
+			});
 			const hashes = await hashFile(zipPath, ['md5', 'sha1', 'sha256']);
 			const entry = {
 				path: target.resource,

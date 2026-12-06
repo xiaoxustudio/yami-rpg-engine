@@ -13,11 +13,13 @@ import {
 	TemplatesPath,
 	isNoResource,
 	NoResourceObj,
+	readZipEntry,
 	unzipWithProgress,
 	setPackMeta,
 	setNoResourceObj
 } from './global.ts';
 import { getYamiI18n } from '@app/i18n';
+import { compareSemver, isValidSemver } from '@app/utils/semver';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
@@ -28,6 +30,34 @@ async function sha256Hex(data: Uint8Array): Promise<string> {
 	const digest = await crypto.subtle.digest('SHA-256', bytes.buffer as ArrayBuffer);
 	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+
+interface LocalResourceManifest {
+	path?: string;
+	name?: string;
+	version?: string;
+	file?: string;
+	sha256?: string;
+}
+
+const readLocalManifest = (filePath: string): LocalResourceManifest | null => {
+	try {
+		const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as LocalResourceManifest;
+		return parsed && typeof parsed === 'object' ? parsed : null;
+	} catch {
+		return null;
+	}
+};
+
+const inferLocalZip = (basename: string): { key: string; version?: string } | null => {
+	const electron = /^electron-(.+)_(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip$/.exec(basename);
+	if (electron) return { key: `electron-${electron[1]}`, version: electron[2] };
+	const packed = /^(.+)_pack\.zip$/.exec(basename);
+	if (packed) return { key: packed[1] };
+	return null;
+};
+
+const safeResourceKey = (key: string): boolean =>
+	/^[A-Za-z0-9._-]+$/.test(key) && key !== '.' && key !== '..';
 
 export const Resources = new (class {
 	private _cancels = new Map<string, () => void>();
@@ -130,6 +160,8 @@ export const Resources = new (class {
 	}
 
 	async initialize() {
+		setPackMeta(this.readTemplate());
+		setNoResourceObj(isNoResource());
 		void this.refreshRemote();
 	}
 
@@ -183,25 +215,7 @@ export const Resources = new (class {
 
 	/** @description 0 版本一致 | 1 v1版本大 | -1 v2版本大 */
 	compareVersions(v1: string, v2: string) {
-		const normalize = (version: string) => version.replace(/^v/, '');
-
-		const normalizedV1 = normalize(v1);
-		const normalizedV2 = normalize(v2);
-
-		const parts1 = normalizedV1.split('.').map(Number);
-		const parts2 = normalizedV2.split('.').map(Number);
-
-		const maxLength = Math.max(parts1.length, parts2.length);
-
-		for (let i = 0; i < maxLength; i++) {
-			const num1 = parts1[i] || 0;
-			const num2 = parts2[i] || 0;
-
-			if (num1 > num2) return 1;
-			if (num1 < num2) return -1;
-		}
-
-		return 0;
+		return compareSemver(v1, v2);
 	}
 
 	checkResources() {
@@ -383,6 +397,7 @@ export const Resources = new (class {
 					store.patchRow(key, { progress: percent });
 				}
 			});
+			fs.rmSync(Path.resolve(outputDir, 'resource.json'), { force: true });
 
 			const template = this.readTemplate();
 			template[key] = remote.version;
@@ -402,6 +417,113 @@ export const Resources = new (class {
 			this._speedMarks.delete(key);
 		}
 	}
+	async installLocal(paths: string[]): Promise<void> {
+		const store = getResourceStore();
+		const errors: string[] = [];
+		const manifests = new Map<string, LocalResourceManifest>();
+		const zips: string[] = [];
+
+		for (const filePath of paths) {
+			const basename = Path.basename(filePath);
+			if (basename.toLowerCase().endsWith('.json')) {
+				const manifest = readLocalManifest(filePath);
+				if (manifest) manifests.set(basename, manifest);
+			} else if (basename.toLowerCase().endsWith('.zip')) {
+				zips.push(filePath);
+			}
+		}
+
+		for (const zipPath of zips) {
+			const basename = Path.basename(zipPath);
+			const inferred = inferLocalZip(basename);
+			const siblingName = inferred?.key.startsWith('electron-')
+				? `manifest-${inferred.key.replace(/^electron-/, '')}.json`
+				: basename.replace(/\.zip$/i, '.json');
+			const siblingPath = Path.resolve(Path.dirname(zipPath), siblingName);
+			// oxlint-disable-next-line no-await-in-loop
+			const embeddedText = await readZipEntry(zipPath, 'resource.json');
+			let embedded: LocalResourceManifest | null = null;
+			if (embeddedText) {
+				try {
+					embedded = JSON.parse(embeddedText) as LocalResourceManifest;
+				} catch {
+					embedded = null;
+				}
+			}
+			const manifest =
+				embedded ??
+				manifests.get(siblingName) ??
+				manifests.get(basename) ??
+				(fs.existsSync(siblingPath) ? readLocalManifest(siblingPath) : null) ??
+				[...manifests.values()].find(
+					(item) => item.file === basename || item.name === inferred?.key
+				) ??
+				null;
+			const key = manifest?.path ?? manifest?.name ?? inferred?.key ?? '';
+			const version =
+				manifest?.version ??
+				inferred?.version ??
+				this.remoteResources.get(key)?.version ??
+				'';
+			if (!key || !safeResourceKey(key)) {
+				errors.push(`${basename}: ${t('confirmation.resource-local-invalid')}`);
+				continue;
+			}
+			if (!isValidSemver(version)) {
+				errors.push(`${basename}: ${t('confirmation.resource-local-version')}`);
+				continue;
+			}
+
+			const targetDir = Path.resolve(TemplatesPath, key);
+			const tempDir = Path.resolve(TemplatesPath, `.${key}.installing`);
+			this.ensureRow(key, store);
+			store.patchRow(key, { phase: 'decompressing', progress: 0, speedText: '' });
+			try {
+				if (manifest?.sha256) {
+					// oxlint-disable-next-line no-await-in-loop
+					const actual = await sha256Hex(new Uint8Array(fs.readFileSync(zipPath)));
+					if (actual !== manifest.sha256) throw new Error('资源校验失败');
+				}
+				fs.rmSync(tempDir, { recursive: true, force: true });
+				fs.mkdirSync(tempDir, { recursive: true });
+				// oxlint-disable-next-line no-await-in-loop
+				await unzipWithProgress({
+					zipPath,
+					outputDir: tempDir,
+					onProgress: (percent: number) => {
+						store.patchRow(key, { progress: percent });
+					}
+				});
+				fs.rmSync(targetDir, { recursive: true, force: true });
+				fs.moveSync(tempDir, targetDir);
+				fs.rmSync(Path.resolve(targetDir, 'resource.json'), { force: true });
+				const template = this.readTemplate();
+				template[key] = version;
+				this.writeTemplate(template);
+				setPackMeta(this.readTemplate());
+				setNoResourceObj(isNoResource());
+				const row = store.rows.find((item) => item.key === key);
+				if (row) this.refreshRow(row);
+			} catch (error: unknown) {
+				store.patchRow(key, { phase: 'idle', progress: 0 });
+				errors.push(`${basename}: ${(error as Error)?.message ?? String(error)}`);
+			} finally {
+				fs.rmSync(tempDir, { recursive: true, force: true });
+			}
+		}
+
+		if (errors.length > 0) {
+			Window.confirm!({ message: errors.join('\n') }, [
+				{ label: t('confirmation.resource-local-failed') }
+			]);
+		}
+	}
+
+	private ensureRow(key: string, store = getResourceStore()): void {
+		if (store.rows.some((item) => item.key === key)) return;
+		store.setRows([...store.rows, this.blankRow(key)]);
+	}
+
 	/** 行内「暂停」按钮 */
 	pause(key: string): void {
 		const store = getResourceStore();
@@ -422,6 +544,8 @@ export const Resources = new (class {
 		if (row) this.refreshRow(row);
 	}
 	load() {
+		setPackMeta(this.readTemplate());
+		setNoResourceObj(isNoResource());
 		this.mergeRows();
 	}
 

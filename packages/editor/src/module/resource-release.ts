@@ -1,4 +1,5 @@
 import { Net } from '@app/services/ipc/net.ts';
+import { compareSemver, isValidSemver } from '@app/utils/semver';
 
 // 资源 Release 的归属仓库。**必须**与 `.github/workflows/release-resources.yml` /
 // `release-export.yml` 打 tag 的仓库一致：workflow 只在 tag 所在仓库建 Release，
@@ -62,22 +63,22 @@ const manifestName = (kind: ResourceKind, key: string): string => {
 };
 
 export function parseResourceReleases(releases: GitHubRelease[]): RemoteResource[] {
-	const selected = new Map<ResourceKind, GitHubRelease>();
+	const selected = new Map<ResourceKind, { release: GitHubRelease; version: string }>();
 	for (const release of releases) {
 		if (release.draft) continue;
 		const matched = RELEASE_PATTERNS.find((item) => release.tag_name.startsWith(item.prefix));
 		if (!matched) continue;
 		if (release.prerelease) continue;
+		const version = versionOf(release.tag_name, matched.prefix);
+		if (!isValidSemver(version)) continue;
 		const current = selected.get(matched.kind);
-		if (!current || release.published_at > current.published_at) {
-			selected.set(matched.kind, release);
+		if (!current || compareSemver(version, current.version) > 0) {
+			selected.set(matched.kind, { release, version });
 		}
 	}
 
 	const resources: RemoteResource[] = [];
-	for (const [kind, release] of selected) {
-		const prefix = RELEASE_PATTERNS.find((item) => item.kind === kind)!.prefix;
-		const version = versionOf(release.tag_name, prefix);
+	for (const [kind, { release, version }] of selected) {
 		for (const asset of release.assets) {
 			if (!asset.name.endsWith('.zip')) continue;
 			const key = resourceKey(kind, asset.name);

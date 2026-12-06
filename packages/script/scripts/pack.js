@@ -33,7 +33,7 @@ function hashFile(filePath, algorithms) {
 	});
 }
 
-function zipFolder(src, out) {
+function zipFolder(src, out, metadata) {
 	return new Promise((resolve, reject) => {
 		if (!fs.existsSync(src)) {
 			return reject(new Error(`源目录不存在: ${src}`));
@@ -44,13 +44,20 @@ function zipFolder(src, out) {
 		output.on('close', resolve);
 		archive.on('error', reject);
 		archive.pipe(output);
+		archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'resource.json' });
 		archive.directory(src, false);
 		archive.finalize();
 	});
 }
 
 void (async () => {
-	await zipFolder(sourceDir, zipPath);
+	await zipFolder(sourceDir, zipPath, {
+		kind: 'script',
+		path: name,
+		version: manifest.version,
+		minEditorVersion: manifest.yami?.minEditorVersion ?? '',
+		projectVersion: manifest.yami?.projectVersion ?? ''
+	});
 	const hashes = await hashFile(zipPath, ['md5', 'sha1', 'sha256']);
 	const entry = {
 		path: name,
