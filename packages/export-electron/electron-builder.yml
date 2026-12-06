@@ -21,3 +21,4 @@ mac:
         - dir
     category: public.app-category.games
     identity: null
+    x64ArchFiles: '*'
