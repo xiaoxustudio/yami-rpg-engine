@@ -25,6 +25,7 @@
 		"build:macArmexe": "pnpm -F @yami/editor build:macArmexe",
 		"build:universal": "pnpm -F @yami/editor build:universal",
 		"build:universalexe": "pnpm -F @yami/editor build:universalexe",
+		"pack:template": "pnpm -F @yami/template-arpg build:all",
 		"start:prod": "pnpm -F @yami/editor start:prod",
 		"release:verify": "node scripts/release-verify-tag.mjs",
 		"release:notes": "node scripts/release-notes.mjs",

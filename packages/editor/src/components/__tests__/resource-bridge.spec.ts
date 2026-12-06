@@ -67,12 +67,29 @@ describe('Resource（资源窗口：列表数据化 + 按钮交互）', () => {
 		);
 
 		const download = document.getElementById('resource-item-arpg-ts-english-download');
-		expect(download?.classList.contains('disabled')).toBe(true);
+		expect(download).toBeNull();
 		const del = document.getElementById('resource-item-arpg-ts-english-delete');
 		expect(del?.classList.contains('disabled')).toBe(false);
 
 		const del2 = document.getElementById('resource-item-arpg-ts-chinese-delete');
 		expect(del2?.classList.contains('disabled')).toBe(true);
+
+		wrapper.unmount();
+	});
+
+	it('已安装但有新版本：显示更新按钮', async () => {
+		const store = getResourceStore();
+		store.setRows([
+			makeRow({ installed: true, version: 'v1.2.3', updateAvailable: true })
+		]);
+		const wrapper = await mountPage();
+
+		const download = document.getElementById(
+			'resource-item-arpg-ts-english-download'
+		) as HTMLButtonElement;
+		expect(download).toBeTruthy();
+		expect(download.disabled).toBe(false);
+		expect(download.textContent?.trim()).not.toBe('');
 
 		wrapper.unmount();
 	});
@@ -102,9 +119,9 @@ describe('Resource（资源窗口：列表数据化 + 按钮交互）', () => {
 		await wrapper.find('#resource-item-arpg-ts-english-download').trigger('click');
 		await wrapper.find('#resource-item-arpg-ts-english-pause').trigger('click');
 		await wrapper.find('#resource-item-arpg-ts-english-delete').trigger('click');
-		expect(resources.download).toHaveBeenCalledWith('arpg-ts-english');
+		expect(resources.download).not.toHaveBeenCalled();
 		expect(resources.pause).toHaveBeenCalledWith('arpg-ts-english');
-		expect(resources.remove).toHaveBeenCalledWith('arpg-ts-english');
+		expect(resources.remove).not.toHaveBeenCalled();
 
 		store.patchRow('arpg-ts-english', { phase: 'decompressing', progress: 80 });
 		await wrapper.vm.$nextTick();

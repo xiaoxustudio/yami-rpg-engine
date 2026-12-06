@@ -67,8 +67,8 @@ export const unzipWithProgress = async ({
 
 		yauzl.open(zipPath, { lazyEntries: true }, (err: unknown, zipfile: ZipFileShape) => {
 			if (err) return reject(err);
-			zipfile.on('entry', () => {
-				totalFiles++;
+			zipfile.on('entry', (entry: ZipEntryShape) => {
+				if (!entry.fileName.endsWith('/')) totalFiles++;
 			});
 			zipfile.readEntry();
 			zipfile.on('entry', (entry: ZipEntryShape) => {

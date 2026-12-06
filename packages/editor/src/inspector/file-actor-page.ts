@@ -27,6 +27,9 @@ import { getYamiI18n } from '@app/i18n';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 
+const motionItems = (animationId: string) =>
+	Animation.getMotionListItems?.(animationId) ?? [{ name: t('common.none'), value: '' }];
+
 {
 	type ActorShape = {
 		portrait: string;
@@ -133,6 +136,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 			write('scripts');
 
 			getFileActorPage()?.sync();
+			getFileActorMotion()?.reloadMotions(motionItems(actor.animationId));
 		}
 	};
 
@@ -248,8 +252,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 		this: FileActorShape,
 		event: Event & { value?: string }
 	) {
-		if (!event.value) return;
-		getFileActorMotion()?.reloadMotions(Animation.getMotionListItems!(event.value));
+		getFileActorMotion()?.reloadMotions(motionItems(event.value ?? ''));
 	};
 
 	FileActor.listChange = function (this: FileActorShape, _event: Event) {

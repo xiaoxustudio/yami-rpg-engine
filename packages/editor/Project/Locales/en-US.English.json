@@ -2150,6 +2150,7 @@
 			"resource-check-version": "Check for Updates",
 			"resource-drop-hint": "Drop downloaded resource zip / manifest json here to install offline",
 			"resource-local-invalid": "Unrecognized resource package",
+			"resource-local-installed": "Local resource installed",
 			"resource-local-version": "Missing a valid SemVer version; drop the matching manifest JSON too",
 			"resource-local-failed": "OK",
 			"resource-open-dir": "Open Template Directory",

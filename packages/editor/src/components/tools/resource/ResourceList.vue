@@ -22,6 +22,8 @@ const downloadLabel = (row: ResourceRow): string => {
 	return t('confirmation.resource-download');
 };
 
+const canDownload = (row: ResourceRow): boolean => !row.installed || row.updateAvailable === true;
+
 const progressBarStyle = (row: ResourceRow) => ({
 	width: `${row.progress}%`,
 	background:
@@ -52,11 +54,11 @@ const progressBarStyle = (row: ResourceRow) => ({
 				<input class="text-box-input" type="text" readonly :value="row.version" />
 			</div>
 			<button
+				v-if="canDownload(row)"
 				:id="`resource-item-${row.value}-download`"
 				name="resource-download"
-				:class="{
-					disabled: (!row.updateAvailable && row.installed) || row.phase !== 'idle'
-				}"
+				:class="{ disabled: row.phase !== 'idle' }"
+				:disabled="row.phase !== 'idle'"
 				@click="emit('download', row.key)"
 			>
 				{{ downloadLabel(row) }}
@@ -73,6 +75,7 @@ const progressBarStyle = (row: ResourceRow) => ({
 				:id="`resource-item-${row.value}-delete`"
 				name="delete"
 				:class="{ disabled: !row.installed && !row.hasTemp }"
+				:disabled="!row.installed && !row.hasTemp"
 				@click="emit('remove', row.key)"
 			>
 				{{ t('common.delete') }}

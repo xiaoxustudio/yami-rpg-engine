@@ -455,6 +455,7 @@ export const Resources = new (class {
 	async installLocal(paths: string[]): Promise<void> {
 		const store = getResourceStore();
 		const errors: string[] = [];
+		const installed: string[] = [];
 		const manifests = new Map<string, LocalResourceManifest>();
 		const zips: string[] = [];
 
@@ -537,8 +538,10 @@ export const Resources = new (class {
 				this.writeTemplate(template);
 				setPackMeta(this.readTemplate());
 				setNoResourceObj(isNoResource());
+				store.patchRow(key, { phase: 'idle', progress: 100 });
 				const row = store.rows.find((item) => item.key === key);
 				if (row) this.refreshRow(row);
+				installed.push(`${key} v${version}`);
 			} catch (error: unknown) {
 				store.patchRow(key, { phase: 'idle', progress: 0 });
 				errors.push(`${basename}: ${(error as Error)?.message ?? String(error)}`);
@@ -547,8 +550,12 @@ export const Resources = new (class {
 			}
 		}
 
-		if (errors.length > 0) {
-			Window.confirm!({ message: errors.join('\n') }, [
+		const notices = [
+			...installed.map((item) => `${t('confirmation.resource-local-installed')}: ${item}`),
+			...errors
+		];
+		if (notices.length > 0) {
+			Window.confirm!({ message: notices.join('\n') }, [
 				{ label: t('confirmation.resource-local-failed') }
 			]);
 		}

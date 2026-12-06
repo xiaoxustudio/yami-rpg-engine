@@ -168,6 +168,7 @@ import {
 	type FileActorMotionApi
 } from '@app/composables/file-actor-page-bridge';
 import { Inspector } from '@app/inspector/inspector.ts';
+import { Animation } from '@app/animation/animation-window.ts';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -252,16 +253,24 @@ const moveMotionRef = ref<InstanceType<typeof SelectBox> | null>(null);
 
 const bridgeApi: FileActorMotionApi = {
 	reloadMotions: (items) => {
-		idleMotionRef.value?.loadItems(items);
-		moveMotionRef.value?.loadItems(items);
-		const prev = idleMotionRef.value?.read?.();
-		idleMotionRef.value?.write2?.(prev);
-		moveMotionRef.value?.write2?.(prev);
+		const idle = idleMotionRef.value;
+		const move = moveMotionRef.value;
+		const idlePrev = idle?.read?.();
+		const movePrev = move?.read?.();
+		const values = new Set(items.map((item) => (item as { value?: unknown } | null)?.value));
+		idle?.loadItems(items);
+		move?.loadItems(items);
+		idle?.write2?.(values.has(idlePrev) ? idlePrev : '');
+		move?.write2?.(values.has(movePrev) ? movePrev : '');
 	}
 };
 
+const motionItems = (animationId: string) =>
+	Animation.getMotionListItems?.(animationId) ?? [{ name: t('common.none'), value: '' }];
+
 onMounted(() => {
 	provideFileActorMotion(bridgeApi);
+	bridgeApi.reloadMotions(motionItems(form.animationId ?? ''));
 	onUnmounted(() => resetFileActorMotion(bridgeApi));
 });
 </script>
