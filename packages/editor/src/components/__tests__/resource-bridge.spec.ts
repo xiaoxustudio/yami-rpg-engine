@@ -79,9 +79,7 @@ describe('Resource（资源窗口：列表数据化 + 按钮交互）', () => {
 
 	it('已安装但有新版本：显示更新按钮', async () => {
 		const store = getResourceStore();
-		store.setRows([
-			makeRow({ installed: true, version: 'v1.2.3', updateAvailable: true })
-		]);
+		store.setRows([makeRow({ installed: true, version: 'v1.2.3', updateAvailable: true })]);
 		const wrapper = await mountPage();
 
 		const download = document.getElementById(
