@@ -149,7 +149,8 @@ Window.open = function (this: typeof Window, id: string) {
 		}
 	}
 	if (!element) {
-		if (hasToolWindowLoader(id) && !pendingToolWindowOpens.has(id)) {
+		if (pendingToolWindowOpens.has(id)) return;
+		if (hasToolWindowLoader(id)) {
 			pendingToolWindowOpens.add(id);
 			void ensureToolWindow(id)
 				.then((mounted) => {
@@ -225,7 +226,6 @@ Window.open = function (this: typeof Window, id: string) {
 			});
 		}
 	} else if (element.classList.contains('open')) {
-		console.warn('[window] open no-op (already stacked & open):', id);
 		const index = frames.indexOf(element);
 		if (index !== frames.length - 1) {
 			frames.splice(index, 1);
@@ -466,7 +466,7 @@ for (const key of windowBridgeKeys) {
 const activateModalMode = (): void => {
 	document.body.style.pointerEvents = 'none';
 	try {
-		Title.pointermove!({ target: null });
+		Title.pointermove?.({ target: null });
 	} catch (e: unknown) {
 		console.error('[window] activate Title.pointermove error:', e);
 	}
@@ -476,7 +476,7 @@ const activateModalMode = (): void => {
 		console.error('[window] activate saveActiveElement error:', e);
 	}
 	try {
-		Layout.disableFocusableElements();
+		Layout.disableFocusableElements?.();
 	} catch (e: unknown) {
 		console.error('[window] activate disableFocusableElements error:', e);
 	}
@@ -495,7 +495,7 @@ const activateModalMode = (): void => {
 const deactivateModalMode = (): void => {
 	document.body.style.pointerEvents = 'inherit';
 	try {
-		Title.pointerenter!();
+		Title.pointerenter?.();
 	} catch (e: unknown) {
 		console.error('[window] deactivate Title.pointerenter error:', e);
 	}

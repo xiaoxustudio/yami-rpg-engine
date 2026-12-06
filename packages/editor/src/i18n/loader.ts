@@ -24,8 +24,8 @@ export function resolveLocalesDir(): string {
 /**
  * 组件 id → 懒加载分片命名空间。
  *
- * 与 `scripts/oneoff/i18n-split-locales.mjs` 的 `namespaceOf` 必须一致：分片文件名就是
- * `components.<namespace>.json`，运行时按同一规则拼路径，因此不需要 id → 文件索引。
+ * 分片文件名就是 `components.<namespace>.json`，运行时按同一规则拼路径，
+ * 因此不需要 id → 文件索引。
  */
 export function componentNamespaceOf(id: string): string {
 	return id.split('-')[0];

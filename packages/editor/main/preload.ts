@@ -37,6 +37,11 @@ const invoke: YamiInvokeApi = {
 	showSaveDialog: (options: unknown) =>
 		ipcRenderer.invoke(CHANNELS.invoke.showSaveDialog, options),
 	trashItem: (filePath: string) => ipcRenderer.invoke(CHANNELS.invoke.trashItem, filePath),
+	downloadFile: (options: { id: string; url: string; outputPath: string; method?: string }) =>
+		ipcRenderer.invoke(CHANNELS.invoke.downloadFile, options),
+	cancelDownload: (id: string) => ipcRenderer.invoke(CHANNELS.invoke.cancelDownload, id),
+	fetchJson: (options: { url: string; headers?: Record<string, string> }) =>
+		ipcRenderer.invoke(CHANNELS.invoke.fetchJson, options),
 	relaunchApp: () => ipcRenderer.invoke(CHANNELS.invoke.relaunchApp),
 	updaterGetState: () => ipcRenderer.invoke(CHANNELS.invoke.updaterGetState),
 	updaterCheck: () => ipcRenderer.invoke(CHANNELS.invoke.updaterCheck),
@@ -91,11 +96,15 @@ const send: YamiSendApi = {
 const events: YamiEventApi = {
 	on: (channel: SendChannel, listener: (...args: unknown[]) => void) => {
 		if (!isSendChannel(channel)) return;
-		ipcRenderer.on(channel, (...args: unknown[]) => listener(...args));
+		ipcRenderer.on(channel, listener);
 	},
 	once: (channel: SendChannel, listener: (...args: unknown[]) => void) => {
 		if (!isSendChannel(channel)) return;
-		ipcRenderer.once(channel, (...args: unknown[]) => listener(...args));
+		ipcRenderer.once(channel, listener);
+	},
+	off: (channel: SendChannel, listener: (...args: unknown[]) => void) => {
+		if (!isSendChannel(channel)) return;
+		ipcRenderer.removeListener(channel, listener);
 	}
 };
 

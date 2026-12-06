@@ -1,4 +1,4 @@
-import { fs } from '@app/module/global.ts';
+import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import axios, { type AxiosRequestConfig } from 'axios';
 
 const proxyRewrite = (url: string): string => {
@@ -34,46 +34,42 @@ class _NetInstance {
 		onCancelToken: (cb: () => void) => void;
 		method?: string;
 	}) {
-		const source = axios.CancelToken.source();
+		const id = `download-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+		const listener = (_event: unknown, payload: unknown) => {
+			const progress = payload as { id?: string; loaded?: number; total?: number };
+			if (progress.id !== id) return;
+			onProgress?.({
+				loaded: progress.loaded ?? 0,
+				total: progress.total ?? 0
+			});
+		};
+		const source = {
+			cancel: () => {
+				void YamiIpc.invoke.cancelDownload(id);
+			}
+		};
 
+		YamiIpc.events.on('resource-download-progress', listener);
 		this.cancelQueue.push(source);
-
-		if (onCancelToken) {
-			onCancelToken(() => source.cancel('用户主动取消下载'));
-		}
+		onCancelToken?.(() => source.cancel());
 
 		try {
-			const response = await axios({
-				method,
+			return await YamiIpc.invoke.downloadFile({
+				id,
 				url,
-				responseType: 'blob',
-				cancelToken: source.token,
-				onDownloadProgress: (progressEvent: unknown) => {
-					if (onProgress) {
-						onProgress(progressEvent);
-					}
-				}
+				outputPath,
+				method: method.toUpperCase()
 			});
-
-			this.cancelQueue = this.cancelQueue.filter((item) => item !== source);
-
-			if (outputPath) {
-				const arrayBuffer = await response.data.arrayBuffer();
-				const buffer = Buffer.from(arrayBuffer);
-				return fs.writeFileSync(outputPath, buffer);
-			} else {
-				const arrayBuffer = await response.data.arrayBuffer();
-				return Buffer.from(arrayBuffer);
+		} catch (error: unknown) {
+			const message = (error as { message?: string })?.message ?? '';
+			if (message.includes('取消')) {
+				throw new axios.Cancel('用户主动取消下载');
 			}
-		} catch (err) {
+			console.error('下载出错：', error);
+			throw error;
+		} finally {
+			YamiIpc.events.off('resource-download-progress', listener);
 			this.cancelQueue = this.cancelQueue.filter((item) => item !== source);
-
-			if (axios.isCancel(err)) {
-				console.warn('下载已取消：', (err as { message?: string }).message);
-			} else {
-				console.error('下载出错：', err);
-			}
-			throw err;
 		}
 	}
 

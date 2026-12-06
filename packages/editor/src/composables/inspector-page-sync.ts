@@ -3,8 +3,6 @@
  *
  * 这些页原来用 `attachElementApi(<x>-vue-mount, { sync })` 把 `sync` 挂到页面根元素上，
  * 单例再按 id 取元素调用 —— 那是「元素 API」入口。现在页面挂载时交出、单例按页取。
- *
- * 由 `scripts/oneoff/migrate-page-sync-codemod.mjs` 生成后手工维护。
  */
 import { createFormBridge } from './form-bridge';
 

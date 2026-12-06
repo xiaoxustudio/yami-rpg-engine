@@ -130,12 +130,6 @@
 			}
 		},
 		{
-			"files": ["scripts/smoke-layout.mjs"],
-			"rules": {
-				"eslint/no-await-in-loop": "off"
-			}
-		},
-		{
 			"files": ["scripts/e2e/**/*.mjs"],
 			"rules": {
 				"eslint/no-await-in-loop": "off"

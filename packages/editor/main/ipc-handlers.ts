@@ -1,7 +1,7 @@
-import { app, ipcMain, dialog, shell, clipboard, BrowserWindow } from 'electron';
+import { app, ipcMain, dialog, shell, clipboard, BrowserWindow, net } from 'electron';
 import type { BrowserWindowExtension } from './types/main.ts';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
-import { promises as FSP } from 'fs';
+import { promises as FSP, createWriteStream } from 'fs';
 import path from 'path';
 import { getServerState, startServer, toQrcode, getLocalIp } from './services/server.ts';
 import { toExcel, fromExcel } from './services/excel.ts';
@@ -229,6 +229,156 @@ const trashItem = async (filePath: string) => {
 ipcMain.handle(CHANNELS.invoke.trashItem, (_event, filePath) => {
 	return trashItem(filePath);
 });
+
+interface DownloadOptions {
+	id: string;
+	url: string;
+	outputPath: string;
+	method?: string;
+}
+
+const activeDownloads = new Map<string, ReturnType<typeof net.request>>();
+const canceledDownloads = new Set<string>();
+
+ipcMain.handle(CHANNELS.invoke.downloadFile, async (event, options: DownloadOptions) => {
+	if (typeof options?.id !== 'string' || options.id.length === 0) {
+		throw new Error('invalid download id');
+	}
+	const outputPath = resolveIpcPath(options.outputPath);
+	if (outputPath === null) throw new Error('invalid download path');
+	let url: URL;
+	try {
+		url = new URL(options.url);
+	} catch {
+		throw new Error('invalid download url');
+	}
+	if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+		throw new Error('invalid download url');
+	}
+	await FSP.mkdir(path.dirname(outputPath), { recursive: true });
+	return new Promise<string>((resolve, reject) => {
+		const { id } = options;
+		const request = net.request({
+			url: url.toString(),
+			method: options.method ?? 'GET',
+			redirect: 'follow'
+		});
+		const file = createWriteStream(outputPath);
+		let settled = false;
+		let received = 0;
+		const cleanup = () => {
+			activeDownloads.delete(id);
+			canceledDownloads.delete(id);
+		};
+		const fail = (error: unknown) => {
+			if (settled) return;
+			settled = true;
+			const canceled = canceledDownloads.has(id);
+			cleanup();
+			file.destroy();
+			void FSP.unlink(outputPath).catch(() => undefined);
+			reject(canceled ? new Error('下载已取消') : error);
+		};
+		file.on('error', fail);
+		request.on('error', fail);
+		request.on('response', (response) => {
+			if (response.statusCode >= 400) {
+				fail(new Error(`下载失败：HTTP ${response.statusCode}`));
+				return;
+			}
+			const total = Number(response.headers['content-length'] ?? 0);
+			response.on('data', (chunk: Buffer) => {
+				received += chunk.length;
+				if (!file.write(chunk)) {
+					const stream = response as unknown as NodeJS.ReadableStream;
+					stream.pause();
+					file.once('drain', () => stream.resume());
+				}
+				if (!event.sender.isDestroyed()) {
+					event.sender.send(CHANNELS.send.resourceDownloadProgress, {
+						id,
+						loaded: received,
+						total
+					});
+				}
+			});
+			response.on('end', () => {
+				file.end(() => {
+					if (settled) return;
+					settled = true;
+					cleanup();
+					resolve(outputPath);
+				});
+			});
+			response.on('error', fail);
+		});
+		activeDownloads.set(id, request);
+		request.end();
+	});
+});
+
+ipcMain.handle(CHANNELS.invoke.cancelDownload, (_event, id: string) => {
+	const request = activeDownloads.get(id);
+	if (!request) return false;
+	canceledDownloads.add(id);
+	activeDownloads.delete(id);
+	request.abort();
+	return true;
+});
+
+ipcMain.handle(
+	CHANNELS.invoke.fetchJson,
+	(
+		_event,
+		options: { url: string; headers?: Record<string, string> }
+	): Promise<{ status: number; data: unknown; headers: Record<string, string> }> => {
+		let url: URL;
+		try {
+			url = new URL(options?.url);
+		} catch {
+			throw new Error('invalid fetch url');
+		}
+		if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+			throw new Error('invalid fetch url');
+		}
+		return new Promise((resolve, reject) => {
+			const request = net.request({ url: url.toString(), method: 'GET', redirect: 'follow' });
+			for (const [key, value] of Object.entries(options.headers ?? {})) {
+				request.setHeader(key, value);
+			}
+			request.on('response', (response) => {
+				const chunks: Buffer[] = [];
+				let size = 0;
+				response.on('data', (chunk: Buffer) => {
+					size += chunk.length;
+					if (size > 16 * 1024 * 1024) {
+						request.abort();
+						reject(new Error('fetch response too large'));
+						return;
+					}
+					chunks.push(chunk);
+				});
+				response.on('end', () => {
+					const text = Buffer.concat(chunks).toString('utf8');
+					let data: unknown = text;
+					try {
+						data = text ? JSON.parse(text) : null;
+					} catch {
+						data = text;
+					}
+					const headers: Record<string, string> = {};
+					for (const [key, value] of Object.entries(response.headers)) {
+						headers[key] = Array.isArray(value) ? value.join(', ') : String(value);
+					}
+					resolve({ status: response.statusCode, data, headers });
+				});
+				response.on('error', reject);
+			});
+			request.on('error', reject);
+			request.end();
+		});
+	}
+);
 
 ipcMain.on(CHANNELS.on.setDevicePixelRatio, (event, ratio) => {
 	const window = getWindowFromEvent(event);

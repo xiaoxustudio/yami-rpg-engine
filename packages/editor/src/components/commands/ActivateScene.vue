@@ -34,7 +34,6 @@ const { t } = useI18n();
 const { form, save } = useActivateSceneCommandSchema();
 
 // 控件用模板 ref（组件 defineExpose），不再注册进 ElementRegistry。
-// 本窗口的两个 id 都没有跨文件的全局消费方（见 scripts/contract-inventory.mjs）。
 const pointerBox = ref<InstanceType<typeof SelectBox> | null>(null);
 
 const onConfirm = () => {

@@ -22,6 +22,9 @@ window.yami = {
 		showOpenDialog: vi.fn(),
 		showSaveDialog: vi.fn(),
 		trashItem: vi.fn(),
+		downloadFile: vi.fn(),
+		cancelDownload: vi.fn(),
+		fetchJson: vi.fn(),
 		relaunchApp: vi.fn(),
 		updaterGetState: vi.fn(),
 		updaterCheck: vi.fn(),
@@ -61,7 +64,8 @@ window.yami = {
 	},
 	events: {
 		on: vi.fn(),
-		once: vi.fn()
+		once: vi.fn(),
+		off: vi.fn()
 	},
 	files: {
 		getPathForFile: vi.fn(() => '')

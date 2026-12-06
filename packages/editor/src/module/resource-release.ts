@@ -1,4 +1,4 @@
-import { Net } from '@app/services/ipc/net.ts';
+import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { compareSemver, isValidSemver } from '@app/utils/semver';
 
 // 资源 Release 的归属仓库。**必须**与 `.github/workflows/release-resources.yml` /
@@ -119,16 +119,8 @@ const requestHeaders = (): Record<string, string> => {
 	return headers;
 };
 
-const statusOf = (error: unknown): number =>
-	(error as { response?: { status?: number } }).response?.status ?? 0;
-
-const headersOf = (error: unknown): Record<string, string> =>
-	((error as { response?: { headers?: Record<string, string> } }).response?.headers ??
-		{}) as Record<string, string>;
-
 /** 限流要等多久：优先 `Retry-After`，其次 `X-RateLimit-Reset`，都没有就用固定静默期。 */
-const rateLimitWait = (error: unknown): number => {
-	const headers = headersOf(error);
+const rateLimitWait = (headers: Record<string, string>): number => {
 	const retryAfter = Number(headers['retry-after']);
 	if (Number.isFinite(retryAfter) && retryAfter > 0) return retryAfter * 1000;
 	const reset = Number(headers['x-ratelimit-reset']);
@@ -144,47 +136,58 @@ const staleOrThrow = (): RemoteResource[] => {
 	throw new Error('GitHub API 限流（403/429）：稍后重试，或改用已发布的版本包');
 };
 
+const GITHUB_API_PROXIES = ['https://cdn.gh-proxy.com/', 'https://gh-proxy.com/'];
+const API_URLS = [...GITHUB_API_PROXIES.map((prefix) => `${prefix}${RELEASES_URL}`), RELEASES_URL];
+
 export async function fetchResourceReleases(force = false): Promise<RemoteResource[]> {
 	if (!force && cache !== null && Date.now() - cacheAt < CACHE_TTL) return cache;
 	if (inFlight !== null) return inFlight;
 	if (Date.now() < blockedUntil) return staleOrThrow();
-	const request = Net.get(RELEASES_URL, {
-		timeout: 15000,
-		headers: requestHeaders(),
-		// 304 是「没更新」，不是错误：交给下面沿用缓存。
-		validateStatus: (status: number) => status === 200 || status === 304
-	})
-		.then((response) => {
-			if (response.status === 304) {
-				if (cache === null) throw new Error('GitHub Releases 返回 304 但没有可用缓存');
-				cacheAt = Date.now();
-				return cache;
-			}
-			if (!Array.isArray(response.data)) {
-				throw new Error('GitHub Releases 返回格式不正确');
-			}
-			cache = parseResourceReleases(response.data as GitHubRelease[]);
-			cacheAt = Date.now();
-			etag = (response.headers?.etag as string | undefined) ?? etag;
-			return cache;
-		})
-		.catch((error: unknown) => {
-			const status = statusOf(error);
-			if (status === 403 || status === 429) {
-				blockedUntil = Date.now() + rateLimitWait(error);
-				// 有上一次成功的列表就沿用它：资源面板不该因为配额用完而空白。
-				if (cache !== null) {
-					console.warn(
-						`GitHub API 限流（${status}），暂时沿用上次的资源列表，${Math.round(
-							(blockedUntil - Date.now()) / 1000
-						)} 秒内不再请求`
-					);
+	const request = (async () => {
+		let lastStatus = 0;
+		let lastHeaders: Record<string, string> = {};
+		let lastError: unknown = null;
+		for (const url of API_URLS) {
+			try {
+				// oxlint-disable-next-line no-await-in-loop
+				const response = await YamiIpc.invoke.fetchJson({
+					url,
+					headers: requestHeaders()
+				});
+				lastStatus = response.status;
+				lastHeaders = response.headers ?? {};
+				if (response.status === 304) {
+					if (cache === null) throw new Error('GitHub Releases 返回 304 但没有可用缓存');
+					cacheAt = Date.now();
 					return cache;
 				}
-				throw new Error(`GitHub API 限流（${status}）：请稍后重试`);
+				if (response.status === 200 && Array.isArray(response.data)) {
+					cache = parseResourceReleases(response.data as GitHubRelease[]);
+					cacheAt = Date.now();
+					etag = lastHeaders.etag ?? etag;
+					return cache;
+				}
+				if (response.status !== 403 && response.status !== 429) {
+					throw new Error(`GitHub Releases 返回异常状态：${response.status}`);
+				}
+			} catch (error: unknown) {
+				lastError = error;
 			}
-			throw error;
-		});
+		}
+		if (lastStatus === 403 || lastStatus === 429) {
+			blockedUntil = Date.now() + rateLimitWait(lastHeaders);
+			if (cache !== null) {
+				console.warn(
+					`GitHub API 限流（${lastStatus}），暂时沿用上次的资源列表，${Math.round(
+						(blockedUntil - Date.now()) / 1000
+					)} 秒内不再请求`
+				);
+				return cache;
+			}
+			throw new Error(`GitHub API 限流（${lastStatus}）：请稍后重试`);
+		}
+		throw lastError ?? new Error('GitHub Releases 请求失败');
+	})();
 	inFlight = request;
 	try {
 		return await request;

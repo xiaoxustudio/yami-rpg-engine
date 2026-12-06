@@ -247,7 +247,8 @@ const NON_UIKIT_ON_HOSTS = new Set([
 	'proxy',
 	'scope',
 	'audio',
-	'video'
+	'video',
+	'events'
 ]);
 
 /**

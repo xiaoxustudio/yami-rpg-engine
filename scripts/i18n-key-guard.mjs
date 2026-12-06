@@ -8,7 +8,7 @@
  *   - 缺席 en-US → 英文环境回退成中文/原始 key。
  * 动态拼接（`t('prefix.' + x)`、模板字符串）不在扫描面内——它们的前缀以 `.` 结尾，自动跳过。
  *
- * 语言包已按组件命名空间拆分（见 `scripts/oneoff/i18n-split-locales.mjs`）：
+ * 语言包已按组件命名空间拆分：
  *   `Locales/<lang>.<alias>.json`     入口：properties + 静态键（本地化器需要的 `[confirm]` 之类）
  *   `Locales/<lang>/components.<ns>.json`  分片：组件文案（运行时懒加载）
  * 因此本门禁按**语言**聚合入口 + 全部分片后再比对静态 key，并顺带校验分片布局：

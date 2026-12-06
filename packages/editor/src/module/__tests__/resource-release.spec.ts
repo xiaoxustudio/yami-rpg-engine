@@ -1,10 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseResourceReleases, type GitHubRelease } from '@app/module/resource-release.ts';
 
-const netGet = vi.hoisted(() => vi.fn());
-vi.mock('@app/services/ipc/net.ts', () => ({ Net: { get: netGet } }));
+const fetchJson = vi.hoisted(() => vi.fn());
+vi.mock('@app/services/ipc/bridge.ts', () => ({
+	YamiIpc: { invoke: { fetchJson } }
+}));
 
-const rateLimited = (status = 403) => ({ response: { status, headers: {} } });
+const rateLimited = (status = 403) => ({
+	status,
+	data: { message: 'rate limited' },
+	headers: {}
+});
 
 const asset = (name: string, size = 100, digest: string | null = null) => ({
 	name,
@@ -99,50 +105,50 @@ describe('parseResourceReleases（GitHub Release → 资源列表）', () => {
 describe('fetchResourceReleases（GitHub 限流 403）', () => {
 	beforeEach(() => {
 		vi.resetModules();
-		netGet.mockReset();
+		fetchJson.mockReset();
 	});
 
 	it('没有可用缓存时给出限流错误，并在一段时间内不再打接口', async () => {
-		netGet.mockRejectedValue(rateLimited());
+		fetchJson.mockResolvedValue(rateLimited());
 		const { fetchResourceReleases } = await import('@app/module/resource-release.ts');
 
 		await expect(fetchResourceReleases()).rejects.toThrow(/限流/);
 		// 静默期内即使强制刷新也不再请求：否则每次开面板都刷一条 403。
 		await expect(fetchResourceReleases(true)).rejects.toThrow(/限流/);
-		expect(netGet).toHaveBeenCalledTimes(1);
+		expect(fetchJson).toHaveBeenCalledTimes(3);
 	});
 
 	it('有上次成功的列表时，403 沿用缓存而不是把面板清空', async () => {
-		netGet
+		fetchJson
 			.mockResolvedValueOnce({
 				status: 200,
 				data: [release('template-v1.0.22', [asset('arpg-ts-chinese_pack.zip')])],
 				headers: { etag: 'W/"abc"' }
 			})
-			.mockRejectedValueOnce(rateLimited());
+			.mockResolvedValue(rateLimited());
 		const { fetchResourceReleases } = await import('@app/module/resource-release.ts');
 
 		const first = await fetchResourceReleases();
 		expect(first).toHaveLength(1);
 		const second = await fetchResourceReleases(true);
 		expect(second).toEqual(first);
-		expect(netGet).toHaveBeenCalledTimes(2);
+		expect(fetchJson).toHaveBeenCalledTimes(4);
 	});
 
 	it('304 命中时沿用缓存', async () => {
-		netGet
+		fetchJson
 			.mockResolvedValueOnce({
 				status: 200,
 				data: [release('template-v1.0.22', [asset('arpg-ts-chinese_pack.zip')])],
 				headers: { etag: 'W/"abc"' }
 			})
-			.mockResolvedValueOnce({ status: 304, data: '', headers: {} });
+			.mockResolvedValueOnce({ status: 304, data: null, headers: {} });
 		const { fetchResourceReleases } = await import('@app/module/resource-release.ts');
 
 		const first = await fetchResourceReleases();
 		const second = await fetchResourceReleases(true);
 		expect(second).toEqual(first);
-		const headers = (netGet.mock.calls[1][1] as { headers: Record<string, string> }).headers;
+		const headers = (fetchJson.mock.calls[1][0] as { headers: Record<string, string> }).headers;
 		expect(headers['If-None-Match']).toBe('W/"abc"');
 	});
 });

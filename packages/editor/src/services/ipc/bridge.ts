@@ -26,6 +26,11 @@ export const YamiIpc: YamiBridgeApi = {
 		showOpenDialog: (options: unknown) => bridge.invoke.showOpenDialog(options),
 		showSaveDialog: (options: unknown) => bridge.invoke.showSaveDialog(options),
 		trashItem: (filePath: string) => bridge.invoke.trashItem(filePath),
+		downloadFile: (options: { id: string; url: string; outputPath: string; method?: string }) =>
+			bridge.invoke.downloadFile(options),
+		cancelDownload: (id: string) => bridge.invoke.cancelDownload(id),
+		fetchJson: (options: { url: string; headers?: Record<string, string> }) =>
+			bridge.invoke.fetchJson(options),
 		relaunchApp: () => bridge.invoke.relaunchApp(),
 		updaterGetState: () => bridge.invoke.updaterGetState(),
 		updaterCheck: () => bridge.invoke.updaterCheck(),
@@ -68,7 +73,8 @@ export const YamiIpc: YamiBridgeApi = {
 	},
 	events: {
 		on: (channel: SendChannel, listener) => bridge.events.on(channel, listener),
-		once: (channel: SendChannel, listener) => bridge.events.once(channel, listener)
+		once: (channel: SendChannel, listener) => bridge.events.once(channel, listener),
+		off: (channel: SendChannel, listener) => bridge.events.off(channel, listener)
 	},
 	files: {
 		getPathForFile: (file: File) => bridge.files.getPathForFile(file)

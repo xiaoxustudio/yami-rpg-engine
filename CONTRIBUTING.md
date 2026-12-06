@@ -48,7 +48,7 @@ pnpm start:prod   # 先构建再以生产模式启动
 - `Project/Locales/<lang>.<alias>.json`：入口，放 `properties` 与**不能延迟到完整加载**的组件键（`[confirm]` 这类不在 `template-localized.ts` 里的静态本地化键）；
 - `Project/Locales/<lang>/components.<ns>.json`：组件文案分片。`ns` = 组件 id 的第一个 `-` 前段（`setList-operand` → `setList`）。加载语言时并行读入口 + 全部分片、在内存里**一次合并**，运行期不再 `mergeLocaleMessage`（逐片 merge 会让所有 `t()` 消费者重渲染，250+ 窗口时直接卡死渲染进程；分片收益在文件布局与 diff，不在运行期懒加载）。
 
-新增/修改文案时，键写进对应 `components.<ns>.json`（入口键才写入口文件）；`pnpm run i18n:guard` 会把**入口 + 全部分片**聚合成每种语言的 key 集合再比对，并校验分片文件名与内部 id 的命名空间一致、id 不重复。需要从旧单文件语言包重新拆分时跑 `node scripts/oneoff/i18n-split-locales.mjs`（加 `--check` 只校验不写盘）。
+新增/修改文案时，键写进对应 `components.<ns>.json`（入口键才写入口文件）；`pnpm run i18n:guard` 会把**入口 + 全部分片**聚合成每种语言的 key 集合再比对，并校验分片文件名与内部 id 的命名空间一致、id 不重复。
 
 **元素契约：控件用 `{ root, api }`，列表用句柄**（元素上不再挂方法）
 
@@ -120,5 +120,3 @@ yami-rpg-editor/
 | `i18n-skip-list.mjs`       | 生成 `src/localize/template-localized.ts`（生成物，勿手改）                |
 
 元素宿主的现状盘点**不在 CI 里**（它是人读报表，不是棘轮）：`node scripts/element-host-inventory.mjs` 列出宿主类型、宿主工厂的生产消费方，以及 `YamiElement` 站点的 A/B 分类，用法见上文「元素契约」。
-
-其余（`any-hatch-*`、`null-cast-*`、`lazy-slot-*`、`audit-ui-slots`、`element-registry-migrate`、`element-ref-annotate`、`smoke-layout`）是**一次性 codemod / 探针**，任务已完成，只在需要复现当时的做法时参考。元素契约迁移的四个工具（`control-refs-codemod`、`audit-migrated-controls`、`audit-expose-vs-attach`、`fix-relate-targets`）放在 `scripts/oneoff/`，用法见上文「元素契约迁移」一节。

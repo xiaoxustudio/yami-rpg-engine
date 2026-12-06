@@ -19,6 +19,7 @@ export const SEND_CHANNELS = [
 	'apk-log',
 	'tsc-log',
 	'player-window-closed',
+	'resource-download-progress',
 	'updater-state'
 ] as const;
 
@@ -41,6 +42,17 @@ export interface YamiInvokeApi {
 	showOpenDialog(options: unknown): Promise<unknown>;
 	showSaveDialog(options: unknown): Promise<unknown>;
 	trashItem(filePath: string): Promise<unknown>;
+	downloadFile(options: {
+		id: string;
+		url: string;
+		outputPath: string;
+		method?: string;
+	}): Promise<string>;
+	cancelDownload(id: string): Promise<unknown>;
+	fetchJson(options: {
+		url: string;
+		headers?: Record<string, string>;
+	}): Promise<{ status: number; data: unknown; headers: Record<string, string> }>;
 	relaunchApp(): Promise<{ success: boolean; message?: string }>;
 	updaterGetState(): Promise<UpdaterState>;
 	updaterCheck(): Promise<UpdaterState>;
@@ -84,6 +96,7 @@ export interface YamiSendApi {
 export interface YamiEventApi {
 	on(channel: SendChannel, listener: (...args: unknown[]) => void): void;
 	once(channel: SendChannel, listener: (...args: unknown[]) => void): void;
+	off(channel: SendChannel, listener: (...args: unknown[]) => void): void;
 }
 
 export interface YamiFilesApi {

@@ -43,7 +43,10 @@ const electronMocks = vi.hoisted(() => {
 	const BrowserWindow = {
 		fromWebContents: vi.fn()
 	};
-	return { handlers, listeners, ipcMain, app, shell, clipboard, dialog, BrowserWindow };
+	const net = {
+		request: vi.fn()
+	};
+	return { handlers, listeners, ipcMain, app, shell, clipboard, dialog, BrowserWindow, net };
 });
 
 vi.mock('electron', () => ({
@@ -52,7 +55,8 @@ vi.mock('electron', () => ({
 	dialog: electronMocks.dialog,
 	shell: electronMocks.shell,
 	clipboard: electronMocks.clipboard,
-	BrowserWindow: electronMocks.BrowserWindow
+	BrowserWindow: electronMocks.BrowserWindow,
+	net: electronMocks.net
 }));
 
 vi.mock('../window-manager.ts', () => ({

@@ -6,14 +6,9 @@
  * 但 Electron 本身就是 devDependency、`pnpm install` 时二进制已落盘，
  * 所以「真机启动 + CDP 驱动」这条路不需要任何额外二进制 —— 本项目用它。
  *
- * 与 `scripts/smoke-layout.mjs` 的关系：那边是**人工**驱动的真机冒烟（要求 app 已启动、
- * home 里刚好有最近项目）；这里把启动、隔离 HOME、等待与断言都自动化，供 CI 使用。
- * 两边的 CDP 调用方式保持一致，便于互相抄排查手法。
- *
  * ⚠️ 本目录在 `.oxlintrc.json` 里关掉了 `eslint/no-await-in-loop`（理由必须写在这里，
  *    因为 JSON 配置不接受注释）：E2E 的每一步都必须**等上一步真正生效**才能继续 ——
  *    轮询等待、逐个开窗口、逐个断言都是顺序语义，改成 `Promise.all` 会直接测出错误结果。
- *    这与 `scripts/smoke-layout.mjs` 的既有豁免是同一个理由。
  */
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -44,7 +39,7 @@ export async function waitForPageTarget(port, timeoutMs = 60000) {
 /**
  * 连接 page target。
  * 所有等待都走 Node 侧轮询：Chromium 会节流隐藏窗口里的 setTimeout，
- * 页内轮询会假超时（smoke-layout.mjs 2026-09-09 踩过）。
+ * 页内轮询会假超时（2026-09-09 踩过）。
  */
 export async function connect(port, { timeoutMs = 60000 } = {}) {
 	const page = await waitForPageTarget(port, timeoutMs);

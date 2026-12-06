@@ -9,7 +9,7 @@
 //   - 单词首字母被换成控制字符：`as` → `0x07` + `s`、`bindInput` → `0x08` + `indInput`、
 //     `textarea` → TAB + `extarea`、`editor` → `0x1B` + `ditor`；
 //   - 整行代码被吞进 `//` 注释：`…（如 scrollLeft/hover）\n\tfor (const m of …)`
-//     变成**字面量** `\n` 文本，两条真代码从此成了注释（`scripts/audit-ui-slots.mjs:64`）；
+//     变成**字面量** `\n` 文本，两条真代码从此成了注释；
 //   - 注释体里又开了一个块注释起始符，把整整 9 行原样重复一遍
 //     （`src/inspector/element-registry.ts`，由 `cdfc80e9` 的批量改写引入）。
 //
@@ -83,7 +83,7 @@ export const CJK_THEN_TAB_RE = /[\u3000-\u303F\u4E00-\u9FFF\uFF00-\uFFEF]\t/;
 /**
  * `//` 行注释里出现**字面量** `\n` 转义文本，且其后紧跟一条语句关键字或另一条 `//`。
  *
- * 这是「两条语句被粘进一条注释」的签名（`audit-ui-slots.mjs:64` 就是这么坏的）。
+ * 这是「两条语句被粘进一条注释」的签名。
  * 为什么不报所有含 `\n` 的注释：本仓合法地存在 3 处（注释里解释 `'\n};'`、
  * `null as\n\t\t| …` 之类的代码样例），报它们会让规则失去可信度。
  */

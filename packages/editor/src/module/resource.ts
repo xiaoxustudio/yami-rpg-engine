@@ -24,6 +24,14 @@ import { compareSemver, isValidSemver } from '@app/utils/semver';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 
+const DEFAULT_GITHUB_PROXIES = [
+	'https://cdn.gh-proxy.com/',
+	'https://ghfast.top/',
+	'https://gh.jasonzeng.dev/'
+];
+
+const normalizeProxy = (value: string): string => (value.endsWith('/') ? value : `${value}/`);
+
 async function sha256Hex(data: Uint8Array): Promise<string> {
 	const bytes = new Uint8Array(data.length);
 	bytes.set(data);
@@ -64,30 +72,30 @@ export const Resources = new (class {
 	private _speedMarks = new Map<string, { loaded: number; time: number }>();
 	private remoteResources = new Map<string, RemoteResource>();
 
-	_fastGithubArray = [];
-	get fastGithubPrefix() {
-		const config = SettingConfig.config?.github?.accelerationNode || 'auto';
-		if (!this._fastGithubArray) return '';
+	_fastGithubArray: string[] = [...DEFAULT_GITHUB_PROXIES];
 
-		switch (config) {
-			case 'auto':
-				return (
-					this._fastGithubArray[
-						Math.floor(Math.random() * this._fastGithubArray.length)
-					] ?? ''
-				);
-			case 'none':
-				return '';
-			default:
-				const match = config.match(/^node(\d+)$/);
-				if (match) {
-					const index = parseInt(match[1]) - 1;
-					if (index >= 0 && index < this._fastGithubArray.length) {
-						return this._fastGithubArray[index];
-					}
-				}
-				return this._fastGithubArray[0] ?? '';
+	get fastGithubPrefix() {
+		return this.downloadPrefixes[0] ?? '';
+	}
+
+	private get downloadPrefixes(): string[] {
+		const config = SettingConfig.config?.github?.accelerationNode || 'auto';
+		if (config === 'none') return [];
+		const list = (this._fastGithubArray.length ? this._fastGithubArray : DEFAULT_GITHUB_PROXIES)
+			.filter((url) => typeof url === 'string' && url.startsWith('https://'))
+			.map(normalizeProxy);
+		if (config === 'auto') return [...new Set(list)];
+		const match = config.match(/^node(\d+)$/);
+		if (match) {
+			const index = parseInt(match[1]) - 1;
+			if (index >= 0 && index < list.length) return [list[index]];
 		}
+		return list.slice(0, 1);
+	}
+
+	downloadUrls(url: string): string[] {
+		if (!/^https:\/\/github\.com\//i.test(url)) return [url];
+		return [...this.downloadPrefixes.map((prefix) => `${prefix}${url}`), url];
 	}
 
 	loaded = false;
@@ -109,11 +117,18 @@ export const Resources = new (class {
 				}
 			});
 
-			if (!response.ok) return [];
-			return await response.json();
+			if (!response.ok) return [...DEFAULT_GITHUB_PROXIES];
+			const data = (await response.json()) as unknown;
+			const list = Array.isArray(data)
+				? data.filter(
+						(item): item is string =>
+							typeof item === 'string' && item.startsWith('https://')
+					)
+				: [];
+			return list.length > 0 ? list : [...DEFAULT_GITHUB_PROXIES];
 		} catch (err) {
 			console.warn('获取失败', err);
-			return [];
+			return [...DEFAULT_GITHUB_PROXIES];
 		}
 	}
 
@@ -148,15 +163,18 @@ export const Resources = new (class {
 	private async resolveSha256(remote: RemoteResource): Promise<string> {
 		if (remote.sha256) return remote.sha256;
 		if (!remote.manifestUrl) return '';
-		try {
-			const response = await Net.get(remote.manifestUrl, {
-				headers: { Accept: 'application/json' }
-			});
-			return typeof response.data?.sha256 === 'string' ? response.data.sha256 : '';
-		} catch (error: unknown) {
-			console.warn('读取资源 manifest 失败:', error);
-			return '';
+		for (const url of this.downloadUrls(remote.manifestUrl)) {
+			try {
+				// oxlint-disable-next-line no-await-in-loop
+				const response = await Net.get(url, {
+					headers: { Accept: 'application/json' }
+				});
+				if (typeof response.data?.sha256 === 'string') return response.data.sha256;
+			} catch (error: unknown) {
+				console.warn('读取资源 manifest 失败:', error);
+			}
 		}
+		return '';
 	}
 
 	async initialize() {
@@ -343,51 +361,68 @@ export const Resources = new (class {
 		this._speedMarks.set(key, { loaded: 0, time: Date.now() });
 
 		try {
-			await Net.downloadFileWithProgress({
-				url: remote.url,
-				outputPath: targetZip,
-				onCancelToken: (cancel: () => void) => {
-					this._cancels.set(key, cancel);
-				},
-				onProgress: (progressEvent: unknown) => {
-					const current = store.rows.find((item) => item.key === key);
-					if (!current || current.phase !== 'downloading') return;
+			const downloadOnce = (url: string) =>
+				Net.downloadFileWithProgress({
+					url,
+					outputPath: targetZip,
+					onCancelToken: (cancel: () => void) => {
+						this._cancels.set(key, cancel);
+					},
+					onProgress: (progressEvent: unknown) => {
+						const current = store.rows.find((item) => item.key === key);
+						if (!current || current.phase !== 'downloading') return;
 
-					const ev = progressEvent as { loaded: number; total: number };
-					const percent = Math.round((ev.loaded / ev.total) * 100);
-					store.patchRow(key, { progress: percent });
+						const ev = progressEvent as { loaded: number; total: number };
+						const total = ev.total > 0 ? ev.total : ev.loaded || 1;
+						const percent = Math.min(100, Math.round((ev.loaded / total) * 100));
+						store.patchRow(key, { progress: percent });
 
-					const mark = this._speedMarks.get(key) ?? { loaded: 0, time: Date.now() };
-					const now = Date.now();
-					const timeDiff = (now - mark.time) / 1000;
-					const loadedDiff = ev.loaded - mark.loaded;
+						const mark = this._speedMarks.get(key) ?? { loaded: 0, time: Date.now() };
+						const now = Date.now();
+						const timeDiff = (now - mark.time) / 1000;
+						const loadedDiff = ev.loaded - mark.loaded;
 
-					if (timeDiff > 0.5) {
-						const speed = loadedDiff / timeDiff;
-						let speedText: string;
+						if (timeDiff > 0.5) {
+							const speed = loadedDiff / timeDiff;
+							let speedText: string;
 
-						if (speed < 1024) {
-							speedText = `${speed.toFixed(0)} B/s`;
-						} else if (speed < 1024 * 1024) {
-							speedText = `${(speed / 1024).toFixed(2)} KB/s`;
-						} else {
-							speedText = `${(speed / 1024 / 1024).toFixed(2)} MB/s`;
+							if (speed < 1024) {
+								speedText = `${speed.toFixed(0)} B/s`;
+							} else if (speed < 1024 * 1024) {
+								speedText = `${(speed / 1024).toFixed(2)} KB/s`;
+							} else {
+								speedText = `${(speed / 1024 / 1024).toFixed(2)} MB/s`;
+							}
+
+							const speedLabel = t('confirmation.resource-speed-label') || '速度';
+							store.patchRow(key, { speedText: `${speedLabel}: ${speedText}` });
+							this._speedMarks.set(key, { loaded: ev.loaded, time: now });
 						}
-
-						const speedLabel = t('confirmation.resource-speed-label') || '速度';
-						store.patchRow(key, { speedText: `${speedLabel}: ${speedText}` });
-						this._speedMarks.set(key, { loaded: ev.loaded, time: now });
 					}
-				}
-			});
+				});
 
+			const urls = this.downloadUrls(remote.url);
 			const expected = await this.resolveSha256(remote);
-			if (expected) {
-				const actual = await sha256Hex(new Uint8Array(fs.readFileSync(targetZip)));
-				if (actual !== expected) {
-					throw new Error(`资源校验失败：${key}`);
+			let lastError: unknown = null;
+			for (const url of urls) {
+				try {
+					this._speedMarks.set(key, { loaded: 0, time: Date.now() });
+					// oxlint-disable-next-line no-await-in-loop
+					await downloadOnce(url);
+					if (expected) {
+						// oxlint-disable-next-line no-await-in-loop
+						const actual = await sha256Hex(new Uint8Array(fs.readFileSync(targetZip)));
+						if (actual !== expected) throw new Error(`资源校验失败：${key}`);
+					}
+					lastError = null;
+					break;
+				} catch (error: unknown) {
+					if (Net.isCancel(error)) throw error;
+					lastError = error;
+					store.patchRow(key, { progress: 0 });
 				}
 			}
+			if (lastError) throw lastError;
 
 			store.patchRow(key, { phase: 'decompressing', progress: 0 });
 			await unzipWithProgress({
@@ -539,7 +574,23 @@ export const Resources = new (class {
 	/** 行内「删除」按钮 */
 	remove(key: string): void {
 		const tempPath = Path.resolve(TemplatesPath, key);
-		if (fs.existsSync(tempPath)) fs.rmSync(tempPath, { recursive: true, force: true });
+		const tempZip = Path.resolve(TemplatesPath, `${key}_pack.zip`);
+		try {
+			if (fs.existsSync(tempPath)) fs.rmSync(tempPath, { recursive: true, force: true });
+			if (fs.existsSync(tempZip)) fs.rmSync(tempZip, { force: true });
+		} catch (error: unknown) {
+			Window.confirm!({ message: (error as Error)?.message ?? String(error) }, [
+				{ label: t('confirmation.resource-local-failed') }
+			]);
+			return;
+		}
+		const template = this.readTemplate();
+		if (key in template) {
+			delete template[key];
+			this.writeTemplate(template);
+		}
+		setPackMeta(this.readTemplate());
+		setNoResourceObj(isNoResource());
 		const row = getResourceStore().rows.find((item) => item.key === key);
 		if (row) this.refreshRow(row);
 	}
