@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
     publish:
-        name: 测试、构建并发布 ui-kit
+        name: 测试、构建与发布
         runs-on: ubuntu-latest
         environment: release-stable
         steps:
@@ -41,7 +41,7 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            - name: 校验 tag / 版本 / main 归属
+            - name: 校验 Tag / 版本 / 分支归属
               shell: bash
               run: |
                   set -euo pipefail
@@ -55,7 +55,7 @@ jobs:
                   pnpm -F @yami/ui-kit test
                   pnpm -F @yami/ui-kit build
 
-            - name: 发布 npm
+            - name: 发布 npm 包
               shell: bash
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -75,7 +75,7 @@ jobs:
                   pnpm -F @yami/ui-kit pack --pack-destination "$RUNNER_TEMP/ui-kit-release"
                   node scripts/release-checksums.mjs "$RUNNER_TEMP/ui-kit-release"
 
-            - name: 创建 Draft Release
+            - name: 创建草稿 Release
               shell: bash
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

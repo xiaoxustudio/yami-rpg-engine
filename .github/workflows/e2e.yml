@@ -24,7 +24,7 @@ env:
 
 jobs:
     smoke:
-        name: 真机冒烟（linux + xvfb）
+        name: 真机冒烟（Linux + xvfb）
         runs-on: ubuntu-latest
         timeout-minutes: 20
         steps:
@@ -40,15 +40,15 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            - name: 安装无头运行库
+            - name: 安装无头依赖
               run: |
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends xvfb libnss3 libgbm1
 
-            - name: 真机 E2E
+            - name: 运行真机 E2E
               run: xvfb-run --auto-servernum --server-args="-screen 0 1600x900x24" pnpm e2e
 
-            - name: 失败现场
+            - name: 上传失败现场
               if: failure()
               uses: actions/upload-artifact@v4
               with:

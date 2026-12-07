@@ -28,7 +28,7 @@ env:
 
 jobs:
     verify:
-        name: 发布校验
+        name: 发布前检查
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            - name: 校验 tag / 版本 / main 归属
+            - name: 校验 Tag / 版本 / 分支归属
               shell: bash
               run: |
                   set -euo pipefail
@@ -55,7 +55,7 @@ jobs:
                   git fetch origin main
                   git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
-            - name: 门禁与测试
+            - name: 质量检查与测试
               run: |
                   pnpm run lint
                   pnpm run format:check
@@ -65,7 +65,7 @@ jobs:
                   pnpm -F @yami/ui-kit test
                   pnpm -F @yami/editor test
 
-            - name: 构建（验证 UI 产物可生成）
+            - name: 构建（验证产物）
               run: pnpm run build:vite
 
     build:
@@ -103,7 +103,7 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            - name: 打包
+            - name: 打包安装包
               run: pnpm -F @yami/editor run ${{ matrix.script }}
 
             - name: 生成校验和
@@ -125,7 +125,7 @@ jobs:
                       packages/editor/build/SHA256SUMS.txt
 
     release:
-        name: 创建 Draft Release
+        name: 创建草稿 Release
         needs: build
         runs-on: ubuntu-latest
         steps:
@@ -133,14 +133,14 @@ jobs:
               with:
                   ref: ${{ github.event.inputs.tag || github.ref }}
 
-            - name: 汇总产物
+            - name: 汇总安装包
               uses: actions/download-artifact@v4
               with:
                   path: artifacts
                   pattern: '*'
                   merge-multiple: false
 
-            - name: 扁平化并重命名元数据
+            - name: 整理发布产物
               shell: bash
               run: |
                   set -euo pipefail
@@ -158,7 +158,7 @@ jobs:
                   done
                   ls -lh release
 
-            - name: 校验自动更新元数据
+            - name: 校验自动更新文件
               shell: bash
               run: |
                   set -euo pipefail
@@ -170,7 +170,7 @@ jobs:
                     fi
                   done
 
-            - name: 生成 Release Notes
+            - name: 生成发布说明
               shell: bash
               run: |
                   set -euo pipefail
@@ -178,7 +178,7 @@ jobs:
                   VER="${TAG#v}"
                   node scripts/release-notes.mjs "$VER" > release-notes.md || true
 
-            - name: 创建或更新 Draft Release
+            - name: 创建或更新草稿
               shell: bash
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -215,7 +215,7 @@ jobs:
         runs-on: ubuntu-latest
         environment: release-stable
         steps:
-            - name: 发布 Draft
+            - name: 发布草稿
               shell: bash
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

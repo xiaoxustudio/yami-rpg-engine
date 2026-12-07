@@ -15,7 +15,7 @@ env:
 
 jobs:
     ledger:
-        name: 覆盖率台账
+        name: 覆盖率检查
         runs-on: ubuntu-latest
         timeout-minutes: 45
         steps:
@@ -30,17 +30,17 @@ jobs:
 
             - run: pnpm install --frozen-lockfile
 
-            - name: 门禁自证（口径先立住）
+            - name: 门禁自测
               run: pnpm run coverage:selftest
 
-            - name: 采集覆盖率并判定
+            - name: 采集覆盖率
               run: pnpm run coverage:gate
 
-            - name: 台账摘要
+            - name: 输出覆盖率台账
               if: always()
               run: node scripts/coverage-ledger.mjs > coverage-table.txt || true
 
-            - name: 上传覆盖率产物
+            - name: 上传覆盖率报告
               if: always()
               uses: actions/upload-artifact@v4
               with:
