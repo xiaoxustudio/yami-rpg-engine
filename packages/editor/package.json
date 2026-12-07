@@ -122,7 +122,8 @@
 			"executableName": "Open Yami RPG Editor",
 			"verifyUpdateCodeSignature": false,
 			"target": [
-				"nsis"
+				"nsis",
+				"zip"
 			]
 		},
 		"mac": {
