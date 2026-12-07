@@ -6,7 +6,7 @@
 	"author": "Yami",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/yami-pro/yami-rpg-editor.git"
+		"url": "https://github.com/xiaoxustudio/yami-rpg-engine.git"
 	},
 	"scripts": {
 		"prepare": "husky",
@@ -37,8 +37,8 @@
 		"e2e:selftest": "node scripts/e2e/run.mjs --no-build --selftest --open-timeout=12000",
 		"e2e:fixture-check": "node scripts/e2e/fixture-check.mjs",
 		"typecheck": "pnpm -F @yami/editor typecheck",
-		"lint": "oxlint -c ./.oxlintrc.json packages/editor packages/ui-kit scripts",
-		"lint:fix": "oxlint -c ./.oxlintrc.json --fix packages/editor packages/ui-kit scripts",
+		"lint": "oxlint -c ./.oxlintrc.json packages scripts",
+		"lint:fix": "oxlint -c ./.oxlintrc.json --fix packages scripts",
 		"window:guard": "node scripts/window-readiness-guard.mjs",
 		"window:guard:selftest": "node scripts/window-readiness-guard.mjs --selftest",
 		"inspector:root:guard": "node scripts/inspector-root-guard.mjs",
@@ -50,11 +50,13 @@
 		"coverage:baseline": "node scripts/coverage-ledger.mjs --update-baseline",
 		"coverage:selftest": "node scripts/coverage-ledger.mjs --selftest",
 		"workflows:check": "node scripts/workflows-check.mjs",
+		"deps:guard": "node scripts/dep-version-guard.mjs",
+		"deps:guard:selftest": "node scripts/dep-version-guard.mjs --selftest",
 		"text:check": "node scripts/check-text-integrity.mjs",
 		"style:scope": "node scripts/component-style-scope.mjs",
 		"style:scope:selftest": "node scripts/component-style-scope.mjs --selftest",
-		"format": "oxfmt -c ./.oxfmtrc.json --write packages/editor packages/ui-kit",
-		"format:check": "oxfmt -c ./.oxfmtrc.json --check packages/editor packages/ui-kit"
+		"format": "oxfmt -c ./.oxfmtrc.json --write packages",
+		"format:check": "oxfmt -c ./.oxfmtrc.json --check packages"
 	},
 	"dependencies": {
 		"cross-env": "^10.1.0"

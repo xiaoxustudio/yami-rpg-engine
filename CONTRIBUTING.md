@@ -1,6 +1,6 @@
 # 贡献指南
 
-首先，感谢您对 [yami-rpg-editor 社区版](https://github.com/Open-Yami-Community/yami-rpg-editor) 的贡献！
+首先，感谢您对 [yami-rpg-editor 社区版](https://github.com/xiaoxustudio/yami-rpg-engine) 的贡献！
 
 ## 贡献方式
 
@@ -103,6 +103,9 @@ yami-rpg-editor/
 ├── .github/workflows/       # ci.yml（门禁 / 测试 / 构建）+ release.yml（tag 触发打安装包并发 Release）
 └── xr.md                    # 重构方案与阶段记录（唯一的总路线图）
 ```
+
+**构建依赖的硬约束**：`export-electron` 固定 Vite 7（`electron-vite@5` 的 peer 上限是 `^7`），
+其余包使用 Vite 8。**不要把 Vite 收进 catalog，也不要"顺手统一"** —— 统一即 peer 冲突。
 
 **`scripts/` 里哪些是门禁（会进 CI，别乱改口径）**
 

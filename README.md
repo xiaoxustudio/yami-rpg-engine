@@ -84,17 +84,17 @@ pnpm debug:template --inspect
 
 ## 自行更新资源
 
-1. 在 https://github.com/Open-Yami-Community/yami-rpg-editor/releases/tag/win 中将需要更新的资源包下载下来
+1. 在 https://github.com/xiaoxustudio/yami-rpg-engine/releases 中将需要更新的资源包下载下来
 2. 将其解压并替换到`C:\Users\<用户名>\.openyami\Templates`中
 3. 将`C:\Users\<用户名>\.openyami\Templates\template.json`文件中的版本号改为所需版本
 4. 重启编辑器即可
 
 ## 贡献者
 
-![GitHub contributors](https://img.shields.io/github/contributors/Open-Yami-Community/yami-rpg-editor)
+![GitHub contributors](https://img.shields.io/github/contributors/xiaoxustudio/yami-rpg-engine)
 
-<a href="https://github.com/Open-Yami-Community/yami-rpg-editor/graphs/contributors">
-  <img src="https://stg.contrib.rocks/image?repo=Open-Yami-Community/yami-rpg-editor">
+<a href="https://github.com/xiaoxustudio/yami-rpg-engine/graphs/contributors">
+  <img src="https://stg.contrib.rocks/image?repo=xiaoxustudio/yami-rpg-engine">
 </a>
 
 贡献请参照[CONTRIBUTING](./CONTRIBUTING.md)

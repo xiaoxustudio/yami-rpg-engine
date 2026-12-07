@@ -41,7 +41,7 @@ export function initializeUpdateLog(): void {
 	UpdateLog.loadCommunityReleases = async function (this: typeof UpdateLog) {
 		try {
 			const response = await fetch(
-				'https://api.github.com/repos/Open-Yami-Community/yami-rpg-editor/releases/latest'
+				'https://api.github.com/repos/xiaoxustudio/yami-rpg-engine/releases/latest'
 			);
 			if (!response.ok) throw new Error('Failed to fetch releases');
 			const releases = await response.json();

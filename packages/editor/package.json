@@ -8,13 +8,11 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/yami-pro/yami-rpg-editor.git"
+		"url": "https://github.com/xiaoxustudio/yami-rpg-engine.git"
 	},
 	"main": "dist-electron/main.js",
 	"scripts": {
 		"test": "vitest run",
-		"build:runtime": "pnpm -F @yami/export-electron build:template",
-		"build:runtime:mac": "pnpm -F @yami/export-electron build:template:mac",
 		"build:win": "pnpm run build:all && electron-builder --dir --win --x64",
 		"build:winexe": "pnpm run build:all && electron-builder --win --x64 --publish never",
 		"build:linux": "pnpm run build:all && electron-builder --dir --linux --x64",
@@ -47,7 +45,7 @@
 		"steamworks.js": "^0.4.0",
 		"typescript": "catalog:",
 		"uglify-js": "^3.19.3",
-		"vue": "^3.6.0-6",
+		"vue": "catalog:",
 		"vue-i18n": "^11.4.8",
 		"xml2js": "^0.6.2",
 		"yauzl": "^3.3.1"

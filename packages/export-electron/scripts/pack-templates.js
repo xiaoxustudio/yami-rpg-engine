@@ -1,7 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
-const { ZipArchive } = require('archiver');
 
 const pkgRoot = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'));
@@ -13,35 +11,8 @@ const targets = [
 	{ platform: 'mac-universal', source: path.join(pkgRoot, 'dist/mac-universal') }
 ].filter((target) => !only || target.platform === only);
 
-function zipFolder(src, out, metadata) {
-	return new Promise((resolve, reject) => {
-		if (!fs.existsSync(src)) {
-			reject(new Error(`源目录不存在: ${src}`));
-			return;
-		}
-		fs.mkdirSync(path.dirname(out), { recursive: true });
-		const output = fs.createWriteStream(out);
-		const archive = new ZipArchive({ zlib: { level: 9 } });
-		output.on('close', resolve);
-		archive.on('error', reject);
-		archive.pipe(output);
-		archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'resource.json' });
-		archive.directory(src, false);
-		void archive.finalize();
-	});
-}
-
-function sha256(file) {
-	return new Promise((resolve, reject) => {
-		const hash = crypto.createHash('sha256');
-		const stream = fs.createReadStream(file);
-		stream.on('data', (chunk) => hash.update(chunk));
-		stream.on('end', () => resolve(hash.digest('hex')));
-		stream.on('error', reject);
-	});
-}
-
 void (async () => {
+	const { hashFile, zipFolder } = await import('../../../scripts/lib/resource-pack.mjs');
 	fs.mkdirSync(outDir, { recursive: true });
 	let packed = 0;
 	for (const target of targets) {
@@ -61,7 +32,7 @@ void (async () => {
 			platform: target.platform
 		});
 		// oxlint-disable-next-line no-await-in-loop
-		const hash = await sha256(path.join(outDir, zipName));
+		const hash = (await hashFile(path.join(outDir, zipName))).sha256;
 		const manifest = {
 			name: `electron-${target.platform}`,
 			version: pkg.version,

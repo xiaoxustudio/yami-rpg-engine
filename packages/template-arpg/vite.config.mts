@@ -2,8 +2,7 @@ import { defineConfig, type Plugin, type UserConfig, type ConfigEnv } from 'vite
 import { fileURLToPath } from 'url';
 import { resolve } from 'path';
 import fs from 'fs';
-import crypto from 'crypto';
-import archiver from 'archiver';
+import { hashFile, zipFolder } from '../../scripts/lib/resource-pack.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const pkg = JSON.parse(fs.readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
@@ -25,45 +24,6 @@ function copyDirRecursive(src: string, dest: string): void {
 			fs.copyFileSync(srcPath, destPath);
 		}
 	}
-}
-
-function hashFile(filePath: string, algorithms: string[]): Promise<Record<string, string>> {
-	return new Promise((resolvePromise, reject) => {
-		const hashes: Record<string, crypto.Hash> = {};
-		const hashers = algorithms.map((algo) => {
-			hashes[algo] = crypto.createHash(algo);
-			return hashes[algo];
-		});
-		const stream = fs.createReadStream(filePath);
-		stream.on('data', (chunk: string | Buffer) => {
-			for (const hasher of hashers) hasher.update(chunk);
-		});
-		stream.on('end', () => {
-			const out: Record<string, string> = {};
-			for (let i = 0; i < algorithms.length; i++) {
-				out[algorithms[i]] = hashers[i].digest('hex');
-			}
-			resolvePromise(out);
-		});
-		stream.on('error', reject);
-	});
-}
-
-function zipFolder(src: string, out: string, metadata: Record<string, unknown>): Promise<void> {
-	return new Promise((resolvePromise, reject) => {
-		if (!fs.existsSync(src)) {
-			return reject(new Error(`源目录不存在: ${src}`));
-		}
-		fs.mkdirSync(resolve(out, '..'), { recursive: true });
-		const output = fs.createWriteStream(out);
-		const archive = archiver('zip', { zlib: { level: 9 } });
-		output.on('close', resolvePromise);
-		archive.on('error', reject);
-		archive.pipe(output);
-		archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'resource.json' });
-		archive.directory(src, false);
-		void archive.finalize();
-	});
 }
 
 function assembleAndPackPlugin(): Plugin {

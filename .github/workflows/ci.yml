@@ -54,8 +54,14 @@ jobs:
             - name: E2E Fixture 版本守卫（自测）
               run: node scripts/e2e/fixture-check.mjs --selftest
 
-            - name: E2E Fixture 版本一致（3 处来源）
+            - name: E2E Fixture 版本一致（4 处来源）
               run: pnpm run e2e:fixture-check
+
+            - name: 依赖版本守卫（自测）
+              run: pnpm run deps:guard:selftest
+
+            - name: 依赖版本一致（electron / catalog）
+              run: pnpm run deps:guard
 
             - name: Lint（oxlint）
               run: pnpm run lint
@@ -74,6 +80,12 @@ jobs:
 
             - name: 类型检查（ui-kit 全量）
               run: pnpm -F @yami/ui-kit run typecheck
+
+            - name: 类型检查（export-electron）
+              run: pnpm -F @yami/export-electron run typecheck
+
+            - name: 资源包打包（script）
+              run: pnpm -F @yami/script run pack
 
             - name: 样式作用域守卫（自测）
               run: pnpm run style:scope:selftest
@@ -124,3 +136,6 @@ jobs:
 
             - name: 构建（Vite + ui-kit）
               run: pnpm run build:vite
+
+            - name: 构建（游戏模板资源包）
+              run: pnpm -F @yami/template-arpg run build:zh-cn

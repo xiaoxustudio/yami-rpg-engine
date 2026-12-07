@@ -8,6 +8,8 @@ import { sourcemapStub, localFileProxy } from './vite/plugins/dev-middleware.mts
 import { lazyMonacoFix } from './vite/plugins/lazy-monaco-fix.mts';
 import { hmrKernelReload } from './vite/plugins/hmr-kernel-reload.mts';
 import { fileURLToPath } from 'url';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 function fileToPath(src: string) {
 	return fileURLToPath(new URL(src, import.meta.url));
@@ -17,14 +19,41 @@ const isServe = process.env.VITE_SERVE === 'true';
 const projectDir = process.env.VITE_PROJECT_DIR || 'Project';
 const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 const devServerPort = Number(process.env.VITE_DEV_SERVER_PORT || 5173);
-const uiKitAlias =
-	process.env.VITE_UI_KIT === 'dist' || !isServe
-		? fileToPath('../ui-kit/dist/ui-kit.js')
-		: fileToPath('../ui-kit/src/index.ts');
-const uiKitStylesAlias =
-	process.env.VITE_UI_KIT === 'dist' || !isServe
-		? fileToPath('../ui-kit/src/styles/prod.css')
-		: fileToPath('../ui-kit/src/styles/index.css');
+const useUiKitDist = process.env.VITE_UI_KIT === 'dist' || !isServe;
+const uiKitAlias = useUiKitDist
+	? fileToPath('../ui-kit/dist/ui-kit.js')
+	: fileToPath('../ui-kit/src/index.ts');
+const uiKitStylesAlias = useUiKitDist
+	? fileToPath('../ui-kit/src/styles/prod.css')
+	: fileToPath('../ui-kit/src/styles/index.css');
+
+function newestMtime(dir: string): number {
+	let newest = 0;
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		newest = Math.max(newest, entry.isDirectory() ? newestMtime(full) : statSync(full).mtimeMs);
+	}
+	return newest;
+}
+
+function assertUiKitDistFresh() {
+	const distFiles = [
+		fileToPath('../ui-kit/dist/ui-kit.js'),
+		fileToPath('../ui-kit/dist/ui-kit.css')
+	];
+	const missing = distFiles.filter((file) => !existsSync(file));
+	const newestSource = newestMtime(fileToPath('../ui-kit/src'));
+	const stale = distFiles.filter(
+		(file) => existsSync(file) && statSync(file).mtimeMs < newestSource
+	);
+	if (missing.length === 0 && stale.length === 0) return;
+	throw new Error(
+		`ui-kit 构建产物缺失或早于源码：${[...missing, ...stale].join(', ')}\n` +
+			'编辑器以 dist 方式引用 @yami/ui-kit，请先运行 pnpm -F @yami/ui-kit build'
+	);
+}
+
+if (useUiKitDist) assertUiKitDistFresh();
 
 /**
  * 启动 Electron 前剔除 ELECTRON_RUN_AS_NODE。

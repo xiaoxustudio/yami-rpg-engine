@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const AS_JSON = process.argv.includes('--json');
 
-/** 三处版本来源：名字 + 读取方式（读失败时给出可执行的指引）。 */
+/** 四处版本来源：名字 + 读取方式（读失败时给出可执行的指引）。 */
 const SOURCES = [
 	{
 		name: 'updater.latestProjectVersion',
@@ -43,6 +43,13 @@ const SOURCES = [
 		hint: 'packages/template-arpg/package.json',
 		read: () =>
 			JSON.parse(readFileSync(join(ROOT, 'packages/template-arpg/package.json'), 'utf8')).yami
+				?.projectVersion
+	},
+	{
+		name: 'script.yami.projectVersion',
+		hint: 'packages/script/package.json',
+		read: () =>
+			JSON.parse(readFileSync(join(ROOT, 'packages/script/package.json'), 'utf8')).yami
 				?.projectVersion
 	},
 	{
@@ -106,7 +113,7 @@ function main() {
 		for (const [value, names] of groups) console.error(`  ${value}  ←  ${names.join(', ')}`);
 		console.error('');
 		console.error(
-			'  改 schema 时三处必须同步（fixture 旧了会让 E2E 以「工程打不开」的形式失败）：'
+			'  改 schema 时四处必须同步（fixture 旧了会让 E2E 以「工程打不开」的形式失败）：'
 		);
 		for (const entry of versions) console.error(`  · ${entry.name}（${entry.hint}）`);
 		process.exit(1);

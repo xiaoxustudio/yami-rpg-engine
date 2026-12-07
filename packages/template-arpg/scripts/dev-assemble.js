@@ -34,8 +34,11 @@ function resolveViteBin() {
 }
 
 function resolveTsc() {
-	const candidates = [path.resolve(__dirname, '../../editor/node_modules/typescript/bin/tsc')];
-	return candidates.find((c) => fs.existsSync(c));
+	try {
+		return require.resolve('typescript/bin/tsc', { paths: [ROOT] });
+	} catch {
+		return undefined;
+	}
 }
 
 function runAssemble() {
@@ -53,16 +56,18 @@ function runAssemble() {
 
 	if (compile) {
 		const tsc = resolveTsc();
-		if (tsc) {
-			const tsResult = spawnSync(
-				process.execPath,
-				[tsc, '-p', path.join(assembleDir, 'tsconfig.json')],
-				{ stdio: 'inherit' }
+		if (!tsc) {
+			console.error(
+				'typescript not found：@yami/template-arpg 已声明该依赖，请先运行 pnpm install'
 			);
-			if (tsResult.status !== 0) return false;
-		} else {
-			console.warn('typescript not found, skip compile');
+			return false;
 		}
+		const tsResult = spawnSync(
+			process.execPath,
+			[tsc, '-p', path.join(assembleDir, 'tsconfig.json')],
+			{ stdio: 'inherit' }
+		);
+		if (tsResult.status !== 0) return false;
 	}
 	return true;
 }
