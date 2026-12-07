@@ -2,30 +2,13 @@
 
 [English](./README.en.md)
 
-![](https://flat.badgen.net/github/license/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/forks/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/stars/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/commits/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/issues/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/open-issues/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/closed-issues/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/open-prs/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/closed-prs/Open-Yami-Community/yami-rpg-editor)
-![](https://flat.badgen.net/github/merged-prs/Open-Yami-Community/yami-rpg-editor)
-
 <hr>
 
 Yami rpg editor 是一款以用户友好性著称的 2D RPG 编辑器
 
-Yami rpg editor is 2D rpg editor on user-friendliness.
-
-PS：目前项目只构建了 `Windows` 版本，其他版本请自行构建
-
-PS：目前项目多语言只维护`中文`、`english`语言包，其他语言我们暂不维护（多余的维护成本）
-
 官方QQ群：`3992050`
 
-## 
+##
 
 ![Yami_RPG_Editor](https://shared.cdn.queniuqe.com/store_item_assets/steam/apps/1964480/header.jpg?t=1742510557)
 
@@ -35,19 +18,49 @@ PS：目前项目多语言只维护`中文`、`english`语言包，其他语言�
 
 ```shell
 pnpm install
+
+pnpm dev # 调试 editor
 ```
 
-构建并安装播放器壳子（electron 游戏运行时），作为游戏部署的依赖项：
+构建产物
 
 ```shell
-# Windows 播放器壳子
-pnpm -F @yami/editor build:runtime
+# windows
+pnpm run build:win
 
-# macOS 播放器壳子（需在 macOS 上执行）
-pnpm -F @yami/editor build:runtime:mac
+# macos
+pnpm run build:mac
+
+pnpm run build:macArm
+
+pnpm run build:universal
+
+# linux
+pnpm run build:linux
+
+# exe
+# 后面加exe 则是打包setup版本
+
+
+# 构建游戏模板
+pnpm -F @yami/template-arpg run build # 构建模板（默认中文）
+pnpm -F @yami/template-arpg run build:zh-CN
+pnpm -F @yami/template-arpg run build:en-US # 构建模板（英文）
+pnpm -F @yami/template-arpg run build:all # 构建所有模板
+
+# 导出模板
+pnpm -F @yami/template-arpg run build:template # 构建模板（win）
+pnpm -F @yami/template-arpg run build:template:mac # 构建模板（macos）
+
+# 导出模板打包为 zip，zip 会内嵌 resource.json 版本元数据，供编辑器本地拖拽安装识别版本。
+# win
+pnpm -F @yami/export-electron run pack:templates # 构建产物打包为zip
+pnpm -F @yami/export-electron run pack:templates -- --platform=win-x64 # 构建模板（win-x64）
+
+# mac
+pnpm -F @yami/export-electron run build:template:mac
+pnpm -F @yami/export-electron run pack:templates -- --platform=mac-universal
 ```
-
-产物会安装到 `packages/editor/Project/Templates/electron-win-x64` / `electron-mac-universal.app`。
 
 ## 调试模板与播放器
 
@@ -67,44 +80,9 @@ pnpm debug:template --inspect
 
 `--lang` 支持 `zh-CN` / `en-US`；`--player-only` 可跳过组装直接复用已有 `out/` 产物。
 
-## 运行
-
-先构建再以生产模式启动编辑器：
-
-```shell
-pnpm run start:prod
-```
-
-开发模式（Vite dev server + Electron，热更新）：
-
-```shell
-pnpm dev
-```
-
 ## 外部 Browser 插件
 
 您可在目录下的`extension`文件夹中添加浏览器插件，软件会自行扫描并添加
-
-## 构建
-
-```shell
-# windows
-pnpm run build:win
-
-# macos
-pnpm run build:mac
-
-pnpm run build:macArm
-
-pnpm run build:universal
-
-# linux
-pnpm run build:linux
-
-# exe
-# 后面加exe 则是打包setup版本
-
-```
 
 ## 自行更新资源
 
@@ -139,9 +117,6 @@ pnpm run build:linux
 <p align="center">
 <img width="500" src="https://github.com/user-attachments/assets/4733d260-991a-4edb-aaa1-483dd3ef5d91" alt="1abcd7e53e8c72cf7b3b7770b48c001d_720">
 </p>
-
-## Stargazers over time
-[![Stargazers over time](https://starchart.cc/Open-Yami-Community/yami-rpg-editor.svg?variant=adaptive)](https://starchart.cc/Open-Yami-Community/yami-rpg-editor)
 
 ## LICENSE
 
