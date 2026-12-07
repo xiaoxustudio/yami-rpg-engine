@@ -292,9 +292,6 @@ importers:
       '@yami/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit
-      archiver:
-        specifier: ^7.0.1
-        version: 7.0.1(bare-buffer@3.7.3)
       concurrently:
         specifier: ^10.0.3
         version: 10.0.7

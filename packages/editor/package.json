@@ -59,7 +59,6 @@
 		"@vitest/coverage-v8": "4.1.12",
 		"@vue/test-utils": "^2.4.11",
 		"@yami/ui-kit": "workspace:*",
-		"archiver": "^7.0.1",
 		"concurrently": "^10.0.3",
 		"cross-env": "^10.1.0",
 		"electron": "catalog:",
