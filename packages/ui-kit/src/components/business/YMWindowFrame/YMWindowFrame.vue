@@ -45,6 +45,9 @@ interface Props {
 	buttonsIdPrefix?: string;
 	noButtons?: boolean;
 	confirmDisabled?: boolean;
+	confirmLabel?: string;
+	cancelLabel?: string;
+	applyLabel?: string;
 	/** 内容超出窗口高度时滚动，而不是被裁掉（字段多的窗口用作兜底）。 */
 	scrollable?: boolean;
 }
@@ -56,6 +59,9 @@ const props = withDefaults(defineProps<Props>(), {
 	buttonsIdPrefix: '',
 	noButtons: false,
 	confirmDisabled: false,
+	confirmLabel: 'Confirm',
+	cancelLabel: 'Cancel',
+	applyLabel: 'Apply',
 	scrollable: false
 });
 
@@ -487,6 +493,9 @@ onMounted(() => {
 			:id-prefix="props.buttonsIdPrefix || props.id || ''"
 			:show-apply="props.showApply"
 			:confirm-disabled="props.confirmDisabled"
+			:confirm-label="props.confirmLabel"
+			:cancel-label="props.cancelLabel"
+			:apply-label="props.applyLabel"
 			@confirm="emit('confirm')"
 			@apply="emit('apply')"
 			@cancel="close()"

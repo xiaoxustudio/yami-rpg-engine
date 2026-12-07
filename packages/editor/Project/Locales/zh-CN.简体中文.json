@@ -2137,6 +2137,7 @@
 			"versionIsTooHigh": "项目版本高于编辑器版本，无法打开",
 			"yes": "是",
 			"no": "否",
+			"confirm": "确定",
 			"script-change-ts": "切换为TS",
 			"script-change-js": "切换为JS",
 			"cancel": "取消",

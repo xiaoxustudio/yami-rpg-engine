@@ -34,6 +34,7 @@ export const ItemGetter = createAccessor({
 				},
 				{ case: 'variable', targets: [this.fields?.get('itemGetter-variable')] }
 			]);
+		this.fields?.get('itemGetter-key')?.loadItems?.(Enum.getStringItems('shortcut-key'));
 	},
 	open(target: AccessorTarget) {
 		const key = Enum.getDefStringId('shortcut-key');

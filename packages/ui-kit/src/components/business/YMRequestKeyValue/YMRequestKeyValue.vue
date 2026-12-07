@@ -9,6 +9,8 @@ interface Props {
 	keyLabel?: string;
 	valueLabel?: string;
 	title?: string;
+	confirmLabel?: string;
+	cancelLabel?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -16,7 +18,9 @@ const props = withDefaults(defineProps<Props>(), {
 	value: '',
 	keyLabel: '',
 	valueLabel: '',
-	title: ''
+	title: '',
+	confirmLabel: 'Confirm',
+	cancelLabel: 'Cancel'
 });
 
 const emit = defineEmits<{
@@ -28,7 +32,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-	<YMWindowFrame id="request-keyValue" @closed="emit('closed')" @confirm="emit('confirm')">
+	<YMWindowFrame
+		id="request-keyValue"
+		:confirm-label="props.confirmLabel"
+		:cancel-label="props.cancelLabel"
+		@closed="emit('closed')"
+		@confirm="emit('confirm')"
+	>
 		<template #title>
 			<YMTitleBar>
 				{{ props.title }}
