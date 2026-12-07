@@ -80,6 +80,12 @@ export {
 export { default as YMTitleBar } from './components/business/YMTitleBar/YMTitleBar.vue';
 export { default as YMWindowFrame } from './components/business/YMWindowFrame/YMWindowFrame.vue';
 export { default as YMTabBar } from './components/business/YMTabBar/YMTabBar.vue';
+export { default as YMSettingsNav } from './components/business/YMSettingsNav/YMSettingsNav.vue';
+export type {
+	SettingsNavGroup,
+	SettingsNavItem
+} from './components/business/YMSettingsNav/settings-nav-types';
+export { default as YMSettingsContent } from './components/business/YMSettingsContent/YMSettingsContent.vue';
 export { default as YMParamList } from './components/business/YMParamList/YMParamList.vue';
 export { ParamListHistory } from './components/business/YMParamList/param-history';
 export { default as YMParameterPane } from './components/business/YMParameterPane/YMParameterPane.vue';

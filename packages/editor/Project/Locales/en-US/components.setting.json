@@ -6,6 +6,21 @@
 		"setting-title-server": {
 			"content": "Local Service"
 		},
+		"setting-group-general": {
+			"content": "General"
+		},
+		"setting-group-build": {
+			"content": "Build"
+		},
+		"setting-group-resource": {
+			"content": "Resources"
+		},
+		"setting-title-recent": {
+			"content": "Recent Projects"
+		},
+		"setting-title-update": {
+			"content": "Update"
+		},
 		"setting-server-port": {
 			"label": "Port",
 			"tip": "The port that the local service listens on"

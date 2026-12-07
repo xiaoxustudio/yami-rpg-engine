@@ -419,9 +419,26 @@ async function main() {
 				`!!document.querySelector('#setting.window-frame.open')`
 			);
 			assert(open, '设置窗口没有打开');
+			const switched = await cdp.evaluate(`(() => {
+				const items = [...document.querySelectorAll('#setting-nav button')];
+				if (items.length < 8) return false;
+				items[1].click();
+				return true;
+			})()`);
+			assert(switched, '设置左侧导航项不足');
+			await sleep(100);
+			const paneVisible = await cdp.evaluate(`(() => {
+				const pane = document.querySelector('#setting-pane-other');
+				const server = document.querySelector('#setting-pane-server');
+				return !!pane && getComputedStyle(pane).display !== 'none'
+					&& !!server && getComputedStyle(server).display === 'none';
+			})()`);
+			assert(paneVisible, '设置左侧导航没有切换右侧面板');
 			await cdp.evaluate(`window.Window.close('setting'); true`);
 			await sleep(200);
-			return 'opened';
+			return `opened, nav=${await cdp.evaluate(
+				`document.querySelectorAll('#setting-nav button').length`
+			)}`;
 		});
 
 		await step('运行期无缺失文案 key', async () => {

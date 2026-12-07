@@ -6,6 +6,21 @@
 		"setting-title-server": {
 			"content": "本地服务"
 		},
+		"setting-group-general": {
+			"content": "常规"
+		},
+		"setting-group-build": {
+			"content": "构建"
+		},
+		"setting-group-resource": {
+			"content": "资源"
+		},
+		"setting-title-recent": {
+			"content": "最近项目"
+		},
+		"setting-title-update": {
+			"content": "更新"
+		},
 		"setting-server-port": {
 			"label": "端口",
 			"tip": "本地服务监听的端口"
