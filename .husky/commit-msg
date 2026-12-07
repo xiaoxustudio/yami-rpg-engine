@@ -1,2 +1,2 @@
 #!/bin/bash
-pnpm dlx commitlint --config commitlint.config.js --edit $1
+pnpm exec commitlint --config commitlint.config.js --edit $1
