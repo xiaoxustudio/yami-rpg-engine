@@ -1,19 +1,3 @@
-# 持续集成：把「本地人工纪律」变成「机制」
-#
-# 背景（2026-09-17）：本仓库此前**没有** .github/，门禁只在本地 git hook 里 —— 而
-# `lint-staged.config.js` 只对**暂存文件**跑 `oxfmt` + `oxlint --fix`。`tsc` / `vue-tsc` /
-# vitest / `build:vite` / 各体检脚本一次都不在提交路径上。也就是说「全绿」当时是人工纪律的
-# 结果，而不是机制的结果。这个 workflow 把它补上。
-#
-# 设计取舍：
-#   1. **不跑 lint-staged**：CI 要看的是全量，不是暂存子集。
-#   2. **`migration:check` 是核心**：棘轮门禁，任一迁移轴指标上升就红。
-#      它只做纯文本扫描、零子进程，所以比 tsc/test 快得多，且不会因为工具链故障而假绿。
-#   3. **`migration:selftest` 先于 `migration:check`**：门禁自身的口径必须先自证
-#      （零依赖、零子进程，任何环境都能跑）。
-#   4. 三平台矩阵只跑「快」的那批（类型 + lint + 测试口径）；构建与 electron-builder
-#      放在单独一个 job，避免每次 PR 都出完整安装包。
-
 name: CI
 
 on:
@@ -27,7 +11,6 @@ concurrency:
     cancel-in-progress: true
 
 env:
-    # 与 package.json 的 packageManager 对齐；pnpm 通过 corepack 激活
     COREPACK_ENABLE_STRICT: '0'
 
 jobs:
@@ -47,7 +30,6 @@ jobs:
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
 
-            # --- 迁移台账：先自证口径，再判定棘轮 ---------------------------------
             - name: 迁移台账自测（门禁自身的口径）
               run: pnpm run migration:selftest
 
@@ -60,54 +42,36 @@ jobs:
             - name: inspector root 守卫（引擎节点句柄契约）
               run: pnpm run inspector:root:guard
 
-            # 窗口就绪：工具窗口按需挂载，控件 API 在 onMounted 接线。R1 禁止「打开懒挂载窗口后
-            # 直接写控件」（首次打开必丢/必崩，应走 Window.openWith）；R2 对「注册表取值后非可选
-            # 解引用」做只降不升的棘轮。
             - name: 窗口就绪门禁自测（门禁自身的口径）
               run: pnpm run window:guard:selftest
 
             - name: 窗口就绪（懒挂载窗口 open 后写控件应为 0）
               run: pnpm run window:guard
 
-            # 界面文案：components./properties. 下的静态 key 必须在每一份语言文件里都存在
-            # （缺 zh-CN 会直接把 key 显示在界面上，缺 en-US 会回退成中文）。
             - name: 文案 key 门禁自测（门禁自身的口径）
               run: pnpm run i18n:guard:selftest
 
             - name: 文案 key 完整性（components./properties.）
               run: pnpm run i18n:guard
 
-            # 文档一致性：文档里写的包脚本 / 相对链接 / `node scripts/x` 引用必须真实存在。
-            # 2026-09-21 重写前它是「docs/ 不存在 → exit 0」的空门禁；现在的口径与零误报实测
-            # 见 scripts/docs-check.mjs 头部。
             - name: 文档一致性（包脚本 / 链接 / 脚本引用）
               run: pnpm run docs:check
 
-            # workflow 自身不在任何本地门禁里跑：写错包脚本名 / 引用已删脚本，要等 CI 真的跑到
-            # 才发现（e2e.yml 与 coverage.yml 尤其低频）。这条守住 run: 里的包脚本与 scripts/ 路径。
             - name: workflow 可执行性自测（门禁自身的口径）
               run: node scripts/workflows-check.mjs --selftest
 
             - name: workflow 可执行性（包脚本 / scripts 引用）
               run: pnpm run workflows:check
 
-            # E2E fixture 的工程数据 schema 版本必须与代码/模板一致（三处来源的约定
-            # 见 scripts/e2e/fixture-check.mjs）。纯文本读取、零依赖，所以放在快门禁里；
-            # 真机 E2E 在独立 workflow 跑，这条负责在 schema 升级时第一时间报出来。
             - name: E2E fixture 版本守卫自测（门禁自身的口径）
               run: node scripts/e2e/fixture-check.mjs --selftest
 
             - name: E2E fixture 版本一致（4 处来源）
               run: pnpm run e2e:fixture-check
 
-            # --- 类型与 lint -------------------------------------------------------
             - name: oxlint（编辑器 + 组件库 + scripts）
               run: pnpm run lint
 
-            # 格式门禁（2026-09-21 补，对应待决策第 ① 项）：此前 `format:check` 有 321 个文件不合格
-            # （editor 249 + ui-kit 72）且**不在 CI 里** —— 一个永远红、又没人看的脚本。
-            # 存量已用一次 `pnpm format` 收口（305 个文件，独立提交），现在它是一条真门禁。
-            # 扫描面与 `lint` 对齐：`packages/editor` + `packages/ui-kit`。
             - name: 格式一致性（oxfmt）
               run: pnpm run format:check
 
@@ -117,22 +81,12 @@ jobs:
             - name: vue-tsc 棘轮（仅拦截新增错误）
               run: pnpm -F @yami/editor run typecheck:vue
 
-            # ui-kit 的 `.vue` 此前**不在任何门禁里**（editor 的 typecheck:vue 只覆盖 packages/editor）
-            # ⇒ 它的类型债对 CI 完全不可见。这一条把那个盲区关掉（2026-09-21 补，对应待决策第 ③ 项）。
-            # ⚠️ editor 的 `tsc -p tsconfig.strict.json` 对 `.vue` 是**假绿**（第 31/39/48 轮同一个坑
-            #    踩过三次），所以 `.vue` 只能靠 vue-tsc 这一类工具量，不能靠 tsc。
             - name: vue-tsc 类型检查（组件库 ui-kit）
               run: pnpm -F @yami/ui-kit run build:types
 
-            # 同一盲区的另一半：`tsconfig.build.json` 只收发布用的源码，把 `*.spec.ts` 与
-            # `playground/**` 都排除了（发声明不需要它们），于是 ui-kit 的 **spec 与 demo**
-            # 此前不在任何类型门禁里 —— mock 与组件 props 脱钩、demo 与组件契约脱钩
-            # （2026-11-30 实测：5 个 spec 文件 12 处 + 8 个 demo 文件 16 处）都能一路绿到主干。
-            # 这条用包自己的 `tsconfig.json`（src + spec + playground 全覆盖，实测 ~19s）。
             - name: vue-tsc 类型检查（组件库 ui-kit 全量：src + spec + playground）
               run: pnpm -F @yami/ui-kit run typecheck
 
-            # --- 体检脚本 ---------------------------------------------------------
             - name: 全局类型增强审计（global.d.ts 接口块应为 0）
               run: node scripts/global-types-audit.mjs
 
@@ -142,29 +96,18 @@ jobs:
             - name: 陈旧豁免注释（应为 0）
               run: pnpm run stale-exemptions
 
-            # 2026-10-01 补：editor 的组件 `<style>` 是**全局**的（255 个块都不带
-            # scoped/module），约定是「组件只写自己唯一的 #id 规则，通用类进
-            # Project/css/*.css」。实测当前 **0 处**违约 —— 也就是说这条约定此前
-            # 只靠人脑维持，没有任何工具拦得住下一处裸类选择器。
-            # 口径与「刻意不管什么」见 scripts/component-style-scope.mjs 头部。
-            # 先自证：门禁必须能对自己举出的反例变红，否则就是第二条永远绿的空检查。
             - name: 组件样式作用域自证（门禁自身的口径）
               run: pnpm run style:scope:selftest
 
             - name: 组件样式作用域（裸类选择器应为 0）
               run: pnpm run style:scope
 
-            # 2026-09-21 补：`tsc` / `oxlint` / `oxfmt` / vitest **全都看不见**的一族写坏 ——
-            # 单词首字母被换成控制字符、代码行被吞进 `//` 注释、整段注释被复制进自己。
-            # 实测过 4 种形态且全绿通过既有门禁，因此必须单独量（口径与自证见 scripts/lib/text-integrity.mjs）。
             - name: 文本污染（控制字符 / 注释被写坏，应为 0）
               run: pnpm run text:check
 
     tests:
         name: 测试（editor / ui-kit）
         runs-on: ubuntu-latest
-        # editor 全量 ~290 个文件、单机约 5 分钟；按 vitest --shard 切 3 片并行，
-        # 分片由 vitest 按文件分配，不需要维护分组清单。
         strategy:
             fail-fast: false
             matrix:
@@ -179,7 +122,6 @@ jobs:
             - run: pnpm install --frozen-lockfile
 
             - name: ui-kit 测试
-              # ui-kit 体量小（~120 文件），只在第 1 片跑，避免三倍重复
               if: matrix.shard == 1
               run: pnpm -F @yami/ui-kit test
 
@@ -189,7 +131,6 @@ jobs:
     build:
         name: 构建（vite）
         runs-on: ubuntu-latest
-        # 构建比门禁慢得多；只有门禁与测试都过了才值得跑
         needs: [gates, tests]
         steps:
             - uses: actions/checkout@v4
