@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import YMTitleBar from '../YMTitleBar.vue';
+import { clearWindowHandle, setWindowHandle } from '../../../../utils/window-handles';
 
 type FrameElement = HTMLElement & { maximize: () => void; unmaximize: () => void };
 
@@ -130,6 +131,32 @@ describe('YMTitleBar', () => {
 		frame.classList.add('maximized');
 		maxBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 		expect(maximized).toBe(0);
+		maxBtn.remove();
+		frame.remove();
+	});
+
+	it('click on maximize uses the registered window handle', () => {
+		const wrapper = mount(YMTitleBar, { attachTo: document.body });
+		const el = wrapper.element as unknown as TitleBarElement;
+		const frame = makeFrame();
+		frame.id = 'titlebar-handle-test';
+		frame.appendChild(el);
+		document.body.appendChild(frame);
+		const calls: string[] = [];
+		const handle = {
+			root: frame,
+			maximize: () => calls.push('maximize'),
+			unmaximize: () => calls.push('unmaximize')
+		};
+		setWindowHandle(frame.id, handle);
+		const maxBtn = document.createElement('div');
+		maxBtn.classList.add('maximize');
+		el.appendChild(maxBtn);
+		maxBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		frame.classList.add('maximized');
+		maxBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		expect(calls).toEqual(['maximize', 'unmaximize']);
+		clearWindowHandle(frame.id, handle);
 		maxBtn.remove();
 		frame.remove();
 	});

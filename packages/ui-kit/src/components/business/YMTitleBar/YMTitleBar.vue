@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { clamp, hasClass, rect, rasterize, relate } from '../../../utils/dom';
 import { useEventListener } from '../../../composables/useEventListener';
+import { getWindowHandle } from '../../../utils/window-handles';
 
 function getWindow(): { close(id?: string): void } | undefined {
 	const host: Window = window;
@@ -111,19 +112,21 @@ const pointerdown = (event: PointerEvent): void => {
 const mouseclick = (event: Event): void => {
 	const target = event.target as HTMLElement;
 	const windowFrame = root.value?.parentNode as HTMLElement & {
-		hasClass(name: string): boolean;
-		maximize(): void;
-		unmaximize(): void;
+		maximize?(): void;
+		unmaximize?(): void;
 		id: string;
 	};
 	if (!windowFrame || !(windowFrame instanceof HTMLElement)) {
 		return;
 	}
 	if (hasClass(target, 'maximize')) {
+		const handle = getWindowHandle(windowFrame.id);
 		if (!hasClass(windowFrame, 'maximized')) {
-			windowFrame.maximize();
+			if (handle?.maximize) handle.maximize();
+			else windowFrame.maximize?.();
 		} else {
-			windowFrame.unmaximize();
+			if (handle?.unmaximize) handle.unmaximize();
+			else windowFrame.unmaximize?.();
 		}
 	} else if (hasClass(target, 'close')) {
 		getWindow()?.close(windowFrame.id);
@@ -139,17 +142,20 @@ const doubleclick = (event: Event): void => {
 	if (target === element && element.querySelector('.maximize')) {
 		(dragging as (PointerEvent & { cancel(): void }) | null)?.cancel();
 		const windowFrame = element.parentNode as HTMLElement & {
-			hasClass(name: string): boolean;
-			maximize(): void;
-			unmaximize(): void;
+			maximize?(): void;
+			unmaximize?(): void;
+			id: string;
 		};
 		if (!windowFrame || !(windowFrame instanceof HTMLElement)) {
 			return;
 		}
+		const handle = getWindowHandle(windowFrame.id);
 		if (!hasClass(windowFrame, 'maximized')) {
-			windowFrame.maximize();
+			if (handle?.maximize) handle.maximize();
+			else windowFrame.maximize?.();
 		} else {
-			windowFrame.unmaximize();
+			if (handle?.unmaximize) handle.unmaximize();
+			else windowFrame.unmaximize?.();
 		}
 	}
 };
