@@ -6,7 +6,7 @@
 //   node scripts/check-text-integrity.mjs --rules     只打印规则表与理由
 //   node scripts/check-text-integrity.mjs --json      机器可读输出
 //
-// 与 `migration-ledger.mjs` 同样的纪律：**零依赖、零子进程**（纯文本扫描）。
+// 纪律：**零依赖、零子进程**（纯文本扫描）。
 // 这样它在任何环境里都跑得出同样的结论 —— 「门禁起不来」绝不能被读成「门禁通过」。
 //
 // 为什么需要它（2026-09-21 实测）：本仓出现过一族**语法合法**的写坏 —— 单词首字母被换成

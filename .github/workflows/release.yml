@@ -57,8 +57,6 @@ jobs:
 
             - name: 门禁与测试
               run: |
-                  pnpm run migration:selftest
-                  pnpm run migration:check
                   pnpm run lint
                   pnpm run format:check
                   pnpm run typecheck

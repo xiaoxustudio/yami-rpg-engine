@@ -3,6 +3,7 @@
 //   组装模板（快，不打 zip）→ tsc 编译 Dist → 用 YAMI_PLAYER_DIR 启动 player dev（自动开 DevTools）
 // 用法：node scripts/debug-template.js [--lang=zh-CN|en-US] [--watch] [--inspect] [--player-only]
 const { spawn, spawnSync } = require('child_process');
+const { createRequire } = require('module');
 const fs = require('fs');
 const path = require('path');
 
@@ -24,13 +25,31 @@ if (!target) {
 	process.exit(1);
 }
 const assembleDir = path.join(templateRoot, 'out', target.resource);
+const exportRoot = path.join(repoRoot, 'packages/export-electron');
+
+function resolveNodeExecutable() {
+	if (!process.versions.electron) return process.execPath;
+	const executable = process.platform === 'win32' ? 'node.exe' : 'node';
+	for (const dir of (process.env.PATH ?? '').split(path.delimiter)) {
+		const candidate = path.join(dir, executable);
+		if (!fs.existsSync(candidate)) continue;
+		if (candidate.toLowerCase().includes('dsh-desktop')) continue;
+		return candidate;
+	}
+	return process.execPath;
+}
+
+function resolveElectronVite() {
+	const requireFromExport = createRequire(path.join(exportRoot, 'package.json'));
+	const packagePath = requireFromExport.resolve('electron-vite/package.json');
+	return path.join(path.dirname(packagePath), 'bin', 'electron-vite.js');
+}
 
 function runSync(cmd, cmdArgs, env) {
 	const result = spawnSync(cmd, cmdArgs, {
 		cwd: repoRoot,
 		stdio: 'inherit',
-		env: { ...process.env, ...env },
-		shell: process.platform === 'win32'
+		env: { ...process.env, ...env }
 	});
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
@@ -61,11 +80,20 @@ if (watch) {
 
 // 3) 启动 player dev
 console.log(`[debug-template] launch player dev: ${assembleDir}`);
-const player = spawn('pnpm', ['-F', '@yami/export-electron', inspect ? 'dev:inspect' : 'dev'], {
-	cwd: repoRoot,
+const playerEnv = { ...process.env, YAMI_PLAYER_DIR: assembleDir };
+for (const key of Object.keys(playerEnv)) {
+	if (key.toLowerCase() === 'electron_run_as_node') delete playerEnv[key];
+}
+const electronVite = [
+	resolveElectronVite(),
+	'dev',
+	'--sourcemap',
+	...(inspect ? ['--inspect'] : [])
+];
+const player = spawn(resolveNodeExecutable(), electronVite, {
+	cwd: exportRoot,
 	stdio: 'inherit',
-	env: { ...process.env, YAMI_PLAYER_DIR: assembleDir },
-	shell: process.platform === 'win32'
+	env: playerEnv
 });
 player.on('close', (code) => {
 	if (watcher) watcher.kill();

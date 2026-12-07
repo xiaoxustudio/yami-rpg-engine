@@ -1,6 +1,5 @@
 // GBK ↔ UTF-8 误解码（mojibake）的**判定与还原** —— 零依赖，只用 Node 内置的
-// `TextDecoder`。被 `scripts/lib/text-integrity.mjs`（门禁规则）与
-// `scripts/lib/self-test.mjs`（自证）共用。
+// `TextDecoder`。被 `scripts/lib/text-integrity.mjs`（门禁规则）共用。
 //
 // ## 守的是什么
 //

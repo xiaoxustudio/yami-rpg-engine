@@ -1,7 +1,6 @@
 // 元素宿主盘点：把「元素上挂方法」这条面的**剩余量**一次说清。
 //
-// 为什么需要它（口径）：`migration-ledger` 的 `element-api-attach` 只数
-// `attachApi(` / `attachElementApi(` 两个名字。工厂改名成 `attachXxxApi(` 之后这一轴就恒读 0，
+// 为什么需要它（口径）：元素 API 装配面不能只看历史名字；工厂改名后旧统计恒读 0，
 // 而装配面没有变小。本脚本数的是**产物**而不是历史名字：
 //
 //   - 宿主类型：`interface X extends HTMLElement` / `type X = HTMLElement & { … }`；

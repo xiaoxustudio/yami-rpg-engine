@@ -1,10 +1,8 @@
 // 共享扫描原语：把「扫哪些文件」「怎么数」这类口径收在一处，供 scripts/ 下的各守卫脚本共用。
 //
-// 为什么要有这个模块（2026-09-17）：
-//   在此之前 `dom-guard.mjs`、`event-surface.mjs`、`migration-ledger.mjs` 各写一份 collectFiles()
-//   与各自的计数逻辑。同一个概念（例如「内联匿名监听」）在报表之间会慢慢分叉，而分叉之后
-//   **没有任何东西会发现**——这正是白名单双写漂移（.oxlintrc.json vs dom-guard WHITELIST）
-//   的同一类病。口径只留一份实现，报表之间就不可能对不上。
+// 为什么要有这个模块：
+//   各守卫脚本曾各自维护一份 collectFiles() 与计数逻辑。同一个概念在报表之间会慢慢分叉，
+//   而分叉之后**没有任何东西会发现**——口径只留一份实现，报表之间就不可能对不上。
 //
 // 本模块**不 import 任何子进程**：所有函数都是纯文本读取 + 正则。
 // 受限环境（沙箱禁止管道 stdio）下 spawn 会 EPERM，纯文本路径永远可用。
@@ -19,7 +17,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** 默认扫描面：编辑器与组件库的源码 */
 export const SCAN_DIRS = [join('packages', 'editor', 'src'), join('packages', 'ui-kit', 'src')];
 
-/** 与 dom-guard 历史口径一致：spec / d.ts / __tests__ / demo 不算存量 */
+/** 扫描口径：spec / d.ts / __tests__ / demo 不算存量 */
 export const EXCLUDE_RE = /(?:\.spec\.ts$|\.d\.ts$|\/__tests__\/|\.demo\.vue$)/;
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'out', '.git']);
@@ -232,7 +230,7 @@ export function countCodeMatches(src, re, options = {}) {
 
 /**
  * 受限 API 模式。`lint: true` 的项在 .oxlintrc.json 里有对应的 lint 规则，
- * 因此「带豁免注释且仍有命中」才算迁移债（见 migration-ledger 的 dom-pending 轴）。
+ * 因此「带豁免注释且仍有命中」才算迁移债。
  */
 export const DOM_PATTERNS = [
 	// 按「属性访问」计数：不能要求后面紧跟 '('——`document.querySelector<HTMLElement>(...)`
@@ -277,10 +275,7 @@ export function hasDomExemption(src) {
 /**
  * 浏览器原生事件（其余视为应用自定义事件）。
  *
- * ⚠️ 这是**唯一一份**：`scripts/event-surface.mjs` 原先自带一份逐字相同的 `NATIVE` 集合
- * （2026-09-21 合并到这里）。两份列表是「事件面报表把哪些事件算成自定义事件」的口径，
- * 分叉一次就会让报表数字与门禁对不上 —— 本仓已有 `dom-guard` / `migration-ledger` 分叉的
- * 前车之鉴，所以口径一律只维护一份。
+ * ⚠️ 这是**唯一一份**：自定义事件与原生事件的分界只在这里维护。
  */
 export const NATIVE_EVENTS = new Set([
 	'pointerup',
@@ -380,7 +375,7 @@ export function unremovableListeners(files, target = 'window') {
 //
 // 这里回答的是「门禁归零之后还剩什么」——2026-10 的实测结论是：受限 API（document.*）
 // 与 `.vue` 里的裸 window 监听都能归零，但**状态与事件的所有权**仍大量留在 DOM 上。
-// 下面三组口径把它们变成可下降的数字（台账新轴），并让 dom-guard / event-surface
+// 下面三组口径把它们变成可下降的数字（台账新轴），并让报表口径
 // 与台账共用同一份正则 —— 历史教训：同一个概念写两份实现，分叉之后没有任何东西会发现。
 //
 // 计数一律走 `countCodeMatches`（codeOnly：去注释、去字符串、去 .vue 的 template/style），
@@ -406,7 +401,7 @@ export const DOM_AUX_PATTERNS = [
 	{ key: 'measureRead', re: /\.(?:client|offset)(?:Width|Height)\b|getComputedStyle\s*\(/g }
 ];
 
-/** 未进门禁、只作覆盖面清单的 DOM 耦合（dom-guard 的「辅助口径」表） */
+/** 未进门禁、只作覆盖面清单的 DOM 耦合（辅助口径表） */
 export const DOM_INFO_PATTERNS = [
 	{ key: 'childrenWalk', re: /\.children\b/g },
 	{ key: 'attributeAccess', re: /\.(?:get|set|remove)Attribute\(/g },
@@ -491,7 +486,7 @@ export function countElementCustomEvents(src) {
 /**
  * window 事件面：该文件在 window 上**派发**与**监听**的事件名。
  *
- * 只认三种派发（与 event-surface 的历史口径一致）：
+ * 只认三种派发（沿用历史口径）：
  *   ① `window.dispatchEvent(new Event('x'))`
  *   ② `const e = new Event('x'); …; window.dispatchEvent(e)`
  *   ③ `emitCustom('x')`（类型化包装，内部仍是 window 事件）
@@ -661,5 +656,5 @@ export const UI_SINGLETON_RE = /\bUI\.[A-Za-z_$][\w$]*\s*=(?!=)/g;
  * `escapeRegExp`。全仓（含 `scripts/` 自身）都只有它们的**定义行**，没有任何调用点。
  * 死导出比死文件更隐蔽：它看起来像「公共工具」，下一个人会照着它写第二份实现。
  *
- * 同轮把 `NATIVE_EVENTS` 从「死导出」变成唯一真源（`event-surface.mjs` 自带的那份已合并进来）。
+ * 同轮把 `NATIVE_EVENTS` 从「死导出」变成唯一真源。
  */

@@ -2,7 +2,7 @@
 
 > 本文只写两件事：**项目介绍**与**技术栈**。
 > 迁移阶段清单、逐轮沿革与遗留债清单已按收尾流程删除 —— 需要原文看 `git log -- xr.md`。
-> 度量与门禁的**单一真源永远是脚本本身**（`pnpm migration:ledger`），本文里的版本号只是快照。
+> 度量与门禁的**单一真源永远是脚本本身**，本文里的版本号只是快照。
 
 ---
 
@@ -62,7 +62,7 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 │   │   └── dist/ dist-electron/        # 构建产物
 │   ├── ui-kit/                         # components/{basic,business} + composables / styles / theme / utils
 │   └── template-arpg/  export-electron/  script/
-├── scripts/                            # 门禁与一次性工具（migration-ledger / dom-guard / text-integrity / docs-check …）
+├── scripts/                            # 门禁与工具（text-integrity / workflows-check …）
 └── .github/workflows/ci.yml            # CI：门禁 / 测试 / 构建 三个 job
 ```
 
@@ -118,12 +118,11 @@ devDependencies:
 
 | 想知道什么                                             | 跑什么                                                          |
 | ------------------------------------------------------ | --------------------------------------------------------------- |
-| 跨轴迁移总账（唯一真源；`--check` 是 CI 棘轮门禁）      | `pnpm migration:ledger` · `pnpm migration:check`                |
 | 覆盖率台账（按目录行覆盖率，只许降）                    | `pnpm coverage` · `pnpm coverage:gate` · `pnpm coverage:check`   |
 | 真机冒烟（起 Electron 跑黄金路径；独立 workflow）       | `pnpm e2e` · `pnpm e2e:fast` · `pnpm e2e:selftest`               |
 | 类型 / 规范 / 格式                                     | `pnpm typecheck` · `pnpm lint` · `pnpm format:check`             |
 | 测试                                                   | `pnpm -F @yami/editor test` · `pnpm -F @yami/ui-kit test`        |
-| 文本污染 / 文档一致性 / 事件面                          | `pnpm text:check` · `pnpm docs:check` · `pnpm events:surface`     |
+| 文本污染                                                | `pnpm text:check`                                                |
 | 开发 / 构建                                            | `pnpm dev` · `pnpm build:vite`                                   |
 
 详细的门禁清单与 CI 定义见 `scripts/`、`.github/workflows/ci.yml`（必跑）与 `.github/workflows/{e2e,coverage}.yml`（真机 / 覆盖率，独立演练），协作约定见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

@@ -1,7 +1,5 @@
 # Yami rpg editor 社区分支
 
-[English](./README.en.md)
-
 <hr>
 
 Yami rpg editor 是一款以用户友好性著称的 2D RPG 编辑器
@@ -44,13 +42,13 @@ pnpm run build:linux
 
 # 构建游戏模板
 pnpm -F @yami/template-arpg run build # 构建模板（默认中文）
-pnpm -F @yami/template-arpg run build:zh-CN
-pnpm -F @yami/template-arpg run build:en-US # 构建模板（英文）
+pnpm -F @yami/template-arpg run build:zh-cn
+pnpm -F @yami/template-arpg run build:en-us # 构建模板（英文）
 pnpm -F @yami/template-arpg run build:all # 构建所有模板
 
 # 导出模板
-pnpm -F @yami/template-arpg run build:template # 构建模板（win）
-pnpm -F @yami/template-arpg run build:template:mac # 构建模板（macos）
+pnpm -F @yami/export-electron run build:template # 构建模板（win）
+pnpm -F @yami/export-electron run build:template:mac # 构建模板（macos）
 
 # 导出模板打包为 zip，zip 会内嵌 resource.json 版本元数据，供编辑器本地拖拽安装识别版本。
 # win
@@ -62,13 +60,13 @@ pnpm -F @yami/export-electron run build:template:mac
 pnpm -F @yami/export-electron run pack:templates -- --platform=mac-universal
 ```
 
-## 调试模板与播放器
+## 调试游戏模板与导出模板
 
 ```shell
-# 组装 template-arpg（中文）→ tsc 编译 Dist → 启动播放器 dev（自动开 DevTools）
+# 组装 template-arpg（中文）→ tsc 编译 Dist → 启动导出模板 dev（自动开 DevTools）
 pnpm debug:template --lang=zh-CN
 
-# 监听模式：修改 runtime/ 或 languages/<lang>/ 后自动重组装 + 重编译（播放器 DevTools 手动刷新）
+# 监听模式：修改 runtime/ 或 languages/<lang>/ 后自动重组装 + 重编译（导出 DevTools 手动刷新）
 pnpm debug:template:watch --lang=en-US
 
 # 仅快速组装（不打 zip，用于单独迭代模板内容）
@@ -115,7 +113,7 @@ pnpm debug:template --inspect
 | ya       | 332685057 |  100 |
 
 <p align="center">
-<img width="500" src="https://github.com/user-attachments/assets/4733d260-991a-4edb-aaa1-483dd3ef5d91" alt="1abcd7e53e8c72cf7b3b7770b48c001d_720">
+<img width="250" src="https://github.com/user-attachments/assets/4733d260-991a-4edb-aaa1-483dd3ef5d91" alt="1abcd7e53e8c72cf7b3b7770b48c001d_720">
 </p>
 
 ## LICENSE

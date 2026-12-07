@@ -55,7 +55,6 @@ pnpm start:prod   # 先构建再以生产模式启动
 现状真源是脚本，本文不写会过期的数字：
 
 ```shell
-node scripts/migration-ledger.mjs                    # 棘轮：各轴读数与基线
 node scripts/element-host-inventory.mjs [--json]     # 宿主类型 / 工厂 / YamiElement 站点分类
 ```
 
@@ -100,7 +99,7 @@ yami-rpg-editor/
 │   ├── template-arpg/       # 游戏模板（runtime 运行时 + languages/{zh-CN,en-US}）
 │   ├── export-electron/     # @yami/export-electron 播放器壳子（游戏部署依赖）
 │   └── script/              # 游戏侧脚本模板
-├── scripts/                 # 迁移台账、门禁与一次性工具（见下）
+├── scripts/                 # 门禁与工具（见下）
 ├── .github/workflows/       # ci.yml（门禁 / 测试 / 构建）+ release.yml（tag 触发打安装包并发 Release）
 └── xr.md                    # 重构方案与阶段记录（唯一的总路线图）
 ```
@@ -109,14 +108,7 @@ yami-rpg-editor/
 
 | 脚本                       | 作用                                                                       |
 | -------------------------- | -------------------------------------------------------------------------- |
-| `migration-ledger.mjs`     | 跨轴迁移总账 + 棘轮（**数字真源**，基线 `migration-ledger-baseline.json`） |
-| `lib/self-test.mjs`        | 台账口径自证（零依赖、零子进程；新增口径必须先在这里塞「故意写错」的样本） |
 | `check-text-integrity.mjs` | 文本污染门禁（口径 `lib/text-integrity.mjs`）                              |
-| `docs-check.mjs`           | 文档一致性（文档里的包脚本 / 相对链接 / `node scripts/x` 引用必须存在）    |
-| `dom-guard.mjs`            | DOM 迁移矩阵（人读明细，落盘 `dom-migration-tracker.md`，属生成物）        |
-| `event-surface.mjs`        | 事件面报表（自定义事件、单侧事件、内联匿名监听）                           |
-| `global-types-audit.mjs`   | `global.d.ts` 全局类型增强审计（接口块应为 0）                             |
-| `stale-exemptions.mjs`     | 陈旧豁免注释（应为 0）                                                     |
 | `i18n-skip-list.mjs`       | 生成 `src/localize/template-localized.ts`（生成物，勿手改）                |
 
 元素宿主的现状盘点**不在 CI 里**（它是人读报表，不是棘轮）：`node scripts/element-host-inventory.mjs` 列出宿主类型、宿主工厂的生产消费方，以及 `YamiElement` 站点的 A/B 分类，用法见上文「元素契约」。

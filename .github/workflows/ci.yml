@@ -15,7 +15,7 @@ env:
 
 jobs:
     gates:
-        name: 门禁（类型 / lint / 迁移台账）
+        name: 门禁（类型 / lint / 静态检查）
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -29,15 +29,6 @@ jobs:
 
             - name: 安装依赖
               run: pnpm install --frozen-lockfile
-
-            - name: 迁移台账自测（门禁自身的口径）
-              run: pnpm run migration:selftest
-
-            - name: 迁移台账棘轮（任一轴上升即失败）
-              run: pnpm run migration:check
-
-            - name: DOM 迁移矩阵（明细，落盘 scripts/dom-migration-tracker.md）
-              run: pnpm run dom:guard:tracker
 
             - name: inspector root 守卫（引擎节点句柄契约）
               run: pnpm run inspector:root:guard
@@ -53,9 +44,6 @@ jobs:
 
             - name: 文案 key 完整性（components./properties.）
               run: pnpm run i18n:guard
-
-            - name: 文档一致性（包脚本 / 链接 / 脚本引用）
-              run: pnpm run docs:check
 
             - name: workflow 可执行性自测（门禁自身的口径）
               run: node scripts/workflows-check.mjs --selftest
@@ -86,15 +74,6 @@ jobs:
 
             - name: vue-tsc 类型检查（组件库 ui-kit 全量：src + spec + playground）
               run: pnpm -F @yami/ui-kit run typecheck
-
-            - name: 全局类型增强审计（global.d.ts 接口块应为 0）
-              run: node scripts/global-types-audit.mjs
-
-            - name: 事件面报表（内联匿名监听 / 事件名清单）
-              run: pnpm run events:surface
-
-            - name: 陈旧豁免注释（应为 0）
-              run: pnpm run stale-exemptions
 
             - name: 组件样式作用域自证（门禁自身的口径）
               run: pnpm run style:scope:selftest

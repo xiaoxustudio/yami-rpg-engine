@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 覆盖率台账（coverage-ledger）—— 和 `migration-ledger` 同一套思路：**只许变小，不许悄悄变红**。
+ * 覆盖率台账（coverage-ledger）：**只许变小，不许悄悄变红**。
  *
  * 为什么需要它：仓库有 418 个 spec / 20 万行源码，但此前**没有任何覆盖率度量**
  * （vitest.config.ts 里连 coverage 段都没有）。于是「哪些目录在裸奔」只能靠猜，
