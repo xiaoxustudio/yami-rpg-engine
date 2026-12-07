@@ -1,4 +1,4 @@
-﻿import { createTypeRegistry } from '@ui-kit';
+﻿import { createTypeRegistry } from '@yami/ui-kit';
 import { Data } from '@app/data/data-object.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { Enum } from '@app/enum/enum-window.ts';

@@ -1,1 +1,1 @@
-export { getElementData, elementDataOf } from '@ui-kit';
+export { getElementData, elementDataOf } from '@yami/ui-kit';

@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { YMSelectBox, elementDataOf, setElementCapabilities } from '@ui-kit';
+import { YMSelectBox, elementDataOf, setElementCapabilities } from '@yami/ui-kit';
 import { setTooltip as setTooltipElement, dispatchChangeEvent } from '@app/utils/element-utils';
 import { Select } from '@app/components/select-list.ts';
 import { parseLocalTip } from '@app/localize/dom-localizer';

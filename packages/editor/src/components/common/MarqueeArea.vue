@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMMarqueeArea } from '@ui-kit';
+import { YMMarqueeArea } from '@yami/ui-kit';
 
 interface Props {
 	id?: string;

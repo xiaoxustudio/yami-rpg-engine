@@ -20,12 +20,12 @@ const projectDir = process.env.VITE_PROJECT_DIR || 'Project';
 const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 const devServerPort = Number(process.env.VITE_DEV_SERVER_PORT || 5173);
 const useUiKitDist = process.env.VITE_UI_KIT === 'dist' || !isServe;
-const uiKitAlias = useUiKitDist
-	? fileToPath('../ui-kit/dist/ui-kit.js')
-	: fileToPath('../ui-kit/src/index.ts');
-const uiKitStylesAlias = useUiKitDist
-	? fileToPath('../ui-kit/src/styles/prod.css')
-	: fileToPath('../ui-kit/src/styles/index.css');
+const uiKitAliases: Record<string, string> = useUiKitDist
+	? {}
+	: {
+			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts'),
+			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.css')
+		};
 
 function newestMtime(dir: string): number {
 	let newest = 0;
@@ -233,8 +233,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@app': fileToPath('src'),
-			'@ui-kit/styles.css': uiKitStylesAlias,
-			'@ui-kit': uiKitAlias
+			...uiKitAliases
 		}
 	},
 

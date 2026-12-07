@@ -1,5 +1,5 @@
 import { getUiTextPage } from '@app/composables/ui-text-page-bridge';
-import { radioProxyMap, type RadioProxyElement } from '@ui-kit';
+import { radioProxyMap, type RadioProxyElement } from '@yami/ui-kit';
 import { write } from '@app/utils/element-utils';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { getUIStore } from '@app/stores/ui';

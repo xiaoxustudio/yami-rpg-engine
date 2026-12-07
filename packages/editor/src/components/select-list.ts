@@ -3,7 +3,7 @@ import {
 	createSelectListElement,
 	type ControlPair,
 	type SelectListApi
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { setTooltip } from '@app/utils/element-utils.ts';
 
 export function attachSelectListApi(el: HTMLElement): void {

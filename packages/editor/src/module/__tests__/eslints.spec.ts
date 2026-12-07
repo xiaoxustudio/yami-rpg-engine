@@ -11,7 +11,7 @@ import {
 	ensureUpdateCommandElementOverride,
 	updateCommandElement
 } from '@app/module/eslints.ts';
-import { YMCommandList, type CommandListApiOptions } from '@ui-kit';
+import { YMCommandList, type CommandListApiOptions } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import { elementDataOf } from '@app/utils/element-data';
 

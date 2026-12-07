@@ -1,4 +1,4 @@
-import { createScrollListener } from '@ui-kit';
+import { createScrollListener } from '@yami/ui-kit';
 
 const scrollListener = createScrollListener();
 

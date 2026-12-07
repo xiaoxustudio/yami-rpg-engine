@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import type { YamiEvent } from '@app/types/editor-event';
-import { YMDetailBox } from '@ui-kit';
+import { YMDetailBox } from '@yami/ui-kit';
 
 interface DetailBoxElement extends HTMLElement {
 	toggle(): void;

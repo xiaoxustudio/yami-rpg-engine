@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { YMCustomBox, setElementCapabilities } from '@ui-kit';
+import { YMCustomBox, setElementCapabilities } from '@yami/ui-kit';
 import { customBoxOptions } from '../custom-box-opts';
 import { useEventListener } from '@app/composables/useEventListener';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';

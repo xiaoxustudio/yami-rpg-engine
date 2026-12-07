@@ -1,7 +1,7 @@
 import type { AnimationMotionData } from '@app/animation/animation-window.ts';
 import { inspectorPanelNodes } from '@app/composables/page-shell-nodes';
 import { Window } from '@app/tools/window-object.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import {
 	hasScrollBar,
 	listenDraggingScrollbarEvent,

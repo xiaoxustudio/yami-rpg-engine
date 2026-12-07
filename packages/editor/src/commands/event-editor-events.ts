@@ -6,7 +6,7 @@ import { controlApiOfElement } from '@app/utils/control-instance';
 import type { EventEditorShape, EventListItem } from './event-editor.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { addClass, clear, read, removeClass, write } from '@app/utils/element-utils';
-import { setTreeItemClass, treeItemOf } from '@ui-kit';
+import { setTreeItemClass, treeItemOf } from '@yami/ui-kit';
 import { ctrl } from '@app/utils/event-accessors';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { getYamiI18n } from '@app/i18n';

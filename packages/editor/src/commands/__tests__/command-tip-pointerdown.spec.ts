@@ -5,7 +5,7 @@ import { treeListOf } from '@app/components/tree-list.ts';
 const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<typeof treeListOf>))!;
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { YMTreeList } from '@ui-kit';
+import { YMTreeList } from '@yami/ui-kit';
 import { CommandSuggestion } from '@app/commands/command-tip';
 
 interface SuggestionRow {

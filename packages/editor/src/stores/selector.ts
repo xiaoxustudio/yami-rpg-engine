@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { selectorNodes } from '@app/composables/page-shell-nodes';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { getWindowStore } from '@app/stores/window';
 import { shallowRef } from 'vue';
 import { clear, hasClass } from '@app/utils/element-utils';

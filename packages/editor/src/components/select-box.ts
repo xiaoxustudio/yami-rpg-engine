@@ -3,7 +3,7 @@ import {
 	elementDataOf,
 	type ControlPair,
 	type SelectBoxApi
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { Select } from '@app/components/select-list';
 
 export function createSelectBox(): ControlPair<SelectBoxApi> {

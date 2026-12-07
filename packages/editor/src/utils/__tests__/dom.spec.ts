@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { getElementReader, getElementWriter } from '@app/utils/dom';
-import { setElementApi } from '@ui-kit';
+import { setElementApi } from '@yami/ui-kit';
 
 describe('getElementReader/getElementWriter 防御（回归保护）', () => {
 	beforeEach(() => {

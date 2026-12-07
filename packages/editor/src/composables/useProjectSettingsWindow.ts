@@ -29,7 +29,7 @@ import { on, read, write } from '@app/utils/element-utils.ts';
 import { requestFocus } from '@app/directives/focus';
 import '@app/utils/object';
 import { getProjectStore } from '@app/stores/project';
-import { createPayloadEvent } from '@ui-kit';
+import { createPayloadEvent } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import { clone as deepClone } from '@app/utils/object';
 

@@ -1,4 +1,4 @@
-import { createToastManagerElement, type ToastManagerApi } from '@ui-kit';
+import { createToastManagerElement, type ToastManagerApi } from '@yami/ui-kit';
 
 interface ToastManagerHandle {
 	root: HTMLElement;

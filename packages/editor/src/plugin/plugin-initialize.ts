@@ -1,7 +1,7 @@
 import { pluginNodes } from '@app/composables/tool-window-nodes';
 import { PluginManager } from './plugin.ts';
 import type { ParameterPaneHost, PluginItemShape } from './plugin.ts';
-import { getListConfig } from '@ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import { clear, getFocus, hide, on, show } from '@app/utils/element-utils.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';

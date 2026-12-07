@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { YMFileBodyPane } from '@ui-kit';
+import { YMFileBodyPane } from '@yami/ui-kit';
 
 type BodyApi = InstanceType<typeof YMFileBodyPane>;
 

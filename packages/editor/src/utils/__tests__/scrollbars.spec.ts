@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addScrollbars } from '@app/utils/element-utils';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 
 describe('addScrollbars 集成（9.45-9.48 回归保护）', () => {

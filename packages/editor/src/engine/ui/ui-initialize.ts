@@ -1,8 +1,8 @@
 import { getUiNode, uiNodes, UI_NODE_IDS } from '@app/composables/ui-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { queryElementsByIds } from '@app/utils/dom';
-import { elementDataOf, treeListHandleOf } from '@ui-kit';
-import { getListConfig } from '@ui-kit';
+import { elementDataOf, treeListHandleOf } from '@yami/ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import type { UIShape, UINodeShape, UIControlPoints, UIListNodeShape } from './ui-singleton.ts';
 import { UIEngine } from './ui-engine.ts';
 import { bindUiListConfig, bindUiListMembers } from './ui-list.ts';

@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useZoomWindow } from '@app/composables/useZoomWindow';
-import { YMZoom } from '@ui-kit';
+import { YMZoom } from '@yami/ui-kit';
 import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */

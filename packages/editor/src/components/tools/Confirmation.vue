@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { YMConfirmation } from '@ui-kit';
+import { YMConfirmation } from '@yami/ui-kit';
 import { getConfirmationStore } from '@app/stores/confirmation';
 import { measureText } from '@app/utils/dom';
 

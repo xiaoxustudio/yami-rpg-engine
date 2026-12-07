@@ -1,4 +1,4 @@
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { describe, expect, it } from 'vitest';
 import { createSelectBox, selectBoxSetItemNames } from '@app/components/select-box';
 

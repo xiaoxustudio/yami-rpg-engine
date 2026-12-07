@@ -8,7 +8,7 @@ import { Cursor } from '@app/composables/usePointerObjectWindow';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Palette } from '@app/palette/palette.ts';
 import type { EditorProjectShape } from '@app/stores/editor';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent, YamiMouseEvent } from '@app/types/editor-event';
 import { isDragKey } from '@app/utils/event-accessors';

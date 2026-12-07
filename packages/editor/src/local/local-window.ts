@@ -1,6 +1,11 @@
 import { localizationNodes } from '@app/composables/tool-window-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
-import { treeListHandleOf, createTextAreaElement, elementDataOf, getListConfig } from '@ui-kit';
+import {
+	treeListHandleOf,
+	createTextAreaElement,
+	elementDataOf,
+	getListConfig
+} from '@yami/ui-kit';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { Window } from '@app/tools/window-object.ts';
 import {
@@ -34,7 +39,7 @@ import { Selection } from '@app/tools/text-capture.ts';
 import { UndoManager } from '@app/tools/undo-manager.ts';
 
 import { bindListClipboardMethods } from '@app/tools/list-clipboard-methods.ts';
-import { type MenuItem } from '@ui-kit';
+import { type MenuItem } from '@yami/ui-kit';
 import { type TreeListElement } from '@app/components/tree-list.ts';
 import type { EditorProjectShape } from '@app/stores/editor';
 import { GlobalClipboard } from '@app/utils/clipboard';

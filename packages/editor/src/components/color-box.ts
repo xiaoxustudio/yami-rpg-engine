@@ -1,4 +1,4 @@
-import { createColorBoxElement, type ColorBoxApi, type ControlPair } from '@ui-kit';
+import { createColorBoxElement, type ColorBoxApi, type ControlPair } from '@yami/ui-kit';
 import { Color } from '@app/tools/color-picker-window';
 
 export function createColorBox(): ControlPair<ColorBoxApi> {

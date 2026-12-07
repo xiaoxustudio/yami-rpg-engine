@@ -4,7 +4,7 @@ import { getSelectorInstance } from '@app/stores/selector.ts';
 import { read } from '@app/utils/element-utils.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import { getYamiI18n } from '@app/i18n';
-import { setTreeItemText } from '@ui-kit';
+import { setTreeItemText } from '@yami/ui-kit';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});

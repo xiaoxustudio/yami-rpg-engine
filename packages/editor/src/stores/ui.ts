@@ -12,7 +12,7 @@ import type { History } from '@app/tools/history.ts';
 import type { UIElementInstance, UINodeShape } from '@app/engine/ui/element-classes.ts';
 import type { UIShape } from '@app/engine/ui/ui-singleton.ts';
 import type { YamiElement } from '@app/types/element-api';
-import { treeListHandleOf } from '@ui-kit';
+import { treeListHandleOf } from '@yami/ui-kit';
 import type { UIListNodeShape } from '@app/engine/ui/ui-singleton.ts';
 
 /**

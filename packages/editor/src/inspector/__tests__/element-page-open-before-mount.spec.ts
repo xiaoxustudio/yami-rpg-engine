@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPageManagerElement } from '@ui-kit';
+import { createPageManagerElement } from '@yami/ui-kit';
 
 vi.unmock('@app/inspector/element-page.ts');
 

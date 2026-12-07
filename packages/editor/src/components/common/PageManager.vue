@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMPageManager } from '@ui-kit';
+import { YMPageManager } from '@yami/ui-kit';
 
 interface Props {
 	id?: string;

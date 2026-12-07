@@ -13,8 +13,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMTextArea, setElementCapabilities } from '@ui-kit';
-import { TextHistory, type HistoryTextAreaElement } from '@ui-kit';
+import { YMTextArea, setElementCapabilities } from '@yami/ui-kit';
+import { TextHistory, type HistoryTextAreaElement } from '@yami/ui-kit';
 import { listenDraggingScrollbarEvent } from '@app/utils/element-utils';
 
 interface TextAreaElement extends HTMLElement {

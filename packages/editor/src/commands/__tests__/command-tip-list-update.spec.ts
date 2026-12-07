@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // `listUpdate` 的行数来自列表宿主；这里固定成非零，才能验证「行数够但会话未激活」的分支。
-vi.mock('@ui-kit', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@ui-kit')>()),
+vi.mock('@yami/ui-kit', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@yami/ui-kit')>()),
 	treeRowCount: () => 5
 }));
 

@@ -1,5 +1,5 @@
 import { TreeDataContext } from '@app/components/tree-data-context.ts';
-import type { TreeDataItem } from '@ui-kit';
+import type { TreeDataItem } from '@yami/ui-kit';
 import { GameLocal } from '@app/local/local-object.ts';
 import { parseLocalTip } from '@app/localize/dom-localizer';
 

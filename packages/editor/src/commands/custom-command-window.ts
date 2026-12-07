@@ -1,4 +1,4 @@
-import { getListConfig, treeListHandleOf, type TreeListHost } from '@ui-kit';
+import { getListConfig, treeListHandleOf, type TreeListHost } from '@yami/ui-kit';
 import { customCommandNodes } from '@app/composables/command-nodes';
 import { getSelectorInstance } from '@app/stores/selector.ts';
 import { Window } from '@app/tools/window-object.ts';

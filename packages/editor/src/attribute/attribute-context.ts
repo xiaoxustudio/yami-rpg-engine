@@ -1,6 +1,6 @@
 import { TreeDataContext } from '@app/components/tree-data-context.ts';
 import { GameLocal } from '@app/local/local-object.ts';
-import type { TreeDataItem } from '@ui-kit';
+import type { TreeDataItem } from '@yami/ui-kit';
 import { append } from '@app/utils/array';
 
 export class AttributeContext extends TreeDataContext {

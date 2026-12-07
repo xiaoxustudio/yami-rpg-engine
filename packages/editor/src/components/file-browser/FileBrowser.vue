@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { YMFileBrowser, type MenuItem, type MenuOptions } from '@ui-kit';
+import { YMFileBrowser, type MenuItem, type MenuOptions } from '@yami/ui-kit';
 import { Menu } from '@app/components/menu-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getWindowStore } from '@app/stores/window';
@@ -41,7 +41,7 @@ import { getYamiI18n } from '@app/i18n';
 /** 文件浏览器只要元素（重命名输入框）；能力在 api 上，元素由 pair.root 取 */
 const createTextBox: TextBoxFactory = () => createTextBoxElement().root;
 import { Path } from '@app/utils/config';
-import { createTextBoxElement } from '@ui-kit';
+import { createTextBoxElement } from '@yami/ui-kit';
 import type {
 	ClipboardHost,
 	DataHost,
@@ -58,7 +58,7 @@ import type {
 	ReferenceHost,
 	TextBoxFactory,
 	WindowHost
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { setIconClip } from '@app/utils/icon-clip';
 import { getBrowserStore, type FileBrowserInstance } from '@app/stores/browser.ts';
 import { getSelectorStore, type SelectorInstance } from '@app/stores/selector.ts';

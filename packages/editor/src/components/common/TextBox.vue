@@ -14,8 +14,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { YMTextBox, setElementCapabilities } from '@ui-kit';
-import { TextHistory, type HistoryInputElement } from '@ui-kit';
+import { YMTextBox, setElementCapabilities } from '@yami/ui-kit';
+import { TextHistory, type HistoryInputElement } from '@yami/ui-kit';
 import { onLocalize } from '@app/localize/localize-event';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 

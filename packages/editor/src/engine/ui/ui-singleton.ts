@@ -1,6 +1,6 @@
 import { getUiNode, UI_NODE_IDS } from '@app/composables/ui-nodes';
 import { queryElementsByIds } from '@app/utils/dom';
-import { elementDataOf, treeListHandleOf } from '@ui-kit';
+import { elementDataOf, treeListHandleOf } from '@yami/ui-kit';
 import { hide } from '@app/utils/element-utils.ts';
 import { EventBus } from '@app/utils/event-bus.ts';
 import { Scene } from '@app/scene/scene-window.ts';

@@ -1,1 +1,1 @@
-export { INTRGBA, CSSRGBA } from '@ui-kit';
+export { INTRGBA, CSSRGBA } from '@yami/ui-kit';

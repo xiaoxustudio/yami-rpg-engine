@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { Fragment, h, render, type VNode } from 'vue';
-import { YMTreeList } from '@ui-kit';
+import { YMTreeList } from '@yami/ui-kit';
 import { on } from '@app/utils/element-utils';
 import { treeListOf } from '@app/components/tree-list.ts';
 

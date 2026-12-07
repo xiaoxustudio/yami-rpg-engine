@@ -10,7 +10,7 @@ import { Codec } from '@app/engine/codec/codec.ts';
 import { File } from '@app/file/file-system-core.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Menu } from '@app/components/menu-list.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import type { TeamData } from '@app/composables/useTeamWindow';
 
 vi.mock('@app/stores/local', () => ({

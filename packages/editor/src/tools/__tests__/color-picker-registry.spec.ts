@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { radioProxyMap, type RadioProxyElement } from '@ui-kit';
+import { radioProxyMap, type RadioProxyElement } from '@yami/ui-kit';
 import ColorWindow from '@app/components/tools/Color.vue';
 import { Color } from '../color-picker-window.ts';
 import { colorNodes } from '@app/composables/color-nodes';

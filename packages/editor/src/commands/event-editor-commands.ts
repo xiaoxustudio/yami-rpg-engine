@@ -7,7 +7,7 @@ import type {
 	EventListItem
 } from './event-editor.ts';
 import { clear, hide, show } from '@app/utils/element-utils.ts';
-import { setTreeItemClass } from '@ui-kit';
+import { setTreeItemClass } from '@yami/ui-kit';
 import { getElementWriter, renderDetached } from '@app/utils/dom';
 import { h } from 'vue';
 import { eventEditorNodes } from '@app/composables/editor-window-nodes';

@@ -1,8 +1,8 @@
-import { commandListPrototype, commandListStatics, type CommandListApiOptions } from '@ui-kit';
-import type { MenuItem, MenuOptions } from '@ui-kit';
+import { commandListPrototype, commandListStatics, type CommandListApiOptions } from '@yami/ui-kit';
+import type { MenuItem, MenuOptions } from '@yami/ui-kit';
 import { SettingConfig } from '@app/services/project/setting-config';
 import { getVariable } from '@app/utils/safe';
-import { CommandHistory } from '@ui-kit';
+import { CommandHistory } from '@yami/ui-kit';
 import { ctrl } from '@app/utils/event-accessors';
 import { Command } from '@app/commands/command-object.ts';
 import { Data } from '@app/data/data-object.ts';

@@ -19,7 +19,7 @@ interface ComponentInstance {
 	type?: ComponentType;
 }
 
-import { getElementApi } from '@ui-kit';
+import { getElementApi } from '@yami/ui-kit';
 import { isRef } from 'vue';
 
 export type ControlInstanceApi = Record<string, unknown> & {

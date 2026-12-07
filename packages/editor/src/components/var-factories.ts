@@ -4,7 +4,7 @@ import {
 	createSelectBoxElement,
 	createTextBoxElement,
 	createTextAreaElement
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { customBoxOptions } from './custom-box-opts';
 import { Select } from '@app/components/select-list';
 import { measureText } from '@app/utils/dom';

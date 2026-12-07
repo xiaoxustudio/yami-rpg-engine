@@ -234,8 +234,8 @@ export const EventEditor = {
 
 const eventEditorBridgeKeys = ['closing'] as const;
 import { getEventEditorStore } from '@app/stores/event-editor';
-import type { TreeListHost } from '@ui-kit';
-import type { CommandListElementApi } from '@ui-kit';
+import type { TreeListHost } from '@yami/ui-kit';
+import type { CommandListElementApi } from '@yami/ui-kit';
 
 for (const key of eventEditorBridgeKeys) {
 	Object.defineProperty(EventEditor, key, {

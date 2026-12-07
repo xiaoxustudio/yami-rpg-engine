@@ -12,7 +12,7 @@ import { getUIStore } from '@app/stores/ui';
 import { Animation } from '@app/animation/animation-window.ts';
 import { AudioManager } from '@app/audio/audio-manager.ts';
 import { Menu } from '@app/components/menu-list.ts';
-import { elementDataOf, treeRowCount, treeRowItemAt } from '@ui-kit';
+import { elementDataOf, treeRowCount, treeRowItemAt } from '@yami/ui-kit';
 import { Data } from '@app/data/data-object.ts';
 import { Directory } from '@app/file/directory-object.ts';
 import { FileItem } from '@app/services/file-system/file-item.ts';

@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { YMWindowFrame } from '@ui-kit';
+import { YMWindowFrame } from '@yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout';
 import { getLocalStore } from '@app/stores/local';
 import { setLocalElement, type LocalComponentItem } from '@app/localize/dom-localizer';

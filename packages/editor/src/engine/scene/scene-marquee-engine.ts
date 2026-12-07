@@ -2,7 +2,7 @@ import { Data } from '@app/data/data-object.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 import type { SceneMarqueeSaveData } from '@app/scene/scene-window.ts';
 import type { TileBuffer } from '@app/engine/scene/scene-edit-engine.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 interface SceneMarqueeData {
 	key: string | null;

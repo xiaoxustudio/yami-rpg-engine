@@ -1,5 +1,5 @@
 import { getGetterWindowsStore } from '@app/stores/getter-windows';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { type ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, elementOf } from '@app/utils/element-utils';

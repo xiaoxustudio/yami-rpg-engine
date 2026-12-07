@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, onMounted, type PropType } from 'vue';
-import { YMNavBar, YMPageManager } from '@ui-kit';
+import { YMNavBar, YMPageManager } from '@yami/ui-kit';
 import { getLayoutStore } from '@app/stores/layout';
 import { collectPageTargets } from '../layout-page-targets';
 import LayoutPalettePage from '../../../components/layout/LayoutPalettePage.vue';

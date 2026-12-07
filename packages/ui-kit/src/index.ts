@@ -1,3 +1,4 @@
+import './styles/index.css';
 import './types/host-globals';
 
 export { default as YMButton } from './components/basic/YMButton/YMButton.vue';

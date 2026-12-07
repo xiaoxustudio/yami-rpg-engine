@@ -1,7 +1,7 @@
 import { animationNodes } from '@app/composables/animation-nodes';
 import { addClass, hide, on, rect, removeClass, show, write } from '@app/utils/element-utils.ts';
 import { controlApiOfElement } from '@app/utils/control-instance';
-import { elementDataValueOf } from '@ui-kit';
+import { elementDataValueOf } from '@yami/ui-kit';
 import { Timer } from '@app/utils/timer';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';

@@ -6,8 +6,8 @@ import {
 	treeRowElement,
 	treeRowIndexOf,
 	treeRowItemAt
-} from '@ui-kit';
-import { elementDataOf, type TreeListHost } from '@ui-kit';
+} from '@yami/ui-kit';
+import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { createTreeList, treeListOf } from '@app/components/tree-list.ts';
 import { textSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { getWindowStore } from '@app/stores/window';

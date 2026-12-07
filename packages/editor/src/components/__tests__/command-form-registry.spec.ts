@@ -5,7 +5,7 @@ import SetString from '@app/components/commands/SetString.vue';
 import ChangeActorEquipment from '@app/components/commands/ChangeActorEquipment.vue';
 import JumpTo from '@app/components/commands/JumpTo.vue';
 import { initYamiI18n } from '@app/i18n';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn(), components: {} }),

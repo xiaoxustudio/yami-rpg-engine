@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { YMCommandList, YMTreeList, treeListHandleOf } from '@ui-kit';
+import { YMCommandList, YMTreeList, treeListHandleOf } from '@yami/ui-kit';
 import { clear } from '@app/utils/element-utils';
 
 const options = {

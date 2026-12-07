@@ -1,4 +1,4 @@
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import type { LayoutGroupNode, LayoutSplitDirection, LayoutTreeNode } from './layout-scheme';
 
 const SPLIT_DIRECTIONS = ['horizontal', 'vertical'] as const;

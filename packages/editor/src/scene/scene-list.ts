@@ -1,4 +1,4 @@
-import { getListConfig, elementDataOf } from '@ui-kit';
+import { getListConfig, elementDataOf } from '@yami/ui-kit';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { dispatchChangeEvent, rect } from '@app/utils/element-utils.ts';
 import { Codec } from '@app/engine/codec/codec.ts';
@@ -11,7 +11,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { clone as deepClone } from '@app/utils/object';
 
 export type SceneItem = {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { isReactive, markRaw } from 'vue';
-import { WordList } from '@ui-kit';
+import { WordList } from '@yami/ui-kit';
 import { getCommandStore } from '@app/stores/command';
 import { commandState } from '@app/composables/useCommandState.ts';
 

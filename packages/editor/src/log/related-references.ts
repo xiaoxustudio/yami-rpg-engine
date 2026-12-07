@@ -1,4 +1,4 @@
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 /** 列表参数可能是句柄（B1 迁移后能力在句柄上），class 操作要落到元素。 */
 const listElementOf = (list: HTMLElement): HTMLElement =>

@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import type { YamiMouseEvent } from '@app/types/editor-event';
-import { YMCommonList } from '@ui-kit';
+import { YMCommonList } from '@yami/ui-kit';
 import { listenDraggingScrollbarEvent } from '@app/utils/element-utils';
 
 interface Props {

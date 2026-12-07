@@ -1,4 +1,4 @@
-import { getListConfig, setTreeItemClass, treeOwnerListOf } from '@ui-kit';
+import { getListConfig, setTreeItemClass, treeOwnerListOf } from '@yami/ui-kit';
 import { File } from '@app/file/file-system-core.ts';
 import { getSelectorInstance } from '@app/stores/selector.ts';
 import { getBrowserInstance, getBrowserStore } from '@app/stores/browser.ts';

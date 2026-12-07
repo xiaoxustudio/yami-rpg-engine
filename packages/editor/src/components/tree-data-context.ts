@@ -1,4 +1,4 @@
-﻿import { TreeDataContext as YMTreeDataContext } from '@ui-kit';
+﻿import { TreeDataContext as YMTreeDataContext } from '@yami/ui-kit';
 import { getYamiI18n } from '@app/i18n';
 import { getLocalStore } from '@app/stores/local';
 

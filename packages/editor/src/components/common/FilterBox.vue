@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMFilterBox } from '@ui-kit';
+import { YMFilterBox } from '@yami/ui-kit';
 
 interface Props {
 	id?: string;

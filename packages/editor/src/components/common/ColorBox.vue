@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import type { YamiEvent } from '@app/types/editor-event';
-import { YMColorBox, setElementCapabilities } from '@ui-kit';
+import { YMColorBox, setElementCapabilities } from '@yami/ui-kit';
 import { Color } from '@app/tools/color-picker-window';
 
 interface ColorBoxElement extends HTMLElement {

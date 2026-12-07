@@ -15,13 +15,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useAttrs, watch } from 'vue';
-import { elementDataOf, YMRadioBox, setElementCapabilities } from '@ui-kit';
+import { elementDataOf, YMRadioBox, setElementCapabilities } from '@yami/ui-kit';
 import {
 	createRadioProxy,
 	radioProxyMap,
 	type RadioProxyElement,
 	type RadioRelationEntry
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { number as numberPattern } from '@app/utils/regexp';
 
 interface RadioBoxElement extends HTMLElement {

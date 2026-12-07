@@ -1,1 +1,1 @@
-export { WordList, type WordListShape } from '@ui-kit';
+export { WordList, type WordListShape } from '@yami/ui-kit';

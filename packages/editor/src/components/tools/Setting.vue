@@ -203,7 +203,7 @@ import {
 	resetSettingWindowBridge
 } from '@app/composables/setting-window-bridge';
 import { useI18n } from 'vue-i18n';
-import { YMSettingsContent, YMSettingsNav, type SettingsNavGroup } from '@ui-kit';
+import { YMSettingsContent, YMSettingsNav, type SettingsNavGroup } from '@yami/ui-kit';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CheckBox from '@app/components/common/CheckBox.vue';

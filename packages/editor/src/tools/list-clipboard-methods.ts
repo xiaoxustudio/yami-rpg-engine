@@ -4,8 +4,8 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { Window } from '@app/tools/window-object.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { TreeListHost } from '@ui-kit';
-import { treeRowCount, treeRowIndexOf, treeRowItemAt } from '@ui-kit';
+import type { TreeListHost } from '@yami/ui-kit';
+import { treeRowCount, treeRowIndexOf, treeRowItemAt } from '@yami/ui-kit';
 
 const Clipboard = GlobalClipboard;
 

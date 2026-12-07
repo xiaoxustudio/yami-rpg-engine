@@ -6,7 +6,7 @@ const api = (target: unknown) => (treeListOf(target) ?? (target as ReturnType<ty
 import { h, type VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import TreeList from '@app/components/common/TreeList.vue';
-import { treeRowElement } from '@ui-kit';
+import { treeRowElement } from '@yami/ui-kit';
 
 interface ExtrasListEl extends HTMLElement {
 	bind: (fn: () => unknown[]) => void;

@@ -8,7 +8,7 @@ import type {
 	EventEditorShape,
 	EventListItem
 } from './event-editor.ts';
-import { getListConfig, treeRowCount, treeRowItemAt, type TreeListHost } from '@ui-kit';
+import { getListConfig, treeRowCount, treeRowItemAt, type TreeListHost } from '@yami/ui-kit';
 import { Window } from '@app/tools/window-object.ts';
 import { on, read } from '@app/utils/element-utils.ts';
 import { getElementData } from '@app/utils/element-data';

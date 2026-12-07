@@ -20,8 +20,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMNumberBox } from '@ui-kit';
-import { NumberHistory, type HistoryInputElement } from '@ui-kit';
+import { YMNumberBox } from '@yami/ui-kit';
+import { NumberHistory, type HistoryInputElement } from '@yami/ui-kit';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {

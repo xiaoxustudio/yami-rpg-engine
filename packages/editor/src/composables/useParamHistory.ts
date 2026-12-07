@@ -1,5 +1,5 @@
 ﻿import { History } from '@app/tools/history.ts';
-import { ParamListHistory } from '@ui-kit';
+import { ParamListHistory } from '@yami/ui-kit';
 
 export interface InspectorParamData {
 	type: string;

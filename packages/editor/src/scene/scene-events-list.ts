@@ -15,7 +15,7 @@ import { GlobalClipboard } from '@app/utils/clipboard';
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { SceneShift } from './move-scene.ts';
 import { ObjectFolder } from './default-object-folder.ts';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import type { YamiMouseEvent } from '@app/types/editor-event';
 
 Scene.searcherInput = function (

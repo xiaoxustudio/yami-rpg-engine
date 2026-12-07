@@ -1,4 +1,4 @@
-﻿import { createCustomBoxElement, type ControlPair, type CustomBoxApi } from '@ui-kit';
+﻿import { createCustomBoxElement, type ControlPair, type CustomBoxApi } from '@yami/ui-kit';
 import { customBoxOptions } from './custom-box-opts';
 
 export function createCustomBox(): ControlPair<CustomBoxApi> {

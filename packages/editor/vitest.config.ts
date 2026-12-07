@@ -7,7 +7,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@app': resolve(__dirname, 'src'),
-			'@ui-kit': resolve(__dirname, '../ui-kit/src/index.ts')
+			'@yami/ui-kit': resolve(__dirname, '../ui-kit/src/index.ts')
 		}
 	},
 	test: {

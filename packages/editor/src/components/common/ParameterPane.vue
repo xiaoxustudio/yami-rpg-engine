@@ -19,8 +19,8 @@
 <script setup lang="ts">
 import { computed, ref, toValue } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { YMParameterPane } from '@ui-kit';
-import type { ManifestEntry } from '@ui-kit';
+import { YMParameterPane } from '@yami/ui-kit';
+import type { ManifestEntry } from '@yami/ui-kit';
 import { createCheckBox as createCheckBoxElement } from '@app/components/check-box';
 import { createColorBox as createColorBoxElement } from '@app/components/color-box';
 import { createKeyboardBox as createKeyboardBoxElement } from '@app/components/keyboard-box';

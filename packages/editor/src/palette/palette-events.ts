@@ -4,7 +4,7 @@ import { addClass, hide, off, on, removeClass, show } from '@app/utils/element-u
 import { Scene } from '@app/scene/scene-window.ts';
 import { Timer } from '@app/utils/timer';
 import { getPaletteStore } from '@app/stores/palette';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import type { YamiEvent } from '@app/types/editor-event';
 import { clamp } from '@app/utils/math';
 

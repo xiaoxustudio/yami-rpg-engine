@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { elementDataValueOf, YMCommonList } from '@ui-kit';
+import { elementDataValueOf, YMCommonList } from '@yami/ui-kit';
 import { AutoTile } from '@app/palette/auto-tile.ts';
 import type { AutoTileListHandle } from '@app/composables/auto-tile-handles';
 import '@app/utils/number';

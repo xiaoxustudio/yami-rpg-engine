@@ -11,7 +11,7 @@ import { getDataStore } from '@app/stores/data';
 import { Path } from '@app/utils/config';
 import { TemplatesPath } from '@app/module/global.ts';
 import { Menu } from '@app/components/menu-list.ts';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { ctrl } from '@app/utils/event-accessors';
 import { Title } from '@app/title/title-bar.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';

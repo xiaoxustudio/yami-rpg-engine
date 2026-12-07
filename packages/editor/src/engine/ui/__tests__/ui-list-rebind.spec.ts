@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTreeListHandle, treeListHandleOf } from '@ui-kit';
+import { createTreeListHandle, treeListHandleOf } from '@yami/ui-kit';
 import { setUiNode } from '@app/composables/ui-nodes';
 import { getUIStore } from '@app/stores/ui';
 import { rebindUiList } from '../ui-initialize';

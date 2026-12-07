@@ -1,4 +1,4 @@
-import { treeListHandleOf, getListConfig } from '@ui-kit';
+import { treeListHandleOf, getListConfig } from '@yami/ui-kit';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 
 import { Window } from '@app/tools/window-object.ts';
@@ -18,8 +18,8 @@ import { getYamiI18n } from '@app/i18n';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { bindListClipboardMethods } from '@app/tools/list-clipboard-methods.ts';
-import { RadioProxy } from '@ui-kit';
-import { type MenuItem } from '@ui-kit';
+import { RadioProxy } from '@yami/ui-kit';
+import { type MenuItem } from '@yami/ui-kit';
 import { type TreeListElement } from '@app/components/tree-list.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import { getAttributeStore, attributeStateKeys } from '@app/stores/attribute';

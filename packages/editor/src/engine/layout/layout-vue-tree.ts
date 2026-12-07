@@ -1,5 +1,5 @@
 import { h, nextTick, render, type VNode } from 'vue';
-import { elementDataOf, type PageManagerApi } from '@ui-kit';
+import { elementDataOf, type PageManagerApi } from '@yami/ui-kit';
 import LayoutTreeView from '@app/components/layout/LayoutTreeView.vue';
 import { on } from '@app/utils/element-utils';
 import { parseLayoutScheme, type LayoutSchemeData, type LayoutTreeNode } from './layout-scheme';

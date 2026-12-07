@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, withDirectives } from 'vue';
 import { mount } from '@vue/test-utils';
 import { focusTarget, requestFocus, vFocus } from '@app/directives/focus';
 import type { YamiElement } from '@app/types/element-api';
-import { setElementCapabilities } from '@ui-kit';
+import { setElementCapabilities } from '@yami/ui-kit';
 
 const flushFocus = async (): Promise<void> => {
 	await nextTick();

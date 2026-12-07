@@ -6,8 +6,8 @@ import {
 	treeRowCount,
 	treeRowElement,
 	treeRowIndexOf
-} from '@ui-kit';
-import { elementDataOf, type TreeListHost } from '@ui-kit';
+} from '@yami/ui-kit';
+import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { treeListOf } from '@app/components/tree-list.ts';
 import { commandSuggestionNodes } from '@app/composables/suggestion-nodes';

@@ -8,7 +8,7 @@ import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Timer } from '@app/utils/timer';
-import { elementDataValueOf } from '@ui-kit';
+import { elementDataValueOf } from '@yami/ui-kit';
 
 vi.mock('@app/utils/css', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@app/utils/css')>()),

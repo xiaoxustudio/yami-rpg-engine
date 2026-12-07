@@ -19,7 +19,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 import { Cursor } from '@app/composables/usePointerObjectWindow';
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { clamp, roundTo } from '@app/utils/math';
 
 Scene.marqueePointerdown = function (this: typeof Scene, event: DragEventItem) {

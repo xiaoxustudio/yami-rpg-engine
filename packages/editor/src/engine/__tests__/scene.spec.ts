@@ -366,7 +366,7 @@ import { SceneCameraEngine } from '@app/engine/scene/scene-camera-engine.ts';
 import { SceneSelectionEngine } from '@app/engine/scene/scene-selection-engine.ts';
 import { SceneMarqueeEngine } from '@app/engine/scene/scene-marquee-engine.ts';
 import { SceneAnimateEngine } from '@app/engine/scene/scene-animate-engine.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 const marqueeData = (el: unknown): { key: string | null } =>
 	elementDataOf<{ key: string | null }>(el);

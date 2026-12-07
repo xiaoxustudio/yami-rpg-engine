@@ -1,7 +1,7 @@
 import { Animation } from './animation-window.ts';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import type { AnimationLayer, AnimationMotion } from './animation-window.ts';
-import { getListConfig } from '@ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import { relate } from '@app/utils/element-utils';
 import { addScrollListener, removeScrollListener } from '@app/utils/scroll-listener';
 import {

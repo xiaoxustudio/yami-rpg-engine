@@ -47,7 +47,7 @@ import { TriggerGetter } from '@app/commands/accessors/trigger-accessor-window.t
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { Enum } from '@app/enum/enum-window.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),

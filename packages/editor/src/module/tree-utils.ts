@@ -1,4 +1,4 @@
-import { treeOwnerListOf, treeRowIndexOf, treeRowItemAt } from '@ui-kit';
+import { treeOwnerListOf, treeRowIndexOf, treeRowItemAt } from '@yami/ui-kit';
 
 interface SelectionItem {
 	class?: string;

@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMTitleBar } from '@ui-kit';
+import { YMTitleBar } from '@yami/ui-kit';
 
 interface Props {
 	id?: string;

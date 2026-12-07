@@ -5,7 +5,7 @@ import { Timer } from '@app/utils/timer';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Cursor } from '@app/composables/usePointerObjectWindow';
 import { Palette } from '@app/palette/palette.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { clamp } from '@app/utils/math';
 import { getTileNodeHandles } from '@app/composables/auto-tile-handles';
 

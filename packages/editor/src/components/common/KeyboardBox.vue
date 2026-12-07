@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import type { YamiEvent } from '@app/types/editor-event';
-import { YMKeyboardBox, setElementCapabilities } from '@ui-kit';
+import { YMKeyboardBox, setElementCapabilities } from '@yami/ui-kit';
 
 interface KeyboardBoxElement extends HTMLElement {
 	input: HTMLInputElement;

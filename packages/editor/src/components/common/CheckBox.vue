@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useAttrs, watch } from 'vue';
 import type { YamiEvent } from '@app/types/editor-event';
-import { YMCheckBox, setElementCapabilities } from '@ui-kit';
+import { YMCheckBox, setElementCapabilities } from '@yami/ui-kit';
 import {
 	on as onElement,
 	enable as enableElement,

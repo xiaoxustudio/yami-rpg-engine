@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { bindUiListMembers, uiListMembers, updateListHead } from '../ui-list';
 import { UI } from '../ui-singleton';
 import type { UIListNodeShape } from '../ui-singleton';

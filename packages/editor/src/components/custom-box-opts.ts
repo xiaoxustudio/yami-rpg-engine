@@ -1,5 +1,5 @@
 import { Command } from '@app/commands/command-object';
-import type { CustomBoxApiOptions } from '@ui-kit';
+import type { CustomBoxApiOptions } from '@yami/ui-kit';
 import { Attribute } from '@app/attribute/attribute-window';
 import { getSelectorInstance } from '@app/stores/selector.ts';
 import { getBrowserInstance } from '@app/stores/browser.ts';

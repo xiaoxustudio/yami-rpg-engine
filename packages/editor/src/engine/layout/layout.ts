@@ -1,6 +1,6 @@
 import { projectNodes } from '@app/composables/engine-nodes';
 import { getUiNode, UI_NODE_IDS } from '@app/composables/ui-nodes';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { relate, hideDragImage, getRelativeCoords } from '@app/utils/element-utils';
 import { renderDetached } from '@app/utils/dom';
 import { getLayoutNode, LAYOUT_NODE_IDS } from '@app/composables/layout-nodes';
@@ -20,7 +20,7 @@ import {
 	createDragAndDropHintElement as createDragAndDropHint,
 	type DragAndDropHintPair,
 	type PageManagerApi
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import {
 	toLayoutScheme,
 	moveTabWithin,

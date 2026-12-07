@@ -6,7 +6,7 @@ import { useVariableGetterWindow } from '@app/composables/useVariableGetterWindo
 import { Window } from '@app/tools/window-object.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
-import { getElementApi } from '@ui-kit';
+import { getElementApi } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),

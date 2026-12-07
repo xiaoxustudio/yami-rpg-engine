@@ -615,5 +615,5 @@ Object.defineProperty(frames, 'remove', {
 
 Reflect.set(window, 'Window', Window);
 
-import { setWindowFramesLengthProvider } from '@ui-kit';
+import { setWindowFramesLengthProvider } from '@yami/ui-kit';
 setWindowFramesLengthProvider(() => Window.frames.length + 1);

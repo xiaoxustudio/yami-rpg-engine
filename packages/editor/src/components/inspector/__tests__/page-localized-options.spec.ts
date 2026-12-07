@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { applyLocaleData, initYamiI18n } from '@app/i18n';
 import type { LocaleData } from '@app/i18n/convert';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import AnimSpriteLayerPage from '@app/components/inspector/AnimSpriteLayerPage.vue';
 
 vi.mock('@app/inspector/inspector.ts', () => ({

@@ -16,9 +16,9 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { YMSliderBox } from '@ui-kit';
+import { YMSliderBox } from '@yami/ui-kit';
 import { addClass, removeClass, hideChildNodes, showChildNodes } from '@app/utils/element-utils';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 /** 与滑块联动的数字框：只认组件实例的能力（`defineExpose`），不再读写元素上的方法。 */
 interface SyncTarget {

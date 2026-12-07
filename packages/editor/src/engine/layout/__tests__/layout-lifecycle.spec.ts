@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { Layout, getNavLastValue, awaitVueLayoutLoad } from '@app/engine/layout/layout.ts';
 import { getLayoutStore } from '@app/stores/layout';
 import '@app/utils/math';

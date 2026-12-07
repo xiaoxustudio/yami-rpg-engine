@@ -10,7 +10,7 @@ import {
 import { Window } from '@app/tools/window-object.ts';
 import { LightGetter, ObjectGetter } from '@app/commands/accessors/preset-accessor-factory.ts';
 import { controlApi } from '@app/__tests__/control-api';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),

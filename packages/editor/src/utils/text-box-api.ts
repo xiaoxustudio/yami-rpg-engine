@@ -1,4 +1,4 @@
-import { getElementApi, type TextBoxApi } from '@ui-kit';
+import { getElementApi, type TextBoxApi } from '@yami/ui-kit';
 
 /**
  * 搜索框等文本输入的元素 → api。

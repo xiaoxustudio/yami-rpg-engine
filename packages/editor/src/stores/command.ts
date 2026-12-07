@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { markRaw, reactive } from 'vue';
-import { WordList, type WordListShape } from '@ui-kit';
+import { WordList, type WordListShape } from '@yami/ui-kit';
 import { pinia } from './pinia';
 
 export interface CommandTargetShape {

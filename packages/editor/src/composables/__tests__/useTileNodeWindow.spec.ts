@@ -7,7 +7,7 @@ import { Window } from '@app/tools/window-object.ts';
 import { Palette } from '@app/palette/palette.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Timer } from '@app/utils/timer';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import '@app/utils/math';
 
 vi.mock('@app/stores/local', () => ({

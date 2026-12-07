@@ -5,7 +5,7 @@ import {
 	createScrollBarElement as createScrollBar,
 	elementDataOf,
 	elementDataValueOf
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { attachDoubleclick, detachDoubleclick } from '@app/utils/doubleclick';
 import { controlApiOfElement } from './control-instance';
 import { Fragment, h, render, type VNode } from 'vue';

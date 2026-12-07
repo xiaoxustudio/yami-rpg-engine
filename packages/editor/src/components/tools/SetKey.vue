@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useSetKeyWindow } from '@app/composables/useSetKeyWindow';
-import { YMSetKey } from '@ui-kit';
+import { YMSetKey } from '@yami/ui-kit';
 import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */

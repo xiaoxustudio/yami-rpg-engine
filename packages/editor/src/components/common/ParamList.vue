@@ -19,8 +19,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { YMParamList, type MenuItem, type MenuOptions } from '@ui-kit';
-import { ParamListHistory } from '@ui-kit';
+import { YMParamList, type MenuItem, type MenuOptions } from '@yami/ui-kit';
+import { ParamListHistory } from '@yami/ui-kit';
 import { ctrl as ctrlText } from '@app/utils/event-accessors';
 import { Menu } from '@app/components/menu-list';
 import { GlobalClipboard } from '@app/utils/clipboard';

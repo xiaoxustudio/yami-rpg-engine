@@ -1,9 +1,9 @@
-import { getListConfig, elementDataOf } from '@ui-kit';
+import { getListConfig, elementDataOf } from '@yami/ui-kit';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { UI } from './ui-singleton.ts';
 import type { UIShape, UINodeShape, UIPointerEvent } from './ui-singleton.ts';
 import { UIEngine } from './ui-engine.ts';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import { getYamiI18n } from '@app/i18n';

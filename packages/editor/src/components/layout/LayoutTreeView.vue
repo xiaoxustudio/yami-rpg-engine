@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { YMNavBar, YMPageManager } from '@ui-kit';
+import { YMNavBar, YMPageManager } from '@yami/ui-kit';
 import type { LayoutTreeNode } from '@app/engine/layout/layout-scheme';
 
 interface Props {

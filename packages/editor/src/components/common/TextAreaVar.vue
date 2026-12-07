@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { elementDataOf, YMTextAreaVar, setElementCapabilities } from '@ui-kit';
+import { elementDataOf, YMTextAreaVar, setElementCapabilities } from '@yami/ui-kit';
 import { defVar } from '@app/components/textarea-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 

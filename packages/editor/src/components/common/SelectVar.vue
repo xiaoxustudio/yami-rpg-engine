@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { elementDataOf, YMSelectVar, setElementCapabilities } from '@ui-kit';
+import { elementDataOf, YMSelectVar, setElementCapabilities } from '@yami/ui-kit';
 import { defVar } from '@app/components/select-var';
 import { Select } from '@app/components/select-list.ts';
 import CustomBox from '@app/components/common/CustomBox.vue';

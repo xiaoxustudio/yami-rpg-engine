@@ -1,11 +1,11 @@
 import { sceneNodes } from '@app/composables/scene-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { treeListOf } from '@app/components/tree-list.ts';
-import { elementDataOf } from '@ui-kit';
-import type { MenuItem } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { Window } from '@app/tools/window-object.ts';
 import { addScrollbars, hide, show, on, write, rect } from '@app/utils/element-utils.ts';
-import { getListConfig, type TreeListHost } from '@ui-kit';
+import { getListConfig, type TreeListHost } from '@yami/ui-kit';
 import { Timer } from '@app/utils/timer';
 import { File } from '@app/file/file-system-core.ts';
 

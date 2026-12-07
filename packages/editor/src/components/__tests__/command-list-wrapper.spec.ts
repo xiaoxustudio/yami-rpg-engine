@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { setElementApi } from '@ui-kit';
+import { setElementApi } from '@yami/ui-kit';
 import CommandList from '../common/CommandList.vue';
 
 /**

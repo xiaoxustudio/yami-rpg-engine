@@ -3,7 +3,7 @@ import {
 	getAnimationDirList,
 	type AnimationDirListHandle
 } from '@app/composables/animation-nodes';
-import { elementDataOf, type TreeListHost } from '@ui-kit';
+import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { treeListOf } from '@app/components/tree-list.ts';
 import type { YamiElement } from '@app/types/element-api';
 import type { Matrix } from '@app/engine/webgl/matrix2.ts';

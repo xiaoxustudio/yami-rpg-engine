@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMCommandList, getElementApi } from '@ui-kit';
+import { YMCommandList, getElementApi } from '@yami/ui-kit';
 import { commandListOptions } from '@app/components/command-list';
 import {
 	applyCommandListInstanceOverride,

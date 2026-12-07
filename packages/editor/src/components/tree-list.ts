@@ -5,7 +5,7 @@ import {
 	treeListPrototype,
 	treeListStatics,
 	type TreeListHost
-} from '@ui-kit';
+} from '@yami/ui-kit';
 import { Menu } from './menu-list.ts';
 
 const getMenuState = (): string => Menu.state;

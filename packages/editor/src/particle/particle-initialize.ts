@@ -3,7 +3,7 @@ import { treeListOf } from '@app/components/tree-list.ts';
 import { particlePanelNodes } from '@app/composables/particle-nodes';
 import { Particle } from './particle-window.ts';
 import type { ParticleHistoryData } from './particle-window.ts';
-import { getListConfig } from '@ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import { addSetScrollMethod, hide, on } from '@app/utils/element-utils.ts';
 import { History } from '@app/tools/history.ts';
 import { Timer } from '@app/utils/timer';

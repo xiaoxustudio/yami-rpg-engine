@@ -1,6 +1,6 @@
 import { reactive, watch } from 'vue';
 import type { ObjectDirective } from 'vue';
-import { getElementCapabilities } from '@ui-kit';
+import { getElementCapabilities } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 
 export interface FocusRequest {

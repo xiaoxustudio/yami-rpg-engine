@@ -1,12 +1,12 @@
 import { variableNodes } from '@app/composables/variable-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
-import { getListConfig } from '@ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import { on, hide, read, write } from '@app/utils/element-utils.ts';
-import { RadioProxy } from '@ui-kit';
+import { RadioProxy } from '@yami/ui-kit';
 import { History } from '@app/tools/history.ts';
 import { Reference } from '@app/log/related-references.ts';
 import { bindListClipboardMethods } from '@app/tools/list-clipboard-methods.ts';
-import type { PageManagerApi } from '@ui-kit';
+import type { PageManagerApi } from '@yami/ui-kit';
 import { getVariableStore, variableStateKeys } from '@app/stores/variable';
 import type { VariableItemShape } from '@app/stores/variable';
 import type { YamiElement } from '@app/types/element-api';

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { getLazyWindow, loadWindow } from '@app/tools/window-registry';
 import { pinia } from './pinia';
 import { shallowRef } from 'vue';

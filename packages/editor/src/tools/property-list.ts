@@ -11,7 +11,7 @@ import { GameLocal } from '@app/local/local-object.ts';
 
 import { IListInterface } from '@app/types/list-interface.ts';
 import { IUndoRedoHistory } from '@app/types/history.ts';
-import { getElementApi, type SelectBoxApi } from '@ui-kit';
+import { getElementApi, type SelectBoxApi } from '@yami/ui-kit';
 
 /**
  * 类型选择框是命令式工厂件：能力在 ui-kit 旁表里（元素只作 key），

@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import type { YamiEvent } from '@app/types/editor-event';
-import { YMSwitchItem } from '@ui-kit';
+import { YMSwitchItem } from '@yami/ui-kit';
 
 interface SwitchItemElement extends HTMLDivElement {
 	read(): number;

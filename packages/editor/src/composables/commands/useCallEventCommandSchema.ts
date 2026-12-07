@@ -1,4 +1,4 @@
-import { elementDataOf, getElementApi } from '@ui-kit';
+import { elementDataOf, getElementApi } from '@yami/ui-kit';
 import {
 	addClass,
 	elementOf,

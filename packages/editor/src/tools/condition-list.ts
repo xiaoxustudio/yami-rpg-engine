@@ -1,6 +1,6 @@
 import { getCondition } from '@app/composables/condition-bridge';
 import { reactive } from 'vue';
-import { treeOwnerListOf } from '@ui-kit';
+import { treeOwnerListOf } from '@yami/ui-kit';
 import { Window } from '@app/tools/window-object.ts';
 import { onToolWindowMounted } from '@app/tools/tool-window-host';
 import { Command } from '@app/commands/command-object.ts';

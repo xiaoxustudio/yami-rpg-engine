@@ -1,5 +1,5 @@
 import { ctrl } from '@app/utils/event-accessors';
-import type { MenuItem } from '@ui-kit';
+import type { MenuItem } from '@yami/ui-kit';
 import { write } from '@app/utils/element-utils.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { Reference } from '@app/log/related-references.ts';

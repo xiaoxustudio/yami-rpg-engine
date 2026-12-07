@@ -7,7 +7,7 @@ import { Data } from '@app/data/data-object.ts';
 import { Timer } from '@app/utils/timer';
 import { getPaletteStore } from '@app/stores/palette';
 import type { Palette } from '@app/palette/palette.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { clamp as mathClamp, roundTo } from '@app/utils/math';
 
 interface SceneMarqueeData {

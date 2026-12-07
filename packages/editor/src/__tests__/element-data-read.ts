@@ -1,4 +1,4 @@
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 export interface TestSelectItem {
 	name?: string;

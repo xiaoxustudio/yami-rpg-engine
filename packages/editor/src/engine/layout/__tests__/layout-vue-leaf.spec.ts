@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout.ts';
 import { write } from '@app/utils/element-utils';
-import type { PageManagerApi } from '@ui-kit';
+import type { PageManagerApi } from '@yami/ui-kit';
 import {
 	buildLayoutFixture,
 	DIRECTORY_SCHEME,

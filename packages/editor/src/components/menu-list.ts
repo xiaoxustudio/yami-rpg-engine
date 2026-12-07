@@ -1,4 +1,4 @@
-import { createMenuApi, type MenuApi, type MenuItem, type MenuOptions } from '@ui-kit';
+import { createMenuApi, type MenuApi, type MenuItem, type MenuOptions } from '@yami/ui-kit';
 import { createDetachedElement } from '@app/utils/dom';
 
 interface MenuListElement extends HTMLElement {

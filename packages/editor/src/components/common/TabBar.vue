@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMTabBar } from '@ui-kit';
+import { YMTabBar } from '@yami/ui-kit';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { on as onElement } from '@app/utils/element-utils';
 

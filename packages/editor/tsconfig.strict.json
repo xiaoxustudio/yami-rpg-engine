@@ -1,4 +1,4 @@
-﻿{
+{
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"strictNullChecks": true,
@@ -11,8 +11,8 @@
 		"noUnusedParameters": true,
 		"paths": {
 			"@app/*": ["./src/*"],
-			"@ui-kit": ["../ui-kit/src/index.ts"],
-			"@ui-kit/*": ["../ui-kit/src/*"],
+			"@yami/ui-kit": ["../ui-kit/src/index.ts"],
+			"@yami/ui-kit/*": ["../ui-kit/src/*"],
 			"monaco-editor/esm/vs/editor/editor.api": ["./node_modules/monaco-editor/esm/vs/editor/editor.api"],
 			"monaco-editor/esm/vs/editor/editor.all": ["./node_modules/monaco-editor/esm/vs/editor/editor.all"],
 			"monaco-editor/esm/vs/language/typescript/monaco.contribution": ["./node_modules/monaco-editor/esm/vs/language/typescript/monaco.contribution"],

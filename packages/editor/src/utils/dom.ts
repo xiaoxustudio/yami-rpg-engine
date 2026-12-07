@@ -1,5 +1,5 @@
 import { render, type VNode } from 'vue';
-import { createPayloadEvent, getElementApi } from '@ui-kit';
+import { createPayloadEvent, getElementApi } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import { append, remove } from '@app/utils/array';
 import { controlApiOfElement } from './control-instance';

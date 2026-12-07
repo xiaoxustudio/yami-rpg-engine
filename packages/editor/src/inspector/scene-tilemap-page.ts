@@ -1,5 +1,5 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { getElementWriter } from '@app/utils/dom';
 import { sceneTilemapNodes } from '@app/composables/inspector-scene-nodes';
 import { clear, read, write } from '@app/utils/element-utils';

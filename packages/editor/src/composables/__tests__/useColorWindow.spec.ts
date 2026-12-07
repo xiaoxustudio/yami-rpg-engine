@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import Color from '@app/components/tools/Color.vue';
 import { useColorWindow } from '@app/composables/useColorWindow';
 import { Window } from '@app/tools/window-object.ts';
-import { radioProxyMap } from '@ui-kit';
+import { radioProxyMap } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),

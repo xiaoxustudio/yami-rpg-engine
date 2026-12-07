@@ -1,6 +1,6 @@
 import { Particle } from './particle-window.ts';
 import type { ParticleShape } from './particle-window.ts';
-import { getListConfig } from '@ui-kit';
+import { getListConfig } from '@yami/ui-kit';
 import { Menu } from '@app/components/menu-list.ts';
 import { getYamiI18n } from '@app/i18n';
 

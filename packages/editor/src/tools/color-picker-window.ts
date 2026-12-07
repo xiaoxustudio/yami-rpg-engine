@@ -1,8 +1,8 @@
 import { colorNodes } from '@app/composables/color-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { useColorWindow, type ColorForm } from '@app/composables/useColorWindow';
-import { radioProxyMap, type RadioProxyElement } from '@ui-kit';
-import { elementDataOf } from '@ui-kit';
+import { radioProxyMap, type RadioProxyElement } from '@yami/ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { $ } from '@app/utils/dom';
 import { relate, getRelativeCoords, on, read, setTooltip } from '@app/utils/element-utils';
 import { File } from '@app/file/file-system-core.ts';

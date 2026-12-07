@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import PlayAnimation from '@app/components/commands/PlayAnimation.vue';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Window } from '@app/tools/window-object.ts';
-import { elementDataOf } from '@ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { controlApi } from '@app/__tests__/control-api';
 
 vi.mock('@app/stores/local', () => ({
