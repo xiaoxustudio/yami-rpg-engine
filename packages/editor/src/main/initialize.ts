@@ -1,7 +1,9 @@
 import { nextTick } from 'vue';
 import { Timer } from '@app/utils/timer';
 import {
+	activateWorkspace,
 	criticalComponentsReady,
+	editorDomainsReady,
 	lazyComponentsReady,
 	resolveEditorDomainsReady,
 	workspaceActivation
@@ -18,6 +20,7 @@ import { markBoot, reportBootTimeline } from '@app/utils/boot-timeline';
 import { showBootProgress } from '@app/main/boot-progress';
 import { emitCustom } from '@app/events/custom-events';
 import { initializeAutoUpdate } from '@app/services/updater/auto-update.ts';
+import { SettingConfig } from '@app/services/project/setting-config';
 
 type ClusterShape = typeof import('@app/tools/window-cluster');
 
@@ -115,6 +118,17 @@ Editor.initialize = async function (this: typeof Editor) {
 		markBoot('home-visible');
 		reportBootTimeline();
 		emitCustom('boot-ready', { ok: true });
+
+		if (SettingConfig.config?.startup?.loadTiming === 'after-editor') {
+			activateWorkspace();
+			Window.open!('windowProgress');
+			showBootProgress('正在加载核心组件…', 0, 100);
+			void Promise.race([
+				editorDomainsReady,
+				new Promise<void>((resolve) => setTimeout(resolve, 30000))
+			]).finally(() => Window.closeById!('windowProgress'));
+			markBoot('workspace-auto-activated');
+		}
 
 		const initAudio = () => initSingleton('AudioManager', cluster.AudioManager);
 		if (typeof requestIdleCallback === 'function') {

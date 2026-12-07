@@ -70,7 +70,19 @@ export async function prepareWorkspace({ keep = false, sabotage = false } = {}) 
 	);
 	await fs.writeFile(
 		path.join(home, '.openyami', 'yami-config.json'),
-		JSON.stringify({ update: { checkOnStart: false } }, null, 2)
+		JSON.stringify(
+			{
+				update: { checkOnStart: false },
+				startup: {
+					loadTiming:
+						process.env.E2E_STARTUP_LOAD === 'after-editor'
+							? 'after-editor'
+							: 'after-project'
+				}
+			},
+			null,
+			2
+		)
 	);
 
 	const cleanup = async () => {

@@ -122,6 +122,12 @@
 				id="setting-github-accelerationNode"
 				v-tip="t('components.setting-github-accelerationNode.tip')"
 			/>
+			<div class="text setting-title" id="setting-title-startup"></div>
+			<div class="text" id="setting-startup-loadTiming-label" />
+			<SelectBox
+				id="setting-startup-loadTiming"
+				v-tip="t('components.setting-startup-loadTiming.tip')"
+			/>
 			<div class="text setting-title" id="setting-title-update"></div>
 			<div class="text" id="setting-update-checkOnStart-label" />
 			<CheckBox id="setting-update-checkOnStart" class="standard" />

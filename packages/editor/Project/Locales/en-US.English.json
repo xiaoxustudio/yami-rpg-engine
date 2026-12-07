@@ -2172,6 +2172,10 @@
 			"setting-recent-statsMode-label": "Stats Mode",
 			"setting-title-update": "Update",
 			"setting-update-checkOnStart-label": "Check for updates on startup",
+			"setting-title-startup": "Startup",
+			"setting-startup-loadTiming-label": "Core Component Load Timing",
+			"startup-loadTiming-after-project": "After opening a project",
+			"startup-loadTiming-after-editor": "After opening the editor",
 			"recent-statsMode-count": "Count Only",
 			"recent-statsMode-size": "Calculate Size"
 		}

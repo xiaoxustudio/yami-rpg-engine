@@ -77,6 +77,13 @@
 		"setting-github-accelerationNode": {
 			"label": "加速节点",
 			"tip": "选择GitHub资源下载的加速节点"
+		},
+		"setting-title-startup": {
+			"content": "启动"
+		},
+		"setting-startup-loadTiming": {
+			"label": "核心组件加载时机",
+			"tip": "选择打开项目后加载，或在编辑器启动后自动预加载（重启后生效）"
 		}
 	}
 }

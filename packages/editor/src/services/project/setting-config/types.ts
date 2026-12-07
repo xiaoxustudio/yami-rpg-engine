@@ -47,6 +47,7 @@ export type SettingConfigShape = {
 	};
 	recent: { statsMode?: string; [key: string]: unknown };
 	github: { accelerationNode?: string; [key: string]: unknown };
+	startup: { loadTiming?: 'after-project' | 'after-editor'; [key: string]: unknown };
 	update: { checkOnStart?: boolean; [key: string]: unknown };
 	[key: string]: Record<string, unknown>;
 };

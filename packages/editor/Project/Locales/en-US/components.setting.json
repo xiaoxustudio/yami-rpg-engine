@@ -77,6 +77,13 @@
 		"setting-github-accelerationNode": {
 			"label": "Acceleration Node",
 			"tip": "Select the acceleration node for GitHub resource downloads"
+		},
+		"setting-title-startup": {
+			"content": "Startup"
+		},
+		"setting-startup-loadTiming": {
+			"label": "Core Component Load Timing",
+			"tip": "Load core components after opening a project, or preload them automatically after the editor starts (takes effect after restart)"
 		}
 	}
 }

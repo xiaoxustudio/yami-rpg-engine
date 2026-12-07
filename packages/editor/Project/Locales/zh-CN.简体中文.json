@@ -2171,6 +2171,10 @@
 			"setting-recent-statsMode-label": "统计方式",
 			"setting-title-update": "更新",
 			"setting-update-checkOnStart-label": "启动时检测更新",
+			"setting-title-startup": "启动",
+			"setting-startup-loadTiming-label": "核心组件加载时机",
+			"startup-loadTiming-after-project": "打开项目后加载",
+			"startup-loadTiming-after-editor": "打开编辑器后自动加载",
 			"recent-statsMode-count": "只统计数量",
 			"recent-statsMode-size": "计算大小"
 		}

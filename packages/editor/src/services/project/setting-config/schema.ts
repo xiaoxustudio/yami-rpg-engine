@@ -115,6 +115,31 @@ export const settingSchema: SettingSection[] = [
 		]
 	},
 	{
+		id: 'startup',
+		titleKey: 'setting-title-startup',
+		titleFallback: 'Startup',
+		options: [
+			{
+				key: 'loadTiming',
+				type: 'select',
+				default: 'after-project',
+				labelKey: 'setting-startup-loadTiming-label',
+				labelId: 'setting-startup-loadTiming-label',
+				labelFallback: 'Load core components',
+				optionsFn: ({ get }) => [
+					{
+						name: get('startup-loadTiming-after-project') || 'After opening a project',
+						value: 'after-project'
+					},
+					{
+						name: get('startup-loadTiming-after-editor') || 'After opening the editor',
+						value: 'after-editor'
+					}
+				]
+			}
+		]
+	},
+	{
 		id: 'update',
 		titleKey: 'setting-title-update',
 		titleFallback: 'Update',
