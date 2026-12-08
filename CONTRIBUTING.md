@@ -32,6 +32,7 @@ pnpm start:prod   # 先构建再以生产模式启动
 - 组件样式写在组件自己的 `<style module>` 里；ui-kit 里需要全局类名兜底时用 `:global(:where(…))`（特异性归零，编辑器 CSS 永远胜出）。
 - 编辑器全局样式放 `packages/editor/Project/css/` 下对应的模块文件；`packages/editor/Project/index.css` 是**手动维护**的入口（`@import` 聚合 ui-kit 与 `Project/css/`），新增模块后必须在此补上 `@import`。
 - 配色必须同时支持**亮色**与**暗色**：优先用 design token（ui-kit 的 `--ym-*`；编辑器 `Project/css/` 里已有变量），不要写死颜色值。
+- 外部工程消费 `@yami/ui-kit` 时，除 `import { YMButton } from '@yami/ui-kit'` 外还必须**单独** `import '@yami/ui-kit/style.css'`：tokens、基础样式与组件的 SFC 样式都在这个文件里，漏引会「有结构没样式」。
 
 **注释**
 

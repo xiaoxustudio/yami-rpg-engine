@@ -9,10 +9,10 @@
 # Example
 
 # Install:
-`npm install @yami/editor`
+This package is a desktop app and is not published to npm. Build it from the repository root.
 
 # Test:
-`npm test`
+`pnpm test`
 
 #License:
 

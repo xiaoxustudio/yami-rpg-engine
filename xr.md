@@ -96,7 +96,7 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 | 路由                | **不引入 vue-router**                  | 编辑器是单页多面板应用，页面切换由布局管理器控制                       |
 | Electron 集成       | `vite-plugin-electron`                 | 主进程/渲染进程单一构建配置                                          |
 | 渲染进程裸说明符    | 仓库内插件 `electron-renderer-resolve` | 把 `electron` / `node:fs` 等桥接到 `window.__nodeRequire`，不再依赖第三方 renderer 插件 |
-| 组件库              | `@yami/ui-kit`（工作区包）             | 纯 Vue 契约（`defineModel` + props/emits）；编辑器经 alias 直接引源码 |
+| 组件库              | `@yami/ui-kit`（工作区包）             | 纯 Vue 契约（`defineModel` + props/emits）；dev 走源码 alias，prod 走包 exports |
 | **alias**           | **`@app`（非 `@vue`）**                | 避免与 `@vue/runtime-dom` 包子路径冲突                                |
 
 ### 2.3 依赖（`packages/editor`）
