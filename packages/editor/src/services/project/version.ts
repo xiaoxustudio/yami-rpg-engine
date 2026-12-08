@@ -28,7 +28,6 @@ async function checkForProjectUpdates(this: typeof Editor) {
 		Updater.updateAnimations!(verNum1);
 		Updater.updateParticles!(verNum1);
 		Updater.updateTeams!(verNum1);
-		Updater.updateToLatest!(ver1!);
 
 		await File.save!(false);
 		Editor.project!.version = ver2!;

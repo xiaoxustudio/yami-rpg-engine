@@ -15,8 +15,6 @@ import { initUpdaterParticles } from './particles.ts';
 import { initUpdaterTeams } from './teams.ts';
 import { initUpdaterLocalization } from './localization.ts';
 import { initUpdaterBackup } from './backup.ts';
-import { initUpdaterToLatest } from './to-latest.ts';
-import { initUpdaterIncremental } from './incremental.ts';
 import { initUpdaterVersionWarning } from './version-warning.ts';
 import { initUpdaterHooks } from '@app/update/updater-hooks.ts';
 
@@ -38,8 +36,6 @@ export function initUpdater(): void {
 	initUpdaterTeams();
 	initUpdaterLocalization();
 	initUpdaterBackup();
-	initUpdaterToLatest();
-	initUpdaterIncremental();
 	initUpdaterVersionWarning();
 	initUpdaterHooks();
 }

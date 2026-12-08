@@ -1,5 +1,4 @@
 import { Window } from '@app/tools/window-object.ts';
-import { Updater } from '@app/services/updater/updater.ts';
 import { initializeUpdateLog } from '@app/module/global.ts';
 
 export interface UpdateLogItem {
@@ -32,12 +31,8 @@ UpdateLog.initialize = function () {
 };
 
 UpdateLog.open = function (this: typeof UpdateLog, items: UpdateLogItem[] | null = null) {
-	if (items instanceof Array) {
-		Window.open!('update-log');
-		this.update!(items);
-	} else {
-		Updater.updateIncrementalChanges(Updater.latestProjectVersion);
-	}
+	Window.open!('update-log');
+	if (items instanceof Array) this.update!(items);
 } as (...args: unknown[]) => unknown;
 
 UpdateLog.update = function (this: typeof UpdateLog, items: UpdateLogItem[]) {

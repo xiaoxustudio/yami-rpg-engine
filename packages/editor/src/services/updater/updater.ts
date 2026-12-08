@@ -34,8 +34,6 @@ interface UpdaterShape {
 	updateTeams: ((verNum: number) => void) | null;
 	createLocalization: ((verNum: number) => Promise<void>) | null;
 	backupProject: (() => void) | null;
-	updateToLatest: ((version: string) => unknown) | null;
-	updateIncrementalChanges: (version: string) => unknown;
 	getVersionNumber: ((version: string) => number) | null;
 	hooks: UpdaterHooks;
 }
@@ -62,7 +60,6 @@ export const Updater = {
 	updateTeams: null,
 	createLocalization: null,
 	backupProject: null,
-	updateToLatest: null,
 	getVersionNumber: null
 } satisfies Partial<UpdaterShape> as UpdaterShape;
 

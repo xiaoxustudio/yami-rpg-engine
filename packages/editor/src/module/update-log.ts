@@ -26,6 +26,7 @@ export function initializeUpdateLog(): void {
 			this.loadCommunityReleases?.();
 		} else {
 			origin!.call(this);
+			this.loadCommunityReleases?.();
 		}
 	};
 
