@@ -1,17 +1,22 @@
 {
 	"version": 1,
 	"tolerancePct": 0.2,
-	"generatedAt": "2026-10-30T17:02:50.452Z",
+	"generatedAt": "2026-12-08T11:14:00.412Z",
 	"areas": {
 		"editor:main": {
 			"lines": 21.95,
-			"linesCovered": 182,
-			"linesTotal": 829
+			"linesCovered": 234,
+			"linesTotal": 989
+		},
+		"editor:main/ai": {
+			"lines": 97.4,
+			"linesCovered": 75,
+			"linesTotal": 77
 		},
 		"editor:main/services": {
 			"lines": 43.1,
-			"linesCovered": 100,
-			"linesTotal": 232
+			"linesCovered": 103,
+			"linesTotal": 234
 		},
 		"editor:main/types": {
 			"lines": 100,
@@ -19,29 +24,29 @@
 			"linesTotal": 0
 		},
 		"editor:src/data": {
-			"lines": 21.48,
-			"linesCovered": 278,
-			"linesTotal": 1294
+			"lines": 21.32,
+			"linesCovered": 277,
+			"linesTotal": 1299
 		},
 		"editor:src/engine": {
 			"lines": 21.51,
-			"linesCovered": 2554,
-			"linesTotal": 11873
+			"linesCovered": 2636,
+			"linesTotal": 12000
 		},
 		"editor:src/services": {
 			"lines": 12.06,
-			"linesCovered": 214,
-			"linesTotal": 1774
+			"linesCovered": 491,
+			"linesTotal": 1919
 		},
 		"editor:src/stores": {
 			"lines": 35.4,
-			"linesCovered": 572,
-			"linesTotal": 1616
+			"linesCovered": 642,
+			"linesTotal": 1722
 		},
 		"editor:src/utils": {
 			"lines": 34.26,
-			"linesCovered": 322,
-			"linesTotal": 940
+			"linesCovered": 380,
+			"linesTotal": 1018
 		},
 		"ui-kit:src/composables": {
 			"lines": 97.73,
@@ -50,8 +55,8 @@
 		},
 		"ui-kit:src/utils": {
 			"lines": 68.96,
-			"linesCovered": 631,
-			"linesTotal": 915
+			"linesCovered": 674,
+			"linesTotal": 967
 		}
 	}
 }

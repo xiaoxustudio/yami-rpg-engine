@@ -103,6 +103,70 @@
 		"setting-startup-loadTiming": {
 			"label": "核心组件加载时机",
 			"tip": "选择打开项目后加载，或在编辑器启动后自动预加载（重启后生效）"
+		},
+		"setting-title-ai": {
+			"content": "AI 助手"
+		},
+		"setting-ai-provider": {
+			"label": "模型供应商",
+			"tip": "OpenAI 兼容接口或自定义接口（均按 OpenAI 兼容协议请求）"
+		},
+		"setting-ai-provider-openai": {
+			"name": "OpenAI 兼容"
+		},
+		"setting-ai-provider-custom": {
+			"name": "自定义接口"
+		},
+		"setting-ai-baseUrl": {
+			"label": "接口地址",
+			"tip": "兼容 /chat/completions 的基地址，例如 https://api.openai.com/v1"
+		},
+		"setting-ai-model": {
+			"label": "模型",
+			"tip": "请求中使用的模型标识，由服务商决定"
+		},
+		"setting-ai-apiKey": {
+			"label": "Token 密钥",
+			"tip": "保存在本机配置文件，不会写入项目；为空时无法发送请求"
+		},
+		"setting-ai-maxTokens": {
+			"label": "最大输出",
+			"tip": "单次回答的 token 上限"
+		},
+		"setting-ai-temperature": {
+			"label": "温度",
+			"tip": "0-2，越低越稳定；编写逻辑建议使用较低值"
+		},
+		"setting-ai-timeoutMs": {
+			"label": "请求超时（毫秒）",
+			"tip": "单次请求的最长等待时间，超时后终止并提示"
+		},
+		"setting-ai-stream": {
+			"label": "流式输出",
+			"tip": "边生成边显示；关闭后等待完整回答一次性显示"
+		},
+		"setting-ai-allowEventContext": {
+			"label": "允许外发事件内容",
+			"tip": "关闭后，左侧 AI 助手不会把事件指令正文与项目清单发送给模型服务"
+		},
+		"setting-ai-systemPromptExtra": {
+			"label": "补充要求",
+			"tip": "追加到内置系统提示之后，用于补充风格或项目约定，不能覆盖内置规则"
+		},
+		"setting-ai-connection": {
+			"label": "连接测试"
+		},
+		"setting-ai-test": {
+			"content": "测试连接"
+		},
+		"setting-ai-test-testing": {
+			"content": "测试中…"
+		},
+		"setting-ai-test-ok": {
+			"content": "连接成功"
+		},
+		"setting-ai-test-fail": {
+			"content": "连接失败："
 		}
 	}
 }

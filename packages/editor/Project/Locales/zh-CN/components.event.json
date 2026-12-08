@@ -30,6 +30,72 @@
 		},
 		"event-type": {
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
+		},
+		"event-tab-events": {
+			"content": "事件"
+		},
+		"event-tab-ai": {
+			"content": "AI"
+		},
+		"event-ai-input": {
+			"placeholder": "询问当前事件，或描述要编写的逻辑"
+		},
+		"event-ai-send": {
+			"content": "发送"
+		},
+		"event-ai-stop": {
+			"content": "停止"
+		},
+		"event-ai-empty": {
+			"content": "可以问我这个事件在做什么，或第几行是什么指令"
+		},
+		"event-ai-no-event": {
+			"content": "左侧未选中事件，请先在「事件」中选择一个事件"
+		},
+		"event-ai-not-configured": {
+			"content": "尚未配置模型服务，请点左下角设置填写接口地址、模型和密钥"
+		},
+		"event-ai-line": {
+			"content": "第 {line} 行"
+		},
+		"event-ai-config-title": {
+			"content": "AI 设置"
+		},
+		"event-ai-config-baseurl": {
+			"label": "接口地址"
+		},
+		"event-ai-config-model": {
+			"label": "模型"
+		},
+		"event-ai-config-key": {
+			"label": "密钥"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "最大输出"
+		},
+		"event-ai-config-temperature": {
+			"label": "温度"
+		},
+		"event-ai-config-warning": {
+			"content": "密钥保存在本机配置文件中，不会写入项目"
+		},
+		"event-ai-config-save": {
+			"content": "保存"
+		},
+		"event-ai-config-cancel": {
+			"content": "取消"
+		},
+		"event-ai-proposal-title": {
+			"content": "建议插入的指令"
+		},
+		"event-ai-proposal-insert": {
+			"content": "插入"
+		},
+		"event-ai-open-settings": {
+			"content": "打开设置"
+		},
+		"event-ai-config-more": {
+			"content": "更多设置"
 		}
 	}
 }

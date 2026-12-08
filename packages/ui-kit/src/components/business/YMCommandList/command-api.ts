@@ -315,6 +315,12 @@ export interface CommandListElementApi {
 	deleteCommandBuffers(commands: CommandData[]): void;
 	getRangeByIndex(index: number): number[];
 	getRangeByData(data: CommandData): number[];
+	readRows(): CommandRowText[];
+	insertCommandsAt(
+		anchor: number,
+		commands: CommandData[],
+		position?: 'before' | 'after'
+	): number[];
 	createBlankElement(
 		commands: CommandList,
 		length: number,
@@ -497,7 +503,25 @@ export interface CommandRowData {
 	index: number;
 }
 
+export interface CommandRowText {
+	index: number;
+	text: string;
+	indent: number;
+	folded: boolean;
+}
+
 const rowData: CommandRowData[] = [];
+
+const cloneCommandData = (commands: CommandData[]): CommandData[] =>
+	commands.map((command) => {
+		const copy = { ...command, params: { ...command.params } } as CommandData;
+		delete (copy as { buffer?: unknown }).buffer;
+		delete (copy as { history?: unknown }).history;
+		if (Array.isArray(command.commands)) {
+			(copy as { commands?: CommandData[] }).commands = cloneCommandData(command.commands);
+		}
+		return copy;
+	});
 
 function rowOf(element: CommandItemElement): CommandRowData {
 	const elData = rowElementData(element);
@@ -1950,6 +1974,57 @@ export const commandListPrototype: Record<
 		}
 	},
 
+	readRows: function (this: CommandListHost): CommandRowText[] {
+		const options = this.__options;
+		const blankChar = options.localize?.get('command.blankCommandChar') ?? '';
+		const { elements } = this;
+		const rows: CommandRowText[] = [];
+		const textOf = (element: CommandItemElement): string => {
+			let text = '';
+			for (const node of element.children) {
+				if (node === element.ellipsis) continue;
+				if (hasClass(node, 'command-fold')) continue;
+				if (hasClass(node, 'command-mark-major') || hasClass(node, 'command-mark-minor')) {
+					continue;
+				}
+				if (hasClass(node, 'transparent')) {
+					text += ''.padStart(node.textContent?.length ?? 0, blankChar);
+				} else if (hasClass(node, 'comment')) {
+					text += '#' + (node.textContent ?? '');
+				} else {
+					text += node.textContent ?? '';
+				}
+			}
+			return text;
+		};
+		for (let i = 0; i < elements.count; i++) {
+			const element = elements[i];
+			if (element === undefined) continue;
+			const row = rowOf(element);
+			let text = '';
+			const contents = element.contents;
+			if (contents !== null) {
+				this.updateCommandElement(element);
+				text = textOf(element);
+				for (const child of Array.from(element.children)) {
+					if (child === element.fold) continue;
+					child.remove();
+				}
+				element.ellipsis = null;
+				element.contents = contents;
+			} else {
+				text = textOf(element);
+			}
+			rows.push({
+				index: i,
+				text,
+				indent: row.indent,
+				folded: (row.command as CommandData | null)?.folded === true
+			});
+		}
+		return rows;
+	},
+
 	copyAsJSCode: function (this: CommandListHost): void {
 		const listData = commandListData(this);
 		if (listData.start !== null && listData.end !== null) {
@@ -2018,6 +2093,43 @@ export const commandListPrototype: Record<
 				dispatchChangeEvent(this);
 			}
 		}
+	},
+
+	insertCommandsAt: function (
+		this: CommandListHost,
+		anchor: number,
+		commands: CommandData[],
+		position: 'before' | 'after' = 'after'
+	): number[] {
+		const { elements } = this;
+		if (!Array.isArray(commands) || commands.length === 0) return [];
+		if (!Number.isInteger(anchor) || elements.count === 0) return [];
+		const index = Math.min(Math.max(anchor, 0), elements.count - 1);
+		const element = elements[index];
+		if (element === undefined) return [];
+		if (!this.isParentEnabled(element)) return [];
+		const row = rowOf(element);
+		const list = row.list;
+		const copies = cloneCommandData(commands);
+		const offset =
+			row.command === null ? row.index : row.index + (position === 'after' ? 1 : 0);
+		const at = Math.min(Math.max(offset, 0), list.length);
+		this.history.save({
+			type: 'insert',
+			parent: row.parent,
+			array: list,
+			index: at,
+			commands: copies
+		});
+		list.splice(at, 0, ...copies);
+		this.update();
+		const range = commandCore.getRangeByData(elements, copies[0]);
+		if (range.length > 1 && range[1] >= range[0]) {
+			this.select(range[0], range[1]);
+		}
+		this.scrollToSelection('alter');
+		dispatchChangeEvent(this);
+		return range;
 	},
 
 	delete: function (this: CommandListHost): void {

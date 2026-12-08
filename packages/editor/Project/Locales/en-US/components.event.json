@@ -30,6 +30,72 @@
 		},
 		"event-type": {
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
+		},
+		"event-tab-events": {
+			"content": "Event"
+		},
+		"event-tab-ai": {
+			"content": "AI"
+		},
+		"event-ai-input": {
+			"placeholder": "Ask about this event, or describe the logic you need"
+		},
+		"event-ai-send": {
+			"content": "Send"
+		},
+		"event-ai-stop": {
+			"content": "Stop"
+		},
+		"event-ai-empty": {
+			"content": "Ask what this event does, or what a line contains"
+		},
+		"event-ai-no-event": {
+			"content": "No event selected. Pick one in the Event list first"
+		},
+		"event-ai-not-configured": {
+			"content": "Model service is not configured. Open settings to fill in endpoint, model and key"
+		},
+		"event-ai-line": {
+			"content": "Line {line}"
+		},
+		"event-ai-config-title": {
+			"content": "AI Settings"
+		},
+		"event-ai-config-baseurl": {
+			"label": "Endpoint"
+		},
+		"event-ai-config-model": {
+			"label": "Model"
+		},
+		"event-ai-config-key": {
+			"label": "API key"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "Max output"
+		},
+		"event-ai-config-temperature": {
+			"label": "Temperature"
+		},
+		"event-ai-config-warning": {
+			"content": "The key is stored in the local config file and never written into the project"
+		},
+		"event-ai-config-save": {
+			"content": "Save"
+		},
+		"event-ai-config-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-proposal-title": {
+			"content": "Suggested commands"
+		},
+		"event-ai-proposal-insert": {
+			"content": "Insert"
+		},
+		"event-ai-open-settings": {
+			"content": "Open settings"
+		},
+		"event-ai-config-more": {
+			"content": "More settings"
 		}
 	}
 }

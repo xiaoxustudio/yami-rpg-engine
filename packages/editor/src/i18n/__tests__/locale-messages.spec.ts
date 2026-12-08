@@ -112,7 +112,8 @@ describe('语言文件消息可编译 / 不失真（@ | {} 字面量转义）', 
 			langname: { key: 'confirmation.importLanguagePack', value: 'English' },
 			version: { key: 'components.updater.current-version', value: '1.0.19' },
 			percent: { key: 'components.updater.transfer', value: '42' },
-			speed: { key: 'components.updater.transfer', value: '1.0 MB/s' }
+			speed: { key: 'components.updater.transfer', value: '1.0 MB/s' },
+			line: { key: 'components.event-ai-line.content', value: '3' }
 		};
 
 		const missing = [...INTERPOLATION_NAMES].filter((name) => !samples[name]);

@@ -89,6 +89,8 @@ defineExpose({
 	disableItems: method('disableItems'),
 	copy: method('copy'),
 	copyAsText: method('copyAsText'),
+	readRows: method('readRows'),
+	insertCommandsAt: method('insertCommandsAt'),
 	copyAsJSCode: method('copyAsJSCode'),
 	generateExecutableCode: method('generateExecutableCode'),
 	paste: method('paste'),

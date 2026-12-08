@@ -10,6 +10,8 @@ import { createFormBridge } from './form-bridge';
 export interface SettingWindowApi {
 	/** 窗口帧根元素；窗口未挂载时返回 null。 */
 	frame(): HTMLElement | null;
+	/** 切到指定设置分区（窗口已挂载时可用）。 */
+	openSection?(id: string): void;
 }
 
 const bridge = createFormBridge<SettingWindowApi>('setting');

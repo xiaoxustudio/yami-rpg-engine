@@ -50,5 +50,18 @@ export type SettingConfigShape = {
 	github: { accelerationNode?: string; [key: string]: unknown };
 	startup: { loadTiming?: 'after-project' | 'after-editor'; [key: string]: unknown };
 	update: { checkOnStart?: boolean; [key: string]: unknown };
+	ai: {
+		provider: string;
+		baseUrl: string;
+		model: string;
+		apiKey: string;
+		maxTokens: number;
+		temperature: number;
+		timeoutMs: number;
+		stream: boolean;
+		allowEventContext: boolean;
+		systemPromptExtra: string;
+		[key: string]: unknown;
+	};
 	[key: string]: Record<string, unknown>;
 };
