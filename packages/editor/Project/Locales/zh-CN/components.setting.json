@@ -86,6 +86,10 @@
 			"label": "项目搜索历史上限",
 			"tip": "项目浏览器搜索框下拉列表最多显示的历史记录条数"
 		},
+		"setting-other-rejectIncompatibleResource": {
+			"label": "版本不兼容时拒绝安装资源",
+			"tip": "关闭时仅提示并继续安装；开启后，要求更高编辑器版本的资源将被拒绝安装"
+		},
 		"setting-title-github": {
 			"content": "GitHub"
 		},

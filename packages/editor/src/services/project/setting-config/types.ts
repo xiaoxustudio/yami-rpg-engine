@@ -43,6 +43,7 @@ export type SettingConfigShape = {
 	other: {
 		browserSearchHistoryLimit: number | string;
 		copyAsTextKeepEmptyLine: boolean;
+		rejectIncompatibleResource: boolean;
 		[key: string]: unknown;
 	};
 	recent: { statsMode?: string; [key: string]: unknown };

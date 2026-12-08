@@ -55,6 +55,7 @@ describe('SettingConfig.load', () => {
 		expect(nodeFs.existsSync(nodePath.join(configDir, 'yami-config.json'))).toBe(true);
 		expect(fresh.SettingConfig.config.server.port).toBe(5959);
 		expect(fresh.SettingConfig.config.other.browserSearchHistoryLimit).toBe(9);
+		expect(fresh.SettingConfig.config.other.rejectIncompatibleResource).toBe(false);
 	});
 
 	it('目录写入失败（只读 HOME）时退回默认配置且不抛错', () => {

@@ -86,6 +86,10 @@
 			"label": "Project Search History Limit",
 			"tip": "Maximum number of search history entries shown in the project browser search dropdown"
 		},
+		"setting-other-rejectIncompatibleResource": {
+			"label": "Reject Incompatible Resources",
+			"tip": "When off, warn and install anyway; when on, reject resources that require a newer editor"
+		},
 		"setting-title-github": {
 			"content": "GitHub"
 		},

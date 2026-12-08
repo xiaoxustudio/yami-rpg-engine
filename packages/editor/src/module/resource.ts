@@ -20,6 +20,8 @@ import {
 } from './global.ts';
 import { getYamiI18n } from '@app/i18n';
 import { compareSemver, isValidSemver } from '@app/utils/semver';
+import { checkMinEditorVersion } from './resource-compat.ts';
+import { version as editorVersion } from '../../package.json';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
@@ -45,6 +47,7 @@ interface LocalResourceManifest {
 	version?: string;
 	file?: string;
 	sha256?: string;
+	minEditorVersion?: string;
 }
 
 const readLocalManifest = (filePath: string): LocalResourceManifest | null => {
@@ -424,6 +427,20 @@ export const Resources = new (class {
 			}
 			if (lastError) throw lastError;
 
+			const embeddedText = await readZipEntry(targetZip, 'resource.json');
+			let compat = { install: true, message: '' };
+			if (embeddedText) {
+				try {
+					const meta = JSON.parse(embeddedText) as { minEditorVersion?: string };
+					compat = this.resolveCompatibility(meta?.minEditorVersion);
+				} catch {
+					compat = { install: true, message: '' };
+				}
+			}
+			if (!compat.install) throw new Error(compat.message);
+			if (compat.message)
+				Window.confirm!({ message: compat.message }, [{ label: get('yes') }]);
+
 			store.patchRow(key, { phase: 'decompressing', progress: 0 });
 			await unzipWithProgress({
 				zipPath: targetZip,
@@ -455,6 +472,7 @@ export const Resources = new (class {
 	async installLocal(paths: string[]): Promise<void> {
 		const store = getResourceStore();
 		const errors: string[] = [];
+		const warnings: string[] = [];
 		const installed: string[] = [];
 		const manifests = new Map<string, LocalResourceManifest>();
 		const zips: string[] = [];
@@ -509,6 +527,12 @@ export const Resources = new (class {
 				errors.push(`${basename}: ${t('confirmation.resource-local-version')}`);
 				continue;
 			}
+			const compat = this.resolveCompatibility(manifest?.minEditorVersion);
+			if (!compat.install) {
+				errors.push(`${basename}: ${compat.message}`);
+				continue;
+			}
+			if (compat.message) warnings.push(`${basename}: ${compat.message}`);
 
 			const targetDir = Path.resolve(TemplatesPath, key);
 			const tempDir = Path.resolve(TemplatesPath, `.${key}.installing`);
@@ -552,6 +576,7 @@ export const Resources = new (class {
 
 		const notices = [
 			...installed.map((item) => `${t('confirmation.resource-local-installed')}: ${item}`),
+			...warnings,
 			...errors
 		];
 		if (notices.length > 0) {
@@ -559,6 +584,25 @@ export const Resources = new (class {
 				{ label: t('confirmation.resource-local-failed') }
 			]);
 		}
+	}
+
+	private resolveCompatibility(minEditorVersion: unknown): { install: boolean; message: string } {
+		const { compatible, required } = checkMinEditorVersion(minEditorVersion, editorVersion);
+		if (compatible) return { install: true, message: '' };
+		const detail = t('confirmation.resource-incompatible', {
+			version: required,
+			current: editorVersion
+		});
+		if (SettingConfig.config?.other?.rejectIncompatibleResource === true) {
+			return {
+				install: false,
+				message: t('confirmation.resource-incompatible-rejected', { detail })
+			};
+		}
+		return {
+			install: true,
+			message: t('confirmation.resource-incompatible-warning', { detail })
+		};
 	}
 
 	private ensureRow(key: string, store = getResourceStore()): void {

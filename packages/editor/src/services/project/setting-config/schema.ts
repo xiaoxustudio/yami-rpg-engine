@@ -60,7 +60,8 @@ export const settingSchema: SettingSection[] = [
 					const n = Number(v);
 					return Number.isInteger(n) && n >= 1 && n <= 9 ? null : '1-9';
 				}
-			}
+			},
+			{ key: 'rejectIncompatibleResource', type: 'checkbox', default: false }
 		]
 	},
 	{

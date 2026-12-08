@@ -145,6 +145,14 @@
 							id="setting-other-browserSearchHistoryLimit"
 							v-tip="t('components.setting-other-browserSearchHistoryLimit.tip')"
 						/>
+						<div class="text">
+							{{ t('components.setting-other-rejectIncompatibleResource.label') }}
+						</div>
+						<CheckBox
+							id="setting-other-rejectIncompatibleResource"
+							v-tip="t('components.setting-other-rejectIncompatibleResource.tip')"
+							class="standard"
+						/>
 					</div>
 				</section>
 
