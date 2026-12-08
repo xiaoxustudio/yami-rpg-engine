@@ -23,8 +23,8 @@ const useUiKitDist = process.env.VITE_UI_KIT === 'dist' || !isServe;
 const uiKitAliases: Record<string, string> = useUiKitDist
 	? {}
 	: {
-			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts'),
-			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.css')
+			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.css'),
+			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts')
 		};
 
 function newestMtime(dir: string): number {
