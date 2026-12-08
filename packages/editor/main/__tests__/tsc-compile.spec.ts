@@ -1,11 +1,29 @@
 // @vitest-environment node
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({
 	app: { getAppPath: () => process.cwd(), getPath: () => '' }
 }));
 
-const { compileTscFile } = await import('../services/tsc.ts');
+const { compileTscFile, buildTsgoExePath } = await import('../services/tsc.ts');
+
+describe('buildTsgoExePath（原生编译器可执行文件名）', () => {
+	it('Windows 追加 .exe 后缀', () => {
+		const output = buildTsgoExePath('C:/tools/lib', 'win32');
+		expect(output).toBe(`${path.join('C:/tools/lib', 'tsc')}.exe`);
+	});
+
+	it('Windows 超长路径转成 \\\\?\\ 前缀', () => {
+		const longDir = `C:/${'a'.repeat(260)}`;
+		expect(buildTsgoExePath(longDir, 'win32').startsWith('\\\\?\\')).toBe(true);
+	});
+
+	it('非 Windows 平台不加后缀', () => {
+		const output = buildTsgoExePath('/usr/local/lib', 'linux');
+		expect(output).toBe(path.join('/usr/local/lib', 'tsc'));
+	});
+});
 
 describe('compileTscFile 编译器回退链', () => {
 	it('缺少原生 tsgo 平台包时退回进程内转译，而不是返回 error', async () => {

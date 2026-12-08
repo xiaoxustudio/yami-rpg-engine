@@ -9,6 +9,17 @@ const __dirname = path.resolve(app.getAppPath(), 'dist-electron');
 
 let tscProcess: ChildProcess | null = null;
 
+export function buildTsgoExePath(exeDir: string, platform: string): string {
+	let exe = path.join(exeDir, 'tsc');
+	if (platform === 'win32') {
+		exe += '.exe';
+		if (exe.length >= 248) {
+			exe = '\\\\?\\' + exe;
+		}
+	}
+	return exe;
+}
+
 // 获取tsc原生可执行文件路径
 function getTsgoExePath(): string {
 	const platform = process.platform;
@@ -28,13 +39,7 @@ function getTsgoExePath(): string {
 			exeDir = path.join(nodeModulesDir, platformPackageName, 'lib');
 		}
 	}
-	let exe = path.join(exeDir, 'tsc');
-	if (platform === 'win32') {
-		exe += '.exe';
-		if (exe.length >= 248) {
-			exe = '\\\\?\\' + exe;
-		}
-	}
+	const exe = buildTsgoExePath(exeDir, platform);
 	if (!fs.existsSync(exe)) {
 		throw new Error('Executable not found: ' + exe);
 	}
