@@ -96,6 +96,27 @@ const noopTip = {
 };
 config.global.directives = { focus: vFocus, tip: noopTip };
 
+vi.mock('electron', () => ({
+	ipcRenderer: {
+		invoke: vi.fn(),
+		send: vi.fn(),
+		on: vi.fn(),
+		once: vi.fn(),
+		off: vi.fn(),
+		removeListener: vi.fn(),
+		removeAllListeners: vi.fn()
+	},
+	shell: {
+		openExternal: vi.fn(),
+		openPath: vi.fn(),
+		showItemInFolder: vi.fn()
+	},
+	webFrame: {
+		getZoomFactor: vi.fn(() => 1),
+		setZoomFactor: vi.fn()
+	}
+}));
+
 // legacy inspector 页面由 composable/组件顶层侧效应 import 注册挂载点，
 // 测试环境统一 mock 为空模块，避免 IIFE 覆盖各测试文件的 Inspector 挂载点 mock
 vi.mock('@app/inspector/file-scene-page.ts', () => ({}));
