@@ -33,14 +33,14 @@ afterEach(() => {
 });
 
 describe('ai prompt', () => {
-	it('系统提示包含事件脚本、项目索引与指令目录', () => {
+	it('系统提示包含事件脚本、项目索引与指令结构', () => {
 		cases.showText = { fields: [{ key: 'text' }] };
 		const prompt = buildSystemPrompt(snapshot, index);
 		expect(prompt).toContain('标题画面');
 		expect(prompt).toContain('1\t调用: @5 新的游戏');
 		expect(prompt).toContain('示例项目');
 		expect(prompt).toContain('主角');
-		expect(prompt).toContain('showText: text');
+		expect(prompt).toContain('showText：参数：text');
 		expect(prompt).toContain('[[line:');
 	});
 
@@ -97,11 +97,10 @@ describe('ai prompt', () => {
 		expect(prompt).toContain('不要把整段逻辑都写进一个 script');
 	});
 
-	it('系统提示包含高频指令的真实参数结构', () => {
+	it('系统提示包含自动解析的指令参数结构', () => {
 		const prompt = buildSystemPrompt(snapshot, index);
-		expect(prompt).toContain('## 高频指令参数结构');
-		expect(prompt).toContain('"operand":{"type":"constant"');
-		expect(prompt).toContain('"properties":[{"key":"content"');
+		expect(prompt).toContain('## 指令参数结构（自动解析）');
+		expect(prompt).toContain('由编辑器中的指令定义与项目内真实指令自动提取');
 	});
 
 	it('系统提示包含作用域引用说明与示例', () => {

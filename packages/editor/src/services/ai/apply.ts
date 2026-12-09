@@ -1,5 +1,6 @@
 import { Command } from '@app/commands/command-object.ts';
 import { removeTextTags } from '@app/composables/useCommandParse.ts';
+import { describeCommandStructures } from './command-structure.ts';
 import { resolveScopeReferences } from './scopes.ts';
 import { toCommandData } from './proposal.ts';
 import type { CommandProposal, ProposalCommand } from './types.ts';
@@ -39,8 +40,10 @@ interface SchemaLike {
 	parse(data: Record<string, unknown>): unknown;
 }
 
+const baseCommandId = (id: string): string => (id.startsWith('!') ? id.slice(1) : id);
+
 const schemaOf = (id: string): SchemaLike | undefined =>
-	(Command.cases as unknown as Record<string, SchemaLike>)[id];
+	(Command.cases as unknown as Record<string, SchemaLike>)[baseCommandId(id)];
 
 const isMeaningfulValue = (value: unknown, key: string): boolean => {
 	if (typeof value === 'string') return key !== 'type' && value.trim().length > 0;
@@ -83,15 +86,6 @@ const parseErrorOf = (command: ProposalCommand): string | null => {
 	return null;
 };
 
-const STRUCTURE_HINTS: Record<string, string> = {
-	setString: '正确结构是 {variable, operation, operand:{type,...}}',
-	setText:
-		'正确结构是 {element:{type:"by-id",presetId}, properties:[{key:"content", value:"文本"|{type:"local",key:"..."}}]}',
-	script: '正确结构是 {script:"..."}',
-	comment: '正确结构是 {comment:"..."}',
-	callEvent: '正确结构是 {type:"local"|"global", eventId:"..."}'
-};
-
 const referenceErrorOf = (value: unknown): string | null => {
 	if (value === null || typeof value !== 'object') return null;
 	const type = (value as { type?: unknown }).type;
@@ -110,28 +104,51 @@ const referenceErrorOf = (value: unknown): string | null => {
 	return null;
 };
 
+const TEXT_PROPERTY_KEYS = new Set([
+	'content',
+	'size',
+	'lineSpacing',
+	'letterSpacing',
+	'color',
+	'font',
+	'effect',
+	'blend'
+]);
+
 const semanticErrorOf = (command: ProposalCommand): string | null => {
 	const params = command.params ?? {};
-	if (command.id === 'setText') {
+	const id = baseCommandId(command.id);
+	if (id === 'setText') {
 		const elementError = referenceErrorOf(params.element);
 		if (elementError) return elementError;
 		const properties = params.properties;
-		if (Array.isArray(properties)) {
-			for (const property of properties as Array<{ value?: unknown }>) {
-				const value = property?.value;
-				if (
-					value !== null &&
-					typeof value === 'object' &&
-					(value as { type?: unknown }).type === 'variable'
-				) {
-					return '属性值不能使用 {type:"variable"}；引用本地变量请用 {type:"local",key:"..."}';
-				}
-				const valueError = referenceErrorOf(value);
-				if (valueError) return `属性值${valueError}`;
+		if (!Array.isArray(properties) || properties.length === 0) {
+			return 'setText 的 properties 不能为空';
+		}
+		for (const property of properties as Array<{ key?: unknown; value?: unknown }>) {
+			if (property === null || typeof property !== 'object') {
+				return 'properties 的元素必须是 {key, value}';
 			}
+			const key = property.key;
+			if (typeof key !== 'string' || !TEXT_PROPERTY_KEYS.has(key)) {
+				return `setText 属性 key "${String(key)}" 无效；文本内容请使用 content`;
+			}
+			if (!('value' in property)) {
+				return `setText 属性 ${key} 缺少 value`;
+			}
+			const value = property.value;
+			if (
+				value !== null &&
+				typeof value === 'object' &&
+				(value as { type?: unknown }).type === 'variable'
+			) {
+				return '属性值不能使用 {type:"variable"}；引用本地变量请用 {type:"local",key:"..."}';
+			}
+			const valueError = referenceErrorOf(value);
+			if (valueError) return `属性值${valueError}`;
 		}
 	}
-	if (command.id === 'setString') {
+	if (id === 'setString') {
 		const variable = params.variable;
 		if (
 			variable !== null &&
@@ -143,18 +160,25 @@ const semanticErrorOf = (command: ProposalCommand): string | null => {
 		const variableError = referenceErrorOf(variable);
 		if (variableError) return variableError;
 		const operand = params.operand;
-		if (operand !== null && typeof operand === 'object') {
-			const operandType = (operand as { type?: unknown }).type;
-			if (
-				operandType === 'script' &&
-				typeof (operand as { script?: unknown }).script !== 'string'
-			) {
-				return 'script 类型的 operand 必须是 {type:"script",script:"..."}';
-			}
-			if (operandType === 'variable') {
-				const operandError = referenceErrorOf((operand as { variable?: unknown }).variable);
-				if (operandError) return `operand.${operandError}`;
-			}
+		if (operand === null || typeof operand !== 'object') {
+			return '缺少 operand 对象';
+		}
+		const operandType = (operand as { type?: unknown }).type;
+		if (typeof operandType !== 'string' || operandType.length === 0) {
+			return 'operand 缺少 type';
+		}
+		if (
+			operandType === 'script' &&
+			typeof (operand as { script?: unknown }).script !== 'string'
+		) {
+			return 'script 类型的 operand 必须是 {type:"script",script:"..."}';
+		}
+		if (operandType === 'constant' && (operand as { value?: unknown }).value === undefined) {
+			return 'constant 类型的 operand 缺少 value';
+		}
+		if (operandType === 'variable') {
+			const operandError = referenceErrorOf((operand as { variable?: unknown }).variable);
+			if (operandError) return `operand.${operandError}`;
 		}
 	}
 	return null;
@@ -165,11 +189,12 @@ export function validateProposalCommands(
 	prefix = 'commands'
 ): string[] {
 	const errors: string[] = [];
+	const structureHints = describeCommandStructures();
 	commands.forEach((command, index) => {
 		const path = `${prefix}[${index}]`;
 		const error = parseErrorOf(command);
 		if (error) {
-			const hint = STRUCTURE_HINTS[command.id];
+			const hint = structureHints.get(baseCommandId(command.id));
 			errors.push(`${path}（${command.id}）：${error}${hint ? `；${hint}` : ''}`);
 		}
 		const semantic = semanticErrorOf(command);
@@ -220,13 +245,15 @@ export function previewProposalCommands(
 export function containsScriptCommands(commands: ProposalCommand[]): boolean {
 	return commands.some(
 		(command) =>
-			command.id === 'script' ||
+			baseCommandId(command.id) === 'script' ||
 			(Array.isArray(command.commands) && containsScriptCommands(command.commands))
 	);
 }
 
 export function isScriptOnly(commands: ProposalCommand[]): boolean {
-	return commands.length > 0 && commands.every((command) => command.id === 'script');
+	return (
+		commands.length > 0 && commands.every((command) => baseCommandId(command.id) === 'script')
+	);
 }
 
 export function applyProposal(proposal: CommandProposal, options: ApplyOptions): ApplyOutcome {

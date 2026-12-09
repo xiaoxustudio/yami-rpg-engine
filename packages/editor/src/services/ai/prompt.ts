@@ -1,6 +1,6 @@
-import { Command } from '@app/commands/command-object.ts';
 import { getYamiI18n } from '@app/i18n';
 import type { AiChatMessage } from '@app/services/ipc/ai-api.ts';
+import { formatCommandStructures } from './command-structure.ts';
 import {
 	formatEditorState,
 	formatProjectFiles,
@@ -9,11 +9,6 @@ import {
 	getActiveTabId
 } from './context.ts';
 import type { EventScriptSnapshot, ProjectIndex } from './types.ts';
-
-interface CommandSchemaLike {
-	name?: string;
-	fields?: Array<{ key?: string; required?: boolean }>;
-}
 
 export interface PromptOptions {
 	includeEventContext?: boolean;
@@ -25,32 +20,6 @@ export interface PromptOptions {
 const answerLanguage = (): string => {
 	const locale = String(getYamiI18n().global.locale.value ?? 'zh-CN');
 	return locale.toLowerCase().startsWith('en') ? 'English' : '简体中文';
-};
-
-const CATALOG_PARAMS: Record<string, string> = {
-	setString: 'variable, operation, operand',
-	setText: 'element, properties',
-	script: 'script',
-	comment: 'comment',
-	callEvent: 'type, eventId'
-};
-
-const catalogLines = (): string => {
-	const cases = Command.cases as unknown as Record<string, CommandSchemaLike>;
-	const lines: string[] = [];
-	for (const [id, schema] of Object.entries(cases)) {
-		const override = CATALOG_PARAMS[id];
-		if (override) {
-			lines.push(`${id}: ${override}`);
-			continue;
-		}
-		const fields = (schema?.fields ?? [])
-			.map((field) => field?.key)
-			.filter((key): key is string => typeof key === 'string');
-		lines.push(fields.length > 0 ? `${id}: ${fields.join(', ')}` : id);
-	}
-	lines.sort();
-	return lines.join('\n');
 };
 
 const indexBlock = (index: ProjectIndex): string => {
@@ -81,22 +50,11 @@ const rules = (): string =>
 		'1. 只能依据给出的“当前事件”和“项目索引”回答；不确定时直接说明，不要编造事件内容、指令 id、参数取值或行号。',
 		'2. 引用具体行时使用 [[line:行号]] 标记，行号必须来自当前事件的行号。',
 		'3. 行号以“执行内容”左侧行号槽为准；折叠块只占一行，内部指令不可按行号引用。',
-		'4. 新建指令时只能使用下方指令目录中的 id；参数必须是 JSON 值；子指令放进 commands 数组。',
-		'5. params 必须与该指令在编辑器中的实际数据结构一致；可参考下方的参数示例，不要臆造嵌套字段名，否则插入会被校验拒绝。',
+		'4. 新建指令时只能使用下方“指令参数结构（自动解析）”中的 id；id 前的 ! 表示禁用，新建时不要带 !，除非用户明确要求禁用；参数必须是 JSON 值；子指令放进 commands 数组。',
+		'5. params 必须与自动解析出的结构或真实运行参数示例一致；不要臆造嵌套字段名。变量引用只使用 {type:"local",key:"..."} 或 {type:"global",key:"..."}，不要写 {type:"variable",...}。',
 		'6. 不要输出空字符串、空数组、{ "type": "trigger" } 这类占位参数；没有具体取值时先向用户说明需要确认的信息，不要输出提案。',
 		'7. 指令选择：优先用内置指令组织流程；script 可以与内置指令配合使用（例如内置循环/变量指令负责流程，script 负责表达式或字符串拼接），不要把整段逻辑都写进一个 script；仅当某一步无法用内置指令表达时才单独使用 script，并说明原因。',
 		'8. 你只能提出建议；写入由用户点击“插入”或开启“自动插入”后由编辑器执行。'
-	].join('\n');
-
-const paramHints = (): string =>
-	[
-		'## 高频指令参数结构（必须严格使用）',
-		'- setString：{"variable":{"type":"local","key":"text"},"operation":"set","operand":{"type":"constant","value":"..."}}；operand 必须是对象，脚本取值用 {"type":"script","script":"..."}；不要使用 operandType/commonValue 等表单字段。',
-		'- setText：文本内容字面量用 {"key":"content","value":"文本"}；引用变量用 {"key":"content","value":{"type":"local","key":"变量名"}}；properties 的元素必须是 {key,value}。',
-		'- script：{"script":"..."}。',
-		'- comment：{"comment":"..."}。',
-		'- callEvent：{"type":"local","eventId":"..."} 或 {"type":"global","eventId":"..."}。',
-		'- 变量引用只使用 {"type":"local","key":"..."} 或 {"type":"global","key":"..."}；不要写 {"type":"variable",...}，它不是有效的变量引用。'
 	].join('\n');
 
 const actionBlock = (): string =>
@@ -147,10 +105,9 @@ export function buildSystemPrompt(
 		`回答语言：${answerLanguage()}。`,
 		rules(),
 		scopeBlock(),
-		paramHints(),
+		formatCommandStructures(),
 		actionBlock(),
-		fileBlock(),
-		['## 指令目录（id: 参数）', catalogLines()].join('\n')
+		fileBlock()
 	];
 	if (includeContext) {
 		parts.push(['## 当前项目', indexBlock(index)].join('\n'));

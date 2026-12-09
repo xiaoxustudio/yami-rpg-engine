@@ -38,7 +38,7 @@ const validateCommand = (
 		errors.push(`${path}.id 缺失`);
 		return null;
 	}
-	const schema = schemaOf(raw.id);
+	const schema = schemaOf(raw.id.startsWith('!') ? raw.id.slice(1) : raw.id);
 	if (!schema) {
 		errors.push(`${path}.id 未知指令：${raw.id}`);
 		return null;

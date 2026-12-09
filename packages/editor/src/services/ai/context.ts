@@ -132,7 +132,13 @@ export function formatCommandSamples(commands: unknown, limit = 12): string {
 	const walk = (items: Array<Record<string, unknown>>): void => {
 		for (const item of items) {
 			if (list.length >= limit) return;
-			list.push({ id: item.id, params: item.params });
+			list.push({
+				id:
+					typeof item.id === 'string' && item.id.startsWith('!')
+						? item.id.slice(1)
+						: item.id,
+				params: item.params
+			});
 			if (Array.isArray(item.commands)) {
 				walk(item.commands as Array<Record<string, unknown>>);
 			}
@@ -163,7 +169,8 @@ export function formatProjectCommandSamples(limit = 10): string {
 			commands?: unknown;
 		}>) {
 			scanned += 1;
-			const id = item?.id;
+			const rawId = item?.id;
+			const id = typeof rawId === 'string' && rawId.startsWith('!') ? rawId.slice(1) : rawId;
 			const params = item?.params;
 			if (
 				typeof id === 'string' &&

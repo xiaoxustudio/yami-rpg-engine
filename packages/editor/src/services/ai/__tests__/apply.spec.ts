@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Command } from '@app/commands/command-object.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
-import { applyProposal } from '@app/services/ai/apply.ts';
+import { applyProposal, isScriptOnly } from '@app/services/ai/apply.ts';
 import type { CommandProposal } from '@app/services/ai/types.ts';
 
 const cases = Command.cases as unknown as Record<string, unknown>;
@@ -259,8 +259,147 @@ describe('applyProposal', () => {
 		expect(result.ok === false && result.message).toContain('缺少 key');
 	});
 
+	it('setText properties 为空时拒绝', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: []
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('properties 不能为空');
+	});
+
+	it('setText 属性 key 不是合法属性名时拒绝', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: [{ key: 'text', value: 'hi' }]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('key "text" 无效');
+	});
+
+	it('setText 使用 content 变量引用时可插入', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: [{ key: 'content', value: { type: 'local', key: 'text' } }]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(insert).toHaveBeenCalled();
+	});
+
+	it('setString 缺少 operand 时拒绝', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setString',
+						params: {
+							variable: { type: 'local', key: 'text' },
+							operation: 'set'
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('缺少 operand');
+	});
+
+	it('禁用前缀 ! 不影响脚本判定与参数校验', () => {
+		expect(isScriptOnly([{ id: '!script', params: { script: '1' } }])).toBe(true);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: '!setText',
+						params: { element: { type: 'by-id', presetId: 'p1' }, properties: [] }
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('properties 不能为空');
+	});
+
+	it('禁用前缀 ! 的指令可以正常插入并保留前缀', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({ commands: [{ id: '!showText', params: { text: 'x' } }] }),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(insert).toHaveBeenCalledWith(
+			4,
+			[{ id: '!showText', params: { text: 'x' } }],
+			'after'
+		);
+	});
+
 	it('setString 校验失败时附带真实参数结构提示', () => {
 		cases.setString = {
+			fields: [{ key: 'variable' }, { key: 'operation' }, { key: 'operand' }],
 			parse: () => {
 				throw new TypeError("Cannot read properties of undefined (reading 'type')");
 			}

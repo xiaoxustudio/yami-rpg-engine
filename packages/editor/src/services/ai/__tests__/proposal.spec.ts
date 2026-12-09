@@ -118,6 +118,17 @@ describe('parseProposal', () => {
 		expect(data[0].commands).toHaveLength(1);
 	});
 
+	it('接受禁用前缀 ! 的指令 id', () => {
+		cases.callEvent = { fields: [] };
+		const result = parseProposal(
+			block({ commands: [{ id: '!callEvent', params: {} }] }),
+			snapshot
+		);
+		expect(result.errors).toEqual([]);
+		expect(result.proposal?.commands[0].id).toBe('!callEvent');
+		delete cases.callEvent;
+	});
+
 	it('解析 clear 动作', () => {
 		const result = parseProposal(block({ action: 'clear', commands: [] }), snapshot);
 		expect(result.errors).toEqual([]);
