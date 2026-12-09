@@ -117,4 +117,45 @@ describe('parseProposal', () => {
 		const data = toCommandData(result.proposal!.commands);
 		expect(data[0].commands).toHaveLength(1);
 	});
+
+	it('解析 clear 动作', () => {
+		const result = parseProposal(block({ action: 'clear', commands: [] }), snapshot);
+		expect(result.errors).toEqual([]);
+		expect(result.proposal?.action).toBe('clear');
+		expect(result.proposal?.commands).toEqual([]);
+	});
+
+	it('解析 delete 范围', () => {
+		const result = parseProposal(
+			block({ action: 'delete', range: { start: 2, end: 3 } }),
+			snapshot
+		);
+		expect(result.errors).toEqual([]);
+		expect(result.proposal?.action).toBe('delete');
+		expect(result.proposal?.range).toEqual({ start: 2, end: 3 });
+	});
+
+	it('解析 replace 并校验范围', () => {
+		seed();
+		const result = parseProposal(
+			block({
+				action: 'replace',
+				range: { start: 1, end: 1 },
+				commands: [{ id: 'showText', params: { text: 'x' } }]
+			}),
+			snapshot
+		);
+		expect(result.errors).toEqual([]);
+		expect(result.proposal?.action).toBe('replace');
+		expect(result.proposal?.commands).toHaveLength(1);
+	});
+
+	it('范围超出行数时报错', () => {
+		const result = parseProposal(
+			block({ action: 'delete', range: { start: 4, end: 9 } }),
+			snapshot
+		);
+		expect(result.proposal).toBeNull();
+		expect(result.errors[0]).toContain('range 超出');
+	});
 });

@@ -1,6 +1,28 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Command } from '@app/commands/command-object.ts';
+import { EventEditor } from '@app/commands/event-editor.ts';
 import { applyProposal } from '@app/services/ai/apply.ts';
 import type { CommandProposal } from '@app/services/ai/types.ts';
+
+const cases = Command.cases as unknown as Record<string, unknown>;
+const originalList = EventEditor.list;
+
+afterEach(() => {
+	EventEditor.list = originalList;
+});
+
+beforeEach(() => {
+	cases.showText = { parse: () => [{ text: 'ok' }] };
+	cases.brokenCmd = {
+		parse: () => {
+			throw new TypeError("Cannot read properties of undefined (reading 'type')");
+		}
+	};
+	cases.script = { parse: () => [{ text: 'ok' }] };
+	cases.placeholderCmd = { parse: () => [{ text: 'ok' }] };
+	cases.setText = { parse: () => [{ text: 'ok' }] };
+	cases.setString = { parse: () => [{ text: 'ok' }] };
+});
 
 const proposal = (overrides: Partial<CommandProposal> = {}): CommandProposal => ({
 	eventId: 'event-1',
@@ -78,5 +100,306 @@ describe('applyProposal', () => {
 			lineCount: 5
 		});
 		expect(result.ok === false && result.code).toBe('empty');
+	});
+
+	it('参数结构不合法时不写入，并返回具体原因', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(proposal({ commands: [{ id: 'brokenCmd', params: {} }] }), {
+			list: { insertCommandsAt: insert },
+			eventId: 'event-1',
+			rev: 'rev-1',
+			lineCount: 5
+		});
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('brokenCmd');
+		expect(insert).not.toHaveBeenCalled();
+	});
+
+	it('插入过程中抛错时回滚并报告失败', () => {
+		const undo = vi.fn();
+		const result = applyProposal(proposal(), {
+			list: {
+				insertCommandsAt: () => {
+					throw new Error('render failed');
+				},
+				undo
+			},
+			eventId: 'event-1',
+			rev: 'rev-1',
+			lineCount: 5
+		});
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(undo).toHaveBeenCalled();
+	});
+
+	it('子指令参数也会被校验', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'showText',
+						params: { text: 'x' },
+						commands: [{ id: 'brokenCmd', params: {} }]
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(insert).not.toHaveBeenCalled();
+	});
+
+	it('只有占位值的参数被拒绝', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'placeholderCmd',
+						params: { element: { type: 'trigger' }, properties: [] }
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('占位');
+		expect(insert).not.toHaveBeenCalled();
+	});
+
+	it('setText 属性值使用无效的 {type:"variable"} 时给出提示', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: [
+								{
+									key: 'content',
+									value: {
+										type: 'variable',
+										variable: { type: 'local', key: 'x' }
+									}
+								}
+							]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('{type:"variable"}');
+	});
+
+	it('setString 变量使用无效的 {type:"variable"} 时给出提示', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setString',
+						params: {
+							variable: { type: 'variable', key: 'x' },
+							operation: 'set',
+							operand: { type: 'constant', value: '1' }
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('{type:"variable"}');
+	});
+
+	it('setText 变量引用缺少 key 时拒绝', () => {
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: [{ key: 'content', value: { type: 'local', key: '' } }]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('缺少 key');
+	});
+
+	it('setString 校验失败时附带真实参数结构提示', () => {
+		cases.setString = {
+			parse: () => {
+				throw new TypeError("Cannot read properties of undefined (reading 'type')");
+			}
+		};
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setString',
+						params: {
+							variable: { type: 'local', key: 'text' },
+							operation: 'set',
+							operandType: 'script',
+							script: '1'
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: vi.fn(() => [1, 1]) },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('operand');
+		delete cases.setString;
+	});
+
+	it('作用域在插入前解析为具体 id', () => {
+		EventEditor.list = { read: () => ({ id: 'event-9' }) } as never;
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({ commands: [{ id: 'showText', params: { text: '@当前事件' } }] }),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(insert).toHaveBeenCalledWith(
+			4,
+			[{ id: 'showText', params: { text: 'event-9' } }],
+			'after'
+		);
+	});
+
+	it('clear 动作清空全部指令', () => {
+		const selectAll = vi.fn();
+		const remove = vi.fn();
+		const result = applyProposal(
+			{ ...proposal({ commands: [] }), action: 'clear' },
+			{
+				list: { insertCommandsAt: vi.fn(), selectAll, delete: remove },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(selectAll).toHaveBeenCalledTimes(1);
+		expect(remove).toHaveBeenCalledTimes(1);
+	});
+
+	it('delete 动作按范围删除', () => {
+		const select = vi.fn();
+		const remove = vi.fn();
+		const result = applyProposal(
+			{
+				...proposal({ commands: [] }),
+				action: 'delete',
+				range: { start: 2, end: 3 }
+			},
+			{
+				list: { insertCommandsAt: vi.fn(), select, delete: remove },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(select).toHaveBeenCalledWith(1, 2);
+		expect(remove).toHaveBeenCalledTimes(1);
+	});
+
+	it('replace 动作先删除范围再插入', () => {
+		const select = vi.fn();
+		const remove = vi.fn();
+		const insert = vi.fn(() => [0, 0]);
+		const result = applyProposal(
+			{
+				...proposal({
+					commands: [{ id: 'showText', params: { text: 'x' } }]
+				}),
+				action: 'replace',
+				range: { start: 2, end: 2 }
+			},
+			{
+				list: { insertCommandsAt: insert, select, delete: remove },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(select).toHaveBeenCalledWith(1, 1);
+		expect(remove).toHaveBeenCalledTimes(1);
+		expect(insert).toHaveBeenCalledWith(1, expect.any(Array), 'after');
+	});
+
+	it('clear 动作在列表不支持时拒绝', () => {
+		const result = applyProposal(
+			{ ...proposal({ commands: [] }), action: 'clear' },
+			{
+				list: { insertCommandsAt: vi.fn() },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+	});
+
+	it('无法识别的作用域阻止插入', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({ commands: [{ id: 'showText', params: { text: '@未知对象' } }] }),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok === false && result.code).toBe('invalid');
+		expect(result.ok === false && result.message).toContain('无法识别的作用域');
+		expect(insert).not.toHaveBeenCalled();
 	});
 });

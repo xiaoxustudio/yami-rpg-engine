@@ -4,6 +4,7 @@ export interface AiChatConfig {
 	model: string;
 	temperature: number;
 	maxTokens: number;
+	reasoningEffort?: string;
 	stream?: boolean;
 	timeoutMs?: number;
 }

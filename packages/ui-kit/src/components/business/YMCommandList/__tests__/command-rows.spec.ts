@@ -8,6 +8,9 @@ interface ListElement extends HTMLElement {
 	write(data: unknown): void;
 	read(): unknown;
 	readRows(): CommandRowText[];
+	select(start: number, end?: number): void;
+	getSelectionRows(): { start: number; end: number } | null;
+	getSelectedCommand(): { line: number; id: string; params: Record<string, unknown> } | null;
 	insertCommandsAt(anchor: number, commands: unknown[], position?: 'before' | 'after'): number[];
 	on(type: string, listener: (event: Event) => void): void;
 	history: unknown;
@@ -134,6 +137,32 @@ describe('YMCommandList.readRows', () => {
 		).bindRowElement(node, 1);
 
 		expect(node.textContent).toContain('b');
+	});
+});
+
+describe('YMCommandList.选择信息', () => {
+	it('未选择时返回 null', async () => {
+		const el = await mountList();
+		el.write([makeCommand('a')]);
+		await nextTick();
+
+		expect(el.getSelectionRows?.()).toBeNull();
+		expect(el.getSelectedCommand?.()).toBeNull();
+	});
+
+	it('返回选中行范围与选中指令', async () => {
+		const el = await mountList();
+		el.write([makeCommand('a'), makeCommand('b', { value: 2 })]);
+		await nextTick();
+		el.select?.(1);
+		await nextTick();
+
+		expect(el.getSelectionRows?.()).toEqual({ start: 1, end: 1 });
+		expect(el.getSelectedCommand?.()).toMatchObject({
+			line: 2,
+			id: 'b',
+			params: { value: 2 }
+		});
 	});
 });
 

@@ -315,6 +315,12 @@ export interface CommandListElementApi {
 	deleteCommandBuffers(commands: CommandData[]): void;
 	getRangeByIndex(index: number): number[];
 	getRangeByData(data: CommandData): number[];
+	getSelectionRows(): { start: number; end: number } | null;
+	getSelectedCommand(): {
+		line: number;
+		id: string;
+		params: Record<string, unknown>;
+	} | null;
 	readRows(): CommandRowText[];
 	insertCommandsAt(
 		anchor: number,
@@ -1715,6 +1721,28 @@ export const commandListPrototype: Record<
 	getRangeByData: function (this: CommandListHost, data: CommandData): number[] {
 		const elements = this.elements as CommandItemElement[] & { count: number };
 		return commandCore.getRangeByData(elements, data);
+	},
+
+	getSelectionRows: function (this: CommandListHost): { start: number; end: number } | null {
+		const listData = commandListData(this);
+		if (listData.start === null) return null;
+		return { start: listData.start, end: listData.end ?? listData.start };
+	},
+
+	getSelectedCommand: function (
+		this: CommandListHost
+	): { line: number; id: string; params: Record<string, unknown> } | null {
+		const listData = commandListData(this);
+		if (listData.start === null) return null;
+		const element = this.elements[listData.start];
+		if (element === undefined) return null;
+		const command = rowOf(element).command as CommandData | null;
+		if (!command || !command.id) return null;
+		return {
+			line: listData.start + 1,
+			id: command.id,
+			params: { ...command.params }
+		};
 	},
 
 	isParentEnabled: function (this: CommandListHost, element: CommandItemElement): boolean {

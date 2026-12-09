@@ -38,7 +38,7 @@
 			"content": "AI"
 		},
 		"event-ai-input": {
-			"placeholder": "Ask about this event, or describe the logic you need"
+			"placeholder": "Ask about this event, or type @ to reference the current context"
 		},
 		"event-ai-send": {
 			"content": "Send"
@@ -96,6 +96,70 @@
 		},
 		"event-ai-config-more": {
 			"content": "More settings"
+		},
+		"event-ai-session-new": {
+			"content": "New session"
+		},
+		"event-ai-session-clear": {
+			"content": "Clear session"
+		},
+		"event-ai-session-list-title": {
+			"content": "Sessions"
+		},
+		"event-ai-session-untitled": {
+			"content": "New session"
+		},
+		"event-ai-retry": {
+			"content": "Regenerate"
+		},
+		"event-ai-proposal-empty": {
+			"content": "(renders empty)"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "Some commands render empty, so insertion is disabled. Regenerate the proposal."
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "The whole logic is in one script; prefer built-in commands for the flow and use the script as one step"
+		},
+		"event-ai-scope-event": {
+			"desc": "Event open in the command window"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "Object selected in the inspector"
+		},
+		"event-ai-auto-apply": {
+			"content": "Auto",
+			"tip": "Apply validated AI proposals to the command list automatically"
+		},
+		"event-ai-scope-selected": {
+			"desc": "Selected command in the command list"
+		},
+		"event-ai-scope-tab": {
+			"desc": "Active editor tab"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "Clear all commands in this event"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "Delete lines {start}–{end}"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "Replace lines {start}–{end}"
+		},
+		"event-ai-proposal-apply": {
+			"content": "Apply"
+		},
+		"event-ai-file-title": {
+			"content": "Proposed file operations"
+		},
+		"event-ai-file-write": {
+			"content": "Write {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "Delete {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "Apply file operations"
 		}
 	}
 }

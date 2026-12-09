@@ -79,6 +79,14 @@
 							:step="0.1"
 							:decimals="2"
 						/>
+						<div class="text">
+							{{ t('components.setting-ai-reasoningEffort.label') }}
+						</div>
+						<SelectBox
+							:label="t('components.setting-ai-reasoningEffort.label')"
+							id="setting-ai-reasoningEffort"
+							v-tip="t('components.setting-ai-reasoningEffort.tip')"
+						/>
 						<div class="text">{{ t('components.setting-ai-timeoutMs.label') }}</div>
 						<NumberBox
 							:label="t('components.setting-ai-timeoutMs.label')"
@@ -109,6 +117,12 @@
 							:label="t('components.setting-ai-systemPromptExtra.label')"
 							id="setting-ai-systemPromptExtra"
 							v-tip="t('components.setting-ai-systemPromptExtra.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-autoApply.label') }}</div>
+						<CheckBox
+							id="setting-ai-autoApply"
+							v-tip="t('components.setting-ai-autoApply.tip')"
+							class="standard"
 						/>
 						<div class="text">{{ t('components.setting-ai-connection.label') }}</div>
 						<div id="setting-ai-test-box">

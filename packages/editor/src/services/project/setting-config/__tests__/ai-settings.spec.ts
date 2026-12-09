@@ -13,10 +13,12 @@ describe('AI 设置分区', () => {
 			'apiKey',
 			'maxTokens',
 			'temperature',
+			'reasoningEffort',
 			'timeoutMs',
 			'stream',
 			'allowEventContext',
-			'systemPromptExtra'
+			'systemPromptExtra',
+			'autoApply'
 		]);
 	});
 
@@ -29,10 +31,12 @@ describe('AI 设置分区', () => {
 			apiKey: '',
 			maxTokens: 1500,
 			temperature: 0.3,
+			reasoningEffort: 'off',
 			timeoutMs: 180000,
 			stream: true,
 			allowEventContext: true,
-			systemPromptExtra: ''
+			systemPromptExtra: '',
+			autoApply: false
 		});
 	});
 
@@ -51,5 +55,11 @@ describe('AI 设置分区', () => {
 		const items = await provider.optionsFn!({ get: (key) => key, config: {} });
 		expect(items.map((item) => item.value)).toEqual(['openai', 'custom']);
 		expect(items.every((item) => typeof item.name === 'string')).toBe(true);
+	});
+
+	it('思考等级选项为 off/low/medium/high', async () => {
+		const effort = section!.options.find((option) => option.key === 'reasoningEffort')!;
+		const items = await effort.optionsFn!({ get: (key) => key, config: {} });
+		expect(items.map((item) => item.value)).toEqual(['off', 'low', 'medium', 'high']);
 	});
 });

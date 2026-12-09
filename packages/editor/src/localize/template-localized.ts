@@ -2,8 +2,8 @@
  * 模板已承担的本地化键（**本文件由 scripts/i18n-skip-list.mjs 生成，勿手改**）。
  *
  * 这些键的**全部字段**都已由模板承担（`t('components.<键>.<字段>')` 或 `v-tip="t('…tip')"`），
- * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2161 键降到
- * 4 键。
+ * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2188 键降到
+ * 14 键。
  *
  * 键本身**不从语言文件删除**：`components` 既是本地化器的键表，也是 vue-i18n 的消息树，
  * 删键会让模板里的 `t('components.…')` 解析失败。
@@ -447,6 +447,7 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'equipmentGetter-type',
 	'equipmentGetter-variable',
 	'event',
+	'event-ai-auto-apply',
 	'event-ai-config-baseurl',
 	'event-ai-config-cancel',
 	'event-ai-config-key',
@@ -458,14 +459,28 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-config-title',
 	'event-ai-config-warning',
 	'event-ai-empty',
+	'event-ai-file-apply',
+	'event-ai-file-delete',
+	'event-ai-file-title',
+	'event-ai-file-write',
 	'event-ai-input',
-	'event-ai-line',
 	'event-ai-no-event',
 	'event-ai-not-configured',
 	'event-ai-open-settings',
+	'event-ai-proposal-action-clear',
+	'event-ai-proposal-action-delete',
+	'event-ai-proposal-action-replace',
+	'event-ai-proposal-apply',
+	'event-ai-proposal-empty',
 	'event-ai-proposal-insert',
+	'event-ai-proposal-script-warning',
 	'event-ai-proposal-title',
+	'event-ai-retry',
 	'event-ai-send',
+	'event-ai-session-clear',
+	'event-ai-session-list-title',
+	'event-ai-session-new',
+	'event-ai-session-untitled',
 	'event-ai-stop',
 	'event-commands-gutter-background',
 	'event-search-string',
@@ -1731,11 +1746,13 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'setting',
 	'setting-ai-allowEventContext',
 	'setting-ai-apiKey',
+	'setting-ai-autoApply',
 	'setting-ai-baseUrl',
 	'setting-ai-connection',
 	'setting-ai-maxTokens',
 	'setting-ai-model',
 	'setting-ai-provider',
+	'setting-ai-reasoningEffort',
 	'setting-ai-stream',
 	'setting-ai-systemPromptExtra',
 	'setting-ai-temperature',

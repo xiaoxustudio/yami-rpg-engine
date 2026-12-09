@@ -69,7 +69,15 @@ describe('ai config', () => {
 		expect(config.stream).toBe(true);
 		expect(config.allowEventContext).toBe(true);
 		expect(config.timeoutMs).toBe(180000);
+		expect(config.reasoningEffort).toBe('off');
 		expect(config.systemPromptExtra).toBe('');
+	});
+
+	it('思考等级保留合法值，非法值回退 off', () => {
+		host.config.ai = { reasoningEffort: 'high' };
+		expect(getAiConfig().reasoningEffort).toBe('high');
+		host.config.ai = { reasoningEffort: 'ultra' };
+		expect(getAiConfig().reasoningEffort).toBe('off');
 	});
 
 	it('保存后可读回新增字段', () => {

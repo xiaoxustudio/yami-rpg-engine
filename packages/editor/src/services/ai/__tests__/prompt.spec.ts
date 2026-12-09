@@ -89,4 +89,37 @@ describe('ai prompt', () => {
 		expect(messages[0].content).toContain('## 用户补充要求');
 		expect(messages[0].content).toContain('保持回答简短');
 	});
+
+	it('系统提示要求优先用内置指令组织流程，script 可配合使用', () => {
+		const prompt = buildSystemPrompt(snapshot, index);
+		expect(prompt).toContain('优先用内置指令组织流程');
+		expect(prompt).toContain('可以与内置指令配合使用');
+		expect(prompt).toContain('不要把整段逻辑都写进一个 script');
+	});
+
+	it('系统提示包含高频指令的真实参数结构', () => {
+		const prompt = buildSystemPrompt(snapshot, index);
+		expect(prompt).toContain('## 高频指令参数结构');
+		expect(prompt).toContain('"operand":{"type":"constant"');
+		expect(prompt).toContain('"properties":[{"key":"content"');
+	});
+
+	it('系统提示包含作用域引用说明与示例', () => {
+		const prompt = buildSystemPrompt(snapshot, index);
+		expect(prompt).toContain('## 作用域引用');
+		expect(prompt).toContain('@当前事件');
+		expect(prompt).toContain('@当前检查器对象');
+		expect(prompt).toContain('@当前选择指令');
+		expect(prompt).toContain('@当前打开标签页');
+		expect(prompt).toContain('"presetId":"@当前检查器对象"');
+	});
+
+	it('系统提示包含文件访问与编辑器状态说明', () => {
+		const prompt = buildSystemPrompt(snapshot, index);
+		expect(prompt).toContain('## 项目文件与编辑器状态');
+		expect(prompt).toContain('yami-query');
+		expect(prompt).toContain('yami-files');
+		expect(prompt).toContain('## 项目文件索引');
+		expect(prompt).toContain('## 编辑器状态');
+	});
 });

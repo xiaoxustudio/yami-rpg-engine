@@ -1,5 +1,11 @@
 import { Command } from '@app/commands/command-object.ts';
-import type { CommandProposal, EventScriptSnapshot, ProposalCommand } from './types.ts';
+import type {
+	CommandProposal,
+	EventScriptSnapshot,
+	ProposalAction,
+	ProposalCommand,
+	ProposalRange
+} from './types.ts';
 
 const BLOCK_RE = /```yami-commands\s*([\s\S]*?)```/i;
 const MAX_DEPTH = 5;
@@ -104,21 +110,59 @@ export function parseProposal(text: string, snapshot: EventScriptSnapshot): Prop
 	if (!json || typeof json !== 'object' || Array.isArray(json)) {
 		return { body, proposal: null, errors: ['提案必须是 JSON 对象'] };
 	}
-	const payload = json as { targetLine?: unknown; commands?: unknown };
-	if (!Array.isArray(payload.commands) || payload.commands.length === 0) {
-		return { body, proposal: null, errors: ['提案缺少 commands 数组'] };
+	const payload = json as {
+		action?: unknown;
+		targetLine?: unknown;
+		commands?: unknown;
+		range?: unknown;
+	};
+	const action = (
+		typeof payload.action === 'string' ? payload.action : 'insert'
+	) as ProposalAction;
+	if (!['insert', 'replace', 'delete', 'clear'].includes(action)) {
+		return { body, proposal: null, errors: [`未知的提案动作：${action}`] };
+	}
+	const needsCommands = action === 'insert' || action === 'replace';
+	const commands: ProposalCommand[] = [];
+	if (needsCommands) {
+		if (!Array.isArray(payload.commands) || payload.commands.length === 0) {
+			return { body, proposal: null, errors: ['提案缺少 commands 数组'] };
+		}
+		const errors: string[] = [];
+		const counter: Counter = { count: 0 };
+		for (let i = 0; i < payload.commands.length; i++) {
+			const command = validateCommand(
+				payload.commands[i],
+				1,
+				`commands[${i}]`,
+				errors,
+				counter
+			);
+			if (!command) return { body, proposal: null, errors };
+			commands.push(command);
+		}
+		if (errors.length > 0) return { body, proposal: null, errors };
 	}
 	const errors: string[] = [];
-	const counter: Counter = { count: 0 };
-	const commands: ProposalCommand[] = [];
-	for (let i = 0; i < payload.commands.length; i++) {
-		const command = validateCommand(payload.commands[i], 1, `commands[${i}]`, errors, counter);
-		if (!command) return { body, proposal: null, errors };
-		commands.push(command);
+	let range: ProposalRange | undefined;
+	if (action === 'delete' || action === 'replace') {
+		const raw = payload.range as { start?: unknown; end?: unknown } | undefined;
+		const start = Number(raw?.start);
+		const end = Number(raw?.end);
+		if (!Number.isInteger(start) || !Number.isInteger(end)) {
+			return { body, proposal: null, errors: ['range.start/range.end 必须是整数'] };
+		}
+		if (start < 1 || end < start || end > snapshot.lineCount) {
+			return {
+				body,
+				proposal: null,
+				errors: [`range 超出当前事件行数（1-${snapshot.lineCount}）`]
+			};
+		}
+		range = { start, end };
 	}
-	if (errors.length > 0) return { body, proposal: null, errors };
 	let targetLine = -1;
-	if (payload.targetLine !== undefined) {
+	if (action === 'insert' && payload.targetLine !== undefined) {
 		const num = Number(payload.targetLine);
 		if (!Number.isFinite(num)) {
 			errors.push('targetLine 必须是数字');
@@ -133,7 +177,9 @@ export function parseProposal(text: string, snapshot: EventScriptSnapshot): Prop
 			rev: snapshot.rev,
 			targetLine,
 			commands,
-			warnings: []
+			warnings: [],
+			action,
+			range
 		},
 		errors
 	};

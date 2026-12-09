@@ -104,6 +104,17 @@ async function run(webContents: WebContents, request: AiChatRequest): Promise<vo
 	controllers.set(request.streamId, controller);
 	const timer = setTimeout(() => controller.abort(), timeoutOf(request.config.timeoutMs));
 	const streaming = request.config.stream !== false;
+	const payload: Record<string, unknown> = {
+		model: request.config.model,
+		messages: request.messages,
+		temperature: request.config.temperature,
+		max_tokens: request.config.maxTokens,
+		stream: streaming
+	};
+	const effort = request.config.reasoningEffort;
+	if (typeof effort === 'string' && effort.length > 0 && effort !== 'off') {
+		payload.reasoning_effort = effort;
+	}
 	try {
 		const response = await fetch(endpoint, {
 			method: 'POST',
@@ -111,13 +122,7 @@ async function run(webContents: WebContents, request: AiChatRequest): Promise<vo
 				'Content-Type': 'application/json',
 				Authorization: `Bearer ${request.config.apiKey}`
 			},
-			body: JSON.stringify({
-				model: request.config.model,
-				messages: request.messages,
-				temperature: request.config.temperature,
-				max_tokens: request.config.maxTokens,
-				stream: streaming
-			}),
+			body: JSON.stringify(payload),
 			signal: controller.signal
 		});
 		if (!response.ok) {

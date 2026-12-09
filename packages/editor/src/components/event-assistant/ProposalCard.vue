@@ -1,9 +1,9 @@
 <template>
 	<div class="event-ai-proposal">
 		<div class="event-ai-proposal-title">
-			{{ t('components.event-ai-proposal-title.content') }}
+			{{ actionTitle }}
 		</div>
-		<div class="event-ai-proposal-list">
+		<div v-if="rows.length > 0" class="event-ai-proposal-list">
 			<div
 				v-for="(row, index) in rows"
 				:key="index"
@@ -11,11 +11,20 @@
 				:style="{ paddingLeft: row.depth * 12 + 'px' }"
 			>
 				<span class="event-ai-proposal-name">{{ row.name }}</span>
-				<span v-if="row.params" class="event-ai-proposal-params">{{ row.params }}</span>
+				<span class="event-ai-proposal-text">
+					{{ row.text || t('components.event-ai-proposal-empty.content') }}
+				</span>
 			</div>
 		</div>
+		<div v-if="scriptOnly" class="event-ai-proposal-script-warning">
+			{{ t('components.event-ai-proposal-script-warning.content') }}
+		</div>
 		<button class="event-ai-proposal-apply" type="button" @click="emit('apply')">
-			{{ t('components.event-ai-proposal-insert.content') }}
+			{{
+				action === 'insert'
+					? t('components.event-ai-proposal-insert.content')
+					: t('components.event-ai-proposal-apply.content')
+			}}
 		</button>
 	</div>
 </template>
@@ -24,16 +33,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Command } from '@app/commands/command-object.ts';
+import { isScriptOnly } from '@app/services/ai/apply.ts';
 import type { CommandProposal, ProposalCommand } from '@app/services/ai/types.ts';
 
 interface Props {
 	proposal: CommandProposal;
-}
-
-interface Row {
-	name: string;
-	params: string;
-	depth: number;
 }
 
 const props = defineProps<Props>();
@@ -50,30 +54,61 @@ const nameOf = (id: string): string => {
 	return typeof name === 'string' && name.length > 0 ? name : id;
 };
 
-const paramsOf = (params: Record<string, unknown>): string => {
-	const keys = Object.keys(params ?? {});
-	if (keys.length === 0) return '';
-	const text = keys.map((key) => `${key}=${JSON.stringify(params[key])}`).join(' ');
-	return text.length > 80 ? `${text.slice(0, 77)}...` : text;
-};
+interface Row {
+	id: string;
+	text: string;
+	depth: number;
+	name: string;
+}
 
-const flatten = (commands: ProposalCommand[], depth: number, out: Row[]): void => {
-	for (const command of commands) {
-		out.push({
-			name: nameOf(command.id),
-			params: paramsOf(command.params),
-			depth
-		});
-		if (Array.isArray(command.commands) && command.commands.length > 0) {
-			flatten(command.commands, depth + 1, out);
-		}
+const paramsSummary = (params: Record<string, unknown>): string => {
+	try {
+		const text = JSON.stringify(params ?? {});
+		return text.length > 100 ? `${text.slice(0, 97)}...` : text;
+	} catch {
+		return '';
 	}
 };
 
 const rows = computed<Row[]>(() => {
 	const out: Row[] = [];
-	flatten(props.proposal.commands, 0, out);
+	const walk = (commands: ProposalCommand[], depth: number): void => {
+		for (const command of commands) {
+			out.push({
+				id: command.id,
+				text: paramsSummary(command.params),
+				depth,
+				name: nameOf(command.id)
+			});
+			if (Array.isArray(command.commands)) walk(command.commands, depth + 1);
+		}
+	};
+	walk(props.proposal.commands, 0);
 	return out;
+});
+
+const scriptOnly = computed(() => isScriptOnly(props.proposal.commands));
+
+const action = computed(() => props.proposal.action ?? 'insert');
+
+const actionTitle = computed(() => {
+	const range = props.proposal.range;
+	if (action.value === 'clear') {
+		return t('components.event-ai-proposal-action-clear.content');
+	}
+	if (action.value === 'delete') {
+		return t('components.event-ai-proposal-action-delete.content', {
+			start: range?.start ?? '',
+			end: range?.end ?? ''
+		});
+	}
+	if (action.value === 'replace') {
+		return t('components.event-ai-proposal-action-replace.content', {
+			start: range?.start ?? '',
+			end: range?.end ?? ''
+		});
+	}
+	return t('components.event-ai-proposal-title.content');
 });
 </script>
 
@@ -107,9 +142,27 @@ const rows = computed<Row[]>(() => {
 	color: var(--text-color);
 }
 
-#event-ai-messages .event-ai-proposal-params {
+#event-ai-messages .event-ai-proposal-text {
 	margin-left: 4px;
 	color: var(--text-color-unit);
+}
+
+#event-ai-messages .event-ai-proposal-row.empty .event-ai-proposal-text {
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-messages .event-ai-proposal-script-warning {
+	margin-top: 4px;
+	font-size: 11px;
+	line-height: 15px;
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-messages .event-ai-proposal-warning {
+	margin-top: 4px;
+	font-size: 11px;
+	line-height: 15px;
+	color: var(--command-color-invalid-wave);
 }
 
 #event-ai-messages .event-ai-proposal-apply {
@@ -127,7 +180,12 @@ const rows = computed<Row[]>(() => {
 	font-size: 12px;
 }
 
-#event-ai-messages .event-ai-proposal-apply:hover {
+#event-ai-messages .event-ai-proposal-apply:hover:not(:disabled) {
 	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-messages .event-ai-proposal-apply:disabled {
+	opacity: 0.5;
+	cursor: default;
 }
 </style>

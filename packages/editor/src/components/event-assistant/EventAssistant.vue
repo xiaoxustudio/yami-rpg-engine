@@ -3,6 +3,49 @@
 		<div id="event-ai-context">
 			<span class="text">{{ contextText }}</span>
 		</div>
+		<div id="event-ai-sessions">
+			<button
+				id="event-ai-session-current"
+				type="button"
+				@click="sessionListOpen = !sessionListOpen"
+			>
+				<span class="event-ai-session-title">{{ sessionTitle }}</span>
+			</button>
+			<button
+				id="event-ai-session-new"
+				type="button"
+				:title="t('components.event-ai-session-new.content')"
+				@click="onNewSession"
+			>
+				＋
+			</button>
+			<button
+				id="event-ai-session-clear"
+				type="button"
+				:title="t('components.event-ai-session-clear.content')"
+				@click="onClearSession"
+			>
+				⌫
+			</button>
+			<div v-if="sessionListOpen" id="event-ai-session-list">
+				<div id="event-ai-session-list-title">
+					{{ t('components.event-ai-session-list-title.content') }}
+				</div>
+				<button
+					v-for="session in store.sessions"
+					:key="session.id"
+					class="event-ai-session-item"
+					:class="{ active: session.id === store.activeSessionId }"
+					type="button"
+					@click="onSwitchSession(session.id)"
+				>
+					<span class="event-ai-session-item-title">
+						{{ session.title || t('components.event-ai-session-untitled.content') }}
+					</span>
+					<span class="event-ai-session-item-count">{{ session.messages.length }}</span>
+				</button>
+			</div>
+		</div>
 		<div id="event-ai-messages" ref="messagesEl">
 			<div v-if="!store.messages.length" id="event-ai-empty">
 				<span class="text">{{ emptyText }}</span>
@@ -13,9 +56,23 @@
 				:message="message"
 				@jump="onJump"
 				@apply="onApply(message)"
+				@apply-files="onApplyFiles(message)"
 			/>
 		</div>
 		<div id="event-ai-composer">
+			<div v-if="mentionOpen" id="event-ai-mentions">
+				<button
+					v-for="(scope, index) in filteredScopes"
+					:key="scope.name"
+					class="event-ai-mention-item"
+					:class="{ active: index === mentionIndex }"
+					type="button"
+					@mousedown.prevent="selectScope(scope)"
+				>
+					<span class="event-ai-mention-token">@{{ scope.name }}</span>
+					<span class="event-ai-mention-desc">{{ scopeDescription(scope.name) }}</span>
+				</button>
+			</div>
 			<div v-if="errorText" id="event-ai-error">
 				<span class="text">{{ errorText }}</span>
 				<button
@@ -26,14 +83,33 @@
 				>
 					{{ t('components.event-ai-open-settings.content') }}
 				</button>
+				<button
+					v-if="store.errorKind === 'failed' && store.canRetry"
+					id="event-ai-retry"
+					type="button"
+					@click="store.retry()"
+				>
+					{{ t('components.event-ai-retry.content') }}
+				</button>
 			</div>
 			<textarea
 				id="event-ai-input"
+				ref="composerEl"
 				v-model="draft"
 				:placeholder="t('components.event-ai-input.placeholder')"
-				@keydown.enter.exact.prevent="onSend"
+				@input="onComposerInput"
+				@keydown="onComposerKeydown"
 			></textarea>
 			<div id="event-ai-actions">
+				<button
+					id="event-ai-auto-apply"
+					type="button"
+					:class="{ active: autoApply }"
+					:title="t('components.event-ai-auto-apply.tip')"
+					@click="toggleAutoApply"
+				>
+					{{ t('components.event-ai-auto-apply.content') }}
+				</button>
 				<button
 					id="event-ai-config-open"
 					type="button"
@@ -64,7 +140,9 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { countVisibleLines, getActiveEventItem } from '@app/services/ai/context.ts';
+import { getAiConfig, saveAiConfig } from '@app/services/ai/config.ts';
 import { openAiSettings } from '@app/services/ai/settings.ts';
+import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { getAssistantStore } from '@app/stores/assistant';
 import AssistantConfig from './AssistantConfig.vue';
@@ -81,16 +159,46 @@ const { t } = useI18n();
 const store = getAssistantStore();
 const draft = ref('');
 const configOpen = ref(false);
+const sessionListOpen = ref(false);
+const composerEl = ref<HTMLTextAreaElement | null>(null);
+const mentionOpen = ref(false);
+const mentionQuery = ref('');
+const mentionIndex = ref(0);
+const mentionStart = ref(0);
+const autoApply = ref(getAiConfig().autoApply);
 const messagesEl = ref<HTMLElement | null>(null);
 const hasEvent = ref(false);
 const eventName = ref('');
 const lineCount = ref(0);
 
+const sessionTitle = computed(
+	() => store.activeSession?.title || t('components.event-ai-session-untitled.content')
+);
+
 function refresh(): void {
+	store.syncProject();
+	autoApply.value = getAiConfig().autoApply;
 	const item = getActiveEventItem();
 	hasEvent.value = item !== null;
 	eventName.value = item ? item.name.replace(/\*$/, '') : '';
 	lineCount.value = countVisibleLines();
+}
+
+function onNewSession(): void {
+	store.newSession();
+	sessionListOpen.value = false;
+	void nextTick(scrollToBottom);
+}
+
+function onSwitchSession(id: string): void {
+	store.switchSession(id);
+	sessionListOpen.value = false;
+	void nextTick(scrollToBottom);
+}
+
+function onClearSession(): void {
+	store.clear();
+	void nextTick(scrollToBottom);
 }
 
 const contextText = computed(() => {
@@ -113,6 +221,93 @@ const errorText = computed(() => {
 
 const canSend = computed(() => draft.value.trim().length > 0 && store.status !== 'streaming');
 
+const filteredScopes = computed(() =>
+	SUPPORTED_SCOPES.filter((scope) => scope.name.includes(mentionQuery.value))
+);
+
+const SCOPE_DESC_KEYS: Record<string, string> = {
+	当前事件: 'components.event-ai-scope-event.desc',
+	当前选择指令: 'components.event-ai-scope-selected.desc',
+	当前检查器对象: 'components.event-ai-scope-inspector.desc',
+	当前打开标签页: 'components.event-ai-scope-tab.desc'
+};
+
+const scopeDescription = (name: string): string =>
+	t(SCOPE_DESC_KEYS[name] ?? 'components.event-ai-scope-event.desc');
+
+const closeMention = (): void => {
+	mentionOpen.value = false;
+	mentionQuery.value = '';
+	mentionIndex.value = 0;
+};
+
+const onComposerInput = (): void => {
+	const el = composerEl.value;
+	if (!el) return;
+	const value = el.value;
+	const caret = el.selectionStart ?? value.length;
+	const before = value.slice(0, caret);
+	const at = before.lastIndexOf('@');
+	if (at === -1) return closeMention();
+	const query = before.slice(at + 1);
+	if (query.includes('@') || /\s/.test(query)) return closeMention();
+	const charBefore = at > 0 ? before[at - 1] : '';
+	if (charBefore && !/\s/.test(charBefore)) return closeMention();
+	mentionStart.value = at;
+	mentionQuery.value = query;
+	mentionIndex.value = 0;
+	mentionOpen.value = filteredScopes.value.length > 0;
+};
+
+const selectScope = (scope: { name: string }): void => {
+	const el = composerEl.value;
+	if (!el) return;
+	const value = el.value;
+	const caret = el.selectionStart ?? value.length;
+	const head = value.slice(0, mentionStart.value);
+	const tail = value.slice(caret);
+	draft.value = `${head}@${scope.name} ${tail}`;
+	closeMention();
+	void nextTick(() => {
+		const position = head.length + scope.name.length + 2;
+		el.focus();
+		el.setSelectionRange(position, position);
+	});
+};
+
+const onComposerKeydown = (event: KeyboardEvent): void => {
+	if (mentionOpen.value) {
+		const list = filteredScopes.value;
+		if (list.length > 0) {
+			if (event.key === 'ArrowDown') {
+				event.preventDefault();
+				mentionIndex.value = (mentionIndex.value + 1) % list.length;
+				return;
+			}
+			if (event.key === 'ArrowUp') {
+				event.preventDefault();
+				mentionIndex.value = (mentionIndex.value - 1 + list.length) % list.length;
+				return;
+			}
+			if (event.key === 'Enter' || event.key === 'Tab') {
+				event.preventDefault();
+				const scope = list[mentionIndex.value];
+				if (scope) selectScope(scope);
+				return;
+			}
+		}
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeMention();
+			return;
+		}
+	}
+	if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+		event.preventDefault();
+		onSend();
+	}
+};
+
 function scrollToBottom(): void {
 	const element = messagesEl.value;
 	if (element) element.scrollTop = element.scrollHeight;
@@ -120,10 +315,16 @@ function scrollToBottom(): void {
 
 function onSend(): void {
 	if (!canSend.value) return;
+	closeMention();
 	const text = draft.value;
 	draft.value = '';
 	store.send(text);
 	void nextTick(scrollToBottom);
+}
+
+function toggleAutoApply(): void {
+	autoApply.value = !autoApply.value;
+	saveAiConfig({ autoApply: autoApply.value });
 }
 
 function onJump(line: number): void {
@@ -142,6 +343,10 @@ function onJump(line: number): void {
 
 function onApply(message: ChatMessage): void {
 	store.apply(message);
+}
+
+function onApplyFiles(message: ChatMessage): void {
+	store.applyFiles(message);
 }
 
 function openSettings(): void {
@@ -195,6 +400,124 @@ onMounted(refresh);
 	white-space: nowrap;
 }
 
+#event-ai-sessions {
+	flex: 0 0 auto;
+	position: relative;
+	display: flex;
+	column-gap: 4px;
+	height: 20px;
+}
+
+#event-ai-session-current {
+	position: static;
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+	height: 20px;
+	padding: 0 4px;
+	background-color: var(--tab-item-background);
+	color: var(--text-color);
+	border: var(--tab-item-border);
+	border-radius: 2px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+	text-align: left;
+	overflow: hidden;
+}
+
+#event-ai-session-current:hover {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-session-current .event-ai-session-title {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-session-new,
+#event-ai-session-clear {
+	position: static;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	background-color: var(--tab-item-background);
+	color: var(--text-color);
+	border: var(--tab-item-border);
+	border-radius: 2px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+	line-height: 18px;
+}
+
+#event-ai-session-new:hover,
+#event-ai-session-clear:hover {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-session-list {
+	position: absolute;
+	top: 22px;
+	left: 0;
+	right: 0;
+	z-index: 4;
+	max-height: 180px;
+	overflow-y: auto;
+	padding: 2px;
+	background-color: var(--window-background);
+	border: var(--fieldset-border);
+	border-radius: 2px;
+}
+
+#event-ai-session-list-title {
+	padding: 2px 4px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--text-color-unit);
+}
+
+#event-ai-session-list .event-ai-session-item {
+	position: static;
+	display: flex;
+	align-items: center;
+	column-gap: 4px;
+	width: 100%;
+	height: 22px;
+	padding: 0 4px;
+	background: none;
+	border: none;
+	border-radius: 2px;
+	color: var(--text-color);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+	text-align: left;
+}
+
+#event-ai-session-list .event-ai-session-item:hover {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-session-list .event-ai-session-item.active {
+	background-color: var(--tab-item-background-selected);
+}
+
+#event-ai-session-list .event-ai-session-item-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-session-list .event-ai-session-item-count {
+	flex: 0 0 auto;
+	color: var(--text-color-unit);
+}
+
 #event-ai-messages {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -219,10 +542,64 @@ onMounted(refresh);
 }
 
 #event-ai-composer {
+	position: relative;
 	flex: 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	row-gap: 4px;
+}
+
+#event-ai-mentions {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	z-index: 5;
+	max-height: 150px;
+	overflow-y: auto;
+	margin-bottom: 4px;
+	padding: 2px;
+	background-color: var(--window-background);
+	border: var(--fieldset-border);
+	border-radius: 2px;
+}
+
+#event-ai-mentions .event-ai-mention-item {
+	position: static;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	width: 100%;
+	height: auto;
+	min-height: 28px;
+	margin: 0;
+	padding: 2px 4px;
+	background: none;
+	border: none;
+	border-radius: 2px;
+	color: var(--text-color);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 12px;
+	line-height: 16px;
+	text-align: left;
+	white-space: normal;
+}
+
+#event-ai-mentions .event-ai-mention-item:hover,
+#event-ai-mentions .event-ai-mention-item.active {
+	background-color: var(--tab-item-background-selected);
+}
+
+#event-ai-mentions .event-ai-mention-token {
+	font-family: var(--font-family-mono);
+	color: var(--text-color-active);
+}
+
+#event-ai-mentions .event-ai-mention-desc {
+	color: var(--text-color-unit);
+	font-size: 11px;
+	line-height: 15px;
 }
 
 #event-ai-error {
@@ -237,7 +614,8 @@ onMounted(refresh);
 	column-gap: 6px;
 }
 
-#event-ai-open-settings {
+#event-ai-open-settings,
+#event-ai-retry {
 	position: static;
 	width: auto;
 	height: 20px;
@@ -251,7 +629,8 @@ onMounted(refresh);
 	font-size: 12px;
 }
 
-#event-ai-open-settings:hover {
+#event-ai-open-settings:hover,
+#event-ai-retry:hover {
 	background-color: var(--tab-item-background-hover);
 }
 
@@ -278,7 +657,8 @@ onMounted(refresh);
 
 #event-ai-send,
 #event-ai-stop,
-#event-ai-config-open {
+#event-ai-config-open,
+#event-ai-auto-apply {
 	position: static;
 	width: auto;
 	min-width: 44px;
@@ -295,7 +675,8 @@ onMounted(refresh);
 
 #event-ai-send:hover:not(:disabled),
 #event-ai-stop:hover,
-#event-ai-config-open:hover {
+#event-ai-config-open:hover,
+#event-ai-auto-apply:hover {
 	background-color: var(--tab-item-background-hover);
 }
 
@@ -308,5 +689,18 @@ onMounted(refresh);
 	min-width: 22px;
 	margin-right: auto;
 	padding: 0;
+}
+
+#event-ai-auto-apply {
+	min-width: 34px;
+	padding: 0 4px;
+	font-size: 11px;
+	opacity: 0.75;
+}
+
+#event-ai-auto-apply.active {
+	background-color: var(--tab-item-background-selected);
+	color: var(--toolbar-item-color-highlight);
+	opacity: 1;
 }
 </style>

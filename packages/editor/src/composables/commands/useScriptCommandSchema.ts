@@ -47,7 +47,13 @@ Command.cases.script = new CommandSchema({
 	async colorizeCodeLines(items: HTMLElement[], code: string) {
 		const monaco = await getMonaco();
 		const text = control('script-text-template')?.cloneNode(true) as HTMLElement | undefined;
-		if (!text) return;
+		if (!text) {
+			const lines = code.split('\n');
+			items.forEach((item, index) => {
+				item.textContent = lines[index] ?? '';
+			});
+			return;
+		}
 		text.textContent = code;
 		const options = this.colorOptions;
 		options.theme = Title.theme;
@@ -417,7 +423,10 @@ const load = async (params: Record<string, unknown> = {}): Promise<void> => {
 	editor!.revealLine(9999);
 	getFocus(editor);
 	if (typesDispose.length) {
-		typesDispose.forEach((item: unknown) => (item as () => void)());
+		typesDispose.forEach((item: unknown) => {
+			const disposable = item as { dispose?: () => void } | null | undefined;
+			disposable?.dispose?.();
+		});
 	}
 	const projectDir = Path.dirname(Editor.config!.project!);
 	typesDispose = loadDtsFolder(Path.join(projectDir, 'Script'), monaco, true);

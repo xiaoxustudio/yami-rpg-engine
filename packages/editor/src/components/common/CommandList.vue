@@ -78,6 +78,8 @@ defineExpose({
 	scrollAndResize: method('scrollAndResize'),
 	getRangeByIndex: method('getRangeByIndex'),
 	getRangeByData: method('getRangeByData'),
+	getSelectionRows: method('getSelectionRows'),
+	getSelectedCommand: method('getSelectedCommand'),
 	isParentEnabled: method('isParentEnabled'),
 	insert: method('insert'),
 	edit: method('edit'),

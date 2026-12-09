@@ -167,6 +167,26 @@
 		},
 		"setting-ai-test-fail": {
 			"content": "Connection failed: "
+		},
+		"setting-ai-reasoningEffort": {
+			"label": "Reasoning effort",
+			"tip": "Model reasoning effort; off does not send the parameter. Some providers do not support it and may return an error"
+		},
+		"setting-ai-reasoning-effort-off": {
+			"name": "Off (not sent)"
+		},
+		"setting-ai-reasoning-effort-low": {
+			"name": "Low"
+		},
+		"setting-ai-reasoning-effort-medium": {
+			"name": "Medium"
+		},
+		"setting-ai-reasoning-effort-high": {
+			"name": "High"
+		},
+		"setting-ai-autoApply": {
+			"label": "Auto apply",
+			"tip": "Insert validated AI proposals into the command list automatically; undo still works"
 		}
 	}
 }

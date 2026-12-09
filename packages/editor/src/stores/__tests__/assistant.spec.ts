@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import type { EventListItem } from '@app/commands/event-editor.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
+import { SettingConfig } from '@app/services/project/setting-config';
 import { getAssistantStore } from '@app/stores/assistant';
 
+const configHost = SettingConfig as unknown as { config: Record<string, unknown> };
+const originalAiConfig = configHost.config.ai;
 const originalList = EventEditor.list;
 const originalCommandList = EventEditor.commandList;
 
@@ -17,9 +20,15 @@ const makeItem = (): EventListItem =>
 		commands: [{ id: 'showText', params: { text: 'hi' } }]
 	}) as unknown as EventListItem;
 
+beforeEach(() => {
+	delete configHost.config.ai;
+});
+
 afterEach(() => {
 	EventEditor.list = originalList;
 	EventEditor.commandList = originalCommandList;
+	if (originalAiConfig === undefined) delete configHost.config.ai;
+	else configHost.config.ai = originalAiConfig;
 	vi.restoreAllMocks();
 });
 

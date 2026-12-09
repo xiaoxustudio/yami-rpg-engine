@@ -38,7 +38,7 @@
 			"content": "AI"
 		},
 		"event-ai-input": {
-			"placeholder": "询问当前事件，或描述要编写的逻辑"
+			"placeholder": "询问当前事件，或输入 @ 引用当前上下文"
 		},
 		"event-ai-send": {
 			"content": "发送"
@@ -96,6 +96,70 @@
 		},
 		"event-ai-config-more": {
 			"content": "更多设置"
+		},
+		"event-ai-session-new": {
+			"content": "新会话"
+		},
+		"event-ai-session-clear": {
+			"content": "清空当前会话"
+		},
+		"event-ai-session-list-title": {
+			"content": "会话"
+		},
+		"event-ai-session-untitled": {
+			"content": "新会话"
+		},
+		"event-ai-retry": {
+			"content": "重新生成"
+		},
+		"event-ai-proposal-empty": {
+			"content": "（渲染为空）"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "存在渲染为空的指令，插入已禁用；请让它重新生成提案"
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "整段逻辑由 script 实现；建议用内置指令组织流程，script 作为其中一步配合使用"
+		},
+		"event-ai-scope-event": {
+			"desc": "当前打开的事件指令窗口中的事件"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "检查器选中的对象"
+		},
+		"event-ai-auto-apply": {
+			"content": "自动插入",
+			"tip": "自动应用校验通过的 AI 提案到右侧「执行内容」"
+		},
+		"event-ai-scope-selected": {
+			"desc": "执行内容中选中的指令"
+		},
+		"event-ai-scope-tab": {
+			"desc": "当前激活的标签页"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "建议清空当前事件全部指令"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "建议删除第 {start}–{end} 行"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "建议替换第 {start}–{end} 行"
+		},
+		"event-ai-proposal-apply": {
+			"content": "应用"
+		},
+		"event-ai-file-title": {
+			"content": "建议的文件操作"
+		},
+		"event-ai-file-write": {
+			"content": "写入 {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "删除 {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "应用文件操作"
 		}
 	}
 }

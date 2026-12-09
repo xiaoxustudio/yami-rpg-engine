@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import type { EventListItem } from '@app/commands/event-editor.ts';
+import { SettingConfig } from '@app/services/project/setting-config';
 import { getAssistantStore } from '@app/stores/assistant';
 import EventAssistant from '../EventAssistant.vue';
 
@@ -9,6 +10,8 @@ vi.mock('@app/services/ai/settings.ts', () => ({ openAiSettings: vi.fn() }));
 
 const { openAiSettings } = await import('@app/services/ai/settings.ts');
 
+const configHost = SettingConfig as unknown as { config: Record<string, unknown> };
+const originalAiConfig = configHost.config.ai;
 const originalList = EventEditor.list;
 const originalCommandList = EventEditor.commandList;
 
@@ -24,8 +27,14 @@ const makeItem = (): EventListItem =>
 
 beforeEach(() => {
 	getAssistantStore().clear();
+	delete configHost.config.ai;
 	EventEditor.list = originalList;
 	EventEditor.commandList = originalCommandList;
+});
+
+afterAll(() => {
+	if (originalAiConfig === undefined) delete configHost.config.ai;
+	else configHost.config.ai = originalAiConfig;
 });
 
 describe('EventAssistant', () => {
@@ -79,5 +88,72 @@ describe('EventAssistant', () => {
 		expect(button.exists()).toBe(true);
 		await button.trigger('click');
 		expect(vi.mocked(openAiSettings)).toHaveBeenCalledTimes(1);
+	});
+
+	it('会话栏支持新建与清空', async () => {
+		const store = getAssistantStore();
+		const wrapper = mount(EventAssistant);
+		const before = store.sessions.length;
+
+		await wrapper.find('#event-ai-session-new').trigger('click');
+		expect(store.sessions.length).toBe(before + 1);
+		expect(wrapper.find('#event-ai-session-list').exists()).toBe(false);
+
+		store.messages.push({ id: 'm1', role: 'user', content: 'hi', status: 'done' });
+		await wrapper.find('#event-ai-session-clear').trigger('click');
+		expect(store.messages).toHaveLength(0);
+	});
+
+	it('会话列表可切换会话', async () => {
+		const store = getAssistantStore();
+		const wrapper = mount(EventAssistant);
+		await wrapper.find('#event-ai-session-new').trigger('click');
+		const previous = store.activeSessionId;
+		await wrapper.find('#event-ai-session-new').trigger('click');
+
+		await wrapper.find('#event-ai-session-current').trigger('click');
+		const items = wrapper.findAll('#event-ai-session-list .event-ai-session-item');
+		expect(items.length).toBeGreaterThanOrEqual(2);
+		const target = items.find((item) => item.classes().includes('active'));
+		expect(target).toBeDefined();
+		const first = items[0];
+		await first.trigger('click');
+		expect(wrapper.find('#event-ai-session-list').exists()).toBe(false);
+		expect(store.activeSessionId).not.toBe(previous);
+	});
+
+	it('输入 @ 弹出作用域选项，点击插入引用', async () => {
+		const wrapper = mount(EventAssistant);
+		const input = wrapper.find('#event-ai-input');
+		const element = input.element as HTMLTextAreaElement;
+		element.value = '@';
+		element.setSelectionRange(1, 1);
+		await input.trigger('input');
+
+		expect(wrapper.find('#event-ai-mentions').exists()).toBe(true);
+		const items = wrapper.findAll('#event-ai-mentions .event-ai-mention-item');
+		expect(items.length).toBeGreaterThanOrEqual(2);
+		expect(items[0].text()).toContain('@当前事件');
+
+		await items[0].trigger('mousedown');
+		await wrapper.vm.$nextTick();
+		expect((input.element as HTMLTextAreaElement).value).toContain('@当前事件');
+		expect(wrapper.find('#event-ai-mentions').exists()).toBe(false);
+	});
+
+	it('@ 后输入可过滤，Enter 选择当前项', async () => {
+		const wrapper = mount(EventAssistant);
+		const input = wrapper.find('#event-ai-input');
+		const element = input.element as HTMLTextAreaElement;
+		element.value = '@检查';
+		element.setSelectionRange(3, 3);
+		await input.trigger('input');
+
+		const items = wrapper.findAll('#event-ai-mentions .event-ai-mention-item');
+		expect(items.length).toBe(1);
+		await input.trigger('keydown', { key: 'Enter' });
+		await wrapper.vm.$nextTick();
+		expect((input.element as HTMLTextAreaElement).value).toContain('@当前检查器对象');
+		expect(wrapper.find('#event-ai-mentions').exists()).toBe(false);
 	});
 });

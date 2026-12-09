@@ -57,10 +57,12 @@ export type SettingConfigShape = {
 		apiKey: string;
 		maxTokens: number;
 		temperature: number;
+		reasoningEffort: string;
 		timeoutMs: number;
 		stream: boolean;
 		allowEventContext: boolean;
 		systemPromptExtra: string;
+		autoApply: boolean;
 		[key: string]: unknown;
 	};
 	[key: string]: Record<string, unknown>;

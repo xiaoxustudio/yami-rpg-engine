@@ -29,6 +29,8 @@ export interface SkeletonTable<K extends string> {
 	getHandle(key: K): EngineNodeHandle | null;
 	/** 读取句柄，取不到时按 id 兜底。 */
 	pickHandle(key: K): EngineNodeHandle | null;
+	/** 读取组件登记时的原始目标（可能是组件实例，能力在它上面）。 */
+	getTarget(key: K): unknown;
 	/**
 	 * 组件作用域：`bind(key)` 直接当模板 `:ref` 用，`dispose()` 在 `onUnmounted` 里调。
 	 * 适合「一个组件登记一批节点」的场景，省掉一堆具名 ref。
@@ -39,6 +41,7 @@ export interface SkeletonTable<K extends string> {
 /** 建一张骨架节点表。 */
 export const createSkeletonTable = <K extends string>(ids: Record<K, string>): SkeletonTable<K> => {
 	const nodes: Partial<Record<K, EngineNodeHandle>> = {};
+	const targets: Partial<Record<K, unknown>> = {};
 
 	const elementOfTarget = (key: K, target: unknown): HTMLElement | null =>
 		target == null ? null : engineNodeHandleOf(target, ids[key]).element();
@@ -46,15 +49,20 @@ export const createSkeletonTable = <K extends string>(ids: Record<K, string>): S
 	const set = (key: K, target: unknown): void => {
 		if (target == null) {
 			delete nodes[key];
+			delete targets[key];
 			return;
 		}
 		nodes[key] = engineNodeHandleOf(target, ids[key]);
+		targets[key] = target;
 	};
 
 	const clear = (key: K, target: unknown): void => {
 		const current = nodes[key];
 		if (!current || target == null) return;
-		if (current.element() === elementOfTarget(key, target)) delete nodes[key];
+		if (current.element() === elementOfTarget(key, target)) {
+			delete nodes[key];
+			if (targets[key] === target) delete targets[key];
+		}
 	};
 
 	const get = (key: K): HTMLElement | null => nodes[key]?.element() ?? null;
@@ -77,6 +85,8 @@ export const createSkeletonTable = <K extends string>(ids: Record<K, string>): S
 		return queried ? engineNodeHandleOf(queried, ids[key]) : handle;
 	};
 
+	const getTarget = (key: K): unknown => targets[key] ?? null;
+
 	return {
 		ids,
 		set,
@@ -85,6 +95,7 @@ export const createSkeletonTable = <K extends string>(ids: Record<K, string>): S
 		pick,
 		getHandle,
 		pickHandle,
+		getTarget,
 		scoped: () => {
 			const bound: Array<[K, EngineNodeHandle]> = [];
 			return {

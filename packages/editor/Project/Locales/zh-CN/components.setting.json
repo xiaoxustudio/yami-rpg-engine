@@ -167,6 +167,26 @@
 		},
 		"setting-ai-test-fail": {
 			"content": "连接失败："
+		},
+		"setting-ai-reasoningEffort": {
+			"label": "思考等级",
+			"tip": "模型推理强度；关闭表示不发送该参数。部分供应商不支持，可能返回错误"
+		},
+		"setting-ai-reasoning-effort-off": {
+			"name": "关闭（不发送）"
+		},
+		"setting-ai-reasoning-effort-low": {
+			"name": "低"
+		},
+		"setting-ai-reasoning-effort-medium": {
+			"name": "中"
+		},
+		"setting-ai-reasoning-effort-high": {
+			"name": "高"
+		},
+		"setting-ai-autoApply": {
+			"label": "自动应用",
+			"tip": "AI 提案通过校验后自动插入到右侧「执行内容」；仍可通过撤销回退"
 		}
 	}
 }

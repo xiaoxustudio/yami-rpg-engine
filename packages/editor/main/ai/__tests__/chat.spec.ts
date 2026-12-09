@@ -286,4 +286,48 @@ describe('main/ai/chat', () => {
 		expect(result).toEqual({ streamId: '' });
 		expect(sender.sent).toHaveLength(0);
 	});
+
+	it('思考等级非 off 时请求体携带 reasoning_effort', async () => {
+		const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => ({
+			ok: true,
+			status: 200,
+			headers: { get: () => 'application/json' },
+			body: null,
+			text: async () => '',
+			json: async () => ({ choices: [{ message: { content: 'ok' } }] })
+		}));
+		vi.stubGlobal('fetch', fetchMock);
+		const sender = makeSender();
+		start(
+			sender,
+			makeRequest({ config: { ...makeRequest().config, reasoningEffort: 'high' } })
+		);
+		await vi.waitFor(() => {
+			expect(sender.sent.some((event) => event.channel === CHANNELS.send.aiChatDone)).toBe(
+				true
+			);
+		});
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body).reasoning_effort).toBe('high');
+
+		const offMock = vi.fn(async (_url: string, _init: { body: string }) => ({
+			ok: true,
+			status: 200,
+			headers: { get: () => 'application/json' },
+			body: null,
+			text: async () => '',
+			json: async () => ({ choices: [{ message: { content: 'ok' } }] })
+		}));
+		vi.stubGlobal('fetch', offMock);
+		start(
+			sender,
+			makeRequest({
+				streamId: 'stream-2',
+				config: { ...makeRequest().config, reasoningEffort: 'off' }
+			})
+		);
+		await vi.waitFor(() => {
+			expect(offMock.mock.calls.length).toBeGreaterThan(0);
+		});
+		expect(JSON.parse(offMock.mock.calls[0][1].body).reasoning_effort).toBeUndefined();
+	});
 });

@@ -5,10 +5,12 @@ export interface AiConfig {
 	model: string;
 	temperature: number;
 	maxTokens: number;
+	reasoningEffort: string;
 	stream: boolean;
 	timeoutMs: number;
 	allowEventContext: boolean;
 	systemPromptExtra: string;
+	autoApply: boolean;
 }
 
 export interface ScriptLine {
@@ -49,13 +51,24 @@ export interface ProposalCommand {
 	commands?: ProposalCommand[];
 }
 
+export type ProposalAction = 'insert' | 'replace' | 'delete' | 'clear';
+
+export interface ProposalRange {
+	start: number;
+	end: number;
+}
+
 export interface CommandProposal {
 	eventId: string;
 	rev: string;
 	targetLine: number;
 	commands: ProposalCommand[];
 	warnings: string[];
+	action?: ProposalAction;
+	range?: ProposalRange;
 }
+
+import type { FileProposal } from './file-access.ts';
 
 export interface ChatMessage {
 	id: string;
@@ -63,6 +76,9 @@ export interface ChatMessage {
 	content: string;
 	status: 'streaming' | 'done' | 'stopped' | 'error';
 	proposal?: CommandProposal;
+	fileProposal?: FileProposal;
+	scriptRetried?: boolean;
+	queryRound?: boolean;
 }
 
 export type AssistantStatus = 'idle' | 'streaming' | 'error';

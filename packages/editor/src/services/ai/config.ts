@@ -8,10 +8,21 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
 	model: 'gpt-4o-mini',
 	temperature: 0.3,
 	maxTokens: 1500,
+	reasoningEffort: 'off',
 	stream: true,
 	timeoutMs: 180000,
 	allowEventContext: true,
-	systemPromptExtra: ''
+	systemPromptExtra: '',
+	autoApply: false
+};
+
+export const REASONING_EFFORTS = ['off', 'low', 'medium', 'high'] as const;
+
+const normalizeReasoning = (value: unknown): string => {
+	const effort = typeof value === 'string' ? value : '';
+	return (REASONING_EFFORTS as readonly string[]).includes(effort)
+		? effort
+		: DEFAULT_AI_CONFIG.reasoningEffort;
 };
 
 const configHost = (): { config: Record<string, unknown>; save: () => void } | null => {
@@ -42,12 +53,14 @@ export function getAiConfig(): AiConfig {
 		model: String(config.model ?? '').trim(),
 		temperature: numberOr(config.temperature, DEFAULT_AI_CONFIG.temperature, 0, 2),
 		maxTokens: Math.trunc(numberOr(config.maxTokens, DEFAULT_AI_CONFIG.maxTokens, 1, 100000)),
+		reasoningEffort: normalizeReasoning(config.reasoningEffort),
 		stream: booleanOr(config.stream, DEFAULT_AI_CONFIG.stream),
 		timeoutMs: Math.trunc(
 			numberOr(config.timeoutMs, DEFAULT_AI_CONFIG.timeoutMs, 1000, 600000)
 		),
 		allowEventContext: booleanOr(config.allowEventContext, DEFAULT_AI_CONFIG.allowEventContext),
-		systemPromptExtra: String(config.systemPromptExtra ?? '')
+		systemPromptExtra: String(config.systemPromptExtra ?? ''),
+		autoApply: booleanOr(config.autoApply, DEFAULT_AI_CONFIG.autoApply)
 	};
 }
 

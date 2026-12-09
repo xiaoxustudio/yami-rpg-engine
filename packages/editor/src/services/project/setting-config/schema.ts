@@ -203,6 +203,29 @@ export const settingSchema: SettingSection[] = [
 				}
 			},
 			{
+				key: 'reasoningEffort',
+				type: 'select',
+				default: 'off',
+				optionsFn: () => [
+					{
+						name: t('components.setting-ai-reasoning-effort-off.name'),
+						value: 'off'
+					},
+					{
+						name: t('components.setting-ai-reasoning-effort-low.name'),
+						value: 'low'
+					},
+					{
+						name: t('components.setting-ai-reasoning-effort-medium.name'),
+						value: 'medium'
+					},
+					{
+						name: t('components.setting-ai-reasoning-effort-high.name'),
+						value: 'high'
+					}
+				]
+			},
+			{
 				key: 'timeoutMs',
 				type: 'number',
 				default: 180000,
@@ -215,7 +238,8 @@ export const settingSchema: SettingSection[] = [
 			},
 			{ key: 'stream', type: 'checkbox', default: true },
 			{ key: 'allowEventContext', type: 'checkbox', default: true },
-			{ key: 'systemPromptExtra', type: 'text', default: '' }
+			{ key: 'systemPromptExtra', type: 'text', default: '' },
+			{ key: 'autoApply', type: 'checkbox', default: false }
 		]
 	}
 ];
