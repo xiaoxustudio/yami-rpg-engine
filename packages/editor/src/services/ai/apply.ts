@@ -42,6 +42,41 @@ interface SchemaLike {
 
 const baseCommandId = (id: string): string => (id.startsWith('!') ? id.slice(1) : id);
 
+const contentTagOf = (value: unknown): string | null => {
+	if (value === null || typeof value !== 'object') return null;
+	const variable = value as { type?: unknown; key?: unknown };
+	if (typeof variable.key !== 'string' || variable.key.length === 0) return null;
+	if (variable.type === 'local') return `<local:${variable.key}>`;
+	if (variable.type === 'global') return `<global:${variable.key}>`;
+	return null;
+};
+
+const normalizeProposalCommands = (commands: ProposalCommand[]): ProposalCommand[] =>
+	commands.map((command) => {
+		const id = baseCommandId(command.id);
+		let params = command.params;
+		if (id === 'setText' && Array.isArray(params.properties)) {
+			params = {
+				...params,
+				properties: (params.properties as Array<Record<string, unknown>>).map(
+					(property) => {
+						if (!property || property.key !== 'content') return property;
+						const tag = contentTagOf(property.value);
+						return tag ? { key: property.key, value: tag } : property;
+					}
+				)
+			};
+		}
+		const children = Array.isArray(command.commands)
+			? normalizeProposalCommands(command.commands)
+			: undefined;
+		return {
+			...command,
+			params,
+			...(children ? { commands: children } : {})
+		};
+	});
+
 const schemaOf = (id: string): SchemaLike | undefined =>
 	(Command.cases as unknown as Record<string, SchemaLike>)[baseCommandId(id)];
 
@@ -137,6 +172,9 @@ const semanticErrorOf = (command: ProposalCommand): string | null => {
 				return `setText 属性 ${key} 缺少 value`;
 			}
 			const value = property.value;
+			if (key === 'content' && value !== null && typeof value !== 'string') {
+				return 'content 必须是文本字符串；变量请写 <local:变量名> 或 <global:变量id>';
+			}
 			if (
 				value !== null &&
 				typeof value === 'object' &&
@@ -328,7 +366,7 @@ export function applyProposal(proposal: CommandProposal, options: ApplyOptions):
 			message: `作用域引用无法解析：${scope.errors[0]}`
 		};
 	}
-	const commands = scope.commands;
+	const commands = normalizeProposalCommands(scope.commands);
 	try {
 		options.list.analyzeVariables?.();
 	} catch {

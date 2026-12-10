@@ -126,18 +126,40 @@ export function buildScriptSnapshot(item: EventListItem): EventScriptSnapshot {
 	};
 }
 
+const contentTagOf = (value: unknown): string | null => {
+	if (value === null || typeof value !== 'object') return null;
+	const variable = value as { type?: unknown; key?: unknown };
+	if (typeof variable.key !== 'string' || variable.key.length === 0) return null;
+	if (variable.type === 'local') return `<local:${variable.key}>`;
+	if (variable.type === 'global') return `<global:${variable.key}>`;
+	return null;
+};
+
+const promptParamsOf = (id: string, params: unknown): unknown => {
+	if (id !== 'setText' || params === null || typeof params !== 'object') return params;
+	const record = params as Record<string, unknown>;
+	if (!Array.isArray(record.properties)) return params;
+	return {
+		...record,
+		properties: (record.properties as Array<Record<string, unknown>>).map((property) => {
+			if (!property || property.key !== 'content') return property;
+			const tag = contentTagOf(property.value);
+			return tag ? { key: property.key, value: tag } : property;
+		})
+	};
+};
+
 export function formatCommandSamples(commands: unknown, limit = 12): string {
 	const stripped = stripCommands(commands) as Array<Record<string, unknown>>;
 	const list: Array<Record<string, unknown>> = [];
 	const walk = (items: Array<Record<string, unknown>>): void => {
 		for (const item of items) {
 			if (list.length >= limit) return;
+			const id =
+				typeof item.id === 'string' && item.id.startsWith('!') ? item.id.slice(1) : item.id;
 			list.push({
-				id:
-					typeof item.id === 'string' && item.id.startsWith('!')
-						? item.id.slice(1)
-						: item.id,
-				params: item.params
+				id,
+				params: typeof id === 'string' ? promptParamsOf(id, item.params) : item.params
 			});
 			if (Array.isArray(item.commands)) {
 				walk(item.commands as Array<Record<string, unknown>>);
@@ -180,7 +202,7 @@ export function formatProjectCommandSamples(limit = 10): string {
 				Object.keys(params).length > 0
 			) {
 				const size = JSON.stringify(params).length;
-				if (size <= 400) samples.set(id, params);
+				if (size <= 400) samples.set(id, promptParamsOf(id, params));
 			}
 			walk(item?.commands);
 			if (samples.size >= limit || scanned > 2000) return;

@@ -22,6 +22,32 @@ const effectRelate = [
 	}
 ];
 
+const UNKNOWN_CONTENT_TEXT = '[变量]';
+let pendingContent: { original: unknown; text: string } | null = null;
+
+const contentTemplateOf = (value: unknown): string | null => {
+	if (typeof value === 'string') return value;
+	if (value !== null && typeof value === 'object') {
+		const variable = value as { type?: unknown; key?: unknown };
+		if (
+			variable.type === 'local' &&
+			typeof variable.key === 'string' &&
+			variable.key.length > 0
+		) {
+			return `<local:${variable.key}>`;
+		}
+		if (
+			variable.type === 'global' &&
+			typeof variable.key === 'string' &&
+			variable.key.length > 0
+		) {
+			return `<global:${variable.key}>`;
+		}
+		return null;
+	}
+	return '';
+};
+
 export const TextProperty = createPropertyWindow({
 	prefix: 'setText',
 	locale: 'command.setText',
@@ -63,11 +89,30 @@ export const TextProperty = createPropertyWindow({
 			defaults['effect-shadowOffsetY'] = effect.shadowOffsetY ?? 1;
 			defaults['effect-strokeWidth'] = effect.strokeWidth ?? 1;
 			defaults['effect-color'] = effect.color ?? '000000ff';
+		} else if (key === 'content') {
+			const template = contentTemplateOf(value);
+			if (template === null) {
+				pendingContent = { original: value, text: UNKNOWN_CONTENT_TEXT };
+				defaults[key] = UNKNOWN_CONTENT_TEXT;
+			} else {
+				pendingContent = null;
+				defaults[key] = template;
+			}
 		} else {
 			defaults[key] = value;
 		}
 	},
 	saveData(key: string, read: (k: string) => unknown) {
+		if (key === 'content') {
+			const text = read('content');
+			if (pendingContent && text === pendingContent.text) {
+				const original = pendingContent.original;
+				pendingContent = null;
+				return original;
+			}
+			pendingContent = null;
+			return text;
+		}
 		if (key === 'effect') {
 			switch (read('effect-type')) {
 				case 'none':

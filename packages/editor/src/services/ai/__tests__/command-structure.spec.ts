@@ -56,6 +56,29 @@ describe('指令结构自动解析', () => {
 		expect(text).not.toContain('setString：参数：variable');
 	});
 
+	it('setText 示例中的变量对象会转换为标签字符串', () => {
+		cases.setText = {
+			fields: [{ key: 'element' }, { key: 'properties' }],
+			customSave: () => undefined
+		};
+		EventEditor.list = {
+			read: () => ({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'trigger' },
+							properties: [{ key: 'content', value: { type: 'local', key: 'text' } }]
+						}
+					}
+				]
+			})
+		} as never;
+		const text = formatCommandStructures();
+		expect(text).toContain('<local:text>');
+		delete cases.setText;
+	});
+
 	it('校验失败提示复用自动解析结果', () => {
 		const descriptions = describeCommandStructures();
 		expect(descriptions.get('comment')).toContain('示例');

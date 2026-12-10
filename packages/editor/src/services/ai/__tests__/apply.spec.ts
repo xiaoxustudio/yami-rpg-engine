@@ -207,7 +207,7 @@ describe('applyProposal', () => {
 			}
 		);
 		expect(result.ok === false && result.code).toBe('invalid');
-		expect(result.ok === false && result.message).toContain('{type:"variable"}');
+		expect(result.ok === false && result.message).toContain('文本字符串');
 	});
 
 	it('setString 变量使用无效的 {type:"variable"} 时给出提示', () => {
@@ -256,7 +256,7 @@ describe('applyProposal', () => {
 			}
 		);
 		expect(result.ok === false && result.code).toBe('invalid');
-		expect(result.ok === false && result.message).toContain('缺少 key');
+		expect(result.ok === false && result.message).toContain('文本字符串');
 	});
 
 	it('setText properties 为空时拒绝', () => {
@@ -307,7 +307,7 @@ describe('applyProposal', () => {
 		expect(result.ok === false && result.message).toContain('key "text" 无效');
 	});
 
-	it('setText 使用 content 变量引用时可插入', () => {
+	it('setText 内容变量对象自动转换为文本标签', () => {
 		const insert = vi.fn(() => [1, 1]);
 		const result = applyProposal(
 			proposal({
@@ -317,6 +317,43 @@ describe('applyProposal', () => {
 						params: {
 							element: { type: 'by-id', presetId: 'p1' },
 							properties: [{ key: 'content', value: { type: 'local', key: 'text' } }]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(insert).toHaveBeenCalledWith(
+			4,
+			[
+				{
+					id: 'setText',
+					params: {
+						element: { type: 'by-id', presetId: 'p1' },
+						properties: [{ key: 'content', value: '<local:text>' }]
+					}
+				}
+			],
+			'after'
+		);
+	});
+
+	it('setText 内容使用变量标签字符串时可插入', () => {
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p1' },
+							properties: [{ key: 'content', value: '<local:text>' }]
 						}
 					}
 				]

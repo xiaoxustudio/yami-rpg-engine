@@ -108,10 +108,36 @@ const exampleText = (value: unknown): string => {
 	}
 };
 
+const variableTagOf = (value: unknown): string => {
+	if (value === null || typeof value !== 'object') return '';
+	const variable = value as { type?: unknown; key?: unknown };
+	if (typeof variable.key !== 'string' || variable.key.length === 0) return '';
+	if (variable.type === 'local') return `<local:${variable.key}>`;
+	if (variable.type === 'global') return `<global:${variable.key}>`;
+	return '';
+};
+
+const normalizeExample = (entry: CommandStructureEntry): unknown => {
+	if (entry.id !== 'setText' || entry.example === null || typeof entry.example !== 'object') {
+		return entry.example;
+	}
+	const example = entry.example as { properties?: unknown };
+	if (!Array.isArray(example.properties)) return entry.example;
+	const properties = example.properties.map((property) => {
+		if (property === null || typeof property !== 'object') return property;
+		const item = property as { key?: unknown; value?: unknown };
+		if (item.key !== 'content') return property;
+		const tag = variableTagOf(item.value);
+		return tag ? { ...item, value: tag } : property;
+	});
+	return { ...example, properties };
+};
+
 const describeEntry = (entry: CommandStructureEntry): string => {
 	const parts: string[] = [];
-	if (entry.example !== undefined) {
-		parts.push(`真实运行参数示例：${exampleText(entry.example)}`);
+	const example = normalizeExample(entry);
+	if (example !== undefined) {
+		parts.push(`真实运行参数示例：${exampleText(example)}`);
 		if (entry.customSave) {
 			parts.push('该指令使用自定义保存，params 以示例为准，不要直接套用表单字段');
 		}
