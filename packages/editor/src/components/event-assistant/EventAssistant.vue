@@ -31,19 +31,68 @@
 				<div id="event-ai-session-list-title">
 					{{ t('components.event-ai-session-list-title.content') }}
 				</div>
-				<button
-					v-for="session in store.sessions"
+				<div
+					v-for="session in sortedSessions"
 					:key="session.id"
-					class="event-ai-session-item"
+					class="event-ai-session-row"
 					:class="{ active: session.id === store.activeSessionId }"
-					type="button"
-					@click="onSwitchSession(session.id)"
 				>
-					<span class="event-ai-session-item-title">
-						{{ session.title || t('components.event-ai-session-untitled.content') }}
+					<template v-if="renamingId === session.id">
+						<input
+							:ref="setRenameInput"
+							v-model="renameTitle"
+							class="event-ai-session-rename"
+							@keydown.enter.prevent="onCommitRename"
+							@keydown.esc.prevent="onCancelRename"
+							@blur="onCommitRename"
+						/>
+					</template>
+					<button
+						v-else
+						class="event-ai-session-item"
+						:class="{ active: session.id === store.activeSessionId }"
+						type="button"
+						@click="onSwitchSession(session.id)"
+					>
+						<span class="event-ai-session-item-title">
+							{{ session.title || t('components.event-ai-session-untitled.content') }}
+						</span>
+						<span class="event-ai-session-item-meta">
+							{{ formatSessionTime(session.updatedAt) }} ·
+							{{ session.messages.length }}
+						</span>
+					</button>
+					<span class="event-ai-session-actions">
+						<template v-if="confirmDeleteId === session.id">
+							<button
+								class="event-ai-session-delete-confirm"
+								type="button"
+								@click.stop="onConfirmDelete(session.id)"
+							>
+								{{ t('components.event-ai-session-delete-confirm.content') }}
+							</button>
+							<button type="button" @click.stop="onCancelDelete">
+								{{ t('components.event-ai-session-delete-cancel.content') }}
+							</button>
+						</template>
+						<template v-else>
+							<button
+								type="button"
+								:title="t('components.event-ai-session-rename.content')"
+								@click.stop="onStartRename(session)"
+							>
+								✎
+							</button>
+							<button
+								type="button"
+								:title="t('components.event-ai-session-delete.content')"
+								@click.stop="onRequestDelete(session.id)"
+							>
+								🗑
+							</button>
+						</template>
 					</span>
-					<span class="event-ai-session-item-count">{{ session.messages.length }}</span>
-				</button>
+				</div>
 			</div>
 		</div>
 		<div id="event-ai-messages" ref="messagesEl">
@@ -174,6 +223,64 @@ const lineCount = ref(0);
 const sessionTitle = computed(
 	() => store.activeSession?.title || t('components.event-ai-session-untitled.content')
 );
+
+const sortedSessions = computed(() =>
+	store.sessions.slice().sort((a, b) => b.updatedAt - a.updatedAt)
+);
+
+const renamingId = ref('');
+const renameTitle = ref('');
+const renameInput = ref<HTMLInputElement | null>(null);
+
+function setRenameInput(target: unknown): void {
+	renameInput.value = target instanceof HTMLInputElement ? target : null;
+}
+const confirmDeleteId = ref('');
+
+function formatSessionTime(value: number): string {
+	if (!value) return '';
+	const date = new Date(value);
+	const pad = (part: number): string => String(part).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function onStartRename(session: { id: string; title: string }): void {
+	renamingId.value = session.id;
+	renameTitle.value = session.title || t('components.event-ai-session-untitled.content');
+	confirmDeleteId.value = '';
+	void nextTick(() => {
+		renameInput.value?.focus();
+		renameInput.value?.select();
+	});
+}
+
+function onCommitRename(): void {
+	const id = renamingId.value;
+	if (!id) return;
+	const title = renameTitle.value.trim();
+	if (title) store.renameSession(id, title);
+	renamingId.value = '';
+	renameTitle.value = '';
+}
+
+function onCancelRename(): void {
+	renamingId.value = '';
+	renameTitle.value = '';
+}
+
+function onRequestDelete(id: string): void {
+	confirmDeleteId.value = id;
+	renamingId.value = '';
+}
+
+function onConfirmDelete(id: string): void {
+	store.deleteSession(id);
+	confirmDeleteId.value = '';
+}
+
+function onCancelDelete(): void {
+	confirmDeleteId.value = '';
+}
 
 function refresh(): void {
 	store.syncProject();
@@ -479,14 +586,26 @@ onMounted(refresh);
 	color: var(--text-color-unit);
 }
 
+#event-ai-session-list .event-ai-session-row {
+	display: flex;
+	align-items: center;
+	column-gap: 2px;
+	border-radius: 2px;
+}
+
+#event-ai-session-list .event-ai-session-row.active {
+	background-color: var(--tab-item-background-selected);
+}
+
 #event-ai-session-list .event-ai-session-item {
 	position: static;
 	display: flex;
-	align-items: center;
-	column-gap: 4px;
-	width: 100%;
-	height: 22px;
-	padding: 0 4px;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	height: 30px;
+	padding: 1px 4px;
 	background: none;
 	border: none;
 	border-radius: 2px;
@@ -501,21 +620,61 @@ onMounted(refresh);
 	background-color: var(--tab-item-background-hover);
 }
 
-#event-ai-session-list .event-ai-session-item.active {
-	background-color: var(--tab-item-background-selected);
-}
-
 #event-ai-session-list .event-ai-session-item-title {
-	flex: 1 1 auto;
-	min-width: 0;
+	max-width: 100%;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
-#event-ai-session-list .event-ai-session-item-count {
-	flex: 0 0 auto;
+#event-ai-session-list .event-ai-session-item-meta {
 	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 13px;
+}
+
+#event-ai-session-list .event-ai-session-actions {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	column-gap: 1px;
+}
+
+#event-ai-session-list .event-ai-session-actions button {
+	position: static;
+	width: auto;
+	min-width: 18px;
+	height: 20px;
+	padding: 0 2px;
+	background: none;
+	border: none;
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+}
+
+#event-ai-session-list .event-ai-session-actions button:hover {
+	background-color: var(--tab-item-background-hover);
+	color: var(--text-color);
+}
+
+#event-ai-session-list .event-ai-session-delete-confirm {
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-session-list .event-ai-session-rename {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 24px;
+	padding: 0 4px;
+	background-color: var(--input-background);
+	border: var(--tab-item-border);
+	border-radius: 2px;
+	color: var(--text-color);
+	font-family: inherit;
+	font-size: 11px;
 }
 
 #event-ai-messages {

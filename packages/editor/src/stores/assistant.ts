@@ -20,12 +20,26 @@ import {
 } from '@app/services/ai/context.ts';
 import { buildMessages } from '@app/services/ai/prompt.ts';
 import { parseProposal } from '@app/services/ai/proposal.ts';
+import {
+	deleteSession as deleteStoredSession,
+	loadSessions as loadStoredSessions,
+	saveSession as saveStoredSession
+} from '@app/services/ai/session-store.ts';
 import { actorNames, buildProjectIndex, findActorDetail } from '@app/services/ai/project.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { pinia } from './pinia';
 
 const MAX_MESSAGES = 40;
 const TITLE_LENGTH = 16;
+const MAX_SESSION_TITLE = 60;
+
+const persistenceEnabled = (): boolean => {
+	try {
+		return import.meta.env.MODE !== 'test';
+	} catch {
+		return false;
+	}
+};
 
 export type AssistantErrorKind = '' | 'no-event' | 'not-configured' | 'failed';
 
@@ -82,7 +96,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 		const next = currentProject();
 		if (next === project.value) return;
 		project.value = next;
-		activeSessionId.value = projectSessions.value[0]?.id ?? '';
+		const latest = projectSessions.value.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
+		activeSessionId.value = latest?.id ?? '';
 	};
 
 	const createActiveSession = (): AssistantSession => {
@@ -110,11 +125,21 @@ export const useAssistantStore = defineStore('assistant', () => {
 		return last?.role === 'assistant' && last.status === 'streaming' ? last : null;
 	};
 
+	function persist(
+		session: AssistantSession | null = activeSession.value,
+		allowEmpty = false
+	): void {
+		if (!persistenceEnabled() || !session) return;
+		if (!allowEmpty && session.messages.length === 0) return;
+		void saveStoredSession({ ...session, version: 1 }).catch(() => {});
+	}
+
 	function finish(statusValue: ChatMessage['status']): void {
 		const message = streamingMessage();
 		if (message) message.status = statusValue;
 		stream.value = null;
 		status.value = 'idle';
+		persist();
 	}
 
 	function newSession(): void {
@@ -226,6 +251,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 						errorMessage.value = result.errors.join('；');
 						stream.value = null;
 						status.value = 'idle';
+						persist(context.session);
 						return;
 					}
 					if (result.proposal && config.autoApply) {
@@ -247,6 +273,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 					errorMessage.value = failure.message;
 					stream.value = null;
 					status.value = 'idle';
+					persist(context.session);
 				}
 			}
 		);
@@ -286,12 +313,19 @@ export const useAssistantStore = defineStore('assistant', () => {
 		const history = session.messages
 			.filter((message) => message.status !== 'error' && message.content)
 			.map((message) => ({ role: message.role, content: message.content }));
-		session.messages.push({ id: nextMessageId(), role: 'user', content, status: 'done' });
+		session.messages.push({
+			id: nextMessageId(),
+			role: 'user',
+			content,
+			status: 'done',
+			createdAt: Date.now()
+		});
 		session.messages.push({
 			id: nextMessageId(),
 			role: 'assistant',
 			content: '',
-			status: 'streaming'
+			status: 'streaming',
+			createdAt: Date.now()
 		});
 		if (session.messages.length > MAX_MESSAGES) {
 			session.messages.splice(0, session.messages.length - MAX_MESSAGES);
@@ -349,6 +383,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 			return { ok: false, message: outcome.message };
 		}
 		message.proposal = undefined;
+		persist();
 		return { ok: true };
 	}
 
@@ -361,8 +396,10 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (failed) {
 			errorKind.value = 'failed';
 			errorMessage.value = failed.message ?? '文件操作失败';
+			persist();
 			return { ok: false, message: errorMessage.value };
 		}
+		persist();
 		return { ok: true };
 	}
 
@@ -372,9 +409,85 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (session) {
 			session.messages = [];
 			session.updatedAt = Date.now();
+			persist(session, true);
 		}
 		clearErrors();
 	}
+
+	function renameSession(id: string, title: string): boolean {
+		const target = projectSessions.value.find((session) => session.id === id);
+		if (!target) return false;
+		const next = title.trim().slice(0, MAX_SESSION_TITLE);
+		if (!next) return false;
+		target.title = next;
+		target.updatedAt = Date.now();
+		persist(target, true);
+		return true;
+	}
+
+	function deleteSession(id: string): void {
+		const target = sessions.value.find((session) => session.id === id);
+		if (!target) return;
+		stop();
+		sessions.value = sessions.value.filter((session) => session.id !== id);
+		if (persistenceEnabled()) {
+			void deleteStoredSession(id).catch(() => {});
+		}
+		if (activeSessionId.value === id) {
+			const next = projectSessions.value.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
+			if (next) activeSessionId.value = next.id;
+			else createActiveSession();
+		}
+		clearErrors();
+	}
+
+	async function hydrate(): Promise<void> {
+		if (!persistenceEnabled()) return;
+		try {
+			const stored = await loadStoredSessions();
+			if (stored.length === 0) return;
+			for (const record of stored) {
+				const existing = sessions.value.find((session) => session.id === record.id);
+				if (existing) {
+					if (record.updatedAt > existing.updatedAt) {
+						existing.title = record.title;
+						existing.project = record.project;
+						existing.messages = record.messages;
+						existing.createdAt = record.createdAt;
+						existing.updatedAt = record.updatedAt;
+					}
+					continue;
+				}
+				sessions.value.push({
+					id: record.id,
+					title: record.title,
+					project: record.project,
+					messages: record.messages,
+					createdAt: record.createdAt,
+					updatedAt: record.updatedAt
+				});
+			}
+			syncProject();
+			const current = activeSession.value;
+			if (!current || current.messages.length === 0) {
+				const latest = projectSessions.value
+					.slice()
+					.sort((a, b) => b.updatedAt - a.updatedAt)[0];
+				if (latest) {
+					if (current && current.messages.length === 0) {
+						sessions.value = sessions.value.filter(
+							(session) => session.id !== current.id
+						);
+					}
+					activeSessionId.value = latest.id;
+				}
+			}
+		} catch {
+			// 本地会话文件损坏不应阻断编辑器启动
+		}
+	}
+
+	void hydrate();
 
 	return {
 		messages,
@@ -393,6 +506,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 		clear,
 		newSession,
 		switchSession,
+		renameSession,
+		deleteSession,
 		syncProject
 	};
 });

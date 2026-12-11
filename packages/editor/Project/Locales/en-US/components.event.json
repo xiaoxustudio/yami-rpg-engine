@@ -160,6 +160,18 @@
 		},
 		"event-ai-file-apply": {
 			"content": "Apply file operations"
+		},
+		"event-ai-session-rename": {
+			"content": "Rename session"
+		},
+		"event-ai-session-delete": {
+			"content": "Delete session"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "Delete"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "Cancel"
 		}
 	}
 }

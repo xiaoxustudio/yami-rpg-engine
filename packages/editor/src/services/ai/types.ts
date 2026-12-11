@@ -79,6 +79,7 @@ export interface ChatMessage {
 	fileProposal?: FileProposal;
 	scriptRetried?: boolean;
 	queryRound?: boolean;
+	createdAt?: number;
 }
 
 export type AssistantStatus = 'idle' | 'streaming' | 'error';

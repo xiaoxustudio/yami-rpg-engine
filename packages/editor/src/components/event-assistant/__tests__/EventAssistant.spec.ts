@@ -122,6 +122,49 @@ describe('EventAssistant', () => {
 		expect(store.activeSessionId).not.toBe(previous);
 	});
 
+	it('会话列表支持重命名', async () => {
+		const store = getAssistantStore();
+		store.syncProject();
+		store.newSession();
+		if (store.activeSession) store.activeSession.title = '旧标题';
+		const wrapper = mount(EventAssistant);
+		await wrapper.find('#event-ai-session-current').trigger('click');
+		const row = wrapper
+			.findAll('#event-ai-session-list .event-ai-session-row')
+			.find((item) => item.classes().includes('active'));
+		expect(row).toBeDefined();
+		const renameButton = row!.findAll('.event-ai-session-actions button')[0];
+		await renameButton.trigger('click');
+		const input = row!.find('.event-ai-session-rename');
+		expect(input.exists()).toBe(true);
+		await input.setValue('新标题');
+		await input.trigger('keydown', { key: 'Enter' });
+		expect(store.activeSession?.title).toBe('新标题');
+	});
+
+	it('会话列表支持确认删除', async () => {
+		const store = getAssistantStore();
+		store.syncProject();
+		store.newSession();
+		const keepId = store.activeSessionId;
+		if (store.activeSession) store.activeSession.title = '保留';
+		store.newSession();
+		const removeId = store.activeSessionId;
+		if (store.activeSession) store.activeSession.title = '删除';
+
+		const wrapper = mount(EventAssistant);
+		await wrapper.find('#event-ai-session-current').trigger('click');
+		const row = wrapper
+			.findAll('#event-ai-session-list .event-ai-session-row')
+			.find((item) => item.text().includes('删除'));
+		expect(row).toBeDefined();
+		const buttons = row!.findAll('.event-ai-session-actions button');
+		await buttons[buttons.length - 1].trigger('click');
+		await row!.find('.event-ai-session-delete-confirm').trigger('click');
+		expect(store.sessions.some((session) => session.id === removeId)).toBe(false);
+		expect(store.activeSessionId).toBe(keepId);
+	});
+
 	it('输入 @ 弹出作用域选项，点击插入引用', async () => {
 		const wrapper = mount(EventAssistant);
 		const input = wrapper.find('#event-ai-input');

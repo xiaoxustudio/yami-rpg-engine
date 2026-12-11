@@ -118,4 +118,30 @@ describe('assistant sessions', () => {
 		store.switchSession(second);
 		expect(store.messages).toHaveLength(0);
 	});
+
+	it('重命名会话标题', () => {
+		const store = getAssistantStore();
+		store.syncProject();
+		store.newSession();
+		const id = store.activeSessionId;
+		expect(store.renameSession(id, '  新标题  ')).toBe(true);
+		expect(store.activeSession?.title).toBe('新标题');
+		expect(store.renameSession(id, '   ')).toBe(false);
+	});
+
+	it('删除当前会话后切换到其他会话', () => {
+		const store = getAssistantStore();
+		store.syncProject();
+		store.newSession();
+		const first = store.activeSessionId;
+		store.messages.push({ id: 'a1', role: 'user', content: 'first', status: 'done' });
+
+		store.newSession();
+		const second = store.activeSessionId;
+		store.deleteSession(second);
+
+		expect(store.sessions.some((session) => session.id === second)).toBe(false);
+		expect(store.activeSessionId).not.toBe(second);
+		expect(store.activeSession?.id).toBe(first);
+	});
 });

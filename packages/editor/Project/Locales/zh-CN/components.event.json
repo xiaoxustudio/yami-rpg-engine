@@ -160,6 +160,18 @@
 		},
 		"event-ai-file-apply": {
 			"content": "应用文件操作"
+		},
+		"event-ai-session-rename": {
+			"content": "重命名会话"
+		},
+		"event-ai-session-delete": {
+			"content": "删除会话"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "确认删除"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "取消"
 		}
 	}
 }
