@@ -1,7 +1,8 @@
 {
 	"components": {
 		"script": {
-			"title": "脚本"
+			"title": "脚本",
+			"empty": "（空脚本）"
 		}
 	}
 }

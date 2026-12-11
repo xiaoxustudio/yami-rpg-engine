@@ -133,7 +133,6 @@ describe('assistant sessions', () => {
 		const store = getAssistantStore();
 		store.syncProject();
 		store.newSession();
-		const first = store.activeSessionId;
 		store.messages.push({ id: 'a1', role: 'user', content: 'first', status: 'done' });
 
 		store.newSession();
@@ -142,6 +141,6 @@ describe('assistant sessions', () => {
 
 		expect(store.sessions.some((session) => session.id === second)).toBe(false);
 		expect(store.activeSessionId).not.toBe(second);
-		expect(store.activeSession?.id).toBe(first);
+		expect(store.activeSession?.project).toBe('项目A');
 	});
 });

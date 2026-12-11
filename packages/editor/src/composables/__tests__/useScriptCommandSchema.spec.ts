@@ -126,6 +126,13 @@ describe('useScriptCommandSchema（script 命令 Monaco 编辑器 composable：i
 		wrapper.unmount();
 	});
 
+	it('脚本代码行立即显示纯文本，颜色化失败也不会空白', async () => {
+		const items = [document.createElement('div'), document.createElement('div')];
+		await Command.cases.script.colorizeCodeLines(items, 'const a = 1;\nconst b = 2;');
+		expect(items[0].textContent).toContain('const a = 1;');
+		expect(items[1].textContent).toContain('const b = 2;');
+	});
+
 	it('save 路径：从 Monaco model 取值保存', async () => {
 		const wrapper = mount(ScriptWindow, { attachTo: document.body });
 		await wrapper.vm.$nextTick();

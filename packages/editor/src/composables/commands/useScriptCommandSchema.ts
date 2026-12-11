@@ -38,43 +38,51 @@ Command.cases.script = new CommandSchema({
 		theme: ''
 	},
 	customParse({ script }: { script: string }) {
-		const contents: Record<string, unknown>[] = [{ script: script }];
-		if (script.includes('\n')) {
-			contents.unshift({ fold: true });
+		const code = typeof script === 'string' ? script : '';
+		if (code.trim() === '') {
+			return [{ color: 'gray' }, { text: t('components.script.empty') }];
 		}
-		return contents;
+		return [{ script: code }];
 	},
 	async colorizeCodeLines(items: HTMLElement[], code: string) {
-		const monaco = await getMonaco();
-		const text = control('script-text-template')?.cloneNode(true) as HTMLElement | undefined;
-		if (!text) {
-			const lines = code.split('\n');
-			items.forEach((item, index) => {
-				item.textContent = lines[index] ?? '';
-			});
-			return;
-		}
-		text.textContent = code;
-		const options = this.colorOptions;
-		options.theme = Title.theme;
-		await this.createTheme!(Title.theme);
-		void monaco.editor.colorizeElement(text, options);
-		let attempts = 0;
-		let index = setInterval(() => {
-			if (text.children.length !== 0 || ++attempts >= 200) {
-				clearInterval(index);
-				const nodes = text.childNodes;
-				const nLength = nodes.length;
-				const sLength = nLength >> 1;
-				const spans = Array.from<Node>({ length: sLength });
-				for (let i = 0; i < nLength; i += 2) {
-					spans[i >> 1] = nodes[i];
-				}
-				for (let i = 0; i < sLength; i++) {
-					items[i].appendChild(spans[i]);
-				}
-			}
+		const lines = code.split('\n');
+		items.forEach((item, index) => {
+			item.textContent = lines[index] ?? '';
 		});
+		const text = control('script-text-template')?.cloneNode(true) as HTMLElement | undefined;
+		if (!text) return;
+		try {
+			const monaco = await getMonaco();
+			text.textContent = code;
+			const options = this.colorOptions;
+			options.theme = Title.theme;
+			await this.createTheme!(Title.theme);
+			void monaco.editor.colorizeElement(text, options);
+			let attempts = 0;
+			const timer = setInterval(() => {
+				if (text.children.length === 0) {
+					if (++attempts < 600) return;
+					clearInterval(timer);
+					return;
+				}
+				clearInterval(timer);
+				const nodes = text.childNodes;
+				const length = nodes.length >> 1;
+				for (let index = 0; index < length; index++) {
+					const item = items[index];
+					const node = nodes[index * 2];
+					if (!item || !node) break;
+					item.textContent = '';
+					try {
+						item.appendChild(node);
+					} catch {
+						item.textContent = lines[index] ?? '';
+					}
+				}
+			}, 16);
+		} catch {
+			// 着色失败时保留纯文本回退
+		}
 	},
 	createTheme: (function IIFE() {
 		interface EditorThemeData {
@@ -249,6 +257,8 @@ interface ScriptEditor {
 	focus(): void;
 	getFocus?(): void;
 	getModel(): ScriptModel | null;
+	getDomNode?(): HTMLElement | null;
+	dispose?(): void;
 	onKeyDown(handler: (event: { browserEvent: KeyboardEvent }) => void): void;
 	onDidChangeModelContent(
 		handler: (event: { isFlush: boolean; isUndoing: boolean; isRedoing: boolean }) => void
@@ -322,6 +332,18 @@ const createEditor = async (): Promise<void> => {
 	await Command.cases.script.createTheme(theme);
 	const host = control('script-script');
 	if (!host) return;
+	if (editor) {
+		const dom = editor.getDomNode?.();
+		if (dom && host.contains(dom)) {
+			model = editor.getModel();
+			monaco.editor.setTheme(theme ?? '');
+			resize();
+			return;
+		}
+		editor.dispose?.();
+		editor = null;
+		model = null;
+	}
 	editor = monaco.editor.create(host, {
 		language: 'javascript',
 		theme: theme ?? '',
@@ -409,6 +431,7 @@ const createEditor = async (): Promise<void> => {
 			}
 		}
 	);
+	resize();
 };
 
 const load = async (params: Record<string, unknown> = {}): Promise<void> => {
@@ -430,6 +453,8 @@ const load = async (params: Record<string, unknown> = {}): Promise<void> => {
 	}
 	const projectDir = Path.dirname(Editor.config!.project!);
 	typesDispose = loadDtsFolder(Path.join(projectDir, 'Script'), monaco, true);
+	resize();
+	requestAnimationFrame(() => resize());
 };
 
 const save = async (): Promise<void> => {

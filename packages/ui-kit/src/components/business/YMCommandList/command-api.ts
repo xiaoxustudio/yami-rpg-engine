@@ -107,7 +107,10 @@ type CommandItemElement = HTMLElement & {
 	fold?: HTMLElement;
 	folded?: boolean;
 	ellipsis?: HTMLElement | null;
+	scriptLineText?: string;
 };
+
+const colorizedScriptText = new WeakSet<HTMLElement>();
 
 export interface CommandRowAttachData {
 	rowKey: string;
@@ -820,6 +823,14 @@ export const commandListPrototype: Record<
 			if (!child.classList.contains('command-fold')) child.remove();
 		}
 		this.updateCommandElement(node);
+		const scriptLineText = source.scriptLineText;
+		if (scriptLineText !== undefined) {
+			const text = node.querySelector('.command-text') as HTMLElement | null;
+			if (text && !colorizedScriptText.has(text)) {
+				colorizedScriptText.add(text);
+				this.__options.command?.colorizeCodeLines([text], scriptLineText);
+			}
+		}
 	},
 
 	updateLineClasses: function (): void {},
@@ -1102,12 +1113,14 @@ export const commandListPrototype: Record<
 						content.script,
 						MAX_LINES
 					);
-					const slength = visibleLines;
-					const items = Array.from<CommandItemElement>({ length: slength });
-					items[0] = li;
-					for (let i = 1; i < slength; i++) {
+					const codeLines = code.split('\n');
+					li.contents = [{ text: codeLines[0] ?? '', color: 'normal' }];
+					li.scriptLineText = codeLines[0] ?? '';
+					for (let i = 1; i < visibleLines; i++) {
 						li = renderDetachedDiv('command-item') as CommandItemElement;
-						let scriptContents: CommandContent[] | null = [];
+						let scriptContents: CommandContent[] = [
+							{ text: codeLines[i] ?? '', color: 'normal' }
+						];
 						Object.defineProperty(li, 'contents', {
 							configurable: true,
 							get: () => scriptContents,
@@ -1136,15 +1149,14 @@ export const commandListPrototype: Record<
 							get: () => indent
 						});
 						li.rowKey = `${commandRender.rowKeyOf(command)}-s${i}`;
+						li.scriptLineText = codeLines[i] ?? '';
 						buffer.push(li);
-						items[i] = li;
 					}
 					if (lines > MAX_LINES) {
 						const text = renderDetachedDiv(['text', 'gray']);
 						text.textContent = `... ${lines} lines`;
 						li.appendChild(text);
 					}
-					options.command?.colorizeCodeLines(items, code);
 				}
 			}
 		}

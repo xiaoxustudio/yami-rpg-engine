@@ -166,6 +166,34 @@ describe('YMCommandList.选择信息', () => {
 	});
 });
 
+describe('YMCommandList.script 行渲染', () => {
+	it('多行脚本的每一行都写入绑定后的 DOM', async () => {
+		const options = makeOptions();
+		options.command!.parse = () => [{ script: '// asd\nconst b = 2;' }];
+		const wrapper = mount(YMCommandList, { props: { options } });
+		const el = wrapper.element as unknown as ListElement & { clientHeight: number };
+		Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });
+		Object.defineProperty(el, 'innerHeight', { value: 400, configurable: true });
+		await nextTick();
+		el.write([makeCommand('script')]);
+		await nextTick();
+		await nextTick();
+
+		const items = [...el.querySelectorAll('.command-item')];
+		const texts = items.map((item) => item.textContent);
+		expect(texts.join('|')).toContain('// asd');
+		expect(texts.join('|')).toContain('const b = 2;');
+		const colorize = vi.mocked(options.command!.colorizeCodeLines);
+		expect(colorize).toHaveBeenCalled();
+		const coloredLines = colorize.mock.calls.map((call) => call[1]);
+		expect(coloredLines).toContain('// asd');
+		expect(coloredLines).toContain('const b = 2;');
+		expect(
+			colorize.mock.calls.every((call) => call[0][0].classList.contains('command-text'))
+		).toBe(true);
+	});
+});
+
 describe('YMCommandList.insertCommandsAt', () => {
 	it('在锚点行之后插入同级指令并写入历史', async () => {
 		const el = await mountList();
