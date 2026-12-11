@@ -36,6 +36,43 @@ window.addEventListener('error', (e: ErrorEvent) => {
 	}
 });
 
+let moduleLoadFailed = false;
+const MODULE_RELOAD_KEY = 'yami:module-load-reloaded-at';
+const markModuleLoadFailed = (): void => {
+	if (moduleLoadFailed) return;
+	moduleLoadFailed = true;
+	console.warn('[module] 动态模块加载失败，开发服务器重连后将自动刷新');
+};
+const isModuleLoadFailure = (reason: unknown): boolean => {
+	const message =
+		reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : '';
+	return /failed to fetch dynamically imported module|importing a module script failed|err_network_changed/i.test(
+		message
+	);
+};
+const reloadAfterReconnect = (): void => {
+	if (!moduleLoadFailed) return;
+	try {
+		const last = Number(window.sessionStorage.getItem(MODULE_RELOAD_KEY) ?? 0);
+		if (Date.now() - last < 10000) return;
+		window.sessionStorage.setItem(MODULE_RELOAD_KEY, String(Date.now()));
+	} catch {
+		return;
+	}
+	window.location.reload();
+};
+window.addEventListener('vite:preloadError', (event) => {
+	event.preventDefault();
+	markModuleLoadFailed();
+});
+window.addEventListener('unhandledrejection', (event) => {
+	if (!isModuleLoadFailure(event.reason)) return;
+	event.preventDefault();
+	markModuleLoadFailed();
+});
+window.addEventListener('vite:ws:connect', reloadAfterReconnect);
+window.addEventListener('online', reloadAfterReconnect);
+
 const app = createApp(App);
 app.use(pinia);
 app.use(initYamiI18n({ autoLoad: true }));
