@@ -1,6 +1,7 @@
 import { Command } from '@app/commands/command-object.ts';
 import { removeTextTags } from '@app/composables/useCommandParse.ts';
 import { describeCommandStructures } from './command-structure.ts';
+import { correctCommandSelection, selectionErrorOf } from './command-selection.ts';
 import { resolveScopeReferences } from './scopes.ts';
 import { toCommandData } from './proposal.ts';
 import type { CommandProposal, ProposalCommand } from './types.ts';
@@ -55,7 +56,7 @@ const normalizeProposalCommands = (commands: ProposalCommand[]): ProposalCommand
 	commands.map((command) => {
 		const id = baseCommandId(command.id);
 		let params = command.params;
-		if (id === 'setText' && Array.isArray(params.properties)) {
+		if ((id === 'setText' || id === 'setButton') && Array.isArray(params.properties)) {
 			params = {
 				...params,
 				properties: (params.properties as Array<Record<string, unknown>>).map(
@@ -237,6 +238,8 @@ export function validateProposalCommands(
 		}
 		const semantic = semanticErrorOf(command);
 		if (semantic) errors.push(`${path}（${command.id}）：${semantic}`);
+		const selection = selectionErrorOf(command);
+		if (selection) errors.push(`${path}（${command.id}）：${selection}`);
 		if (Array.isArray(command.commands)) {
 			errors.push(...validateProposalCommands(command.commands, `${path}.commands`));
 		}
@@ -366,7 +369,7 @@ export function applyProposal(proposal: CommandProposal, options: ApplyOptions):
 			message: `作用域引用无法解析：${scope.errors[0]}`
 		};
 	}
-	const commands = normalizeProposalCommands(scope.commands);
+	const commands = normalizeProposalCommands(correctCommandSelection(scope.commands));
 	try {
 		options.list.analyzeVariables?.();
 	} catch {

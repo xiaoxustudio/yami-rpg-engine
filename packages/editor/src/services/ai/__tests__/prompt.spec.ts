@@ -103,6 +103,15 @@ describe('ai prompt', () => {
 		expect(prompt).toContain('由编辑器中的指令定义与项目内真实指令自动提取');
 	});
 
+	it('系统提示包含元素类型与指令选择指南', () => {
+		cases.setButton = { fields: [] };
+		const prompt = buildSystemPrompt(snapshot, index);
+		expect(prompt).toContain('## 元素类型与指令选择');
+		expect(prompt).toContain('button 元素：setButton');
+		expect(prompt).toContain('不要用 setText');
+		delete cases.setButton;
+	});
+
 	it('系统提示包含作用域引用说明与示例', () => {
 		const prompt = buildSystemPrompt(snapshot, index);
 		expect(prompt).toContain('## 作用域引用');

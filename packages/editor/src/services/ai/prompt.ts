@@ -1,6 +1,7 @@
 import { getYamiI18n } from '@app/i18n';
 import type { AiChatMessage } from '@app/services/ipc/ai-api.ts';
 import { formatCommandStructures } from './command-structure.ts';
+import { formatElementCommandGuide, currentElementClass } from './command-selection.ts';
 import {
 	formatEditorState,
 	formatProjectFiles,
@@ -106,6 +107,7 @@ export function buildSystemPrompt(
 		rules(),
 		scopeBlock(),
 		formatCommandStructures(),
+		formatElementCommandGuide(),
 		actionBlock(),
 		fileBlock()
 	];
@@ -121,6 +123,10 @@ export function buildSystemPrompt(
 			parts.push(['## 当前打开标签页', activeTab].join('\n'));
 		}
 		parts.push(['## 编辑器状态', formatEditorState()].join('\n'));
+		const elementClass = currentElementClass();
+		if (elementClass) {
+			parts.push(['## 当前选中元素类型', elementClass].join('\n'));
+		}
 		parts.push(['## 项目文件索引', formatProjectFiles()].join('\n'));
 		if (options.commandSamples) {
 			parts.push(

@@ -1,14 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { Command } from '@app/commands/command-object.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
+import { Data } from '@app/data/data-object.ts';
 import { applyProposal, isScriptOnly } from '@app/services/ai/apply.ts';
 import type { CommandProposal } from '@app/services/ai/types.ts';
 
 const cases = Command.cases as unknown as Record<string, unknown>;
 const originalList = EventEditor.list;
+const originalPresets = Data.uiPresets;
 
 afterEach(() => {
 	EventEditor.list = originalList;
+	Data.uiPresets = originalPresets;
 });
 
 beforeEach(() => {
@@ -367,6 +370,48 @@ describe('applyProposal', () => {
 		);
 		expect(result.ok).toBe(true);
 		expect(insert).toHaveBeenCalled();
+	});
+
+	it('按钮元素的 setText 自动转换为 setButton 后插入', () => {
+		Data.uiPresets = {
+			'p-button': { uiId: 'u1', data: { class: 'button' } }
+		} as never;
+		cases.setButton = { parse: () => [{ text: 'ok' }] };
+		const insert = vi.fn(() => [1, 1]);
+		const result = applyProposal(
+			proposal({
+				commands: [
+					{
+						id: 'setText',
+						params: {
+							element: { type: 'by-id', presetId: 'p-button' },
+							properties: [{ key: 'content', value: '你好' }]
+						}
+					}
+				]
+			}),
+			{
+				list: { insertCommandsAt: insert },
+				eventId: 'event-1',
+				rev: 'rev-1',
+				lineCount: 5
+			}
+		);
+		expect(result.ok).toBe(true);
+		expect(insert).toHaveBeenCalledWith(
+			4,
+			[
+				{
+					id: 'setButton',
+					params: {
+						element: { type: 'by-id', presetId: 'p-button' },
+						properties: [{ key: 'content', value: '你好' }]
+					}
+				}
+			],
+			'after'
+		);
+		delete cases.setButton;
 	});
 
 	it('setString 缺少 operand 时拒绝', () => {
