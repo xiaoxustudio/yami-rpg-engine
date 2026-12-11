@@ -172,6 +172,60 @@
 		},
 		"event-ai-session-delete-cancel": {
 			"content": "取消"
+		},
+		"event-ai-guid-title": {
+			"content": "识别到的对象"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI 元素"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "场景对象"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "文件"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "角色"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "技能"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "触发器"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "物品"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "装备"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "状态"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "事件"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "脚本"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "场景"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI 文件"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "动画"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "粒子"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "图块"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "未知对象"
 		}
 	}
 }

@@ -165,6 +165,48 @@ describe('EventAssistant', () => {
 		expect(store.activeSessionId).toBe(keepId);
 	});
 
+	it('输入 GUID 时显示对应对象信息', async () => {
+		const { Data } = await import('@app/data/data-object.ts');
+		const { Command } = await import('@app/commands/command-object.ts');
+		const originalPresets = Data.uiPresets;
+		const originalUi = Data.ui;
+		const originalManifest = Data.manifest;
+		const cases = Command.cases as unknown as Record<string, unknown>;
+		cases.setButton = { fields: [] };
+		Data.uiPresets = {
+			'102f385c0ceec6cc': {
+				uiId: 'ui-1',
+				data: { class: 'button', name: '新的游戏' }
+			}
+		} as never;
+		Data.ui = {
+			'ui-1': {
+				nodes: [
+					{
+						name: '按钮窗口',
+						presetId: 'w1',
+						children: [{ name: '新的游戏', presetId: '102f385c0ceec6cc' }]
+					}
+				]
+			}
+		} as never;
+		Data.manifest = {
+			guidMap: { 'ui-1': { path: 'Assets/UI/标题画面.ui' } }
+		} as never;
+
+		const wrapper = mount(EventAssistant);
+		await wrapper.find('#event-ai-input').setValue('把 102f385c0ceec6cc 的内容改掉');
+		const list = wrapper.find('#event-ai-guid-list');
+		expect(list.exists()).toBe(true);
+		expect(list.text()).toContain('新的游戏');
+		expect(list.text()).toContain('setButton');
+
+		Data.uiPresets = originalPresets;
+		Data.ui = originalUi;
+		Data.manifest = originalManifest;
+		delete cases.setButton;
+	});
+
 	it('输入 @ 弹出作用域选项，点击插入引用', async () => {
 		const wrapper = mount(EventAssistant);
 		const input = wrapper.find('#event-ai-input');

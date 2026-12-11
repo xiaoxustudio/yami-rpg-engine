@@ -134,6 +134,20 @@ export function formatElementCommandGuide(): string {
 	}
 	lines.push('- 显示、隐藏、锁定等通用元素状态使用 setElement。');
 	lines.push('- 引用当前选中的元素来源时使用 @当前检查器对象，让编辑器解析出具体元素。');
+	lines.push(
+		'- 用户直接粘贴 GUID 时，使用 {"element":{"type":"by-id","presetId":"该 GUID"}} 引用，并按解析出的元素类型选择对应的 set 指令。'
+	);
+	lines.push('## 读取元素属性');
+	lines.push(
+		'- 读取文本元素内容：先用 setString 写入临时变量，operand 使用 {"type":"element","element":{"type":"by-id","presetId":"..."},"property":"text-content"}。'
+	);
+	lines.push('- 文本框使用 property "textBox-text"，对话框使用 property "dialogBox-content"。');
+	lines.push(
+		'- 元素属性取值 {type:"element",key:"16 位 ID"} 中的 key 是项目自定义元素属性（如 target/state/index/shortcutKey），不是 content；不要向用户索要“内容属性 ID”。'
+	);
+	lines.push(
+		'- 把读取到的文本写入按钮：setButton 的 properties 用 {"key":"content","value":"<local:临时变量>"}。'
+	);
 	return lines.join('\n');
 }
 

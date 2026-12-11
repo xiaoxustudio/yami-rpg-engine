@@ -172,6 +172,60 @@
 		},
 		"event-ai-session-delete-cancel": {
 			"content": "Cancel"
+		},
+		"event-ai-guid-title": {
+			"content": "Referenced objects"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI element"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "Scene object"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "File"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "Actor"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "Skill"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "Trigger"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "Item"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "Equipment"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "State"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "Event"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "Script"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "Scene"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI file"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "Animation"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "Particle"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "Tileset"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "Unknown object"
 		}
 	}
 }

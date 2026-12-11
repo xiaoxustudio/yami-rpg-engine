@@ -16,6 +16,7 @@ export interface PromptOptions {
 	systemPromptExtra?: string;
 	commandSamples?: string;
 	projectSamples?: string;
+	guidContext?: string;
 }
 
 const answerLanguage = (): string => {
@@ -127,6 +128,9 @@ export function buildSystemPrompt(
 		if (elementClass) {
 			parts.push(['## 当前选中元素类型', elementClass].join('\n'));
 		}
+		if (options.guidContext) {
+			parts.push(options.guidContext);
+		}
 		parts.push(['## 项目文件索引', formatProjectFiles()].join('\n'));
 		if (options.commandSamples) {
 			parts.push(
@@ -172,6 +176,7 @@ export function buildMessages(input: {
 	systemPromptExtra?: string;
 	commandSamples?: string;
 	projectSamples?: string;
+	guidContext?: string;
 	systemHint?: string;
 }): AiChatMessage[] {
 	const includeContext = input.includeEventContext !== false;
@@ -182,7 +187,8 @@ export function buildMessages(input: {
 				includeEventContext: includeContext,
 				systemPromptExtra: input.systemPromptExtra,
 				commandSamples: input.commandSamples,
-				projectSamples: input.projectSamples
+				projectSamples: input.projectSamples,
+				guidContext: input.guidContext
 			})
 		}
 	];

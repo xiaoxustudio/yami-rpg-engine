@@ -19,6 +19,7 @@ import {
 	getProjectName
 } from '@app/services/ai/context.ts';
 import { buildMessages } from '@app/services/ai/prompt.ts';
+import { extractGuids, formatGuidContext } from '@app/services/ai/guid-index.ts';
 import { parseProposal } from '@app/services/ai/proposal.ts';
 import {
 	deleteSession as deleteStoredSession,
@@ -172,6 +173,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		hint: string;
 		includeEventContext: boolean;
 		commandSource: unknown;
+		guidContext: string;
 	}
 
 	function runRequest(context: RequestContext): void {
@@ -191,6 +193,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 					? formatCommandSamples(context.commandSource)
 					: '',
 				projectSamples: context.includeEventContext ? formatProjectCommandSamples() : '',
+				guidContext: context.guidContext,
 				systemHint: context.hint
 			}),
 			{
@@ -341,7 +344,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 			text: content,
 			hint,
 			includeEventContext,
-			commandSource: item.commands
+			commandSource: item.commands,
+			guidContext: includeEventContext ? formatGuidContext(extractGuids(content)) : ''
 		});
 	}
 

@@ -112,6 +112,19 @@ describe('ai prompt', () => {
 		delete cases.setButton;
 	});
 
+	it('输入中的 GUID 对象上下文进入系统提示', () => {
+		const messages = buildMessages({
+			snapshot,
+			index,
+			actorDetails: [],
+			history: [],
+			text: '引用 102f385c0ceec6cc',
+			guidContext: '## 本次输入直接引用的对象\n- 102f385c0ceec6cc：类型：UI 元素'
+		});
+		expect(messages[0].content).toContain('## 本次输入直接引用的对象');
+		expect(messages[0].content).toContain('102f385c0ceec6cc');
+	});
+
 	it('系统提示包含作用域引用说明与示例', () => {
 		const prompt = buildSystemPrompt(snapshot, index);
 		expect(prompt).toContain('## 作用域引用');

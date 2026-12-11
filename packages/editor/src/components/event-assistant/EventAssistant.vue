@@ -149,6 +149,26 @@
 				@input="onComposerInput"
 				@keydown="onComposerKeydown"
 			></textarea>
+			<div v-if="guidEntities.length > 0" id="event-ai-guid-list">
+				<div id="event-ai-guid-title">
+					{{ t('components.event-ai-guid-title.content') }}
+				</div>
+				<div
+					v-for="entity in guidEntities"
+					:key="entity.id"
+					class="event-ai-guid-item"
+					:title="guidTitle(entity)"
+				>
+					<span class="event-ai-guid-kind">{{ guidKindLabel(entity.kind) }}</span>
+					<span class="event-ai-guid-name">{{ entity.name || entity.id }}</span>
+					<span class="event-ai-guid-path">
+						{{ entity.path.join(' / ') || entity.filePath }}
+					</span>
+					<span v-if="entity.commandId" class="event-ai-guid-command">
+						{{ entity.commandId }}
+					</span>
+				</div>
+			</div>
 			<div id="event-ai-actions">
 				<button
 					id="event-ai-auto-apply"
@@ -191,6 +211,7 @@ import { EventEditor } from '@app/commands/event-editor.ts';
 import { countVisibleLines, getActiveEventItem } from '@app/services/ai/context.ts';
 import { getAiConfig, saveAiConfig } from '@app/services/ai/config.ts';
 import { openAiSettings } from '@app/services/ai/settings.ts';
+import { extractGuids, resolveGuids, type GuidEntity } from '@app/services/ai/guid-index.ts';
 import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { getAssistantStore } from '@app/stores/assistant';
@@ -215,6 +236,7 @@ const mentionQuery = ref('');
 const mentionIndex = ref(0);
 const mentionStart = ref(0);
 const autoApply = ref(getAiConfig().autoApply);
+const guidEntities = computed(() => resolveGuids(extractGuids(draft.value)).slice(0, 5));
 const messagesEl = ref<HTMLElement | null>(null);
 const hasEvent = ref(false);
 const eventName = ref('');
@@ -337,6 +359,44 @@ const SCOPE_DESC_KEYS: Record<string, string> = {
 	当前选择指令: 'components.event-ai-scope-selected.desc',
 	当前检查器对象: 'components.event-ai-scope-inspector.desc',
 	当前打开标签页: 'components.event-ai-scope-tab.desc'
+};
+
+const GUID_KIND_KEYS: Record<string, string> = {
+	'ui-element': 'components.event-ai-guid-kind-ui-element.content',
+	'scene-object': 'components.event-ai-guid-kind-scene-object.content',
+	file: 'components.event-ai-guid-kind-file.content',
+	actor: 'components.event-ai-guid-kind-actor.content',
+	skill: 'components.event-ai-guid-kind-skill.content',
+	trigger: 'components.event-ai-guid-kind-trigger.content',
+	item: 'components.event-ai-guid-kind-item.content',
+	equipment: 'components.event-ai-guid-kind-equipment.content',
+	state: 'components.event-ai-guid-kind-state.content',
+	event: 'components.event-ai-guid-kind-event.content',
+	script: 'components.event-ai-guid-kind-script.content',
+	scene: 'components.event-ai-guid-kind-scene.content',
+	ui: 'components.event-ai-guid-kind-ui.content',
+	animation: 'components.event-ai-guid-kind-animation.content',
+	particle: 'components.event-ai-guid-kind-particle.content',
+	tileset: 'components.event-ai-guid-kind-tileset.content',
+	unknown: 'components.event-ai-guid-kind-unknown.content'
+};
+
+const guidKindLabel = (kind: string): string =>
+	t(GUID_KIND_KEYS[kind] ?? 'components.event-ai-guid-kind-unknown.content');
+
+const guidTitle = (entity: GuidEntity): string => {
+	const parts = [entity.id];
+	if (!entity.found) {
+		parts.push(guidKindLabel('unknown'));
+		return parts.join(' · ');
+	}
+	parts.push(guidKindLabel(entity.kind));
+	if (entity.className) parts.push(entity.className);
+	if (entity.name) parts.push(entity.name);
+	if (entity.filePath) parts.push(entity.filePath);
+	if (entity.path.length > 0) parts.push(entity.path.join(' / '));
+	if (entity.commandId) parts.push(entity.commandId);
+	return parts.join(' · ');
 };
 
 const scopeDescription = (name: string): string =>
@@ -759,6 +819,51 @@ onMounted(refresh);
 	color: var(--text-color-unit);
 	font-size: 11px;
 	line-height: 15px;
+}
+
+#event-ai-guid-list {
+	display: flex;
+	flex-direction: column;
+	row-gap: 2px;
+	max-height: 78px;
+	overflow-y: auto;
+	padding: 2px 4px;
+	background-color: var(--input-background);
+	border: var(--tab-item-border);
+	border-radius: 2px;
+}
+
+#event-ai-guid-title {
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 13px;
+}
+
+#event-ai-guid-list .event-ai-guid-item {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 4px;
+	color: var(--text-color);
+	font-size: 11px;
+	line-height: 14px;
+}
+
+#event-ai-guid-list .event-ai-guid-kind {
+	color: var(--text-color-active);
+	font-weight: bold;
+}
+
+#event-ai-guid-list .event-ai-guid-path {
+	overflow: hidden;
+	max-width: 100%;
+	color: var(--text-color-unit);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-guid-list .event-ai-guid-command {
+	color: var(--text-color-unit);
+	font-family: var(--font-family-mono);
 }
 
 #event-ai-error {
