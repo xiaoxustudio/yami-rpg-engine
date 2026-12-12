@@ -32,7 +32,7 @@
 					<PluginOverview :meta="overviewMeta" :detailed="overviewDetailed" />
 				</div>
 			</DetailBox>
-			<ParameterPane id="plugin-parameter-pane" :ref="bind('parameterPane')">
+			<ParameterPane id="plugin-parameter-pane" :ref="bindParameterPane">
 				<DetailBox id="plugin-parameter-detail" open>
 					<DetailSummary>{{ t('components.plugin-parameter-grid.label') }}</DetailSummary>
 					<div class="detail-grid" id="plugin-parameter-grid" />
@@ -49,7 +49,8 @@ import { pluginNodes } from '@app/composables/tool-window-nodes';
 import { File } from '@app/file/file-system-core.ts';
 import { getBrowserStore } from '@app/stores/browser';
 import { PluginManager } from '@app/plugin/plugin.ts';
-import type { PluginMetaShape } from '@app/plugin/plugin.ts';
+import type { ParameterPaneApiHost, PluginMetaShape } from '@app/plugin/plugin.ts';
+import { treeListOf } from '@app/components/tree-list';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import DetailBox from '@app/components/common/DetailBox.vue';
@@ -59,7 +60,25 @@ import TreeList from '@app/components/common/TreeList.vue';
 import PluginOverview from '@app/components/tools/PluginOverview.vue';
 
 const { bind, dispose } = pluginNodes.scoped();
-onUnmounted(dispose);
+const parameterPaneRef = ref<InstanceType<typeof ParameterPane> | null>(null);
+
+const bindParameterPane = (target: unknown): void => {
+	parameterPaneRef.value = target as InstanceType<typeof ParameterPane> | null;
+	bind('parameterPane')(target);
+};
+
+const registerParameterPane = (): void => {
+	const api = parameterPaneRef.value;
+	if (!api) return;
+	PluginManager.parameterPaneApi = api as unknown as ParameterPaneApiHost;
+	if (PluginManager.list) api.bind(treeListOf(PluginManager.list) as never);
+};
+onUnmounted(() => {
+	if (PluginManager.parameterPaneApi === (parameterPaneRef.value as unknown)) {
+		PluginManager.parameterPaneApi = null;
+	}
+	dispose();
+});
 
 const { t } = useI18n();
 
@@ -125,7 +144,9 @@ const onConfirm = () => {
 	PluginManager?.confirm?.();
 };
 
-onMounted(() => {});
+onMounted(() => {
+	registerParameterPane();
+});
 </script>
 
 <style>

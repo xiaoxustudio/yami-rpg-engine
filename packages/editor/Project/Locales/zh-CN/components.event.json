@@ -30,6 +30,202 @@
 		},
 		"event-type": {
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
+		},
+		"event-tab-events": {
+			"content": "事件"
+		},
+		"event-tab-ai": {
+			"content": "AI"
+		},
+		"event-ai-input": {
+			"placeholder": "询问当前事件，或输入 @ 引用当前上下文"
+		},
+		"event-ai-send": {
+			"content": "发送"
+		},
+		"event-ai-stop": {
+			"content": "停止"
+		},
+		"event-ai-empty": {
+			"content": "可以问我这个事件在做什么，或第几行是什么指令"
+		},
+		"event-ai-no-event": {
+			"content": "左侧未选中事件，请先在「事件」中选择一个事件"
+		},
+		"event-ai-not-configured": {
+			"content": "尚未配置模型服务，请点左下角设置填写接口地址、模型和密钥"
+		},
+		"event-ai-line": {
+			"content": "第 {line} 行"
+		},
+		"event-ai-config-title": {
+			"content": "AI 设置"
+		},
+		"event-ai-config-baseurl": {
+			"label": "接口地址"
+		},
+		"event-ai-config-model": {
+			"label": "模型"
+		},
+		"event-ai-config-key": {
+			"label": "密钥"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "最大输出"
+		},
+		"event-ai-config-temperature": {
+			"label": "温度"
+		},
+		"event-ai-config-warning": {
+			"content": "密钥保存在本机配置文件中，不会写入项目"
+		},
+		"event-ai-config-save": {
+			"content": "保存"
+		},
+		"event-ai-config-cancel": {
+			"content": "取消"
+		},
+		"event-ai-proposal-title": {
+			"content": "建议插入的指令"
+		},
+		"event-ai-proposal-insert": {
+			"content": "插入"
+		},
+		"event-ai-open-settings": {
+			"content": "打开设置"
+		},
+		"event-ai-config-more": {
+			"content": "更多设置"
+		},
+		"event-ai-session-new": {
+			"content": "新会话"
+		},
+		"event-ai-session-clear": {
+			"content": "清空当前会话"
+		},
+		"event-ai-session-list-title": {
+			"content": "会话"
+		},
+		"event-ai-session-untitled": {
+			"content": "新会话"
+		},
+		"event-ai-retry": {
+			"content": "重新生成"
+		},
+		"event-ai-proposal-empty": {
+			"content": "（渲染为空）"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "存在渲染为空的指令，插入已禁用；请让它重新生成提案"
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "整段逻辑由 script 实现；建议用内置指令组织流程，script 作为其中一步配合使用"
+		},
+		"event-ai-scope-event": {
+			"desc": "当前打开的事件指令窗口中的事件"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "检查器选中的对象"
+		},
+		"event-ai-auto-apply": {
+			"content": "自动插入",
+			"tip": "自动应用校验通过的 AI 提案到右侧「执行内容」"
+		},
+		"event-ai-scope-selected": {
+			"desc": "执行内容中选中的指令"
+		},
+		"event-ai-scope-tab": {
+			"desc": "当前激活的标签页"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "建议清空当前事件全部指令"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "建议删除第 {start}–{end} 行"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "建议替换第 {start}–{end} 行"
+		},
+		"event-ai-proposal-apply": {
+			"content": "应用"
+		},
+		"event-ai-file-title": {
+			"content": "建议的文件操作"
+		},
+		"event-ai-file-write": {
+			"content": "写入 {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "删除 {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "应用文件操作"
+		},
+		"event-ai-session-rename": {
+			"content": "重命名会话"
+		},
+		"event-ai-session-delete": {
+			"content": "删除会话"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "确认删除"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "取消"
+		},
+		"event-ai-guid-title": {
+			"content": "识别到的对象"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI 元素"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "场景对象"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "文件"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "角色"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "技能"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "触发器"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "物品"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "装备"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "状态"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "事件"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "脚本"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "场景"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI 文件"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "动画"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "粒子"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "图块"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "未知对象"
 		}
 	}
 }

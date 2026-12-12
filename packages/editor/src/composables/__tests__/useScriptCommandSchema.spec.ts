@@ -107,6 +107,32 @@ describe('useScriptCommandSchema（script 命令 Monaco 编辑器 composable：i
 		wrapper.unmount();
 	});
 
+	it('重复打开时释放上一次加载的类型定义', async () => {
+		const dispose = vi.fn();
+		vi.mocked(loadDtsFolder).mockReturnValueOnce([{ dispose }]);
+		const wrapper = mount(ScriptWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		CommandSchema.edit(target, {
+			id: 'script',
+			params: { script: 'const first = 1;' }
+		});
+		await flush();
+		CommandSchema.edit(target, {
+			id: 'script',
+			params: { script: 'const second = 2;' }
+		});
+		await flush();
+		expect(dispose).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+
+	it('脚本代码行立即显示纯文本，颜色化失败也不会空白', async () => {
+		const items = [document.createElement('div'), document.createElement('div')];
+		await Command.cases.script.colorizeCodeLines(items, 'const a = 1;\nconst b = 2;');
+		expect(items[0].textContent).toContain('const a = 1;');
+		expect(items[1].textContent).toContain('const b = 2;');
+	});
+
 	it('save 路径：从 Monaco model 取值保存', async () => {
 		const wrapper = mount(ScriptWindow, { attachTo: document.body });
 		await wrapper.vm.$nextTick();

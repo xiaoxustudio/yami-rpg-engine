@@ -30,6 +30,202 @@
 		},
 		"event-type": {
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
+		},
+		"event-tab-events": {
+			"content": "Event"
+		},
+		"event-tab-ai": {
+			"content": "AI"
+		},
+		"event-ai-input": {
+			"placeholder": "Ask about this event, or type @ to reference the current context"
+		},
+		"event-ai-send": {
+			"content": "Send"
+		},
+		"event-ai-stop": {
+			"content": "Stop"
+		},
+		"event-ai-empty": {
+			"content": "Ask what this event does, or what a line contains"
+		},
+		"event-ai-no-event": {
+			"content": "No event selected. Pick one in the Event list first"
+		},
+		"event-ai-not-configured": {
+			"content": "Model service is not configured. Open settings to fill in endpoint, model and key"
+		},
+		"event-ai-line": {
+			"content": "Line {line}"
+		},
+		"event-ai-config-title": {
+			"content": "AI Settings"
+		},
+		"event-ai-config-baseurl": {
+			"label": "Endpoint"
+		},
+		"event-ai-config-model": {
+			"label": "Model"
+		},
+		"event-ai-config-key": {
+			"label": "API key"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "Max output"
+		},
+		"event-ai-config-temperature": {
+			"label": "Temperature"
+		},
+		"event-ai-config-warning": {
+			"content": "The key is stored in the local config file and never written into the project"
+		},
+		"event-ai-config-save": {
+			"content": "Save"
+		},
+		"event-ai-config-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-proposal-title": {
+			"content": "Suggested commands"
+		},
+		"event-ai-proposal-insert": {
+			"content": "Insert"
+		},
+		"event-ai-open-settings": {
+			"content": "Open settings"
+		},
+		"event-ai-config-more": {
+			"content": "More settings"
+		},
+		"event-ai-session-new": {
+			"content": "New session"
+		},
+		"event-ai-session-clear": {
+			"content": "Clear session"
+		},
+		"event-ai-session-list-title": {
+			"content": "Sessions"
+		},
+		"event-ai-session-untitled": {
+			"content": "New session"
+		},
+		"event-ai-retry": {
+			"content": "Regenerate"
+		},
+		"event-ai-proposal-empty": {
+			"content": "(renders empty)"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "Some commands render empty, so insertion is disabled. Regenerate the proposal."
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "The whole logic is in one script; prefer built-in commands for the flow and use the script as one step"
+		},
+		"event-ai-scope-event": {
+			"desc": "Event open in the command window"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "Object selected in the inspector"
+		},
+		"event-ai-auto-apply": {
+			"content": "Auto",
+			"tip": "Apply validated AI proposals to the command list automatically"
+		},
+		"event-ai-scope-selected": {
+			"desc": "Selected command in the command list"
+		},
+		"event-ai-scope-tab": {
+			"desc": "Active editor tab"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "Clear all commands in this event"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "Delete lines {start}–{end}"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "Replace lines {start}–{end}"
+		},
+		"event-ai-proposal-apply": {
+			"content": "Apply"
+		},
+		"event-ai-file-title": {
+			"content": "Proposed file operations"
+		},
+		"event-ai-file-write": {
+			"content": "Write {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "Delete {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "Apply file operations"
+		},
+		"event-ai-session-rename": {
+			"content": "Rename session"
+		},
+		"event-ai-session-delete": {
+			"content": "Delete session"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "Delete"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-guid-title": {
+			"content": "Referenced objects"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI element"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "Scene object"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "File"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "Actor"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "Skill"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "Trigger"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "Item"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "Equipment"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "State"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "Event"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "Script"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "Scene"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI file"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "Animation"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "Particle"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "Tileset"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "Unknown object"
 		}
 	}
 }

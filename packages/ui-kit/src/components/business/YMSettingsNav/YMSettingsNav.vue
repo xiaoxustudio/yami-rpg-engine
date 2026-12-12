@@ -33,6 +33,7 @@ const select = (id: string): void => {
 				:key="item.id"
 				type="button"
 				role="tab"
+				:data-section="item.id"
 				:aria-selected="item.id === props.modelValue"
 				:class="[$style.item, item.id === props.modelValue && $style.active]"
 				@click="select(item.id)"

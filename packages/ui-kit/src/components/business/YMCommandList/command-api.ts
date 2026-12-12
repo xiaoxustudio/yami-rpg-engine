@@ -107,7 +107,10 @@ type CommandItemElement = HTMLElement & {
 	fold?: HTMLElement;
 	folded?: boolean;
 	ellipsis?: HTMLElement | null;
+	scriptLineText?: string;
 };
+
+const colorizedScriptText = new WeakSet<HTMLElement>();
 
 export interface CommandRowAttachData {
 	rowKey: string;
@@ -315,6 +318,18 @@ export interface CommandListElementApi {
 	deleteCommandBuffers(commands: CommandData[]): void;
 	getRangeByIndex(index: number): number[];
 	getRangeByData(data: CommandData): number[];
+	getSelectionRows(): { start: number; end: number } | null;
+	getSelectedCommand(): {
+		line: number;
+		id: string;
+		params: Record<string, unknown>;
+	} | null;
+	readRows(): CommandRowText[];
+	insertCommandsAt(
+		anchor: number,
+		commands: CommandData[],
+		position?: 'before' | 'after'
+	): number[];
 	createBlankElement(
 		commands: CommandList,
 		length: number,
@@ -497,7 +512,25 @@ export interface CommandRowData {
 	index: number;
 }
 
+export interface CommandRowText {
+	index: number;
+	text: string;
+	indent: number;
+	folded: boolean;
+}
+
 const rowData: CommandRowData[] = [];
+
+const cloneCommandData = (commands: CommandData[]): CommandData[] =>
+	commands.map((command) => {
+		const copy = { ...command, params: { ...command.params } } as CommandData;
+		delete (copy as { buffer?: unknown }).buffer;
+		delete (copy as { history?: unknown }).history;
+		if (Array.isArray(command.commands)) {
+			(copy as { commands?: CommandData[] }).commands = cloneCommandData(command.commands);
+		}
+		return copy;
+	});
 
 function rowOf(element: CommandItemElement): CommandRowData {
 	const elData = rowElementData(element);
@@ -790,6 +823,14 @@ export const commandListPrototype: Record<
 			if (!child.classList.contains('command-fold')) child.remove();
 		}
 		this.updateCommandElement(node);
+		const scriptLineText = source.scriptLineText;
+		if (scriptLineText !== undefined) {
+			const text = node.querySelector('.command-text') as HTMLElement | null;
+			if (text && !colorizedScriptText.has(text)) {
+				colorizedScriptText.add(text);
+				this.__options.command?.colorizeCodeLines([text], scriptLineText);
+			}
+		}
 	},
 
 	updateLineClasses: function (): void {},
@@ -1072,12 +1113,14 @@ export const commandListPrototype: Record<
 						content.script,
 						MAX_LINES
 					);
-					const slength = visibleLines;
-					const items = Array.from<CommandItemElement>({ length: slength });
-					items[0] = li;
-					for (let i = 1; i < slength; i++) {
+					const codeLines = code.split('\n');
+					li.contents = [{ text: codeLines[0] ?? '', color: 'normal' }];
+					li.scriptLineText = codeLines[0] ?? '';
+					for (let i = 1; i < visibleLines; i++) {
 						li = renderDetachedDiv('command-item') as CommandItemElement;
-						let scriptContents: CommandContent[] | null = [];
+						let scriptContents: CommandContent[] = [
+							{ text: codeLines[i] ?? '', color: 'normal' }
+						];
 						Object.defineProperty(li, 'contents', {
 							configurable: true,
 							get: () => scriptContents,
@@ -1106,15 +1149,14 @@ export const commandListPrototype: Record<
 							get: () => indent
 						});
 						li.rowKey = `${commandRender.rowKeyOf(command)}-s${i}`;
+						li.scriptLineText = codeLines[i] ?? '';
 						buffer.push(li);
-						items[i] = li;
 					}
 					if (lines > MAX_LINES) {
 						const text = renderDetachedDiv(['text', 'gray']);
 						text.textContent = `... ${lines} lines`;
 						li.appendChild(text);
 					}
-					options.command?.colorizeCodeLines(items, code);
 				}
 			}
 		}
@@ -1693,6 +1735,28 @@ export const commandListPrototype: Record<
 		return commandCore.getRangeByData(elements, data);
 	},
 
+	getSelectionRows: function (this: CommandListHost): { start: number; end: number } | null {
+		const listData = commandListData(this);
+		if (listData.start === null) return null;
+		return { start: listData.start, end: listData.end ?? listData.start };
+	},
+
+	getSelectedCommand: function (
+		this: CommandListHost
+	): { line: number; id: string; params: Record<string, unknown> } | null {
+		const listData = commandListData(this);
+		if (listData.start === null) return null;
+		const element = this.elements[listData.start];
+		if (element === undefined) return null;
+		const command = rowOf(element).command as CommandData | null;
+		if (!command || !command.id) return null;
+		return {
+			line: listData.start + 1,
+			id: command.id,
+			params: { ...command.params }
+		};
+	},
+
 	isParentEnabled: function (this: CommandListHost, element: CommandItemElement): boolean {
 		return rowOf(element).parent?.buffer?.enabled ?? true;
 	},
@@ -1950,6 +2014,57 @@ export const commandListPrototype: Record<
 		}
 	},
 
+	readRows: function (this: CommandListHost): CommandRowText[] {
+		const options = this.__options;
+		const blankChar = options.localize?.get('command.blankCommandChar') ?? '';
+		const { elements } = this;
+		const rows: CommandRowText[] = [];
+		const textOf = (element: CommandItemElement): string => {
+			let text = '';
+			for (const node of element.children) {
+				if (node === element.ellipsis) continue;
+				if (hasClass(node, 'command-fold')) continue;
+				if (hasClass(node, 'command-mark-major') || hasClass(node, 'command-mark-minor')) {
+					continue;
+				}
+				if (hasClass(node, 'transparent')) {
+					text += ''.padStart(node.textContent?.length ?? 0, blankChar);
+				} else if (hasClass(node, 'comment')) {
+					text += '#' + (node.textContent ?? '');
+				} else {
+					text += node.textContent ?? '';
+				}
+			}
+			return text;
+		};
+		for (let i = 0; i < elements.count; i++) {
+			const element = elements[i];
+			if (element === undefined) continue;
+			const row = rowOf(element);
+			let text = '';
+			const contents = element.contents;
+			if (contents !== null) {
+				this.updateCommandElement(element);
+				text = textOf(element);
+				for (const child of Array.from(element.children)) {
+					if (child === element.fold) continue;
+					child.remove();
+				}
+				element.ellipsis = null;
+				element.contents = contents;
+			} else {
+				text = textOf(element);
+			}
+			rows.push({
+				index: i,
+				text,
+				indent: row.indent,
+				folded: (row.command as CommandData | null)?.folded === true
+			});
+		}
+		return rows;
+	},
+
 	copyAsJSCode: function (this: CommandListHost): void {
 		const listData = commandListData(this);
 		if (listData.start !== null && listData.end !== null) {
@@ -2018,6 +2133,43 @@ export const commandListPrototype: Record<
 				dispatchChangeEvent(this);
 			}
 		}
+	},
+
+	insertCommandsAt: function (
+		this: CommandListHost,
+		anchor: number,
+		commands: CommandData[],
+		position: 'before' | 'after' = 'after'
+	): number[] {
+		const { elements } = this;
+		if (!Array.isArray(commands) || commands.length === 0) return [];
+		if (!Number.isInteger(anchor) || elements.count === 0) return [];
+		const index = Math.min(Math.max(anchor, 0), elements.count - 1);
+		const element = elements[index];
+		if (element === undefined) return [];
+		if (!this.isParentEnabled(element)) return [];
+		const row = rowOf(element);
+		const list = row.list;
+		const copies = cloneCommandData(commands);
+		const offset =
+			row.command === null ? row.index : row.index + (position === 'after' ? 1 : 0);
+		const at = Math.min(Math.max(offset, 0), list.length);
+		this.history.save({
+			type: 'insert',
+			parent: row.parent,
+			array: list,
+			index: at,
+			commands: copies
+		});
+		list.splice(at, 0, ...copies);
+		this.update();
+		const range = commandCore.getRangeByData(elements, copies[0]);
+		if (range.length > 1 && range[1] >= range[0]) {
+			this.select(range[0], range[1]);
+		}
+		this.scrollToSelection('alter');
+		dispatchChangeEvent(this);
+		return range;
 	},
 
 	delete: function (this: CommandListHost): void {

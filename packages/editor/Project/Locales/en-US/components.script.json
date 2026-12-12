@@ -1,7 +1,8 @@
 {
 	"components": {
 		"script": {
-			"title": "Script"
+			"title": "Script",
+			"empty": "(empty script)"
 		}
 	}
 }

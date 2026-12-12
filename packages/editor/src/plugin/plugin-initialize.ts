@@ -1,6 +1,6 @@
 import { pluginNodes } from '@app/composables/tool-window-nodes';
 import { PluginManager } from './plugin.ts';
-import type { ParameterPaneHost, PluginItemShape } from './plugin.ts';
+import type { ParameterPaneApiHost, ParameterPaneHost, PluginItemShape } from './plugin.ts';
 import { getListConfig } from '@yami/ui-kit';
 import { clear, getFocus, hide, on, show } from '@app/utils/element-utils.ts';
 import { Data } from '@app/data/data-object.ts';
@@ -21,6 +21,9 @@ function ensureDomBound() {
 	PluginManager.parameterPane = pluginNodes
 		.pickHandle('parameterPane')
 		?.element() as ParameterPaneHost | null;
+	const parameterPaneApi =
+		(pluginNodes.getTarget('parameterPane') as ParameterPaneApiHost | null) ?? null;
+	if (parameterPaneApi) PluginManager.parameterPaneApi = parameterPaneApi;
 	hide(PluginManager.parameterPane);
 	list.updateTextNode = PluginManager.list_updateTextNode as (
 		...args: unknown[]
@@ -56,8 +59,8 @@ PluginManager.initialize = function (this: typeof PluginManager) {
 	// oxlint-disable-next-line unbound-method
 	getListConfig(list).updaters.push(list.updateTextNode);
 
-	if (this.parameterPane) {
-		this.parameterPane.bind(list);
+	if (this.parameterPaneApi && typeof this.parameterPaneApi.bind === 'function') {
+		this.parameterPaneApi.bind(list);
 	}
 
 	on(pluginNodes.pickHandle('root'), 'close', this.windowClose!);
@@ -89,7 +92,7 @@ PluginManager.load = async function (this: typeof PluginManager, item?: PluginIt
 		this.symbol = null;
 		this.meta = meta;
 		this.loadOverview!();
-		this.parameterPane?.update();
+		this.parameterPaneApi?.update();
 	}
 };
 

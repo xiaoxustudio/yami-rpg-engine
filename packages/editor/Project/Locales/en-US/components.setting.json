@@ -103,6 +103,90 @@
 		"setting-startup-loadTiming": {
 			"label": "Core Component Load Timing",
 			"tip": "Load core components after opening a project, or preload them automatically after the editor starts (takes effect after restart)"
+		},
+		"setting-title-ai": {
+			"content": "AI Assistant"
+		},
+		"setting-ai-provider": {
+			"label": "Provider",
+			"tip": "OpenAI-compatible endpoint or a custom endpoint (both use the OpenAI-compatible protocol)"
+		},
+		"setting-ai-provider-openai": {
+			"name": "OpenAI-compatible"
+		},
+		"setting-ai-provider-custom": {
+			"name": "Custom endpoint"
+		},
+		"setting-ai-baseUrl": {
+			"label": "Endpoint",
+			"tip": "Base URL of an OpenAI-compatible /chat/completions API, e.g. https://api.openai.com/v1"
+		},
+		"setting-ai-model": {
+			"label": "Model",
+			"tip": "Model identifier used in requests, defined by the provider"
+		},
+		"setting-ai-apiKey": {
+			"label": "Token key",
+			"tip": "Stored in the local config file, never written into the project; required to send requests"
+		},
+		"setting-ai-maxTokens": {
+			"label": "Max output",
+			"tip": "Maximum tokens per answer"
+		},
+		"setting-ai-temperature": {
+			"label": "Temperature",
+			"tip": "0-2, lower is more stable; use a low value when drafting logic"
+		},
+		"setting-ai-timeoutMs": {
+			"label": "Timeout (ms)",
+			"tip": "Maximum wait per request; the request is aborted when it expires"
+		},
+		"setting-ai-stream": {
+			"label": "Streaming",
+			"tip": "Show the answer while it is generated; disable to wait for the full answer"
+		},
+		"setting-ai-allowEventContext": {
+			"label": "Allow sending event content",
+			"tip": "When disabled, the AI assistant does not send event scripts or the project index to the model service"
+		},
+		"setting-ai-systemPromptExtra": {
+			"label": "Extra instructions",
+			"tip": "Appended after the built-in system prompt for style or project conventions; built-in rules still apply"
+		},
+		"setting-ai-connection": {
+			"label": "Connection test"
+		},
+		"setting-ai-test": {
+			"content": "Test connection"
+		},
+		"setting-ai-test-testing": {
+			"content": "Testing…"
+		},
+		"setting-ai-test-ok": {
+			"content": "Connected"
+		},
+		"setting-ai-test-fail": {
+			"content": "Connection failed: "
+		},
+		"setting-ai-reasoningEffort": {
+			"label": "Reasoning effort",
+			"tip": "Model reasoning effort; off does not send the parameter. Some providers do not support it and may return an error"
+		},
+		"setting-ai-reasoning-effort-off": {
+			"name": "Off (not sent)"
+		},
+		"setting-ai-reasoning-effort-low": {
+			"name": "Low"
+		},
+		"setting-ai-reasoning-effort-medium": {
+			"name": "Medium"
+		},
+		"setting-ai-reasoning-effort-high": {
+			"name": "High"
+		},
+		"setting-ai-autoApply": {
+			"label": "Auto apply",
+			"tip": "Insert validated AI proposals into the command list automatically; undo still works"
 		}
 	}
 }

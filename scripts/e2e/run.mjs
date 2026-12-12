@@ -421,8 +421,9 @@ async function main() {
 			assert(open, '设置窗口没有打开');
 			const switched = await cdp.evaluate(`(() => {
 				const items = [...document.querySelectorAll('#setting-nav button')];
-				if (items.length < 8) return false;
-				items[1].click();
+				const target = document.querySelector('#setting-nav button[data-section="other"]');
+				if (items.length < 8 || !target) return false;
+				target.click();
 				return true;
 			})()`);
 			assert(switched, '设置左侧导航项不足');

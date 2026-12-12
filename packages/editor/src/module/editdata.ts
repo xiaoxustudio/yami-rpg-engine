@@ -27,7 +27,12 @@ interface EditDataContentItem {
 	value: { id: string; params: unknown; commands: unknown };
 }
 
-type EventListCursorDom = YamiElement & { start: unknown; end: unknown };
+type EventListCursorDom = YamiElement & {
+	start?: number;
+	end?: number;
+	getSelectionRows?: () => { start: number; end: number } | null;
+	unselect?: () => void;
+};
 
 export const EditDataInstance = new (class {
 	editor: (monacoNs.editor.IStandaloneCodeEditor & { getFocus?: () => void }) | null = null;
@@ -160,8 +165,10 @@ export const EditDataInstance = new (class {
 		const parse = this.parseJSON(modelValue);
 		if (!parse) return;
 		const eventList = this.eventListDom;
-		const originalStart = eventList?.start;
-		const originalEnd = eventList?.end;
+		const selection =
+			typeof eventList?.getSelectionRows === 'function' ? eventList.getSelectionRows() : null;
+		const originalStart = selection?.start ?? eventList?.start;
+		const originalEnd = selection?.end ?? eventList?.end;
 
 		let hasChanges = false;
 
@@ -204,7 +211,17 @@ export const EditDataInstance = new (class {
 		}
 
 		eventList?.update();
-		eventList?.select(originalStart, originalEnd);
+		if (
+			eventList &&
+			typeof originalStart === 'number' &&
+			typeof originalEnd === 'number' &&
+			Number.isFinite(originalStart) &&
+			Number.isFinite(originalEnd)
+		) {
+			eventList.select(originalStart, originalEnd);
+		} else {
+			eventList?.unselect?.();
+		}
 
 		this.currentContent = null;
 		this.setChangeState(false);
@@ -319,13 +336,25 @@ export const EditDataInstance = new (class {
 	}
 	loadData() {
 		this.currentContent = null;
-		const { elements, start, end } = this.commandList as {
+		const list = this.commandList as {
 			elements: EditDataNodeShape[];
-			start: number;
-			end: number;
+			start?: number;
+			end?: number;
+			getSelectionRows?: () => { start: number; end: number } | null;
 		};
-		const sElement = elements[start];
-		if (start === end) {
+		const { elements } = list;
+		const selection =
+			typeof list.getSelectionRows === 'function' ? list.getSelectionRows() : null;
+		const start = selection?.start ?? list.start;
+		const end = selection?.end ?? list.end;
+		const sElement = start === undefined ? undefined : elements[start];
+		if (!sElement || !sElement.dataItem || start === undefined) {
+			this.model!.setValue('{}');
+			return;
+		}
+		const startIndex = start;
+		const endIndex = end ?? start;
+		if (startIndex === endIndex) {
 			const sData = sElement.dataItem!;
 			this.currentContent = {
 				node: sElement,
@@ -339,9 +368,9 @@ export const EditDataInstance = new (class {
 		} else {
 			const value: EditDataContentItem[] = [];
 			const includeArr: unknown[] = [];
-			for (let index = start; index <= end; index++) {
+			for (let index = startIndex; index <= endIndex; index++) {
 				const elem = elements[index];
-				const eData = elem.dataItem;
+				const eData = elem?.dataItem;
 				if (eData && !includeArr.includes(elem.dataParent) && elem.mark !== 'footer')
 					value.push({
 						node: elem,
@@ -351,7 +380,7 @@ export const EditDataInstance = new (class {
 							commands: eData.commands
 						}
 					});
-				if (elem.mark === 'header') includeArr.push(eData);
+				if (elem?.mark === 'header') includeArr.push(eData);
 			}
 			this.currentContent = value;
 			this.model!.setValue(

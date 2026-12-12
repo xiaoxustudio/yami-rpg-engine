@@ -31,6 +31,11 @@ export const YamiIpc: YamiBridgeApi = {
 		cancelDownload: (id: string) => bridge.invoke.cancelDownload(id),
 		fetchJson: (options: { url: string; headers?: Record<string, string> }) =>
 			bridge.invoke.fetchJson(options),
+		aiChatStart: (request: import('./ai-api.ts').AiChatRequest) =>
+			bridge.invoke.aiChatStart(request),
+		aiChatAbort: (streamId: string) => bridge.invoke.aiChatAbort(streamId),
+		aiChatTest: (request: { config: import('./ai-api.ts').AiChatConfig }) =>
+			bridge.invoke.aiChatTest(request),
 		relaunchApp: () => bridge.invoke.relaunchApp(),
 		updaterGetState: () => bridge.invoke.updaterGetState(),
 		updaterCheck: () => bridge.invoke.updaterCheck(),

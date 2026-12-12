@@ -142,7 +142,7 @@ PluginManager.list_edit = function (this: TreeListElement, item: PluginItemShape
 					item.id = id;
 					item.parameters = {};
 					PluginManager.changed = true;
-					PluginManager.parameterPane?.update();
+					PluginManager.parameterPaneApi?.update();
 				}
 				this.update();
 			}

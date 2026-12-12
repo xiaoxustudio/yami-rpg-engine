@@ -15,7 +15,11 @@ export const INTERPOLATION_NAMES: ReadonlySet<string> = new Set([
 	'langname',
 	'version',
 	'percent',
-	'speed'
+	'speed',
+	'line',
+	'start',
+	'end',
+	'path'
 ]);
 
 const literalBraces = (inner: string): string => `{'{'}${inner}{'}'}`;
