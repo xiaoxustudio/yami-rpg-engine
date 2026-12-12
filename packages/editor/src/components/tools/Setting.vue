@@ -124,6 +124,28 @@
 							v-tip="t('components.setting-ai-autoApply.tip')"
 							class="standard"
 						/>
+						<div class="text">
+							{{ t('components.setting-ai-autoResourceIndex.label') }}
+						</div>
+						<CheckBox
+							id="setting-ai-autoResourceIndex"
+							v-tip="t('components.setting-ai-autoResourceIndex.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-resourceIndex.label') }}
+						</div>
+						<div id="setting-ai-resourceIndex-box">
+							<span id="setting-ai-resourceIndex-status">{{ indexStatusText }}</span>
+							<button
+								id="setting-ai-resourceIndex-build"
+								type="button"
+								:disabled="indexing"
+								@click="onBuildResourceIndex"
+							>
+								{{ t('components.setting-ai-resourceIndex-build.content') }}
+							</button>
+						</div>
 						<div class="text">{{ t('components.setting-ai-connection.label') }}</div>
 						<div id="setting-ai-test-box">
 							<button
@@ -337,6 +359,10 @@ import NumberBox from '@app/components/common/NumberBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import { getAiConfig } from '@app/services/ai/config.ts';
+import {
+	rebuildResourceIndex,
+	resourceIndexStatus
+} from '@app/services/ai/resource-index/index.ts';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 
 import { elementOf } from '@app/utils/element-utils';
@@ -351,6 +377,24 @@ const activeSection = ref('server');
 const testing = ref(false);
 const testStatus = ref<'' | 'testing' | 'ok' | 'fail'>('');
 const testDetail = ref('');
+const indexing = computed(() => resourceIndexStatus.state === 'building');
+const indexStatusText = computed(() => {
+	const status = resourceIndexStatus;
+	if (status.state === 'building') {
+		return `${t('components.setting-ai-resourceIndex-building.content')} ${status.progress.done}/${status.progress.total}`;
+	}
+	if (status.state === 'ready') {
+		return `${t('components.setting-ai-resourceIndex-ready.content')} ${status.total} ${t('components.setting-ai-resourceIndex-unit.content')}`;
+	}
+	if (status.state === 'error') {
+		return t('components.setting-ai-resourceIndex-error.content');
+	}
+	return t('components.setting-ai-resourceIndex-idle.content');
+});
+const onBuildResourceIndex = (): void => {
+	if (indexing.value) return;
+	void rebuildResourceIndex();
+};
 
 const onTestAi = async (): Promise<void> => {
 	if (testing.value) return;
@@ -468,6 +512,30 @@ onMounted(() => {
 #setting-cancel {
 	right: 10px;
 	bottom: 10px;
+}
+
+#setting-ai-resourceIndex-box {
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	column-gap: 8px;
+}
+
+#setting-ai-resourceIndex-status {
+	flex: 1;
+	min-width: 0;
+	color: var(--text-color-unit);
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#setting-ai-resourceIndex-build {
+	position: static;
+	width: auto;
+	height: 24px;
+	padding: 0 12px;
 }
 
 #setting-ai-test-box {

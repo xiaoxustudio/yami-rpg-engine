@@ -267,7 +267,11 @@ File.saveFile = function (meta: FileMeta) {
 File.planToSave = function (meta: unknown) {
 	if (meta instanceof Object) {
 		// 队列只按「对象身份」保存（`changes` 里既有文件 meta 也有 project 级 meta），不读字段
-		return append(Data.manifest.changes, meta as unknown as FileMeta);
+		const appended = append(Data.manifest.changes, meta as unknown as FileMeta);
+		if (typeof window !== 'undefined') {
+			window.dispatchEvent(new Event('resourcechange'));
+		}
+		return appended;
 	} else {
 		throw new Error('Invalid file meta');
 	}

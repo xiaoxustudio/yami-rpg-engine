@@ -2,7 +2,7 @@
  * 模板已承担的本地化键（**本文件由 scripts/i18n-skip-list.mjs 生成，勿手改**）。
  *
  * 这些键的**全部字段**都已由模板承担（`t('components.<键>.<字段>')` 或 `v-tip="t('…tip')"`），
- * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2210 键降到
+ * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2218 键降到
  * 32 键。
  *
  * 键本身**不从语言文件删除**：`components` 既是本地化器的键表，也是 vue-i18n 的消息树，
@@ -1751,12 +1751,20 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'setting-ai-allowEventContext',
 	'setting-ai-apiKey',
 	'setting-ai-autoApply',
+	'setting-ai-autoResourceIndex',
 	'setting-ai-baseUrl',
 	'setting-ai-connection',
 	'setting-ai-maxTokens',
 	'setting-ai-model',
 	'setting-ai-provider',
 	'setting-ai-reasoningEffort',
+	'setting-ai-resourceIndex',
+	'setting-ai-resourceIndex-build',
+	'setting-ai-resourceIndex-building',
+	'setting-ai-resourceIndex-error',
+	'setting-ai-resourceIndex-idle',
+	'setting-ai-resourceIndex-ready',
+	'setting-ai-resourceIndex-unit',
 	'setting-ai-stream',
 	'setting-ai-systemPromptExtra',
 	'setting-ai-temperature',

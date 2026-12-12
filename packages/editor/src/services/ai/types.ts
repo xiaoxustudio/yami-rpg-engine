@@ -11,6 +11,7 @@ export interface AiConfig {
 	allowEventContext: boolean;
 	systemPromptExtra: string;
 	autoApply: boolean;
+	autoResourceIndex: boolean;
 }
 
 export interface ScriptLine {

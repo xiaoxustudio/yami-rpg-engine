@@ -13,7 +13,8 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
 	timeoutMs: 180000,
 	allowEventContext: true,
 	systemPromptExtra: '',
-	autoApply: false
+	autoApply: false,
+	autoResourceIndex: true
 };
 
 export const REASONING_EFFORTS = ['off', 'low', 'medium', 'high'] as const;
@@ -60,7 +61,11 @@ export function getAiConfig(): AiConfig {
 		),
 		allowEventContext: booleanOr(config.allowEventContext, DEFAULT_AI_CONFIG.allowEventContext),
 		systemPromptExtra: String(config.systemPromptExtra ?? ''),
-		autoApply: booleanOr(config.autoApply, DEFAULT_AI_CONFIG.autoApply)
+		autoApply: booleanOr(config.autoApply, DEFAULT_AI_CONFIG.autoApply),
+		autoResourceIndex: booleanOr(
+			config.autoResourceIndex,
+			DEFAULT_AI_CONFIG.autoResourceIndex
+		)
 	};
 }
 

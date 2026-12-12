@@ -239,7 +239,8 @@ export const settingSchema: SettingSection[] = [
 			{ key: 'stream', type: 'checkbox', default: true },
 			{ key: 'allowEventContext', type: 'checkbox', default: true },
 			{ key: 'systemPromptExtra', type: 'text', default: '' },
-			{ key: 'autoApply', type: 'checkbox', default: false }
+			{ key: 'autoApply', type: 'checkbox', default: false },
+			{ key: 'autoResourceIndex', type: 'checkbox', default: true }
 		]
 	}
 ];

@@ -187,6 +187,31 @@
 		"setting-ai-autoApply": {
 			"label": "Auto apply",
 			"tip": "Insert validated AI proposals into the command list automatically; undo still works"
+		},
+		"setting-ai-autoResourceIndex": {
+			"label": "Build resource index automatically",
+			"tip": "Index actors, scenes, tilesets, autotiles and editor data after opening a project"
+		},
+		"setting-ai-resourceIndex": {
+			"label": "Resource index status"
+		},
+		"setting-ai-resourceIndex-idle": {
+			"content": "Index not built"
+		},
+		"setting-ai-resourceIndex-building": {
+			"content": "Indexing"
+		},
+		"setting-ai-resourceIndex-ready": {
+			"content": "Indexed"
+		},
+		"setting-ai-resourceIndex-error": {
+			"content": "Indexing failed"
+		},
+		"setting-ai-resourceIndex-build": {
+			"content": "Rebuild index"
+		},
+		"setting-ai-resourceIndex-unit": {
+			"content": "resources"
 		}
 	}
 }

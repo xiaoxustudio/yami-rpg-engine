@@ -187,6 +187,31 @@
 		"setting-ai-autoApply": {
 			"label": "自动应用",
 			"tip": "AI 提案通过校验后自动插入到右侧「执行内容」；仍可通过撤销回退"
+		},
+		"setting-ai-autoResourceIndex": {
+			"label": "自动建立资源索引",
+			"tip": "进入项目后自动索引角色、场景、图块、自动图块和编辑器数据"
+		},
+		"setting-ai-resourceIndex": {
+			"label": "资源索引状态"
+		},
+		"setting-ai-resourceIndex-idle": {
+			"content": "尚未建立索引"
+		},
+		"setting-ai-resourceIndex-building": {
+			"content": "正在索引"
+		},
+		"setting-ai-resourceIndex-ready": {
+			"content": "已索引"
+		},
+		"setting-ai-resourceIndex-error": {
+			"content": "索引失败"
+		},
+		"setting-ai-resourceIndex-build": {
+			"content": "立即重建索引"
+		},
+		"setting-ai-resourceIndex-unit": {
+			"content": "项资源"
 		}
 	}
 }

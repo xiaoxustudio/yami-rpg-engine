@@ -54,6 +54,13 @@ describe('ai config', () => {
 		expect(getAiConfig().baseUrl).toBe('');
 	});
 
+	it('资源索引自动构建开关可关闭', () => {
+		host.config.ai = { autoResourceIndex: false };
+		expect(getAiConfig().autoResourceIndex).toBe(false);
+		host.config.ai = {};
+		expect(getAiConfig().autoResourceIndex).toBe(true);
+	});
+
 	it('数值越界时收敛到合法范围', () => {
 		host.config.ai = { temperature: 5, maxTokens: 0, timeoutMs: 10 };
 		const config = getAiConfig();

@@ -5,6 +5,7 @@ import { Data } from '@app/data/data-object.ts';
 import type { AiChatMessage } from '@app/services/ipc/ai-api.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
 import { getAssistantStore } from '@app/stores/assistant';
+import { resetResourceIndex } from '@app/services/ai/resource-index/index.ts';
 
 const startChatMock = vi.hoisted(() => vi.fn());
 
@@ -68,6 +69,7 @@ afterEach(() => {
 	Data.uiPresets = originalPresets;
 	Data.ui = originalUi;
 	Data.manifest = originalManifest;
+	resetResourceIndex();
 	getAssistantStore().stop();
 });
 
@@ -86,5 +88,36 @@ describe('GUID 上下文注入', () => {
 		expect(system).toContain('text-content');
 		expect(system).toContain('读取内容写法');
 		expect(system).toContain('## 元素类型与指令选择');
+	});
+
+	it('发送资源问题时，系统提示带入项目资源索引', () => {
+		const actorId = '1111111111111111';
+		const originalActors = Data.actors;
+		const manifest = Data.manifest as unknown as {
+			guidMap: Record<string, { path: string }>;
+		};
+		Data.manifest = {
+			actors: [{ path: `Assets/角色/英雄.${actorId}.actor` }],
+			guidMap: {
+				...manifest.guidMap,
+				[actorId]: { path: `Assets/角色/英雄.${actorId}.actor` }
+			}
+		} as never;
+		Data.actors = {
+			[actorId]: { speed: 4, skills: [{ id: 's1' }], events: [] }
+		} as never;
+		resetResourceIndex();
+
+		const store = getAssistantStore();
+		store.newSession();
+		store.send('角色 英雄 有哪些技能');
+
+		expect(startChatMock).toHaveBeenCalledTimes(1);
+		const messages = startChatMock.mock.calls[0][1] as AiChatMessage[];
+		const system = messages.find((message) => message.role === 'system')?.content ?? '';
+		expect(system).toContain('## 项目资源索引');
+		expect(system).toContain('英雄');
+		expect(system).toContain(actorId);
+		Data.actors = originalActors;
 	});
 });

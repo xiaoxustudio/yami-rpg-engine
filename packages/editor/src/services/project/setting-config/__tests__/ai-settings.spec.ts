@@ -18,7 +18,8 @@ describe('AI 设置分区', () => {
 			'stream',
 			'allowEventContext',
 			'systemPromptExtra',
-			'autoApply'
+			'autoApply',
+			'autoResourceIndex'
 		]);
 	});
 
@@ -36,7 +37,8 @@ describe('AI 设置分区', () => {
 			stream: true,
 			allowEventContext: true,
 			systemPromptExtra: '',
-			autoApply: false
+			autoApply: false,
+			autoResourceIndex: true
 		});
 	});
 

@@ -63,6 +63,7 @@ export type SettingConfigShape = {
 		allowEventContext: boolean;
 		systemPromptExtra: string;
 		autoApply: boolean;
+		autoResourceIndex: boolean;
 		[key: string]: unknown;
 	};
 	[key: string]: Record<string, unknown>;

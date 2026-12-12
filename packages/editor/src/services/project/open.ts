@@ -17,6 +17,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { Updater } from '@app/services/updater/updater.ts';
 import { getLogStore } from '@app/stores/log';
+import { bootstrapResourceIndex } from '@app/services/ai/resource-index/index.ts';
 
 const loadCluster = () => import('@app/tools/window-cluster');
 const Animation = getLazyWindow('animation', () => loadCluster().then((m) => m.Animation));
@@ -130,6 +131,7 @@ async function open(this: typeof Editor, path: string, agreed = false) {
 		await loadData;
 		await loadDir;
 		Data.inheritMetaData!();
+		bootstrapResourceIndex();
 	} catch (error: unknown) {
 		Editor.hooks.onError(error);
 		const type =
