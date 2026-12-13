@@ -79,7 +79,11 @@ export interface CommandProposal {
 }
 
 import type { FileProposal } from './file-access.ts';
-import type { ProjectActionProposal, ProjectActionResult } from './project-actions/types.ts';
+import type {
+	ProjectActionProposal,
+	ProjectActionResult,
+	ProjectActionWait
+} from './project-actions/types.ts';
 
 export interface ChatMessage {
 	id: string;
@@ -91,6 +95,8 @@ export interface ChatMessage {
 	projectProposal?: ProjectActionProposal;
 	projectResults?: ProjectActionResult[];
 	projectExecuted?: boolean;
+	projectWait?: ProjectActionWait;
+	projectWaitState?: 'decision' | 'condition';
 	scriptRetried?: boolean;
 	queryRound?: boolean;
 	createdAt?: number;

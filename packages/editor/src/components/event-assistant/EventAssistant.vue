@@ -107,6 +107,9 @@
 				@apply="onApply(message)"
 				@apply-files="onApplyFiles(message)"
 				@execute-project="onExecuteProject(message)"
+				@accept-wait="onAcceptProjectWait(message)"
+				@decline-wait="onDeclineProjectWait(message)"
+				@cancel-wait="onCancelProjectWait(message)"
 			/>
 		</div>
 		<div id="event-ai-composer">
@@ -530,6 +533,18 @@ function onApplyFiles(message: ChatMessage): void {
 
 function onExecuteProject(message: ChatMessage): void {
 	void store.executeProject(message);
+}
+
+function onAcceptProjectWait(message: ChatMessage): void {
+	void store.acceptProjectWait(message);
+}
+
+function onDeclineProjectWait(message: ChatMessage): void {
+	store.declineProjectWait(message);
+}
+
+function onCancelProjectWait(message: ChatMessage): void {
+	store.cancelProjectWait(message);
 }
 
 function openSettings(): void {

@@ -14,7 +14,9 @@ const ASSET_GROUPS: Array<[string, string]> = [
 	['items', 'item'],
 	['equipments', 'equipment'],
 	['states', 'state'],
-	['events', 'event']
+	['events', 'event'],
+	['scenes', 'scene'],
+	['ui', 'ui']
 ];
 
 interface ManifestSource {

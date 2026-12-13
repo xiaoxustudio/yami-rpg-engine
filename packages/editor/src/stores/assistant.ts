@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { EventEditor } from '@app/commands/event-editor.ts';
+import { Window } from '@app/tools/window-object.ts';
 import { applyProposal, isScriptOnly } from '@app/services/ai/apply.ts';
 import {
 	applyFileOps,
@@ -32,6 +33,7 @@ import {
 import { actorNames, buildProjectIndex, findActorDetail } from '@app/services/ai/project.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { pinia } from './pinia';
+import { getEditorStore } from './editor';
 
 const MAX_MESSAGES = 40;
 const TITLE_LENGTH = 16;
@@ -435,29 +437,149 @@ export const useAssistantStore = defineStore('assistant', () => {
 	}
 
 	const executingProjects = new Set<string>();
+	const waitCancels = new Map<string, () => void>();
+	const PROJECT_WAIT_TIMEOUT = 5 * 60 * 1000;
 
-	async function executeProject(message: ChatMessage): Promise<void> {
-		const proposal = message.projectProposal;
-		if (!proposal || message.projectExecuted || executingProjects.has(message.id)) return;
-		executingProjects.add(message.id);
-		try {
-			const { results } = await executeProjectActions(proposal);
-			message.projectResults = results;
-			message.projectExecuted = true;
-			const failed = results.find((result) => !result.ok);
-			if (failed) {
-				errorKind.value = 'failed';
-				errorMessage.value = failed.message ?? '项目操作失败';
-			} else {
-				clearErrors();
-			}
-		} finally {
-			executingProjects.delete(message.id);
+	function clearProjectWait(message: ChatMessage): void {
+		message.projectWait = undefined;
+		message.projectWaitState = undefined;
+		waitCancels.delete(message.id);
+	}
+
+	function waitMet(wait: NonNullable<ChatMessage['projectWait']>): boolean {
+		if (wait.kind === 'close-event') {
+			if (Window.isWindowOpen?.('event') !== true) return true;
+			return !(EventEditor.data?.some((item) => item.id === wait.id) ?? false);
+		}
+		return Window.isWindowOpen?.('attribute') !== true;
+	}
+
+	function waitForCondition(
+		wait: NonNullable<ChatMessage['projectWait']>,
+		messageId: string
+	): Promise<'met' | 'canceled' | 'timeout'> {
+		return new Promise((resolve) => {
+			let settled = false;
+			let timer: ReturnType<typeof setInterval> | null = null;
+			const finish = (result: 'met' | 'canceled' | 'timeout'): void => {
+				if (settled) return;
+				settled = true;
+				if (timer) clearInterval(timer);
+				waitCancels.delete(messageId);
+				resolve(result);
+			};
+			waitCancels.set(messageId, () => finish('canceled'));
+			const started = Date.now();
+			const tick = (): void => {
+				if (getEditorStore().state !== 'open') {
+					finish('canceled');
+					return;
+				}
+				if (waitMet(wait)) {
+					finish('met');
+					return;
+				}
+				if (Date.now() - started > PROJECT_WAIT_TIMEOUT) finish('timeout');
+			};
+			tick();
+			if (!settled) timer = setInterval(tick, 300);
+		});
+	}
+
+	function applyProjectOutcome(
+		message: ChatMessage,
+		outcome: Awaited<ReturnType<typeof executeProjectActions>>
+	): void {
+		message.projectResults = outcome.results;
+		if (outcome.status === 'waiting' && outcome.wait) {
+			message.projectWait = outcome.wait;
+			message.projectWaitState = 'decision';
+			message.projectExecuted = false;
+			persist();
+			return;
+		}
+		message.projectExecuted = true;
+		clearProjectWait(message);
+		const failed = outcome.results.find((result) => !result.ok);
+		if (failed) {
+			errorKind.value = 'failed';
+			errorMessage.value = failed.message ?? '项目操作失败';
+		} else {
+			clearErrors();
 		}
 		persist();
 	}
 
+	async function executeProject(message: ChatMessage): Promise<void> {
+		const proposal = message.projectProposal;
+		if (!proposal || message.projectExecuted || message.projectWait) return;
+		if (executingProjects.has(message.id)) return;
+		executingProjects.add(message.id);
+		try {
+			const outcome = await executeProjectActions(proposal);
+			applyProjectOutcome(message, outcome);
+		} finally {
+			executingProjects.delete(message.id);
+		}
+	}
+
+	async function acceptProjectWait(message: ChatMessage): Promise<void> {
+		const wait = message.projectWait;
+		const proposal = message.projectProposal;
+		if (!wait || message.projectWaitState !== 'decision' || !proposal) return;
+		if (executingProjects.has(message.id)) return;
+		executingProjects.add(message.id);
+		try {
+			message.projectWaitState = 'condition';
+			persist();
+			const condition = await waitForCondition(wait, message.id);
+			if (condition !== 'met') {
+				message.projectResults = [
+					...(message.projectResults ?? []),
+					{
+						op: 'wait',
+						target: wait.name,
+						ok: false,
+						message:
+							condition === 'timeout'
+								? '等待超时，已停止后续操作'
+								: '已取消等待，后续操作未执行'
+					}
+				];
+				message.projectExecuted = true;
+				clearProjectWait(message);
+				persist();
+				return;
+			}
+			const outcome = await executeProjectActions(proposal, {
+				startIndex: wait.opIndex,
+				results: message.projectResults ?? []
+			});
+			applyProjectOutcome(message, outcome);
+		} finally {
+			executingProjects.delete(message.id);
+		}
+	}
+
+	function declineProjectWait(message: ChatMessage): void {
+		const wait = message.projectWait;
+		if (!wait || message.projectWaitState !== 'decision') return;
+		message.projectResults = [
+			...(message.projectResults ?? []),
+			{ op: 'wait', target: wait.name, ok: false, message: '已拒绝，后续操作未执行' }
+		];
+		message.projectExecuted = true;
+		clearProjectWait(message);
+		persist();
+	}
+
+	function cancelProjectWait(message: ChatMessage): void {
+		waitCancels.get(message.id)?.();
+	}
+
 	function clear(): void {
+		for (const cancel of waitCancels.values()) cancel();
+		waitCancels.clear();
 		stop();
 		const session = activeSession.value;
 		if (session) {
@@ -558,6 +680,9 @@ export const useAssistantStore = defineStore('assistant', () => {
 		apply,
 		applyFiles,
 		executeProject,
+		acceptProjectWait,
+		declineProjectWait,
+		cancelProjectWait,
 		clear,
 		newSession,
 		switchSession,

@@ -65,6 +65,72 @@ describe('parseProjectActions', () => {
 		expect(result.errors[0]).toContain('JSON');
 	});
 
+	it('解析对象属性与场景/UI 对象操作', () => {
+		const result = parseProjectActions(
+			block({
+				ops: [
+					{
+						op: 'attribute.create',
+						group: 'actor',
+						key: 'level',
+						name: '等级',
+						type: 'number'
+					},
+					{ op: 'attribute.update', id: 'a1', patch: { name: '新名称' } },
+					{ op: 'attribute.delete', id: 'a2' },
+					{
+						op: 'object.create',
+						assetType: 'scene',
+						assetId: 's1',
+						class: 'actor',
+						x: 1,
+						y: 2
+					},
+					{
+						op: 'object.update',
+						assetType: 'ui',
+						assetId: 'u1',
+						presetId: 'p1',
+						patch: { 'transform.x': 1 }
+					},
+					{ op: 'object.delete', assetType: 'scene', assetId: 's1', presetId: 'p2' }
+				]
+			})
+		);
+		expect(result.errors).toEqual([]);
+		expect(result.proposal?.ops).toHaveLength(6);
+		expect(result.proposal?.ops[0]).toMatchObject({
+			op: 'attribute.create',
+			group: 'actor',
+			type: 'number'
+		});
+		expect(result.proposal?.ops[3]).toMatchObject({ op: 'object.create', class: 'actor' });
+	});
+
+	it('拒绝非法的属性类型与对象资源类型', () => {
+		const result = parseProjectActions(
+			block({
+				ops: [
+					{
+						op: 'attribute.create',
+						group: 'actor',
+						key: 'x',
+						name: 'X',
+						type: 'object'
+					},
+					{
+						op: 'object.delete',
+						assetType: 'image',
+						assetId: 'a1',
+						presetId: 'p1'
+					}
+				]
+			})
+		);
+		expect(result.proposal).toBeNull();
+		expect(result.errors.join('\n')).toContain('boolean/number/string/enum');
+	});
+
 	it('没有操作块时原样返回', () => {
 		const result = parseProjectActions(' 你好 ');
 		expect(result.body).toBe('你好');

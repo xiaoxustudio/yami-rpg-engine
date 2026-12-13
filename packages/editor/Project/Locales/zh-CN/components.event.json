@@ -130,6 +130,9 @@
 		"event-ai-project-save-hint": {
 			"content": "修改已标记为未保存，请按 Ctrl+S 保存项目"
 		},
+		"event-ai-project-object-hint": {
+			"content": "执行时会自动打开对应场景/UI 标签页，以便立即刷新并可撤销"
+		},
 		"event-ai-project-create": {
 			"content": "新建"
 		},
@@ -162,6 +165,33 @@
 		},
 		"event-ai-project-type-event": {
 			"content": "事件"
+		},
+		"event-ai-project-type-attribute": {
+			"content": "对象属性"
+		},
+		"event-ai-project-type-scene": {
+			"content": "场景对象"
+		},
+		"event-ai-project-type-ui": {
+			"content": "界面元素"
+		},
+		"event-ai-project-wait-title": {
+			"content": "需要你操作后才能继续"
+		},
+		"event-ai-project-wait-hint": {
+			"content": "同意后会等你完成该操作，再自动继续剩余操作；拒绝则停止后续操作。"
+		},
+		"event-ai-project-waiting": {
+			"content": "等待你完成操作…"
+		},
+		"event-ai-project-wait-accept": {
+			"content": "同意并等待"
+		},
+		"event-ai-project-wait-decline": {
+			"content": "拒绝"
+		},
+		"event-ai-project-wait-cancel": {
+			"content": "取消等待"
 		},
 		"event-ai-proposal-empty": {
 			"content": "（渲染为空）"

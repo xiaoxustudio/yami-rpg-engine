@@ -130,6 +130,9 @@
 		"event-ai-project-save-hint": {
 			"content": "Changes are marked as unsaved. Press Ctrl+S to save the project"
 		},
+		"event-ai-project-object-hint": {
+			"content": "The related scene/UI tab will open automatically so the change is refreshed and undoable"
+		},
 		"event-ai-project-create": {
 			"content": "Create"
 		},
@@ -162,6 +165,33 @@
 		},
 		"event-ai-project-type-event": {
 			"content": "Event"
+		},
+		"event-ai-project-type-attribute": {
+			"content": "Object attribute"
+		},
+		"event-ai-project-type-scene": {
+			"content": "Scene object"
+		},
+		"event-ai-project-type-ui": {
+			"content": "UI element"
+		},
+		"event-ai-project-wait-title": {
+			"content": "Action needed before continuing"
+		},
+		"event-ai-project-wait-hint": {
+			"content": "If you agree, I will wait for you to finish this action and then continue; if you decline, the remaining actions stop."
+		},
+		"event-ai-project-waiting": {
+			"content": "Waiting for you to finish…"
+		},
+		"event-ai-project-wait-accept": {
+			"content": "Agree and wait"
+		},
+		"event-ai-project-wait-decline": {
+			"content": "Decline"
+		},
+		"event-ai-project-wait-cancel": {
+			"content": "Cancel waiting"
 		},
 		"event-ai-proposal-empty": {
 			"content": "(renders empty)"

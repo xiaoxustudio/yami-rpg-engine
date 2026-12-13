@@ -136,8 +136,13 @@ const projectActionsBlock = (): string =>
 		'- create 的 name 是新文件名（不含扩展名和 GUID）；dir 省略时使用当前目录；fields 只能覆盖该类型默认数据中已有的字段。',
 		'- update 前先用 yami-query 读取目标文件；patch 的字段必须已存在于目标数据中，不要新增未知字段。',
 		'- attributes 是对象属性值列表，key 使用 Data/attribute.json 里对应类型分组下属性项的 id；可先用 yami-query 读取该文件确认 key 和类型，value 类型必须匹配。',
+		'- 对象属性（F6）的增删改用：{"op":"attribute.create","group":"actor","key":"level","name":"等级","type":"number"}、{"op":"attribute.update","id":"...","patch":{"name":"新名称"}}、{"op":"attribute.delete","id":"..."}；group 取 Data/attribute.json 的 settings 键（actor/skill/state/item/equipment/element），type 只能是 boolean/number/string/enum，enum 类型需要 enum。',
+		'- 场景/UI 对象的增删改用：{"op":"object.create","assetType":"scene","assetId":"场景 id","class":"actor","x":10,"y":8}、{"op":"object.update","assetType":"ui","assetId":"界面 id","presetId":"对象 presetId","patch":{"transform":{"x":10}}}、{"op":"object.delete","assetType":"scene","assetId":"...","presetId":"..."}。',
+		'- 场景对象 class 支持 actor/region/light/animation/particle/parallax/tilemap/folder；UI 元素 class 支持 image/text/textBox/dialogBox/progressBar/button/animation/video/window/container/reference。',
+		'- 场景/UI 对象操作前先用 yami-query 读取对应的 .scene/.ui 文件，确认 presetId、class 和已有字段；patch 的字段路径必须已存在（支持 transform.x 这种点路径）。执行时会自动打开对应场景/UI，以便刷新和撤销。',
 		'- 事件指令（包含 commands 字段）不能通过 yami-project 修改，必须使用 yami-commands 提案。',
 		'- 删除会进入系统回收站，执行前会显示确认卡片；一次最多 10 个操作。',
+		'- 如果需要你先关闭某个窗口（例如事件窗口或对象属性窗口），编辑器会暂停并询问你；同意后会等你操作完成再继续，拒绝则停止剩余操作。',
 		'- 操作只有在用户点击执行后才会生效；不要在回答里声称已经完成。'
 	].join('\n');
 

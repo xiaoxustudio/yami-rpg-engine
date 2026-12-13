@@ -19,7 +19,12 @@
 			:proposal="message.projectProposal"
 			:results="message.projectResults"
 			:executed="message.projectExecuted"
+			:wait="message.projectWait"
+			:wait-state="message.projectWaitState"
 			@execute="emit('execute-project')"
+			@accept="emit('accept-wait')"
+			@decline="emit('decline-wait')"
+			@cancel="emit('cancel-wait')"
 		/>
 	</div>
 </template>
@@ -44,6 +49,9 @@ const emit = defineEmits<{
 	apply: [];
 	'apply-files': [];
 	'execute-project': [];
+	'accept-wait': [];
+	'decline-wait': [];
+	'cancel-wait': [];
 }>();
 
 const html = computed(() => renderMarkdown(props.message.content));

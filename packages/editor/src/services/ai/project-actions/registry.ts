@@ -1,8 +1,12 @@
 import {
+	PROJECT_ASSET_TYPES,
+	PROJECT_ATTRIBUTE_TYPES,
 	PROJECT_ENTITY_TYPES,
 	type ProjectActionOp,
 	type ProjectActionParseResult,
 	type ProjectActionProposal,
+	type ProjectAssetType,
+	type ProjectAttributeType,
 	type ProjectAttributeValue,
 	type ProjectEntityType
 } from './types.ts';
@@ -16,6 +20,30 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isEntityType = (value: unknown): value is ProjectEntityType =>
 	typeof value === 'string' && (PROJECT_ENTITY_TYPES as readonly string[]).includes(value);
+
+const isAssetType = (value: unknown): value is ProjectAssetType =>
+	typeof value === 'string' && (PROJECT_ASSET_TYPES as readonly string[]).includes(value);
+
+const isAttributeType = (value: unknown): value is ProjectAttributeType =>
+	typeof value === 'string' && (PROJECT_ATTRIBUTE_TYPES as readonly string[]).includes(value);
+
+const readFiniteNumber = (value: unknown, errors: string[], path: string): number | undefined => {
+	if (value === undefined) return undefined;
+	if (typeof value !== 'number' || !Number.isFinite(value)) {
+		errors.push(`${path} 必须是数字`);
+		return undefined;
+	}
+	return value;
+};
+
+const readOptionalString = (value: unknown, errors: string[], path: string): string | undefined => {
+	if (value === undefined) return undefined;
+	if (typeof value !== 'string') {
+		errors.push(`${path} 必须是字符串`);
+		return undefined;
+	}
+	return value;
+};
 
 const readName = (value: unknown, errors: string[], path: string): string | null => {
 	if (typeof value !== 'string') {
@@ -92,25 +120,26 @@ const readOp = (value: unknown, index: number, errors: string[]): ProjectActionO
 		return null;
 	}
 	const op = value.op;
-	const type = value.type;
-	if (!isEntityType(type)) {
-		errors.push(`${path}.type 只能是 ${PROJECT_ENTITY_TYPES.join('/')}`);
-		return null;
-	}
 	switch (op) {
 		case 'entity.create': {
+			const type = value.type;
+			if (!isEntityType(type)) {
+				errors.push(`${path}.type 只能是 ${PROJECT_ENTITY_TYPES.join('/')}`);
+				return null;
+			}
 			const name = readName(value.name, errors, `${path}.name`);
 			const fields = readRecord(value.fields, errors, `${path}.fields`);
 			const attributes = readAttributes(value.attributes, errors, `${path}.attributes`);
-			let dir: string | undefined;
-			if (value.dir !== undefined) {
-				if (typeof value.dir === 'string') dir = value.dir;
-				else errors.push(`${path}.dir 必须是字符串`);
-			}
+			const dir = readOptionalString(value.dir, errors, `${path}.dir`);
 			if (!name) return null;
 			return { op, type, name, dir, fields, attributes };
 		}
 		case 'entity.update': {
+			const type = value.type;
+			if (!isEntityType(type)) {
+				errors.push(`${path}.type 只能是 ${PROJECT_ENTITY_TYPES.join('/')}`);
+				return null;
+			}
 			const id = readId(value.id, errors, `${path}.id`);
 			const patch = readRecord(value.patch, errors, `${path}.patch`);
 			const attributes = readAttributes(value.attributes, errors, `${path}.attributes`);
@@ -126,15 +155,117 @@ const readOp = (value: unknown, index: number, errors: string[]): ProjectActionO
 			return { op, type, id, patch, attributes };
 		}
 		case 'entity.rename': {
+			const type = value.type;
+			if (!isEntityType(type)) {
+				errors.push(`${path}.type 只能是 ${PROJECT_ENTITY_TYPES.join('/')}`);
+				return null;
+			}
 			const id = readId(value.id, errors, `${path}.id`);
 			const name = readName(value.name, errors, `${path}.name`);
 			if (!id || !name) return null;
 			return { op, type, id, name };
 		}
 		case 'entity.delete': {
+			const type = value.type;
+			if (!isEntityType(type)) {
+				errors.push(`${path}.type 只能是 ${PROJECT_ENTITY_TYPES.join('/')}`);
+				return null;
+			}
 			const id = readId(value.id, errors, `${path}.id`);
 			if (!id) return null;
 			return { op, type, id };
+		}
+		case 'attribute.create': {
+			const group = readId(value.group, errors, `${path}.group`);
+			const key = readId(value.key, errors, `${path}.key`);
+			const name = readId(value.name, errors, `${path}.name`);
+			if (!isAttributeType(value.type)) {
+				errors.push(`${path}.type 只能是 ${PROJECT_ATTRIBUTE_TYPES.join('/')}`);
+				return null;
+			}
+			const enumId = readOptionalString(value.enum, errors, `${path}.enum`);
+			const note = readOptionalString(value.note, errors, `${path}.note`);
+			const folder = readOptionalString(value.folder, errors, `${path}.folder`);
+			if (!group || !key || !name) return null;
+			return { op, group, key, name, type: value.type, enum: enumId, note, folder };
+		}
+		case 'attribute.update': {
+			const id = readId(value.id, errors, `${path}.id`);
+			const patch = readRecord(value.patch, errors, `${path}.patch`);
+			if (!id) return null;
+			if (!patch || Object.keys(patch).length === 0) {
+				errors.push(`${path}.patch 不能为空`);
+				return null;
+			}
+			if (patch.type !== undefined && !isAttributeType(patch.type)) {
+				errors.push(`${path}.patch.type 只能是 ${PROJECT_ATTRIBUTE_TYPES.join('/')}`);
+				return null;
+			}
+			return { op, id, patch };
+		}
+		case 'attribute.delete': {
+			const id = readId(value.id, errors, `${path}.id`);
+			if (!id) return null;
+			return { op, id };
+		}
+		case 'object.create': {
+			const assetType = value.assetType;
+			if (!isAssetType(assetType)) {
+				errors.push(`${path}.assetType 只能是 ${PROJECT_ASSET_TYPES.join('/')}`);
+				return null;
+			}
+			const assetId = readId(value.assetId, errors, `${path}.assetId`);
+			const className = readId(value.class, errors, `${path}.class`);
+			const name = readOptionalString(value.name, errors, `${path}.name`);
+			const parentPresetId = readOptionalString(
+				value.parentPresetId,
+				errors,
+				`${path}.parentPresetId`
+			);
+			const parentName = readOptionalString(value.parentName, errors, `${path}.parentName`);
+			const x = readFiniteNumber(value.x, errors, `${path}.x`);
+			const y = readFiniteNumber(value.y, errors, `${path}.y`);
+			const fields = readRecord(value.fields, errors, `${path}.fields`);
+			if (!assetId || !className) return null;
+			return {
+				op,
+				assetType,
+				assetId,
+				class: className,
+				name,
+				parentPresetId,
+				parentName,
+				x,
+				y,
+				fields
+			};
+		}
+		case 'object.update': {
+			const assetType = value.assetType;
+			if (!isAssetType(assetType)) {
+				errors.push(`${path}.assetType 只能是 ${PROJECT_ASSET_TYPES.join('/')}`);
+				return null;
+			}
+			const assetId = readId(value.assetId, errors, `${path}.assetId`);
+			const presetId = readId(value.presetId, errors, `${path}.presetId`);
+			const patch = readRecord(value.patch, errors, `${path}.patch`);
+			if (!assetId || !presetId) return null;
+			if (!patch || Object.keys(patch).length === 0) {
+				errors.push(`${path}.patch 不能为空`);
+				return null;
+			}
+			return { op, assetType, assetId, presetId, patch };
+		}
+		case 'object.delete': {
+			const assetType = value.assetType;
+			if (!isAssetType(assetType)) {
+				errors.push(`${path}.assetType 只能是 ${PROJECT_ASSET_TYPES.join('/')}`);
+				return null;
+			}
+			const assetId = readId(value.assetId, errors, `${path}.assetId`);
+			const presetId = readId(value.presetId, errors, `${path}.presetId`);
+			if (!assetId || !presetId) return null;
+			return { op, assetType, assetId, presetId };
 		}
 		default:
 			errors.push(`${path}.op 未知：${String(op)}`);
