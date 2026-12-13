@@ -114,7 +114,12 @@ const preflight = (op: ProjectActionOp, index: number): ProjectActionWait | null
 
 export async function executeProjectActions(
 	proposal: ProjectActionProposal,
-	options: { startIndex?: number; results?: ProjectActionResult[] } = {}
+	options: {
+		startIndex?: number;
+		results?: ProjectActionResult[];
+		onBeforeOp?: (op: ProjectActionOp, index: number) => void;
+		onAfterOp?: (op: ProjectActionOp, index: number, result: ProjectActionResult) => void;
+	} = {}
 ): Promise<ProjectActionExecutionResult> {
 	const results: ProjectActionResult[] = [...(options.results ?? [])];
 	const startIndex = options.startIndex ?? 0;
@@ -131,6 +136,11 @@ export async function executeProjectActions(
 			state.wait = wait;
 			state.stopped = true;
 			return;
+		}
+		try {
+			options.onBeforeOp?.(op, index);
+		} catch {
+			void 0;
 		}
 		const target = opLabel(op);
 		try {
@@ -206,6 +216,14 @@ export async function executeProjectActions(
 				}
 			}
 			emitCustom('datachange', { key: dataKeyOf(op) });
+			const result = results[results.length - 1];
+			if (result) {
+				try {
+					options.onAfterOp?.(op, index, result);
+				} catch {
+					void 0;
+				}
+			}
 		} catch (error) {
 			state.stopped = true;
 			results.push({

@@ -418,6 +418,45 @@
 		},
 		"event-ai-guid-kind-autotile": {
 			"content": "自动图块"
+		},
+		"event-ai-rollback": {
+			"content": "回退到本轮之前"
+		},
+		"event-ai-rollback-dialog-title": {
+			"content": "回退对话"
+		},
+		"event-ai-rollback-dialog-turns": {
+			"content": "将移除本轮及之后共 {count} 轮对话。"
+		},
+		"event-ai-rollback-dialog-changes": {
+			"content": "同时撤销 AI 在本轮及之后产生的更改。若之后手动修改过相关内容，回退会覆盖这些修改。"
+		},
+		"event-ai-rollback-dialog-no-changes": {
+			"content": "本轮没有记录到可自动撤销的更改，仍可仅回退对话。"
+		},
+		"event-ai-rollback-conversation-only": {
+			"content": "仅回退对话"
+		},
+		"event-ai-rollback-with-changes": {
+			"content": "回退并撤销更改"
+		},
+		"event-ai-rollback-cancel": {
+			"content": "取消"
+		},
+		"event-ai-rollback-result-conversation": {
+			"content": "已回退 {count} 条消息。"
+		},
+		"event-ai-rollback-result-changes": {
+			"content": "恢复 {count} 项 AI 更改。"
+		},
+		"event-ai-rollback-result-warning": {
+			"content": "{count} 项未能撤销，详见提示。"
+		},
+		"event-ai-scope-index-label": {
+			"content": "索引"
+		},
+		"event-ai-scope-coverage": {
+			"content": "作用域 {active}/{total}"
 		}
 	}
 }

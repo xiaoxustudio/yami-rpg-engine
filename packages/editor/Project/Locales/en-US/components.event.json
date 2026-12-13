@@ -418,6 +418,45 @@
 		},
 		"event-ai-guid-kind-autotile": {
 			"content": "Autotile"
+		},
+		"event-ai-rollback": {
+			"content": "Roll back to before this turn"
+		},
+		"event-ai-rollback-dialog-title": {
+			"content": "Roll back conversation"
+		},
+		"event-ai-rollback-dialog-turns": {
+			"content": "This removes this turn and {count} turn(s) from here on."
+		},
+		"event-ai-rollback-dialog-changes": {
+			"content": "AI changes from this point are reverted too. Manual edits made afterwards will be overwritten."
+		},
+		"event-ai-rollback-dialog-no-changes": {
+			"content": "No automatically revertible changes were recorded for this turn; conversation rollback is still available."
+		},
+		"event-ai-rollback-conversation-only": {
+			"content": "Conversation only"
+		},
+		"event-ai-rollback-with-changes": {
+			"content": "Conversation and changes"
+		},
+		"event-ai-rollback-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-rollback-result-conversation": {
+			"content": "Removed {count} messages."
+		},
+		"event-ai-rollback-result-changes": {
+			"content": "Reverted {count} AI changes."
+		},
+		"event-ai-rollback-result-warning": {
+			"content": "{count} item(s) could not be reverted; see details."
+		},
+		"event-ai-scope-index-label": {
+			"content": "Index"
+		},
+		"event-ai-scope-coverage": {
+			"content": "Scopes {active}/{total}"
 		}
 	}
 }

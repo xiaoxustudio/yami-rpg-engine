@@ -24,6 +24,15 @@
 						: t('components.event-ai-copy.content')
 				}}
 			</button>
+			<button
+				v-else-if="message.role === 'user'"
+				class="event-ai-rollback"
+				type="button"
+				:title="t('components.event-ai-rollback.content')"
+				@click="emit('rollback')"
+			>
+				↶
+			</button>
 		</div>
 		<div class="event-ai-body">
 			<div v-if="message.role === 'user'" class="event-ai-text">
@@ -82,6 +91,7 @@ const emit = defineEmits<{
 	'accept-wait': [];
 	'decline-wait': [];
 	'cancel-wait': [];
+	rollback: [];
 }>();
 
 const { t } = useI18n();
@@ -241,6 +251,28 @@ function onContentClick(event: MouseEvent): void {
 	background-color: var(--tab-item-background-hover);
 	border-color: var(--tab-item-border);
 	color: var(--text-color);
+}
+
+#event-ai-messages .event-ai-rollback {
+	position: static;
+	width: 18px;
+	height: 18px;
+	margin-left: auto;
+	padding: 0;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 12px;
+	line-height: 16px;
+}
+
+#event-ai-messages .event-ai-rollback:hover {
+	background-color: var(--tab-item-background-hover);
+	border-color: var(--tab-item-border);
+	color: var(--text-color-active);
 }
 
 #event-ai-messages .event-ai-body {

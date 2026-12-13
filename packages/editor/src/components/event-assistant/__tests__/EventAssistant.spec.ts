@@ -249,6 +249,26 @@ describe('EventAssistant', () => {
 		Data.manifest = originalManifest;
 	});
 
+	it('用户消息可回退本轮对话', async () => {
+		const store = getAssistantStore();
+		store.clear();
+		store.messages.push(
+			{ id: 'u1', role: 'user', content: '第一问', status: 'done' },
+			{ id: 'a1', role: 'assistant', content: '第一答', status: 'done' }
+		);
+		const wrapper = mount(EventAssistant);
+		await wrapper.find('.event-ai-rollback').trigger('click');
+		expect(wrapper.find('#event-ai-rollback-dialog').exists()).toBe(true);
+		const buttons = wrapper.findAll(
+			'#event-ai-rollback-dialog .event-ai-rollback-actions button'
+		);
+		await buttons[0].trigger('click');
+		await wrapper.vm.$nextTick();
+		await wrapper.vm.$nextTick();
+		expect(store.messages).toHaveLength(0);
+		expect(wrapper.find('#event-ai-rollback-dialog').exists()).toBe(false);
+	});
+
 	it('输入 @ 弹出作用域选项，点击插入引用', async () => {
 		const wrapper = mount(EventAssistant);
 		const input = wrapper.find('#event-ai-input');

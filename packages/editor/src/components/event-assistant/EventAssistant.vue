@@ -16,26 +16,37 @@
 				{{ t('components.event-ai-drop-hint.content') }}
 			</div>
 		</div>
-		<div id="event-ai-context" :title="scopeHint">
-			<div class="event-ai-scope-main">
-				<span class="event-ai-scope-mode" :class="{ project: !hasEvent }">
-					{{
-						hasEvent
-							? t('components.event-ai-scope-mode-event.content')
-							: t('components.event-ai-scope-mode-project.content')
-					}}
-				</span>
-				<span class="event-ai-scope-name">
-					{{
-						hasEvent
-							? eventName
-							: projectLabel || t('components.event-ai-untitled-project.content')
-					}}
-				</span>
-				<span v-if="hasEvent" class="event-ai-scope-lines">
-					{{ scopeLinesText }}
-				</span>
-			</div>
+		<button
+			id="event-ai-context"
+			type="button"
+			:title="scopeHint"
+			@click="contextExpanded = !contextExpanded"
+		>
+			<span class="event-ai-scope-mode" :class="{ project: !hasEvent }">
+				{{
+					hasEvent
+						? t('components.event-ai-scope-mode-event.content')
+						: t('components.event-ai-scope-mode-project.content')
+				}}
+			</span>
+			<span class="event-ai-scope-name">
+				{{
+					hasEvent
+						? eventName
+						: projectLabel || t('components.event-ai-untitled-project.content')
+				}}
+			</span>
+			<span v-if="hasEvent" class="event-ai-scope-lines">{{ scopeLinesText }}</span>
+			<span class="event-ai-context-meta">
+				<span class="event-ai-context-coverage">{{ scopeCoverageText }}</span>
+				<span
+					>{{ t('components.event-ai-scope-index-label.content') }}
+					{{ contextFiles.length }}</span
+				>
+			</span>
+			<span class="event-ai-context-chevron">{{ contextExpanded ? '▾' : '▸' }}</span>
+		</button>
+		<div v-if="contextExpanded" id="event-ai-context-detail">
 			<div class="event-ai-scope-chips">
 				<span
 					v-for="scope in scopeStatuses"
@@ -49,69 +60,71 @@
 				</span>
 				<span class="event-ai-scope-chip index">
 					<span class="event-ai-scope-dot"></span>
-					{{ scopeIndexText }}
+					{{ t('components.event-ai-scope-index-label.content') }}
+					{{ contextFiles.length }}
 				</span>
 			</div>
 			<div class="event-ai-scope-note">{{ scopeHint }}</div>
-		</div>
-		<section id="event-ai-index" :class="{ collapsed: !contextIndexOpen }">
-			<button
-				id="event-ai-index-toggle"
-				type="button"
-				@click="contextIndexOpen = !contextIndexOpen"
-			>
-				<span class="event-ai-index-title">
-					{{ t('components.event-ai-index-title.content') }}
-				</span>
-				<span class="event-ai-index-count">{{ contextFiles.length }}</span>
-				<span class="event-ai-index-auto">{{ autoIndexText }}</span>
-				<span class="event-ai-index-chevron">{{ contextIndexOpen ? '−' : '＋' }}</span>
-			</button>
-			<div v-if="contextIndexOpen" id="event-ai-index-body">
-				<div v-if="contextFiles.length === 0" id="event-ai-index-empty">
-					{{ t('components.event-ai-index-empty.content') }}
-				</div>
-				<div v-else id="event-ai-index-rows">
-					<div
-						v-for="file in contextFiles"
-						:key="file.path"
-						class="event-ai-index-row"
-						:class="{ expanded: expandedContextPath === file.path }"
-						:title="file.path"
-						@click="toggleContextFile(file.path)"
-					>
-						<span class="event-ai-index-kind">{{
-							guidKindLabel(file.kind || 'file')
-						}}</span>
-						<span class="event-ai-index-name">{{
-							file.name || file.id || file.path
-						}}</span>
-						<span class="event-ai-index-path">{{ file.path }}</span>
-						<button
-							class="event-ai-index-remove"
-							type="button"
-							:title="t('components.event-ai-index-remove.content')"
-							@click.stop="onRemoveContextFile(file.path)"
-						>
-							×
-						</button>
+			<section id="event-ai-index" :class="{ collapsed: !contextIndexOpen }">
+				<button
+					id="event-ai-index-toggle"
+					type="button"
+					@click="contextIndexOpen = !contextIndexOpen"
+				>
+					<span class="event-ai-index-title">
+						{{ t('components.event-ai-index-title.content') }}
+					</span>
+					<span class="event-ai-index-count">{{ contextFiles.length }}</span>
+					<span class="event-ai-index-auto">{{ autoIndexText }}</span>
+					<span class="event-ai-index-chevron">{{ contextIndexOpen ? '−' : '＋' }}</span>
+				</button>
+				<div v-if="contextIndexOpen" id="event-ai-index-body">
+					<div v-if="contextFiles.length === 0" id="event-ai-index-empty">
+						{{ t('components.event-ai-index-empty.content') }}
+					</div>
+					<div v-else id="event-ai-index-rows">
 						<div
-							v-if="expandedContextPath === file.path"
-							class="event-ai-index-summary"
+							v-for="file in contextFiles"
+							:key="file.path"
+							class="event-ai-index-row"
+							:class="{ expanded: expandedContextPath === file.path }"
+							:title="file.path"
+							@click="toggleContextFile(file.path)"
 						>
-							{{
-								file.summary || t('components.event-ai-index-summary-empty.content')
-							}}
+							<span class="event-ai-index-kind">{{
+								guidKindLabel(file.kind || 'file')
+							}}</span>
+							<span class="event-ai-index-name">{{
+								file.name || file.id || file.path
+							}}</span>
+							<span class="event-ai-index-path">{{ file.path }}</span>
+							<button
+								class="event-ai-index-remove"
+								type="button"
+								:title="t('components.event-ai-index-remove.content')"
+								@click.stop="onRemoveContextFile(file.path)"
+							>
+								×
+							</button>
+							<div
+								v-if="expandedContextPath === file.path"
+								class="event-ai-index-summary"
+							>
+								{{
+									file.summary ||
+									t('components.event-ai-index-summary-empty.content')
+								}}
+							</div>
 						</div>
 					</div>
+					<div v-if="contextFiles.length > 0" class="event-ai-index-footer">
+						<button type="button" @click="onClearContextFiles">
+							{{ t('components.event-ai-index-clear.content') }}
+						</button>
+					</div>
 				</div>
-				<div v-if="contextFiles.length > 0" class="event-ai-index-footer">
-					<button type="button" @click="onClearContextFiles">
-						{{ t('components.event-ai-index-clear.content') }}
-					</button>
-				</div>
-			</div>
-		</section>
+			</section>
+		</div>
 		<div id="event-ai-sessions">
 			<button
 				id="event-ai-session-current"
@@ -226,7 +239,12 @@
 				@accept-wait="onAcceptProjectWait(message)"
 				@decline-wait="onDeclineProjectWait(message)"
 				@cancel-wait="onCancelProjectWait(message)"
+				@rollback="onRollbackMessage(message)"
 			/>
+		</div>
+		<div v-if="rollbackNotice" id="event-ai-notice" :class="rollbackNoticeTone">
+			<span class="event-ai-notice-text">{{ rollbackNotice }}</span>
+			<button type="button" @click="rollbackNotice = ''">×</button>
 		</div>
 		<div id="event-ai-composer">
 			<div v-if="mentionOpen" id="event-ai-mentions">
@@ -272,7 +290,8 @@
 						}}
 					</span>
 					<span v-if="contextFiles.length > 0" class="event-ai-composer-chip index">
-						{{ composerIndexText }}
+						{{ t('components.event-ai-scope-index-label.content') }}
+						{{ contextFiles.length }}
 					</span>
 					<span v-if="draft.length > 0" class="event-ai-composer-count">
 						{{ draft.length }}
@@ -354,6 +373,42 @@
 			</div>
 		</div>
 		<AssistantConfig v-if="configOpen" @close="configOpen = false" />
+		<div v-if="rollbackTarget" id="event-ai-rollback-overlay" @click.self="closeRollback">
+			<div id="event-ai-rollback-dialog">
+				<div class="event-ai-rollback-title">
+					{{ t('components.event-ai-rollback-dialog-title.content') }}
+				</div>
+				<div class="event-ai-rollback-text">
+					{{
+						fillNamed(t('components.event-ai-rollback-dialog-turns.content'), {
+							count: rollbackPreview.turns
+						})
+					}}
+				</div>
+				<div v-if="rollbackPreview.hasChanges" class="event-ai-rollback-text warning">
+					{{ t('components.event-ai-rollback-dialog-changes.content') }}
+				</div>
+				<div v-else class="event-ai-rollback-text">
+					{{ t('components.event-ai-rollback-dialog-no-changes.content') }}
+				</div>
+				<div class="event-ai-rollback-actions">
+					<button type="button" :disabled="rollbackBusy" @click="confirmRollback(false)">
+						{{ t('components.event-ai-rollback-conversation-only.content') }}
+					</button>
+					<button
+						class="primary"
+						type="button"
+						:disabled="rollbackBusy || !rollbackPreview.hasChanges"
+						@click="confirmRollback(true)"
+					>
+						{{ t('components.event-ai-rollback-with-changes.content') }}
+					</button>
+					<button type="button" :disabled="rollbackBusy" @click="closeRollback">
+						{{ t('components.event-ai-rollback-cancel.content') }}
+					</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -387,10 +442,19 @@ const panelRoot = ref<HTMLElement | null>(null);
 const composerEl = ref<HTMLTextAreaElement | null>(null);
 const composerFocused = ref(false);
 const dragActive = ref(false);
+const contextExpanded = ref(false);
 const contextIndexOpen = ref(true);
 const expandedContextPath = ref('');
 const scopeStatuses = ref<ScopeStatus[]>([]);
 const contextFiles = computed(() => store.contextFiles);
+const rollbackTarget = ref<ChatMessage | null>(null);
+const rollbackPreview = ref<{ turns: number; hasChanges: boolean }>({
+	turns: 0,
+	hasChanges: false
+});
+const rollbackBusy = ref(false);
+const rollbackNotice = ref('');
+const rollbackNoticeTone = ref<'ok' | 'warn'>('ok');
 const mentionOpen = ref(false);
 const mentionQuery = ref('');
 const mentionIndex = ref(0);
@@ -522,15 +586,10 @@ const scopeLinesText = computed(() =>
 	fillNamed(t('components.event-ai-scope-lines.content'), { count: lineCount.value })
 );
 
-const scopeIndexText = computed(() =>
-	fillNamed(t('components.event-ai-scope-index.content'), {
-		count: contextFiles.value.length
-	})
-);
-
-const composerIndexText = computed(() =>
-	fillNamed(t('components.event-ai-composer-index.content'), {
-		count: contextFiles.value.length
+const scopeCoverageText = computed(() =>
+	fillNamed(t('components.event-ai-scope-coverage.content'), {
+		active: scopeStatuses.value.filter((scope) => scope.active).length,
+		total: scopeStatuses.value.length
 	})
 );
 
@@ -591,6 +650,7 @@ function onDrop(event: DragEvent): void {
 	const files = resolveContextFiles(parseAssetDragPaths(event.dataTransfer));
 	if (files.length === 0) return;
 	store.addContextFiles(files);
+	contextExpanded.value = true;
 	contextIndexOpen.value = true;
 }
 
@@ -827,6 +887,59 @@ function onCancelProjectWait(message: ChatMessage): void {
 	store.cancelProjectWait(message);
 }
 
+function onRollbackMessage(message: ChatMessage): void {
+	rollbackNotice.value = '';
+	rollbackTarget.value = message;
+	rollbackPreview.value = store.rollbackInfo(message);
+}
+
+function closeRollback(): void {
+	if (rollbackBusy.value) return;
+	rollbackTarget.value = null;
+}
+
+async function confirmRollback(revertChanges: boolean): Promise<void> {
+	const target = rollbackTarget.value;
+	if (!target || rollbackBusy.value) return;
+	rollbackBusy.value = true;
+	try {
+		const result = await store.rollbackFrom(target, revertChanges);
+		const parts = [
+			fillNamed(t('components.event-ai-rollback-result-conversation.content'), {
+				count: result.removed
+			})
+		];
+		if (result.outcome) {
+			parts.push(
+				fillNamed(t('components.event-ai-rollback-result-changes.content'), {
+					count: result.outcome.reverted
+				})
+			);
+		}
+		const issues = [...(result.outcome?.errors ?? []), ...(result.outcome?.skipped ?? [])];
+		if (issues.length > 0) {
+			parts.push(
+				fillNamed(t('components.event-ai-rollback-result-warning.content'), {
+					count: issues.length
+				})
+			);
+			parts.push(issues.slice(0, 2).join('；'));
+			rollbackNoticeTone.value = 'warn';
+		} else {
+			rollbackNoticeTone.value = 'ok';
+		}
+		rollbackNotice.value = parts.join(' ');
+		rollbackTarget.value = null;
+		await nextTick(scrollToBottom);
+	} catch (error) {
+		rollbackNoticeTone.value = 'warn';
+		rollbackNotice.value = (error as Error)?.message ?? '回退失败';
+		rollbackTarget.value = null;
+	} finally {
+		rollbackBusy.value = false;
+	}
+}
+
 function openSettings(): void {
 	configOpen.value = false;
 	openAiSettings();
@@ -913,25 +1026,28 @@ onUnmounted(() => {
 }
 
 #event-ai-context {
-	flex: 0 0 auto;
+	position: static;
 	display: flex;
-	flex-direction: column;
-	row-gap: 3px;
-	padding: 6px 8px;
+	align-items: center;
+	column-gap: 5px;
+	flex: 0 0 auto;
+	width: 100%;
+	height: 26px;
+	padding: 0 6px;
 	background-color: var(--input-background);
 	border: 1px solid var(--fieldset-border);
 	border-radius: 4px;
 	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
 	font-size: 11px;
 	line-height: 16px;
+	text-align: left;
 	overflow: hidden;
 }
 
-#event-ai-context .event-ai-scope-main {
-	display: flex;
-	align-items: center;
-	column-gap: 6px;
-	min-width: 0;
+#event-ai-context:hover {
+	background-color: var(--tab-item-background-hover);
 }
 
 #event-ai-context .event-ai-scope-mode {
@@ -954,7 +1070,7 @@ onUnmounted(() => {
 	min-width: 0;
 	overflow: hidden;
 	color: var(--text-color);
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: bold;
 	white-space: nowrap;
 	text-overflow: ellipsis;
@@ -970,7 +1086,48 @@ onUnmounted(() => {
 	line-height: 15px;
 }
 
-#event-ai-context .event-ai-scope-chips {
+#event-ai-context .event-ai-context-meta {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	column-gap: 4px;
+	min-width: 0;
+	color: var(--text-color-unit);
+	font-size: 9px;
+	white-space: nowrap;
+}
+
+#event-ai-context .event-ai-context-auto {
+	max-width: 96px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#event-ai-context .event-ai-context-coverage {
+	color: var(--text-color-active);
+	opacity: 0.85;
+}
+
+#event-ai-context .event-ai-context-chevron {
+	flex: 0 0 auto;
+	color: var(--text-color-unit);
+	font-size: 10px;
+}
+
+#event-ai-context-detail {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	row-gap: 4px;
+	max-height: 220px;
+	overflow-y: auto;
+	padding: 5px;
+	background-color: var(--input-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 4px;
+}
+
+#event-ai-context-detail .event-ai-scope-chips {
 	display: flex;
 	flex-wrap: wrap;
 	column-gap: 4px;
@@ -978,7 +1135,7 @@ onUnmounted(() => {
 	overflow: hidden;
 }
 
-#event-ai-context .event-ai-scope-chip {
+#event-ai-context-detail .event-ai-scope-chip {
 	display: inline-flex;
 	align-items: center;
 	column-gap: 3px;
@@ -992,16 +1149,16 @@ onUnmounted(() => {
 	white-space: nowrap;
 }
 
-#event-ai-context .event-ai-scope-chip.active {
+#event-ai-context-detail .event-ai-scope-chip.active {
 	border-color: var(--tab-item-border);
 	color: var(--text-color);
 }
 
-#event-ai-context .event-ai-scope-chip.index {
+#event-ai-context-detail .event-ai-scope-chip.index {
 	margin-left: auto;
 }
 
-#event-ai-context .event-ai-scope-note {
+#event-ai-context-detail .event-ai-scope-note {
 	overflow: hidden;
 	color: var(--text-color-unit);
 	font-size: 10px;
@@ -1011,7 +1168,7 @@ onUnmounted(() => {
 	opacity: 0.85;
 }
 
-#event-ai-context .event-ai-scope-dot {
+#event-ai-context-detail .event-ai-scope-dot {
 	width: 4px;
 	height: 4px;
 	border-radius: 50%;
@@ -1019,7 +1176,7 @@ onUnmounted(() => {
 	opacity: 0.55;
 }
 
-#event-ai-context .event-ai-scope-chip.active .event-ai-scope-dot {
+#event-ai-context-detail .event-ai-scope-chip.active .event-ai-scope-dot {
 	background-color: var(--text-color-active);
 	opacity: 1;
 }
@@ -1614,6 +1771,125 @@ onUnmounted(() => {
 	font-size: 10px;
 	font-weight: bold;
 	line-height: 1;
+}
+
+#event-ai-notice {
+	display: flex;
+	align-items: flex-start;
+	column-gap: 6px;
+	max-height: 54px;
+	overflow-y: auto;
+	padding: 4px 6px;
+	background-color: var(--tab-item-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 4px;
+	color: var(--text-color);
+	font-size: 10px;
+	line-height: 15px;
+}
+
+#event-ai-notice.warn {
+	background-color: color-mix(in srgb, var(--command-color-invalid-wave) 10%, transparent);
+	border-color: color-mix(in srgb, var(--command-color-invalid-wave) 35%, transparent);
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-notice .event-ai-notice-text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#event-ai-notice button {
+	position: static;
+	width: 14px;
+	height: 14px;
+	padding: 0;
+	background: none;
+	border: none;
+	color: inherit;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 12px;
+	line-height: 12px;
+}
+
+#event-ai-rollback-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background-color: color-mix(in srgb, var(--window-background) 55%, transparent);
+}
+
+#event-ai-rollback-dialog {
+	width: 100%;
+	max-width: 320px;
+	padding: 10px;
+	background-color: var(--window-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 5px;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 38%);
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-title {
+	margin-bottom: 6px;
+	color: var(--text-color);
+	font-size: 13px;
+	font-weight: bold;
+	line-height: 18px;
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-text {
+	margin-bottom: 5px;
+	color: var(--text-color-unit);
+	font-size: 11px;
+	line-height: 16px;
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-text.warning {
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	column-gap: 5px;
+	row-gap: 5px;
+	margin-top: 8px;
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-actions button {
+	position: static;
+	width: auto;
+	height: 22px;
+	padding: 0 8px;
+	background-color: var(--tab-item-background);
+	color: var(--text-color);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 2px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-actions button:hover:not(:disabled) {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-actions button.primary {
+	background-color: var(--text-color-active);
+	border-color: var(--text-color-active);
+	color: var(--window-background);
+	font-weight: bold;
+}
+
+#event-ai-rollback-dialog .event-ai-rollback-actions button:disabled {
+	opacity: 0.45;
+	cursor: default;
 }
 
 #event-ai-open-settings,

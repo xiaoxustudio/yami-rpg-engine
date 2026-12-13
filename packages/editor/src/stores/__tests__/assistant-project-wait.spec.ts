@@ -86,10 +86,13 @@ describe('assistant project wait', () => {
 		await store.acceptProjectWait(message);
 		expect(message.projectWait).toBeUndefined();
 		expect(message.projectExecuted).toBe(true);
-		expect(executeMock).toHaveBeenLastCalledWith(message.projectProposal, {
-			startIndex: 0,
-			results: []
-		});
+		expect(executeMock).toHaveBeenLastCalledWith(
+			message.projectProposal,
+			expect.objectContaining({
+				startIndex: 0,
+				results: []
+			})
+		);
 		expect(message.projectResults?.at(-1)?.ok).toBe(true);
 	});
 

@@ -23,6 +23,17 @@ import { buildMessages } from '@app/services/ai/prompt.ts';
 import { extractGuids, formatGuidContext } from '@app/services/ai/guid-index.ts';
 import { buildResourceContext } from '@app/services/ai/resource-index/index.ts';
 import { formatContextIndex } from '@app/services/ai/context-index.ts';
+import {
+	captureEventCommands,
+	captureFiles,
+	captureProjectOp,
+	clearAllRollbackJournals,
+	clearRollbackJournals,
+	finishProjectOp,
+	hasRollbackChanges,
+	rollbackTurnChanges,
+	type RollbackOutcome
+} from '@app/services/ai/rollback.ts';
 import { parseProposal } from '@app/services/ai/proposal.ts';
 import { executeProjectActions } from '@app/services/ai/project-actions/execute.ts';
 import { parseProjectActions } from '@app/services/ai/project-actions/registry.ts';
@@ -105,6 +116,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (next === project.value) return;
 		project.value = next;
 		contextFiles.value = [];
+		clearAllRollbackJournals();
 		const latest = projectSessions.value.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
 		activeSessionId.value = latest?.id ?? '';
 	};
@@ -398,6 +410,71 @@ export const useAssistantStore = defineStore('assistant', () => {
 		contextFiles.value = [];
 	}
 
+	function turnIdOf(message: ChatMessage): string {
+		const list = activeSession.value?.messages ?? [];
+		const index = list.indexOf(message);
+		if (index === -1) return '';
+		for (let cursor = index; cursor >= 0; cursor--) {
+			if (list[cursor].role === 'user') return list[cursor].id;
+		}
+		return '';
+	}
+
+	function turnIdsFrom(message: ChatMessage): string[] {
+		const list = activeSession.value?.messages ?? [];
+		const index = list.indexOf(message);
+		if (index === -1) return [];
+		let start = index;
+		while (start >= 0 && list[start].role !== 'user') start--;
+		if (start < 0) return [];
+		return list
+			.slice(start)
+			.filter((item) => item.role === 'user')
+			.map((item) => item.id);
+	}
+
+	function rollbackInfo(message: ChatMessage): {
+		turns: number;
+		hasChanges: boolean;
+	} {
+		const turnIds = turnIdsFrom(message);
+		return {
+			turns: turnIds.length,
+			hasChanges: turnIds.some((turnId) => hasRollbackChanges(turnId))
+		};
+	}
+
+	async function rollbackFrom(
+		message: ChatMessage,
+		revertChanges: boolean
+	): Promise<{ removed: number; outcome: RollbackOutcome | null }> {
+		stop();
+		const session = activeSession.value;
+		if (!session) return { removed: 0, outcome: null };
+		const index = session.messages.indexOf(message);
+		if (index === -1) return { removed: 0, outcome: null };
+		let start = index;
+		while (start >= 0 && session.messages[start].role !== 'user') start--;
+		if (start < 0) return { removed: 0, outcome: null };
+		const turnIds = session.messages
+			.slice(start)
+			.filter((item) => item.role === 'user')
+			.map((item) => item.id);
+		for (const messageItem of session.messages.slice(start)) {
+			waitCancels.get(messageItem.id)?.();
+			clearProjectWait(messageItem);
+		}
+		const outcome = revertChanges ? await rollbackTurnChanges(turnIds) : null;
+		if (!revertChanges) clearRollbackJournals(turnIds);
+		const removed = session.messages.length - start;
+		session.messages.splice(start, removed);
+		session.updatedAt = Date.now();
+		lastRequest.value = null;
+		clearErrors();
+		persist(session, true);
+		return { removed, outcome };
+	}
+
 	function stop(): void {
 		if (!stream.value) return;
 		stream.value.abort();
@@ -424,6 +501,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 		const item = getOpenEventItem();
 		if (!item) return { ok: false, message: '请先打开事件窗口并选中事件' };
 		const snapshot = buildScriptSnapshot(item);
+		const turnId = turnIdOf(message);
+		if (turnId) captureEventCommands(turnId, item);
 		const list = EventEditor.commandList as unknown as Parameters<
 			typeof applyProposal
 		>[1]['list'];
@@ -446,6 +525,12 @@ export const useAssistantStore = defineStore('assistant', () => {
 	function applyFiles(message: ChatMessage): { ok: boolean; message?: string } {
 		const proposal = message.fileProposal;
 		if (!proposal) return { ok: false, message: '没有可应用的文件操作' };
+		const turnId = turnIdOf(message);
+		if (turnId)
+			captureFiles(
+				turnId,
+				proposal.ops.map((op) => op.path)
+			);
 		const results = applyFileOps(proposal.ops);
 		const failed = results.find((result) => !result.ok);
 		message.fileProposal = undefined;
@@ -538,8 +623,12 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (!proposal || message.projectExecuted || message.projectWait) return;
 		if (executingProjects.has(message.id)) return;
 		executingProjects.add(message.id);
+		const turnId = turnIdOf(message);
 		try {
-			const outcome = await executeProjectActions(proposal);
+			const outcome = await executeProjectActions(proposal, {
+				onBeforeOp: (op) => captureProjectOp(turnId, op),
+				onAfterOp: (op, _index, result) => finishProjectOp(turnId, op, result)
+			});
 			applyProjectOutcome(message, outcome);
 		} finally {
 			executingProjects.delete(message.id);
@@ -552,6 +641,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (!wait || message.projectWaitState !== 'decision' || !proposal) return;
 		if (executingProjects.has(message.id)) return;
 		executingProjects.add(message.id);
+		const turnId = turnIdOf(message);
 		try {
 			message.projectWaitState = 'condition';
 			persist();
@@ -576,7 +666,9 @@ export const useAssistantStore = defineStore('assistant', () => {
 			}
 			const outcome = await executeProjectActions(proposal, {
 				startIndex: wait.opIndex,
-				results: message.projectResults ?? []
+				results: message.projectResults ?? [],
+				onBeforeOp: (op) => captureProjectOp(turnId, op),
+				onAfterOp: (op, _index, result) => finishProjectOp(turnId, op, result)
 			});
 			applyProjectOutcome(message, outcome);
 		} finally {
@@ -603,6 +695,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 	function clear(): void {
 		for (const cancel of waitCancels.values()) cancel();
 		waitCancels.clear();
+		clearAllRollbackJournals();
 		stop();
 		const session = activeSession.value;
 		if (session) {
@@ -710,6 +803,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 		acceptProjectWait,
 		declineProjectWait,
 		cancelProjectWait,
+		rollbackInfo,
+		rollbackFrom,
 		clear,
 		newSession,
 		switchSession,
