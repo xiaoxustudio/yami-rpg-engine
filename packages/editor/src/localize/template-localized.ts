@@ -2,8 +2,8 @@
  * 模板已承担的本地化键（**本文件由 scripts/i18n-skip-list.mjs 生成，勿手改**）。
  *
  * 这些键的**全部字段**都已由模板承担（`t('components.<键>.<字段>')` 或 `v-tip="t('…tip')"`），
- * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2249 键降到
- * 45 键。
+ * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2286 键降到
+ * 55 键。
  *
  * 键本身**不从语言文件删除**：`components` 既是本地化器的键表，也是 vue-i18n 的消息树，
  * 删键会让模板里的 `t('components.…')` 解析失败。
@@ -451,6 +451,10 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'equipmentGetter-variable',
 	'event',
 	'event-ai-auto-apply',
+	'event-ai-composer-event',
+	'event-ai-composer-hint',
+	'event-ai-composer-index',
+	'event-ai-composer-project',
 	'event-ai-config-baseurl',
 	'event-ai-config-cancel',
 	'event-ai-config-key',
@@ -461,15 +465,29 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-config-temperature',
 	'event-ai-config-title',
 	'event-ai-config-warning',
+	'event-ai-copied',
+	'event-ai-copy',
+	'event-ai-drop-hint',
+	'event-ai-drop-title',
 	'event-ai-empty',
+	'event-ai-empty-hint',
 	'event-ai-empty-project',
+	'event-ai-empty-title',
 	'event-ai-file-apply',
 	'event-ai-file-delete',
 	'event-ai-file-title',
 	'event-ai-file-write',
 	'event-ai-guid-title',
+	'event-ai-index-auto-building',
+	'event-ai-index-auto-error',
+	'event-ai-index-auto-idle',
+	'event-ai-index-auto-ready',
+	'event-ai-index-clear',
+	'event-ai-index-empty',
+	'event-ai-index-remove',
+	'event-ai-index-summary-empty',
+	'event-ai-index-title',
 	'event-ai-input',
-	'event-ai-no-event',
 	'event-ai-not-configured',
 	'event-ai-open-settings',
 	'event-ai-project-cancel',
@@ -495,6 +513,14 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-proposal-script-warning',
 	'event-ai-proposal-title',
 	'event-ai-retry',
+	'event-ai-role-assistant',
+	'event-ai-role-user',
+	'event-ai-scope-hint-event',
+	'event-ai-scope-hint-project',
+	'event-ai-scope-index',
+	'event-ai-scope-lines',
+	'event-ai-scope-mode-event',
+	'event-ai-scope-mode-project',
 	'event-ai-send',
 	'event-ai-session-clear',
 	'event-ai-session-delete',
@@ -505,6 +531,7 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-session-rename',
 	'event-ai-session-untitled',
 	'event-ai-stop',
+	'event-ai-untitled-project',
 	'event-commands-gutter-background',
 	'event-open-list',
 	'event-search-string',

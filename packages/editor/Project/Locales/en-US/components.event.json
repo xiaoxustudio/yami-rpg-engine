@@ -32,7 +32,7 @@
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
 		},
 		"event-ai-input": {
-			"placeholder": "Ask about the project, or type @ to reference the current context"
+			"placeholder": "Describe what you want; type @ for scopes, or drop files as context"
 		},
 		"event-ai-send": {
 			"content": "Send"
@@ -307,6 +307,117 @@
 		},
 		"event-ai-guid-kind-unknown": {
 			"content": "Unknown object"
+		},
+		"event-ai-scope-mode-event": {
+			"content": "Event"
+		},
+		"event-ai-scope-mode-project": {
+			"content": "Project"
+		},
+		"event-ai-untitled-project": {
+			"content": "Untitled project"
+		},
+		"event-ai-scope-lines": {
+			"content": "{count} lines"
+		},
+		"event-ai-scope-index": {
+			"content": "Index {count}"
+		},
+		"event-ai-scope-hint-event": {
+			"content": "This turn covers: event script, selected command, active tab, inspector object and project index"
+		},
+		"event-ai-scope-hint-project": {
+			"content": "This turn covers: project index and project files; no event script is sent"
+		},
+		"event-ai-index-title": {
+			"content": "Context index"
+		},
+		"event-ai-index-empty": {
+			"content": "Drag files here from the resource explorer, or drop them anywhere in the AI window"
+		},
+		"event-ai-index-auto-building": {
+			"content": "Auto index building {done}/{total}"
+		},
+		"event-ai-index-auto-ready": {
+			"content": "Auto index {count} entries"
+		},
+		"event-ai-index-auto-error": {
+			"content": "Auto index failed"
+		},
+		"event-ai-index-auto-idle": {
+			"content": "Auto index not built"
+		},
+		"event-ai-index-remove": {
+			"content": "Remove"
+		},
+		"event-ai-index-summary-empty": {
+			"content": "No summary yet; ask me to read this file"
+		},
+		"event-ai-index-clear": {
+			"content": "Clear index"
+		},
+		"event-ai-drop-title": {
+			"content": "Add to context index"
+		},
+		"event-ai-drop-hint": {
+			"content": "Release to add these files to the AI context"
+		},
+		"event-ai-composer-event": {
+			"content": "Event context"
+		},
+		"event-ai-composer-project": {
+			"content": "Project context"
+		},
+		"event-ai-composer-index": {
+			"content": "{count} indexed"
+		},
+		"event-ai-composer-hint": {
+			"content": "Enter to send · Shift+Enter for newline"
+		},
+		"event-ai-role-assistant": {
+			"content": "AI assistant"
+		},
+		"event-ai-role-user": {
+			"content": "You"
+		},
+		"event-ai-copy": {
+			"content": "Copy"
+		},
+		"event-ai-copied": {
+			"content": "Copied"
+		},
+		"event-ai-empty-title": {
+			"content": "AI project assistant"
+		},
+		"event-ai-empty-hint": {
+			"content": "Drop resources to build context · type @ to reference scopes"
+		},
+		"event-ai-guid-kind-image": {
+			"content": "Image"
+		},
+		"event-ai-guid-kind-audio": {
+			"content": "Audio"
+		},
+		"event-ai-guid-kind-video": {
+			"content": "Video"
+		},
+		"event-ai-guid-kind-font": {
+			"content": "Font"
+		},
+		"event-ai-guid-kind-team": {
+			"content": "Team"
+		},
+		"event-ai-guid-kind-project": {
+			"content": "Project"
+		},
+		"event-ai-guid-kind-attribute": {
+			"content": "Attribute"
+		},
+		"event-ai-guid-kind-enumeration": {
+			"content": "Enum"
+		},
+		"event-ai-guid-kind-autotile": {
+			"content": "Autotile"
 		}
 	}
 }

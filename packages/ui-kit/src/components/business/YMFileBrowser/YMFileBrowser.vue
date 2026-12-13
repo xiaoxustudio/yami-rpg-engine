@@ -170,6 +170,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const FileItem = props.fileClasses.FileItem;
 const FolderItem = props.fileClasses.FolderItem;
+const ASSET_PATHS_MIME = 'application/x-yami-asset-paths';
 const Directory = props.directoryApi;
 const File = props.fileSystemApi;
 const Path = props.pathUtil;
@@ -511,6 +512,11 @@ function dragstart(event: DragEvent): void {
 			});
 			(event as OsDragEvent).dataTransfer.effectAllowed = 'copyMove';
 			hideDragImage(event.dataTransfer);
+			const folderPaths = relativePaths.filter((_, index) => isFolderItem(files[index]));
+			(event as OsDragEvent).dataTransfer.setData(
+				ASSET_PATHS_MIME,
+				JSON.stringify({ paths: relativePaths, folders: folderPaths })
+			);
 			node.addEventListener('dragenter', dragover as EventListener);
 			node.addEventListener('dragleave', dragleave as EventListener);
 			node.addEventListener('dragover', dragover as EventListener);

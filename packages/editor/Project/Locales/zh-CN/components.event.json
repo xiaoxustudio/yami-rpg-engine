@@ -32,7 +32,7 @@
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
 		},
 		"event-ai-input": {
-			"placeholder": "询问项目内容，或输入 @ 引用当前上下文"
+			"placeholder": "描述你想做什么；输入 @ 引用作用域，或拖入资源作为上下文"
 		},
 		"event-ai-send": {
 			"content": "发送"
@@ -307,6 +307,117 @@
 		},
 		"event-ai-guid-kind-unknown": {
 			"content": "未知对象"
+		},
+		"event-ai-scope-mode-event": {
+			"content": "事件"
+		},
+		"event-ai-scope-mode-project": {
+			"content": "项目"
+		},
+		"event-ai-untitled-project": {
+			"content": "未命名项目"
+		},
+		"event-ai-scope-lines": {
+			"content": "{count} 行"
+		},
+		"event-ai-scope-index": {
+			"content": "索引 {count}"
+		},
+		"event-ai-scope-hint-event": {
+			"content": "本轮覆盖：事件正文、选中指令、当前标签页、检查器对象与项目索引"
+		},
+		"event-ai-scope-hint-project": {
+			"content": "本轮覆盖：项目索引与项目文件；未打开事件，不发送事件正文"
+		},
+		"event-ai-index-title": {
+			"content": "上下文索引"
+		},
+		"event-ai-index-empty": {
+			"content": "从左侧资源管理器拖拽文件到这里，或直接把文件拖进 AI 窗口"
+		},
+		"event-ai-index-auto-building": {
+			"content": "自动索引构建中 {done}/{total}"
+		},
+		"event-ai-index-auto-ready": {
+			"content": "自动索引 {count} 条"
+		},
+		"event-ai-index-auto-error": {
+			"content": "自动索引失败"
+		},
+		"event-ai-index-auto-idle": {
+			"content": "自动索引未构建"
+		},
+		"event-ai-index-remove": {
+			"content": "移除"
+		},
+		"event-ai-index-summary-empty": {
+			"content": "暂无摘要；可以让我读取这个文件"
+		},
+		"event-ai-index-clear": {
+			"content": "清空索引"
+		},
+		"event-ai-drop-title": {
+			"content": "加入上下文索引"
+		},
+		"event-ai-drop-hint": {
+			"content": "松开鼠标，文件会加入本轮 AI 上下文"
+		},
+		"event-ai-composer-event": {
+			"content": "事件上下文"
+		},
+		"event-ai-composer-project": {
+			"content": "项目上下文"
+		},
+		"event-ai-composer-index": {
+			"content": "{count} 个索引"
+		},
+		"event-ai-composer-hint": {
+			"content": "Enter 发送 · Shift+Enter 换行"
+		},
+		"event-ai-role-assistant": {
+			"content": "AI 助手"
+		},
+		"event-ai-role-user": {
+			"content": "你"
+		},
+		"event-ai-copy": {
+			"content": "复制"
+		},
+		"event-ai-copied": {
+			"content": "已复制"
+		},
+		"event-ai-empty-title": {
+			"content": "AI 项目助手"
+		},
+		"event-ai-empty-hint": {
+			"content": "拖入资源建立上下文 · 输入 @ 引用作用域"
+		},
+		"event-ai-guid-kind-image": {
+			"content": "图片"
+		},
+		"event-ai-guid-kind-audio": {
+			"content": "音频"
+		},
+		"event-ai-guid-kind-video": {
+			"content": "视频"
+		},
+		"event-ai-guid-kind-font": {
+			"content": "字体"
+		},
+		"event-ai-guid-kind-team": {
+			"content": "队伍"
+		},
+		"event-ai-guid-kind-project": {
+			"content": "项目"
+		},
+		"event-ai-guid-kind-attribute": {
+			"content": "属性"
+		},
+		"event-ai-guid-kind-enumeration": {
+			"content": "枚举"
+		},
+		"event-ai-guid-kind-autotile": {
+			"content": "自动图块"
 		}
 	}
 }

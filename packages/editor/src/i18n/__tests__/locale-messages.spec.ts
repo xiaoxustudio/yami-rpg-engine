@@ -116,7 +116,10 @@ describe('语言文件消息可编译 / 不失真（@ | {} 字面量转义）', 
 			line: { key: 'components.event-ai-line.content', value: '3' },
 			start: { key: 'components.event-ai-proposal-action-delete.content', value: '2' },
 			end: { key: 'components.event-ai-proposal-action-replace.content', value: '3' },
-			path: { key: 'components.event-ai-file-write.content', value: 'Data/a.json' }
+			path: { key: 'components.event-ai-file-write.content', value: 'Data/a.json' },
+			count: { key: 'components.event-ai-scope-index.content', value: '2' },
+			done: { key: 'components.event-ai-index-auto-building.content', value: '3' },
+			total: { key: 'components.event-ai-index-auto-building.content', value: '8' }
 		};
 
 		const missing = [...INTERPOLATION_NAMES].filter((name) => !samples[name]);

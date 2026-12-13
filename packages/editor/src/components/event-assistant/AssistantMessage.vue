@@ -1,13 +1,42 @@
 <template>
 	<div :class="['event-ai-message', message.role]" :id="'event-ai-message-' + message.id">
-		<div v-if="message.role === 'user'" class="event-ai-text">
-			<template v-for="(part, index) in userParts" :key="index">
-				<span v-if="part.scope" class="event-ai-scope-token">{{ part.text }}</span>
-				<template v-else>{{ part.text }}</template>
-			</template>
+		<div class="event-ai-message-head">
+			<span class="event-ai-avatar" :class="message.role">
+				{{ message.role === 'assistant' ? 'AI' : 'U' }}
+			</span>
+			<span class="event-ai-role">
+				{{
+					message.role === 'assistant'
+						? t('components.event-ai-role-assistant.content')
+						: t('components.event-ai-role-user.content')
+				}}
+			</span>
+			<span v-if="timeText" class="event-ai-time">{{ timeText }}</span>
+			<button
+				v-if="message.role === 'assistant' && message.content"
+				class="event-ai-copy"
+				type="button"
+				@click="copyContent"
+			>
+				{{
+					copied
+						? t('components.event-ai-copied.content')
+						: t('components.event-ai-copy.content')
+				}}
+			</button>
 		</div>
-		<div v-else class="event-ai-markdown" @click="onContentClick" v-html="html"></div>
-		<span v-if="message.status === 'streaming'" class="event-ai-pending">…</span>
+		<div class="event-ai-body">
+			<div v-if="message.role === 'user'" class="event-ai-text">
+				<template v-for="(part, index) in userParts" :key="index">
+					<span v-if="part.scope" class="event-ai-scope-token">{{ part.text }}</span>
+					<template v-else>{{ part.text }}</template>
+				</template>
+			</div>
+			<div v-else class="event-ai-markdown" @click="onContentClick" v-html="html"></div>
+			<span v-if="message.status === 'streaming'" class="event-ai-pending">
+				<span></span><span></span><span></span>
+			</span>
+		</div>
 		<ProposalCard v-if="message.proposal" :proposal="message.proposal" @apply="emit('apply')" />
 		<FileProposalCard
 			v-if="message.fileProposal"
@@ -30,7 +59,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { renderMarkdown } from '@app/services/ai/markdown.ts';
 import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
@@ -54,7 +84,40 @@ const emit = defineEmits<{
 	'cancel-wait': [];
 }>();
 
+const { t } = useI18n();
+const copied = ref(false);
+let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
 const html = computed(() => renderMarkdown(props.message.content));
+
+const timeText = computed(() => {
+	const value = props.message.createdAt;
+	if (!value) return '';
+	const date = new Date(value);
+	const pad = (part: number): string => String(part).padStart(2, '0');
+	return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+});
+
+async function copyContent(): Promise<void> {
+	if (!props.message.content) return;
+	const clipboard = navigator.clipboard;
+	if (!clipboard) return;
+	try {
+		await clipboard.writeText(props.message.content);
+		copied.value = true;
+		if (copyTimer) clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => {
+			copied.value = false;
+			copyTimer = null;
+		}, 1200);
+	} catch {
+		void 0;
+	}
+}
+
+onUnmounted(() => {
+	if (copyTimer) clearTimeout(copyTimer);
+});
 
 interface UserPart {
 	text: string;
@@ -95,19 +158,98 @@ function onContentClick(event: MouseEvent): void {
 
 <style>
 #event-ai-messages .event-ai-message {
+	position: relative;
 	display: block;
-	white-space: pre-wrap;
-	word-break: break-word;
+	max-width: 100%;
+	padding: 7px 9px 8px;
+	background-color: var(--tab-item-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 5px;
+	color: var(--text-color);
 	font-size: 12px;
 	line-height: 18px;
-	padding: 4px 6px;
-	border-radius: 2px;
-	background-color: var(--tab-item-background);
-	color: var(--text-color);
+	word-break: break-word;
+}
+
+#event-ai-messages .event-ai-message.assistant {
+	border-left: 2px solid var(--text-color-active);
 }
 
 #event-ai-messages .event-ai-message.user {
+	align-self: flex-end;
+	max-width: 86%;
+	margin-left: auto;
 	background-color: var(--tab-item-background-selected);
+	border-color: var(--tab-item-border);
+}
+
+#event-ai-messages .event-ai-message-head {
+	display: flex;
+	align-items: center;
+	column-gap: 5px;
+	margin-bottom: 4px;
+}
+
+#event-ai-messages .event-ai-avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background-color: var(--text-color-active);
+	color: var(--window-background);
+	font-size: 9px;
+	font-weight: bold;
+	line-height: 1;
+}
+
+#event-ai-messages .event-ai-avatar.user {
+	background-color: var(--text-color-unit);
+}
+
+#event-ai-messages .event-ai-role {
+	color: var(--text-color);
+	font-size: 11px;
+	font-weight: bold;
+	line-height: 16px;
+}
+
+#event-ai-messages .event-ai-time {
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 14px;
+}
+
+#event-ai-messages .event-ai-copy {
+	position: static;
+	width: auto;
+	height: 18px;
+	margin-left: auto;
+	padding: 0 5px;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 10px;
+	line-height: 16px;
+}
+
+#event-ai-messages .event-ai-copy:hover {
+	background-color: var(--tab-item-background-hover);
+	border-color: var(--tab-item-border);
+	color: var(--text-color);
+}
+
+#event-ai-messages .event-ai-body {
+	display: block;
+}
+
+#event-ai-messages .event-ai-text {
+	white-space: pre-wrap;
+	word-break: break-word;
 }
 
 #event-ai-messages .event-ai-scope-token {
@@ -240,6 +382,39 @@ function onContentClick(event: MouseEvent): void {
 }
 
 #event-ai-messages .event-ai-pending {
-	color: var(--text-color-unit);
+	display: inline-flex;
+	align-items: center;
+	column-gap: 2px;
+	margin-left: 2px;
+	padding: 2px 0;
+}
+
+#event-ai-messages .event-ai-pending span {
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background-color: var(--text-color-active);
+	animation: event-ai-pending 900ms infinite ease-in-out;
+}
+
+#event-ai-messages .event-ai-pending span:nth-child(2) {
+	animation-delay: 150ms;
+}
+
+#event-ai-messages .event-ai-pending span:nth-child(3) {
+	animation-delay: 300ms;
+}
+
+@keyframes event-ai-pending {
+	0%,
+	80%,
+	100% {
+		opacity: 0.25;
+		transform: translateY(0);
+	}
+	40% {
+		opacity: 1;
+		transform: translateY(-2px);
+	}
 }
 </style>

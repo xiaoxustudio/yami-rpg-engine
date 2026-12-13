@@ -120,4 +120,26 @@ describe('GUID 上下文注入', () => {
 		expect(system).toContain(actorId);
 		Data.actors = originalActors;
 	});
+
+	it('发送时把用户上下文索引带入系统提示', () => {
+		const store = getAssistantStore();
+		store.newSession();
+		store.clearContextFiles();
+		store.addContextFiles([
+			{
+				path: 'Assets/角色/主角.actor',
+				id: 'a1',
+				kind: 'actor',
+				name: '主角',
+				summary: '主角属性'
+			}
+		]);
+		store.send('看看这个角色');
+		expect(startChatMock).toHaveBeenCalledTimes(1);
+		const messages = startChatMock.mock.calls[0][1] as AiChatMessage[];
+		const system = messages.find((message) => message.role === 'system')?.content ?? '';
+		expect(system).toContain('## 用户上下文索引');
+		expect(system).toContain('Assets/角色/主角.actor');
+		store.clearContextFiles();
+	});
 });

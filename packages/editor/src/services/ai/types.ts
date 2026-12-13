@@ -85,6 +85,14 @@ import type {
 	ProjectActionWait
 } from './project-actions/types.ts';
 
+export interface AiContextFile {
+	path: string;
+	id?: string;
+	kind?: string;
+	name?: string;
+	summary?: string;
+}
+
 export interface ChatMessage {
 	id: string;
 	role: 'user' | 'assistant';

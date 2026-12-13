@@ -22,6 +22,7 @@ import {
 import { buildMessages } from '@app/services/ai/prompt.ts';
 import { extractGuids, formatGuidContext } from '@app/services/ai/guid-index.ts';
 import { buildResourceContext } from '@app/services/ai/resource-index/index.ts';
+import { formatContextIndex } from '@app/services/ai/context-index.ts';
 import { parseProposal } from '@app/services/ai/proposal.ts';
 import { executeProjectActions } from '@app/services/ai/project-actions/execute.ts';
 import { parseProjectActions } from '@app/services/ai/project-actions/registry.ts';
@@ -31,7 +32,7 @@ import {
 	saveSession as saveStoredSession
 } from '@app/services/ai/session-store.ts';
 import { actorNames, buildProjectIndex, findActorDetail } from '@app/services/ai/project.ts';
-import type { ChatMessage } from '@app/services/ai/types.ts';
+import type { AiContextFile, ChatMessage } from '@app/services/ai/types.ts';
 import { pinia } from './pinia';
 import { getEditorStore } from './editor';
 
@@ -84,6 +85,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 	const errorMessage = ref('');
 	const stream = shallowRef<ChatSession | null>(null);
 	const lastRequest = ref<{ text: string } | null>(null);
+	const contextFiles = ref<AiContextFile[]>([]);
 
 	const projectSessions = computed(() =>
 		sessions.value.filter((session) => session.project === project.value)
@@ -102,6 +104,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		const next = currentProject();
 		if (next === project.value) return;
 		project.value = next;
+		contextFiles.value = [];
 		const latest = projectSessions.value.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
 		activeSessionId.value = latest?.id ?? '';
 	};
@@ -180,6 +183,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		commandSource: unknown;
 		guidContext: string;
 		resourceContext: string;
+		contextIndexContext: string;
 	}
 
 	function runRequest(context: RequestContext): void {
@@ -203,6 +207,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 					context.snapshot && context.includeContext ? formatProjectCommandSamples() : '',
 				guidContext: context.guidContext,
 				resourceContext: context.resourceContext,
+				contextIndexContext: context.contextIndexContext,
 				systemHint: context.hint
 			}),
 			{
@@ -371,8 +376,26 @@ export const useAssistantStore = defineStore('assistant', () => {
 			includeContext,
 			commandSource: item?.commands ?? [],
 			guidContext: includeContext ? formatGuidContext(extractGuids(content)) : '',
-			resourceContext: includeContext ? buildResourceContext(content) : ''
+			resourceContext: includeContext ? buildResourceContext(content) : '',
+			contextIndexContext: includeContext ? formatContextIndex(contextFiles.value) : ''
 		});
+	}
+
+	const MAX_CONTEXT_FILES = 24;
+
+	function addContextFiles(files: AiContextFile[]): void {
+		const existing = new Set(contextFiles.value.map((file) => file.path));
+		const added = files.filter((file) => file.path && !existing.has(file.path));
+		if (added.length === 0) return;
+		contextFiles.value = [...contextFiles.value, ...added].slice(-MAX_CONTEXT_FILES);
+	}
+
+	function removeContextFile(path: string): void {
+		contextFiles.value = contextFiles.value.filter((file) => file.path !== path);
+	}
+
+	function clearContextFiles(): void {
+		contextFiles.value = [];
 	}
 
 	function stop(): void {
@@ -674,6 +697,10 @@ export const useAssistantStore = defineStore('assistant', () => {
 		errorKind,
 		errorMessage,
 		canRetry,
+		contextFiles,
+		addContextFiles,
+		removeContextFile,
+		clearContextFiles,
 		send,
 		stop,
 		retry,

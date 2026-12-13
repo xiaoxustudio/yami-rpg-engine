@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import type { EventListItem } from '@app/commands/event-editor.ts';
+import { ASSET_DRAG_MIME } from '@app/services/ai/context-index.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
 import { getAssistantStore } from '@app/stores/assistant';
 import EventAssistant from '../EventAssistant.vue';
@@ -205,6 +206,47 @@ describe('EventAssistant', () => {
 		Data.ui = originalUi;
 		Data.manifest = originalManifest;
 		delete cases.setButton;
+	});
+
+	it('拖入资源文件加入上下文索引并可移除', async () => {
+		const { Data } = await import('@app/data/data-object.ts');
+		const originalManifest = Data.manifest;
+		Data.manifest = {
+			guidMap: {
+				a1: {
+					path: 'Assets/角色/主角.actor',
+					file: { basename: '主角', type: 'actor' }
+				}
+			}
+		} as never;
+		const store = getAssistantStore();
+		store.clearContextFiles();
+		const wrapper = mount(EventAssistant);
+		const dataTransfer = {
+			types: [ASSET_DRAG_MIME],
+			dropEffect: 'none',
+			getData: () =>
+				JSON.stringify({
+					paths: ['Assets/角色/主角.actor'],
+					folders: []
+				})
+		};
+		const panel = wrapper.find('#ai-assistant-panel');
+		await panel.trigger('dragenter', { dataTransfer });
+		expect(wrapper.find('#event-ai-drop-overlay').exists()).toBe(true);
+		await panel.trigger('drop', { dataTransfer });
+		await wrapper.vm.$nextTick();
+
+		expect(store.contextFiles).toHaveLength(1);
+		const row = wrapper.find('#event-ai-index-rows .event-ai-index-row');
+		expect(row.exists()).toBe(true);
+		expect(row.text()).toContain('主角');
+		await row.trigger('click');
+		expect(row.find('.event-ai-index-summary').exists()).toBe(true);
+
+		await row.find('.event-ai-index-remove').trigger('click');
+		expect(store.contextFiles).toHaveLength(0);
+		Data.manifest = originalManifest;
 	});
 
 	it('输入 @ 弹出作用域选项，点击插入引用', async () => {

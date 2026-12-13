@@ -116,6 +116,27 @@ const defaultResolvers = (): ScopeResolvers => ({
 	}
 });
 
+export interface ScopeStatus {
+	name: string;
+	description: string;
+	active: boolean;
+	reason: string;
+}
+
+export function getScopeStatuses(): ScopeStatus[] {
+	const resolvers = defaultResolvers();
+	return SUPPORTED_SCOPES.map((scope) => {
+		const resolve = resolverOf(scope.name, resolvers);
+		const result = resolve ? resolve() : { reason: '不支持的作用域' };
+		return {
+			name: scope.name,
+			description: scope.description,
+			active: 'value' in result && Boolean(result.value),
+			reason: result.reason ?? ''
+		};
+	});
+}
+
 const resolverOf = (name: string, resolvers: ScopeResolvers) => {
 	switch (name) {
 		case '当前事件':

@@ -62,6 +62,14 @@ describe('ai prompt', () => {
 		expect(messages.at(-1)).toEqual({ role: 'user', content: '第 1 行是什么' });
 	});
 
+	it('上下文索引块进入系统提示', () => {
+		const prompt = buildSystemPrompt(snapshot, index, {
+			contextIndexContext: '## 用户上下文索引\n- [actor] 主角：Assets/角色/主角.actor'
+		});
+		expect(prompt).toContain('用户上下文索引');
+		expect(prompt).toContain('Assets/角色/主角.actor');
+	});
+
 	it('关闭外发事件内容时不带脚本正文与角色清单', () => {
 		const messages = buildMessages({
 			snapshot,

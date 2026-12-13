@@ -1,8 +1,117 @@
 <template>
-	<div id="ai-assistant-panel">
-		<div id="event-ai-context">
-			<span class="text">{{ contextText }}</span>
+	<div
+		id="ai-assistant-panel"
+		ref="panelRoot"
+		@dragenter="onDragEnter"
+		@dragover="onDragOver"
+		@dragleave="onDragLeave"
+		@drop="onDrop"
+	>
+		<div v-if="dragActive" id="event-ai-drop-overlay">
+			<div class="event-ai-drop-icon">＋</div>
+			<div class="event-ai-drop-title">
+				{{ t('components.event-ai-drop-title.content') }}
+			</div>
+			<div class="event-ai-drop-hint">
+				{{ t('components.event-ai-drop-hint.content') }}
+			</div>
 		</div>
+		<div id="event-ai-context" :title="scopeHint">
+			<div class="event-ai-scope-main">
+				<span class="event-ai-scope-mode" :class="{ project: !hasEvent }">
+					{{
+						hasEvent
+							? t('components.event-ai-scope-mode-event.content')
+							: t('components.event-ai-scope-mode-project.content')
+					}}
+				</span>
+				<span class="event-ai-scope-name">
+					{{
+						hasEvent
+							? eventName
+							: projectLabel || t('components.event-ai-untitled-project.content')
+					}}
+				</span>
+				<span v-if="hasEvent" class="event-ai-scope-lines">
+					{{ scopeLinesText }}
+				</span>
+			</div>
+			<div class="event-ai-scope-chips">
+				<span
+					v-for="scope in scopeStatuses"
+					:key="scope.name"
+					class="event-ai-scope-chip"
+					:class="{ active: scope.active }"
+					:title="scopeDescription(scope.name)"
+				>
+					<span class="event-ai-scope-dot"></span>
+					@{{ scope.name }}
+				</span>
+				<span class="event-ai-scope-chip index">
+					<span class="event-ai-scope-dot"></span>
+					{{ scopeIndexText }}
+				</span>
+			</div>
+			<div class="event-ai-scope-note">{{ scopeHint }}</div>
+		</div>
+		<section id="event-ai-index" :class="{ collapsed: !contextIndexOpen }">
+			<button
+				id="event-ai-index-toggle"
+				type="button"
+				@click="contextIndexOpen = !contextIndexOpen"
+			>
+				<span class="event-ai-index-title">
+					{{ t('components.event-ai-index-title.content') }}
+				</span>
+				<span class="event-ai-index-count">{{ contextFiles.length }}</span>
+				<span class="event-ai-index-auto">{{ autoIndexText }}</span>
+				<span class="event-ai-index-chevron">{{ contextIndexOpen ? '−' : '＋' }}</span>
+			</button>
+			<div v-if="contextIndexOpen" id="event-ai-index-body">
+				<div v-if="contextFiles.length === 0" id="event-ai-index-empty">
+					{{ t('components.event-ai-index-empty.content') }}
+				</div>
+				<div v-else id="event-ai-index-rows">
+					<div
+						v-for="file in contextFiles"
+						:key="file.path"
+						class="event-ai-index-row"
+						:class="{ expanded: expandedContextPath === file.path }"
+						:title="file.path"
+						@click="toggleContextFile(file.path)"
+					>
+						<span class="event-ai-index-kind">{{
+							guidKindLabel(file.kind || 'file')
+						}}</span>
+						<span class="event-ai-index-name">{{
+							file.name || file.id || file.path
+						}}</span>
+						<span class="event-ai-index-path">{{ file.path }}</span>
+						<button
+							class="event-ai-index-remove"
+							type="button"
+							:title="t('components.event-ai-index-remove.content')"
+							@click.stop="onRemoveContextFile(file.path)"
+						>
+							×
+						</button>
+						<div
+							v-if="expandedContextPath === file.path"
+							class="event-ai-index-summary"
+						>
+							{{
+								file.summary || t('components.event-ai-index-summary-empty.content')
+							}}
+						</div>
+					</div>
+				</div>
+				<div v-if="contextFiles.length > 0" class="event-ai-index-footer">
+					<button type="button" @click="onClearContextFiles">
+						{{ t('components.event-ai-index-clear.content') }}
+					</button>
+				</div>
+			</div>
+		</section>
 		<div id="event-ai-sessions">
 			<button
 				id="event-ai-session-current"
@@ -97,7 +206,14 @@
 		</div>
 		<div id="event-ai-messages" ref="messagesEl">
 			<div v-if="!store.messages.length" id="event-ai-empty">
+				<div class="event-ai-empty-icon">✦</div>
+				<div class="event-ai-empty-title">
+					{{ t('components.event-ai-empty-title.content') }}
+				</div>
 				<span class="text">{{ emptyText }}</span>
+				<div class="event-ai-empty-hints">
+					{{ t('components.event-ai-empty-hint.content') }}
+				</div>
 			</div>
 			<AssistantMessage
 				v-for="message in store.messages"
@@ -127,6 +243,7 @@
 				</button>
 			</div>
 			<div v-if="errorText" id="event-ai-error">
+				<span class="event-ai-error-mark">!</span>
 				<span class="text">{{ errorText }}</span>
 				<button
 					v-if="store.errorKind === 'not-configured' || store.errorKind === 'failed'"
@@ -145,63 +262,95 @@
 					{{ t('components.event-ai-retry.content') }}
 				</button>
 			</div>
-			<textarea
-				id="event-ai-input"
-				ref="composerEl"
-				v-model="draft"
-				:placeholder="t('components.event-ai-input.placeholder')"
-				@input="onComposerInput"
-				@keydown="onComposerKeydown"
-			></textarea>
-			<div v-if="guidEntities.length > 0" id="event-ai-guid-list">
-				<div id="event-ai-guid-title">
-					{{ t('components.event-ai-guid-title.content') }}
-				</div>
-				<div
-					v-for="entity in guidEntities"
-					:key="entity.id"
-					class="event-ai-guid-item"
-					:title="guidTitle(entity)"
-				>
-					<span class="event-ai-guid-kind">{{ guidKindLabel(entity.kind) }}</span>
-					<span class="event-ai-guid-name">{{ entity.name || entity.id }}</span>
-					<span class="event-ai-guid-path">
-						{{ entity.path.join(' / ') || entity.filePath }}
+			<div id="event-ai-composer-card" :class="{ focused: composerFocused }">
+				<div id="event-ai-composer-meta">
+					<span class="event-ai-composer-chip">
+						{{
+							hasEvent
+								? t('components.event-ai-composer-event.content')
+								: t('components.event-ai-composer-project.content')
+						}}
 					</span>
-					<span v-if="entity.commandId" class="event-ai-guid-command">
-						{{ entity.commandId }}
+					<span v-if="contextFiles.length > 0" class="event-ai-composer-chip index">
+						{{ composerIndexText }}
+					</span>
+					<span v-if="draft.length > 0" class="event-ai-composer-count">
+						{{ draft.length }}
 					</span>
 				</div>
-			</div>
-			<div id="event-ai-actions">
-				<button
-					id="event-ai-auto-apply"
-					type="button"
-					:class="{ active: autoApply }"
-					:title="t('components.event-ai-auto-apply.tip')"
-					@click="toggleAutoApply"
-				>
-					{{ t('components.event-ai-auto-apply.content') }}
-				</button>
-				<button
-					id="event-ai-config-open"
-					type="button"
-					:title="t('components.event-ai-config-title.content')"
-					@click="configOpen = !configOpen"
-				>
-					⚙
-				</button>
-				<button
-					v-if="store.status === 'streaming'"
-					id="event-ai-stop"
-					type="button"
-					@click="store.stop()"
-				>
-					{{ t('components.event-ai-stop.content') }}
-				</button>
-				<button id="event-ai-send" type="button" :disabled="!canSend" @click="onSend">
-					{{ t('components.event-ai-send.content') }}
-				</button>
+				<textarea
+					id="event-ai-input"
+					ref="composerEl"
+					v-model="draft"
+					:placeholder="t('components.event-ai-input.placeholder')"
+					@input="onComposerInput"
+					@keydown="onComposerKeydown"
+					@focus="composerFocused = true"
+					@blur="composerFocused = false"
+				></textarea>
+				<div v-if="guidEntities.length > 0" id="event-ai-guid-list">
+					<div id="event-ai-guid-title">
+						{{ t('components.event-ai-guid-title.content') }}
+					</div>
+					<div
+						v-for="entity in guidEntities"
+						:key="entity.id"
+						class="event-ai-guid-item"
+						:title="guidTitle(entity)"
+					>
+						<span class="event-ai-guid-kind">{{ guidKindLabel(entity.kind) }}</span>
+						<span class="event-ai-guid-name">{{ entity.name || entity.id }}</span>
+						<span class="event-ai-guid-path">
+							{{ entity.path.join(' / ') || entity.filePath }}
+						</span>
+						<span v-if="entity.commandId" class="event-ai-guid-command">
+							{{ entity.commandId }}
+						</span>
+					</div>
+				</div>
+				<div id="event-ai-actions">
+					<div class="event-ai-actions-left">
+						<button
+							id="event-ai-auto-apply"
+							type="button"
+							:class="{ active: autoApply }"
+							:title="t('components.event-ai-auto-apply.tip')"
+							@click="toggleAutoApply"
+						>
+							{{ t('components.event-ai-auto-apply.content') }}
+						</button>
+						<button
+							id="event-ai-config-open"
+							type="button"
+							:title="t('components.event-ai-config-title.content')"
+							@click="configOpen = !configOpen"
+						>
+							⚙
+						</button>
+					</div>
+					<div class="event-ai-actions-right">
+						<span id="event-ai-composer-hint">
+							{{ t('components.event-ai-composer-hint.content') }}
+						</span>
+						<button
+							v-if="store.status === 'streaming'"
+							id="event-ai-stop"
+							type="button"
+							@click="store.stop()"
+						>
+							{{ t('components.event-ai-stop.content') }}
+						</button>
+						<button
+							id="event-ai-send"
+							type="button"
+							:disabled="!canSend"
+							@click="onSend"
+						>
+							{{ t('components.event-ai-send.content') }}
+							<span class="event-ai-send-arrow">↵</span>
+						</button>
+					</div>
+				</div>
 			</div>
 		</div>
 		<AssistantConfig v-if="configOpen" @close="configOpen = false" />
@@ -209,14 +358,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { countVisibleLines, getOpenEventItem, getProjectName } from '@app/services/ai/context.ts';
 import { getAiConfig, saveAiConfig } from '@app/services/ai/config.ts';
 import { openAiSettings } from '@app/services/ai/settings.ts';
 import { extractGuids, resolveGuids, type GuidEntity } from '@app/services/ai/guid-index.ts';
-import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
+import {
+	ASSET_DRAG_MIME,
+	parseAssetDragPaths,
+	resolveContextFiles
+} from '@app/services/ai/context-index.ts';
+import { resourceIndexStatus } from '@app/services/ai/resource-index/index.ts';
+import { SUPPORTED_SCOPES, getScopeStatuses, type ScopeStatus } from '@app/services/ai/scopes.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { getAssistantStore } from '@app/stores/assistant';
 import { Window } from '@app/tools/window-object.ts';
@@ -228,7 +383,14 @@ const store = getAssistantStore();
 const draft = ref('');
 const configOpen = ref(false);
 const sessionListOpen = ref(false);
+const panelRoot = ref<HTMLElement | null>(null);
 const composerEl = ref<HTMLTextAreaElement | null>(null);
+const composerFocused = ref(false);
+const dragActive = ref(false);
+const contextIndexOpen = ref(true);
+const expandedContextPath = ref('');
+const scopeStatuses = ref<ScopeStatus[]>([]);
+const contextFiles = computed(() => store.contextFiles);
 const mentionOpen = ref(false);
 const mentionQuery = ref('');
 const mentionIndex = ref(0);
@@ -311,6 +473,7 @@ function refresh(): void {
 	eventName.value = item ? item.name.replace(/\*$/, '') : '';
 	projectName.value = getProjectName();
 	lineCount.value = countVisibleLines();
+	refreshScope();
 }
 
 function focusComposer(): void {
@@ -339,14 +502,111 @@ function onClearSession(): void {
 	void nextTick(scrollToBottom);
 }
 
-const contextText = computed(() => {
-	if (!hasEvent.value) {
-		return projectName.value
-			? `${projectName.value} · ${t('components.event-ai-no-event.content')}`
-			: t('components.event-ai-no-event.content');
-	}
-	return `${eventName.value} · ${lineCount.value}`;
+const scopeHint = computed(() =>
+	hasEvent.value
+		? t('components.event-ai-scope-hint-event.content')
+		: t('components.event-ai-scope-hint-project.content')
+);
+
+const fillNamed = (text: string, values: Record<string, string | number>): string =>
+	text.replace(/\{(\w+)\}/g, (_match, key: string) => String(values[key] ?? ''));
+
+const projectLabel = computed(() => {
+	const name = projectName.value.trim();
+	const match = /[^\\/]+$/.exec(name);
+	const base = match ? match[0] : name;
+	return base.replace(/\.yamirpg$/i, '');
 });
+
+const scopeLinesText = computed(() =>
+	fillNamed(t('components.event-ai-scope-lines.content'), { count: lineCount.value })
+);
+
+const scopeIndexText = computed(() =>
+	fillNamed(t('components.event-ai-scope-index.content'), {
+		count: contextFiles.value.length
+	})
+);
+
+const composerIndexText = computed(() =>
+	fillNamed(t('components.event-ai-composer-index.content'), {
+		count: contextFiles.value.length
+	})
+);
+
+const autoIndexText = computed(() => {
+	switch (resourceIndexStatus.state) {
+		case 'building':
+			return fillNamed(t('components.event-ai-index-auto-building.content'), {
+				done: resourceIndexStatus.progress.done,
+				total: resourceIndexStatus.progress.total
+			});
+		case 'ready':
+			return fillNamed(t('components.event-ai-index-auto-ready.content'), {
+				count: resourceIndexStatus.total
+			});
+		case 'error':
+			return t('components.event-ai-index-auto-error.content');
+		default:
+			return t('components.event-ai-index-auto-idle.content');
+	}
+});
+
+function refreshScope(): void {
+	scopeStatuses.value = getScopeStatuses();
+}
+
+function hasAssetDrag(event: DragEvent): boolean {
+	return Array.from(event.dataTransfer?.types ?? []).includes(ASSET_DRAG_MIME);
+}
+
+function onDragEnter(event: DragEvent): void {
+	if (!hasAssetDrag(event)) return;
+	event.preventDefault();
+	event.stopPropagation();
+	dragActive.value = true;
+}
+
+function onDragOver(event: DragEvent): void {
+	if (!hasAssetDrag(event)) return;
+	event.preventDefault();
+	event.stopPropagation();
+	if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+	dragActive.value = true;
+}
+
+function onDragLeave(event: DragEvent): void {
+	const root = panelRoot.value;
+	const next = event.relatedTarget;
+	if (root && next instanceof Node && root.contains(next)) return;
+	dragActive.value = false;
+}
+
+function onDrop(event: DragEvent): void {
+	if (!hasAssetDrag(event)) return;
+	event.preventDefault();
+	event.stopPropagation();
+	dragActive.value = false;
+	if (!event.dataTransfer) return;
+	const files = resolveContextFiles(parseAssetDragPaths(event.dataTransfer));
+	if (files.length === 0) return;
+	store.addContextFiles(files);
+	contextIndexOpen.value = true;
+}
+
+function toggleContextFile(path: string): void {
+	expandedContextPath.value = expandedContextPath.value === path ? '' : path;
+}
+
+function onRemoveContextFile(path: string): void {
+	store.removeContextFile(path);
+	if (expandedContextPath.value === path) expandedContextPath.value = '';
+}
+
+function onClearContextFiles(): void {
+	store.clearContextFiles();
+	expandedContextPath.value = '';
+}
 
 const emptyText = computed(() => {
 	if (!hasEvent.value) return t('components.event-ai-empty-project.content');
@@ -390,6 +650,15 @@ const GUID_KIND_KEYS: Record<string, string> = {
 	animation: 'components.event-ai-guid-kind-animation.content',
 	particle: 'components.event-ai-guid-kind-particle.content',
 	tileset: 'components.event-ai-guid-kind-tileset.content',
+	autotile: 'components.event-ai-guid-kind-autotile.content',
+	image: 'components.event-ai-guid-kind-image.content',
+	audio: 'components.event-ai-guid-kind-audio.content',
+	video: 'components.event-ai-guid-kind-video.content',
+	font: 'components.event-ai-guid-kind-font.content',
+	team: 'components.event-ai-guid-kind-team.content',
+	project: 'components.event-ai-guid-kind-project.content',
+	attribute: 'components.event-ai-guid-kind-attribute.content',
+	enumeration: 'components.event-ai-guid-kind-enumeration.content',
 	unknown: 'components.event-ai-guid-kind-unknown.content'
 };
 
@@ -420,7 +689,15 @@ const closeMention = (): void => {
 	mentionIndex.value = 0;
 };
 
+function resizeComposer(): void {
+	const element = composerEl.value;
+	if (!element) return;
+	element.style.height = 'auto';
+	element.style.height = `${Math.min(Math.max(element.scrollHeight, 64), 168)}px`;
+}
+
 const onComposerInput = (): void => {
+	resizeComposer();
 	const el = composerEl.value;
 	if (!el) return;
 	const value = el.value;
@@ -500,7 +777,10 @@ function onSend(): void {
 	const text = draft.value;
 	draft.value = '';
 	store.send(text);
-	void nextTick(scrollToBottom);
+	void nextTick(() => {
+		resizeComposer();
+		scrollToBottom();
+	});
 }
 
 function toggleAutoApply(): void {
@@ -560,7 +840,23 @@ watch(
 	() => void nextTick(scrollToBottom)
 );
 
-onMounted(refresh);
+const onPointerUpScopeRefresh = (): void => refreshScope();
+const onWindowDragEnd = (): void => {
+	dragActive.value = false;
+};
+
+onMounted(() => {
+	refresh();
+	window.addEventListener('pointerup', onPointerUpScopeRefresh, true);
+	window.addEventListener('dragend', onWindowDragEnd);
+	window.addEventListener('drop', onWindowDragEnd);
+});
+
+onUnmounted(() => {
+	window.removeEventListener('pointerup', onPointerUpScopeRefresh, true);
+	window.removeEventListener('dragend', onWindowDragEnd);
+	window.removeEventListener('drop', onWindowDragEnd);
+});
 </script>
 
 <style>
@@ -572,18 +868,343 @@ onMounted(refresh);
 	bottom: 8px;
 	display: flex;
 	flex-direction: column;
-	row-gap: 4px;
+	row-gap: 5px;
+}
+
+#event-ai-drop-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 12;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	row-gap: 5px;
+	background-color: color-mix(in srgb, var(--window-background) 86%, transparent);
+	border: 2px dashed var(--text-color-active);
+	border-radius: 6px;
+	pointer-events: none;
+	color: var(--text-color);
+}
+
+#event-ai-drop-overlay .event-ai-drop-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid var(--text-color-active);
+	border-radius: 50%;
+	color: var(--text-color-active);
+	font-size: 20px;
+	line-height: 1;
+}
+
+#event-ai-drop-overlay .event-ai-drop-title {
+	font-size: 13px;
+	font-weight: bold;
+	line-height: 18px;
+}
+
+#event-ai-drop-overlay .event-ai-drop-hint {
+	color: var(--text-color-unit);
+	font-size: 11px;
+	line-height: 16px;
 }
 
 #event-ai-context {
 	flex: 0 0 auto;
-	height: 18px;
-	line-height: 18px;
-	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	row-gap: 3px;
+	padding: 6px 8px;
+	background-color: var(--input-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 4px;
 	color: var(--text-color-unit);
+	font-size: 11px;
+	line-height: 16px;
 	overflow: hidden;
-	text-overflow: ellipsis;
+}
+
+#event-ai-context .event-ai-scope-main {
+	display: flex;
+	align-items: center;
+	column-gap: 6px;
+	min-width: 0;
+}
+
+#event-ai-context .event-ai-scope-mode {
+	flex: 0 0 auto;
+	padding: 0 5px;
+	background-color: var(--text-color-active);
+	color: var(--window-background);
+	border-radius: 2px;
+	font-size: 10px;
+	font-weight: bold;
+	line-height: 15px;
+}
+
+#event-ai-context .event-ai-scope-mode.project {
+	background-color: var(--text-color-unit);
+}
+
+#event-ai-context .event-ai-scope-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-color);
+	font-size: 12px;
+	font-weight: bold;
 	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-context .event-ai-scope-lines {
+	flex: 0 0 auto;
+	padding: 0 4px;
+	background-color: var(--tab-item-background);
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 15px;
+}
+
+#event-ai-context .event-ai-scope-chips {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 4px;
+	row-gap: 2px;
+	overflow: hidden;
+}
+
+#event-ai-context .event-ai-scope-chip {
+	display: inline-flex;
+	align-items: center;
+	column-gap: 3px;
+	padding: 0 4px;
+	background-color: var(--tab-item-background);
+	border: 1px solid transparent;
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 15px;
+	white-space: nowrap;
+}
+
+#event-ai-context .event-ai-scope-chip.active {
+	border-color: var(--tab-item-border);
+	color: var(--text-color);
+}
+
+#event-ai-context .event-ai-scope-chip.index {
+	margin-left: auto;
+}
+
+#event-ai-context .event-ai-scope-note {
+	overflow: hidden;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	opacity: 0.85;
+}
+
+#event-ai-context .event-ai-scope-dot {
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background-color: var(--text-color-unit);
+	opacity: 0.55;
+}
+
+#event-ai-context .event-ai-scope-chip.active .event-ai-scope-dot {
+	background-color: var(--text-color-active);
+	opacity: 1;
+}
+
+#event-ai-index {
+	flex: 0 0 auto;
+	overflow: hidden;
+	background-color: var(--input-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 4px;
+}
+
+#event-ai-index-toggle {
+	position: static;
+	display: flex;
+	align-items: center;
+	column-gap: 5px;
+	width: 100%;
+	height: 22px;
+	padding: 0 6px;
+	background: none;
+	border: none;
+	border-radius: 0;
+	color: var(--text-color);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 11px;
+	text-align: left;
+}
+
+#event-ai-index-toggle:hover {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-index .event-ai-index-title {
+	color: var(--text-color);
+	font-weight: bold;
+}
+
+#event-ai-index .event-ai-index-count {
+	min-width: 16px;
+	padding: 0 4px;
+	background-color: var(--text-color-active);
+	border-radius: 8px;
+	color: var(--window-background);
+	font-size: 10px;
+	font-weight: bold;
+	line-height: 14px;
+	text-align: center;
+}
+
+#event-ai-index .event-ai-index-auto {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-index .event-ai-index-chevron {
+	flex: 0 0 auto;
+	color: var(--text-color-unit);
+	font-size: 12px;
+}
+
+#event-ai-index-body {
+	max-height: 126px;
+	overflow-y: auto;
+	padding: 3px 5px 4px;
+	border-top: 1px solid var(--fieldset-border);
+}
+
+#event-ai-index-empty {
+	padding: 4px 2px;
+	color: var(--text-color-unit);
+	font-size: 11px;
+	line-height: 16px;
+}
+
+#event-ai-index-rows {
+	display: flex;
+	flex-direction: column;
+	row-gap: 2px;
+}
+
+#event-ai-index .event-ai-index-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	column-gap: 4px;
+	min-height: 20px;
+	padding: 1px 3px;
+	border-radius: 2px;
+	cursor: pointer;
+}
+
+#event-ai-index .event-ai-index-row:hover {
+	background-color: var(--tab-item-background-hover);
+}
+
+#event-ai-index .event-ai-index-kind {
+	flex: 0 0 auto;
+	padding: 0 3px;
+	background-color: var(--tab-item-background);
+	border-radius: 2px;
+	color: var(--text-color-active);
+	font-size: 9px;
+	line-height: 14px;
+}
+
+#event-ai-index .event-ai-index-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-color);
+	font-size: 11px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-index .event-ai-index-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#event-ai-index .event-ai-index-remove {
+	position: static;
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 13px;
+	line-height: 14px;
+}
+
+#event-ai-index .event-ai-index-remove:hover {
+	background-color: var(--tab-item-background-hover);
+	color: var(--command-color-invalid-wave);
+}
+
+#event-ai-index .event-ai-index-summary {
+	flex: 1 1 100%;
+	padding: 2px 4px 3px;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 15px;
+	white-space: normal;
+}
+
+#event-ai-index .event-ai-index-footer {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 3px;
+}
+
+#event-ai-index .event-ai-index-footer button {
+	position: static;
+	width: auto;
+	height: 18px;
+	padding: 0 5px;
+	background: none;
+	border: 1px solid var(--tab-item-border);
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 10px;
+}
+
+#event-ai-index .event-ai-index-footer button:hover {
+	background-color: var(--tab-item-background-hover);
+	color: var(--text-color);
 }
 
 #event-ai-sessions {
@@ -769,14 +1390,51 @@ onMounted(refresh);
 
 #event-ai-empty {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	row-gap: 4px;
 	height: 100%;
-	padding: 0 12px;
+	padding: 0 16px;
 	text-align: center;
 	color: var(--text-color-unit);
 	font-size: 12px;
 	line-height: 18px;
+}
+
+#event-ai-empty .event-ai-empty-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	margin-bottom: 2px;
+	border: 1px solid var(--fieldset-border);
+	border-radius: 50%;
+	background-color: var(--tab-item-background);
+	color: var(--text-color-active);
+	font-size: 18px;
+}
+
+#event-ai-empty .event-ai-empty-title {
+	color: var(--text-color);
+	font-size: 13px;
+	font-weight: bold;
+	line-height: 18px;
+}
+
+#event-ai-empty .text {
+	max-width: 260px;
+}
+
+#event-ai-empty .event-ai-empty-hints {
+	padding: 1px 6px;
+	background-color: var(--tab-item-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 10px;
+	color: var(--text-color-unit);
+	font-size: 10px;
+	line-height: 16px;
 }
 
 #event-ai-composer {
@@ -785,6 +1443,49 @@ onMounted(refresh);
 	display: flex;
 	flex-direction: column;
 	row-gap: 4px;
+}
+
+#event-ai-composer-card {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--input-background);
+	border: 1px solid var(--fieldset-border);
+	border-radius: 5px;
+	transition:
+		border-color 120ms ease,
+		box-shadow 120ms ease;
+}
+
+#event-ai-composer-card.focused {
+	border-color: var(--text-color-active);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-color-active) 45%, transparent);
+}
+
+#event-ai-composer-meta {
+	display: flex;
+	align-items: center;
+	column-gap: 4px;
+	padding: 4px 6px 0;
+}
+
+#event-ai-composer-meta .event-ai-composer-chip {
+	padding: 0 4px;
+	background-color: var(--tab-item-background);
+	border-radius: 2px;
+	color: var(--text-color-unit);
+	font-size: 9px;
+	line-height: 14px;
+}
+
+#event-ai-composer-meta .event-ai-composer-chip.index {
+	color: var(--text-color-active);
+}
+
+#event-ai-composer-meta .event-ai-composer-count {
+	margin-left: auto;
+	color: var(--text-color-unit);
+	font-size: 9px;
+	line-height: 14px;
 }
 
 #event-ai-mentions {
@@ -886,15 +1587,33 @@ onMounted(refresh);
 }
 
 #event-ai-error {
-	color: var(--command-color-invalid-wave);
-	font-size: 12px;
-	line-height: 16px;
-	max-height: 64px;
-	overflow-y: auto;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	column-gap: 6px;
+	column-gap: 5px;
+	max-height: 72px;
+	overflow-y: auto;
+	padding: 4px 6px;
+	background-color: color-mix(in srgb, var(--command-color-invalid-wave) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--command-color-invalid-wave) 38%, transparent);
+	border-radius: 4px;
+	color: var(--command-color-invalid-wave);
+	font-size: 11px;
+	line-height: 16px;
+}
+
+#event-ai-error .event-ai-error-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background-color: var(--command-color-invalid-wave);
+	color: var(--window-background);
+	font-size: 10px;
+	font-weight: bold;
+	line-height: 1;
 }
 
 #event-ai-open-settings,
@@ -919,26 +1638,75 @@ onMounted(refresh);
 
 #event-ai-input {
 	width: 100%;
-	height: 56px;
+	min-height: 64px;
+	max-height: 168px;
+	height: 64px;
 	resize: none;
 	box-sizing: border-box;
-	padding: 4px 6px;
-	background-color: var(--input-background);
+	padding: 4px 8px;
+	background: transparent;
 	color: var(--text-color);
-	border: var(--fieldset-border);
-	border-radius: 2px;
+	border: none;
+	border-radius: 0;
 	font-family: inherit;
 	font-size: 12px;
-	line-height: 16px;
+	line-height: 18px;
+}
+
+#event-ai-input:focus {
+	outline: none;
 }
 
 #event-ai-actions {
 	display: flex;
-	justify-content: flex-end;
+	align-items: center;
+	justify-content: space-between;
+	column-gap: 6px;
+	padding: 4px 6px 5px;
+	border-top: 1px solid var(--fieldset-border);
+}
+
+#event-ai-actions .event-ai-actions-left,
+#event-ai-actions .event-ai-actions-right {
+	display: flex;
+	align-items: center;
 	column-gap: 4px;
 }
 
-#event-ai-send,
+#event-ai-composer-hint {
+	color: var(--text-color-unit);
+	font-size: 9px;
+	line-height: 14px;
+	white-space: nowrap;
+}
+
+#event-ai-send {
+	position: static;
+	width: auto;
+	min-width: 54px;
+	height: 22px;
+	padding: 0 8px;
+	background-color: var(--text-color-active);
+	color: var(--window-background);
+	border: 1px solid var(--text-color-active);
+	border-radius: 2px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+#event-ai-send:hover:not(:disabled) {
+	background-color: color-mix(in srgb, var(--text-color-active) 85%, var(--text-color));
+}
+
+#event-ai-send .event-ai-send-arrow {
+	margin-left: 3px;
+	font-family: var(--font-family-mono);
+	font-size: 11px;
+	opacity: 0.8;
+}
+
 #event-ai-stop,
 #event-ai-config-open,
 #event-ai-auto-apply {
@@ -956,7 +1724,6 @@ onMounted(refresh);
 	font-size: 12px;
 }
 
-#event-ai-send:hover:not(:disabled),
 #event-ai-stop:hover,
 #event-ai-config-open:hover,
 #event-ai-auto-apply:hover {
