@@ -3,6 +3,8 @@ import type { EventListItem } from '@app/commands/event-editor.ts';
 import { parseEventType } from '@app/composables/useCommandParse.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getEditorStore } from '@app/stores/editor';
+import { Window } from '@app/tools/window-object.ts';
+import { queryElementsByIds } from '@app/utils/dom';
 import { read } from '@app/utils/element-utils';
 import type { EventScriptSnapshot, ScriptLine } from './types.ts';
 
@@ -30,6 +32,14 @@ export function getActiveEventItem(): EventListItem | null {
 	if (!EventEditor.list) return null;
 	const item = read(EventEditor.list as never) as EventListItem | null | undefined;
 	return item ?? null;
+}
+
+export function getOpenEventItem(): EventListItem | null {
+	const frame = typeof document === 'undefined' ? null : queryElementsByIds(['event'])[0];
+	if (frame instanceof HTMLElement && Window.isWindowOpen && !Window.isWindowOpen('event')) {
+		return null;
+	}
+	return getActiveEventItem();
 }
 
 export function getProjectName(): string {

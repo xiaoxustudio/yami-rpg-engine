@@ -192,6 +192,10 @@
 			"label": "自动建立资源索引",
 			"tip": "进入项目后自动索引角色、场景、图块、自动图块和编辑器数据"
 		},
+		"setting-ai-keepFloatingBall": {
+			"label": "保留悬浮球",
+			"tip": "关闭 AI 面板后显示悬浮球；关闭后仅能通过「窗口」菜单或 Ctrl+Shift+A 打开"
+		},
 		"setting-ai-resourceIndex": {
 			"label": "资源索引状态"
 		},

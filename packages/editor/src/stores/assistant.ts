@@ -15,13 +15,15 @@ import {
 	countVisibleLines,
 	formatCommandSamples,
 	formatProjectCommandSamples,
-	getActiveEventItem,
+	getOpenEventItem,
 	getProjectName
 } from '@app/services/ai/context.ts';
 import { buildMessages } from '@app/services/ai/prompt.ts';
 import { extractGuids, formatGuidContext } from '@app/services/ai/guid-index.ts';
 import { buildResourceContext } from '@app/services/ai/resource-index/index.ts';
 import { parseProposal } from '@app/services/ai/proposal.ts';
+import { executeProjectActions } from '@app/services/ai/project-actions/execute.ts';
+import { parseProjectActions } from '@app/services/ai/project-actions/registry.ts';
 import {
 	deleteSession as deleteStoredSession,
 	loadSessions as loadStoredSessions,
@@ -43,7 +45,7 @@ const persistenceEnabled = (): boolean => {
 	}
 };
 
-export type AssistantErrorKind = '' | 'no-event' | 'not-configured' | 'failed';
+export type AssistantErrorKind = '' | 'not-configured' | 'failed';
 
 export interface AssistantSession {
 	id: string;
@@ -166,13 +168,13 @@ export const useAssistantStore = defineStore('assistant', () => {
 	interface RequestContext {
 		session: AssistantSession;
 		assistant: ChatMessage;
-		snapshot: ReturnType<typeof buildScriptSnapshot>;
+		snapshot: ReturnType<typeof buildScriptSnapshot> | null;
 		index: ReturnType<typeof buildProjectIndex>;
 		details: string[];
 		history: Array<{ role: 'user' | 'assistant'; content: string }>;
 		text: string;
 		hint: string;
-		includeEventContext: boolean;
+		includeContext: boolean;
 		commandSource: unknown;
 		guidContext: string;
 		resourceContext: string;
@@ -189,12 +191,14 @@ export const useAssistantStore = defineStore('assistant', () => {
 				actorDetails: context.details,
 				history: context.history,
 				text: context.text,
-				includeEventContext: context.includeEventContext,
+				includeContext: context.includeContext,
 				systemPromptExtra: config.systemPromptExtra,
-				commandSamples: context.includeEventContext
-					? formatCommandSamples(context.commandSource)
-					: '',
-				projectSamples: context.includeEventContext ? formatProjectCommandSamples() : '',
+				commandSamples:
+					context.snapshot && context.includeContext
+						? formatCommandSamples(context.commandSource)
+						: '',
+				projectSamples:
+					context.snapshot && context.includeContext ? formatProjectCommandSamples() : '',
 				guidContext: context.guidContext,
 				resourceContext: context.resourceContext,
 				systemHint: context.hint
@@ -208,7 +212,13 @@ export const useAssistantStore = defineStore('assistant', () => {
 						finish('stopped');
 						return;
 					}
-					const result = parseProposal(context.assistant.content, context.snapshot);
+					const result = context.snapshot
+						? parseProposal(context.assistant.content, context.snapshot)
+						: {
+								body: context.assistant.content.trim(),
+								proposal: null,
+								errors: [] as string[]
+							};
 					const fileResult = parseFileProposal(result.body);
 					const queryResult = parseFileQuery(fileResult.body);
 					const body = queryResult.body;
@@ -233,6 +243,20 @@ export const useAssistantStore = defineStore('assistant', () => {
 							hint: `## 文件读取结果\n${read}`
 						});
 						return;
+					}
+					const projectResult = parseProjectActions(body);
+					context.assistant.content = projectResult.body;
+					if (projectResult.errors.length > 0) {
+						context.assistant.status = 'error';
+						errorKind.value = 'failed';
+						errorMessage.value = projectResult.errors.join('；');
+						stream.value = null;
+						status.value = 'idle';
+						persist(context.session);
+						return;
+					}
+					if (projectResult.proposal) {
+						context.assistant.projectProposal = projectResult.proposal;
 					}
 					if (fileResult.proposal) context.assistant.fileProposal = fileResult.proposal;
 					if (
@@ -288,25 +312,21 @@ export const useAssistantStore = defineStore('assistant', () => {
 	function send(text: string, hint = ''): void {
 		const content = text.trim();
 		if (!content || status.value === 'streaming') return;
-		const item = getActiveEventItem();
-		if (!item) {
-			errorKind.value = 'no-event';
-			return;
-		}
 		const config = getAiConfig();
 		if (!isAiConfigured(config)) {
 			errorKind.value = 'not-configured';
 			return;
 		}
+		const item = getOpenEventItem();
 		clearErrors();
 		lastRequest.value = { text: content };
 		const session = ensureSession();
 		if (!session.title) session.title = content.slice(0, TITLE_LENGTH);
 		session.updatedAt = Date.now();
-		const snapshot = buildScriptSnapshot(item);
+		const snapshot = item ? buildScriptSnapshot(item) : null;
 		const index = buildProjectIndex();
-		const includeEventContext = config.allowEventContext !== false;
-		const details = includeEventContext
+		const includeContext = config.allowEventContext !== false;
+		const details = includeContext
 			? actorNames()
 					.filter((name) => content.includes(name))
 					.slice(0, 3)
@@ -346,10 +366,10 @@ export const useAssistantStore = defineStore('assistant', () => {
 			history,
 			text: content,
 			hint,
-			includeEventContext,
-			commandSource: item.commands,
-			guidContext: includeEventContext ? formatGuidContext(extractGuids(content)) : '',
-			resourceContext: includeEventContext ? buildResourceContext(content) : ''
+			includeContext,
+			commandSource: item?.commands ?? [],
+			guidContext: includeContext ? formatGuidContext(extractGuids(content)) : '',
+			resourceContext: includeContext ? buildResourceContext(content) : ''
 		});
 	}
 
@@ -364,8 +384,11 @@ export const useAssistantStore = defineStore('assistant', () => {
 	function retry(): void {
 		const last = lastRequest.value;
 		if (!last) return;
+		const item = getOpenEventItem();
 		const hint = errorMessage.value
-			? `上一次提案被拒绝：${errorMessage.value}。请参考当前事件的指令参数结构，修正 params 后重新输出 yami-commands 块。`
+			? item
+				? `上一次提案被拒绝：${errorMessage.value}。请参考当前事件的指令参数结构，修正 params 后重新输出 yami-commands 块。`
+				: `上一次项目操作被拒绝：${errorMessage.value}。请修正 yami-project 操作后重新输出。`
 			: '';
 		send(last.text, hint);
 	}
@@ -373,8 +396,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 	function apply(message: ChatMessage): { ok: boolean; message?: string } {
 		const proposal = message.proposal;
 		if (!proposal) return { ok: false, message: '没有可插入的提案' };
-		const item = getActiveEventItem();
-		if (!item) return { ok: false, message: '左侧未选中事件' };
+		const item = getOpenEventItem();
+		if (!item) return { ok: false, message: '请先打开事件窗口并选中事件' };
 		const snapshot = buildScriptSnapshot(item);
 		const list = EventEditor.commandList as unknown as Parameters<
 			typeof applyProposal
@@ -409,6 +432,29 @@ export const useAssistantStore = defineStore('assistant', () => {
 		}
 		persist();
 		return { ok: true };
+	}
+
+	const executingProjects = new Set<string>();
+
+	async function executeProject(message: ChatMessage): Promise<void> {
+		const proposal = message.projectProposal;
+		if (!proposal || message.projectExecuted || executingProjects.has(message.id)) return;
+		executingProjects.add(message.id);
+		try {
+			const { results } = await executeProjectActions(proposal);
+			message.projectResults = results;
+			message.projectExecuted = true;
+			const failed = results.find((result) => !result.ok);
+			if (failed) {
+				errorKind.value = 'failed';
+				errorMessage.value = failed.message ?? '项目操作失败';
+			} else {
+				clearErrors();
+			}
+		} finally {
+			executingProjects.delete(message.id);
+		}
+		persist();
 	}
 
 	function clear(): void {
@@ -511,6 +557,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		retry,
 		apply,
 		applyFiles,
+		executeProject,
 		clear,
 		newSession,
 		switchSession,

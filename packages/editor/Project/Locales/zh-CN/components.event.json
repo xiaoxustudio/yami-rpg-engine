@@ -31,14 +31,8 @@
 		"event-type": {
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
 		},
-		"event-tab-events": {
-			"content": "事件"
-		},
-		"event-tab-ai": {
-			"content": "AI"
-		},
 		"event-ai-input": {
-			"placeholder": "询问当前事件，或输入 @ 引用当前上下文"
+			"placeholder": "询问项目内容，或输入 @ 引用当前上下文"
 		},
 		"event-ai-send": {
 			"content": "发送"
@@ -49,8 +43,11 @@
 		"event-ai-empty": {
 			"content": "可以问我这个事件在做什么，或第几行是什么指令"
 		},
+		"event-ai-empty-project": {
+			"content": "可以询问项目文件、角色、属性，或让我修改项目数据；插入或修改事件指令需先打开事件并选中事件"
+		},
 		"event-ai-no-event": {
-			"content": "左侧未选中事件，请先在「事件」中选择一个事件"
+			"content": "当前未选中事件；仍可询问项目内容，插入或修改事件指令需先打开事件窗口并选中事件"
 		},
 		"event-ai-not-configured": {
 			"content": "尚未配置模型服务，请点左下角设置填写接口地址、模型和密钥"
@@ -111,6 +108,60 @@
 		},
 		"event-ai-retry": {
 			"content": "重新生成"
+		},
+		"event-ai-project-title": {
+			"content": "项目操作"
+		},
+		"event-ai-project-execute": {
+			"content": "执行"
+		},
+		"event-ai-project-cancel": {
+			"content": "取消"
+		},
+		"event-ai-project-confirm": {
+			"content": "确认执行"
+		},
+		"event-ai-project-done": {
+			"content": "已执行"
+		},
+		"event-ai-project-delete-warning": {
+			"content": "包含删除操作：删除的文件会进入系统回收站，确认后执行"
+		},
+		"event-ai-project-save-hint": {
+			"content": "修改已标记为未保存，请按 Ctrl+S 保存项目"
+		},
+		"event-ai-project-create": {
+			"content": "新建"
+		},
+		"event-ai-project-update": {
+			"content": "修改"
+		},
+		"event-ai-project-rename": {
+			"content": "改名"
+		},
+		"event-ai-project-delete": {
+			"content": "删除"
+		},
+		"event-ai-project-type-actor": {
+			"content": "角色"
+		},
+		"event-ai-project-type-skill": {
+			"content": "技能"
+		},
+		"event-ai-project-type-item": {
+			"content": "物品"
+		},
+		"event-ai-project-type-equipment": {
+			"content": "装备"
+		},
+		"event-ai-project-type-state": {
+			"content": "状态"
+		},
+		"event-ai-project-type-trigger": {
+			"content": "触发器"
+		},
+		"event-ai-project-type-event": {
+			"content": "事件"
 		},
 		"event-ai-proposal-empty": {
 			"content": "（渲染为空）"

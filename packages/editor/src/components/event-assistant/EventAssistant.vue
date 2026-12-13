@@ -1,5 +1,5 @@
 <template>
-	<div id="event-sidebar-ai">
+	<div id="ai-assistant-panel">
 		<div id="event-ai-context">
 			<span class="text">{{ contextText }}</span>
 		</div>
@@ -106,6 +106,7 @@
 				@jump="onJump"
 				@apply="onApply(message)"
 				@apply-files="onApplyFiles(message)"
+				@execute-project="onExecuteProject(message)"
 			/>
 		</div>
 		<div id="event-ai-composer">
@@ -208,22 +209,16 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EventEditor } from '@app/commands/event-editor.ts';
-import { countVisibleLines, getActiveEventItem } from '@app/services/ai/context.ts';
+import { countVisibleLines, getOpenEventItem, getProjectName } from '@app/services/ai/context.ts';
 import { getAiConfig, saveAiConfig } from '@app/services/ai/config.ts';
 import { openAiSettings } from '@app/services/ai/settings.ts';
 import { extractGuids, resolveGuids, type GuidEntity } from '@app/services/ai/guid-index.ts';
 import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
 import { getAssistantStore } from '@app/stores/assistant';
+import { Window } from '@app/tools/window-object.ts';
 import AssistantConfig from './AssistantConfig.vue';
 import AssistantMessage from './AssistantMessage.vue';
-
-interface Props {
-	active?: boolean;
-	contextVersion?: number;
-}
-
-const props = withDefaults(defineProps<Props>(), { active: false, contextVersion: 0 });
 
 const { t } = useI18n();
 const store = getAssistantStore();
@@ -240,6 +235,7 @@ const guidEntities = computed(() => resolveGuids(extractGuids(draft.value)).slic
 const messagesEl = ref<HTMLElement | null>(null);
 const hasEvent = ref(false);
 const eventName = ref('');
+const projectName = ref('');
 const lineCount = ref(0);
 
 const sessionTitle = computed(
@@ -307,11 +303,21 @@ function onCancelDelete(): void {
 function refresh(): void {
 	store.syncProject();
 	autoApply.value = getAiConfig().autoApply;
-	const item = getActiveEventItem();
+	const item = getOpenEventItem();
 	hasEvent.value = item !== null;
 	eventName.value = item ? item.name.replace(/\*$/, '') : '';
+	projectName.value = getProjectName();
 	lineCount.value = countVisibleLines();
 }
+
+function focusComposer(): void {
+	void nextTick(() => {
+		composerEl.value?.focus();
+		scrollToBottom();
+	});
+}
+
+defineExpose({ refresh, focusComposer });
 
 function onNewSession(): void {
 	store.newSession();
@@ -331,17 +337,20 @@ function onClearSession(): void {
 }
 
 const contextText = computed(() => {
-	if (!hasEvent.value) return t('components.event-ai-no-event.content');
+	if (!hasEvent.value) {
+		return projectName.value
+			? `${projectName.value} · ${t('components.event-ai-no-event.content')}`
+			: t('components.event-ai-no-event.content');
+	}
 	return `${eventName.value} · ${lineCount.value}`;
 });
 
 const emptyText = computed(() => {
-	if (!hasEvent.value) return t('components.event-ai-no-event.content');
+	if (!hasEvent.value) return t('components.event-ai-empty-project.content');
 	return t('components.event-ai-empty.content');
 });
 
 const errorText = computed(() => {
-	if (store.errorKind === 'no-event') return t('components.event-ai-no-event.content');
 	if (store.errorKind === 'not-configured') {
 		return t('components.event-ai-not-configured.content');
 	}
@@ -465,12 +474,14 @@ const onComposerKeydown = (event: KeyboardEvent): void => {
 		}
 		if (event.key === 'Escape') {
 			event.preventDefault();
+			event.stopPropagation();
 			closeMention();
 			return;
 		}
 	}
 	if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
 		event.preventDefault();
+		event.stopPropagation();
 		onSend();
 	}
 };
@@ -495,6 +506,7 @@ function toggleAutoApply(): void {
 }
 
 function onJump(line: number): void {
+	if (Window.isWindowOpen?.('event')) Window.open!('event');
 	const list = EventEditor.commandList as unknown as
 		| {
 				select?: (start: number, end?: number) => void;
@@ -516,22 +528,14 @@ function onApplyFiles(message: ChatMessage): void {
 	store.applyFiles(message);
 }
 
+function onExecuteProject(message: ChatMessage): void {
+	void store.executeProject(message);
+}
+
 function openSettings(): void {
 	configOpen.value = false;
 	openAiSettings();
 }
-
-watch(
-	() => props.contextVersion,
-	() => refresh()
-);
-
-watch(
-	() => props.active,
-	(value) => {
-		if (value) refresh();
-	}
-);
 
 watch(
 	() =>
@@ -545,12 +549,12 @@ onMounted(refresh);
 </script>
 
 <style>
-#event-sidebar-ai {
+#ai-assistant-panel {
 	position: absolute;
-	top: 34px;
+	top: 2px;
 	left: 8px;
 	right: 8px;
-	bottom: 12px;
+	bottom: 8px;
 	display: flex;
 	flex-direction: column;
 	row-gap: 4px;

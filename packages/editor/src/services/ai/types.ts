@@ -12,6 +12,7 @@ export interface AiConfig {
 	systemPromptExtra: string;
 	autoApply: boolean;
 	autoResourceIndex: boolean;
+	keepFloatingBall: boolean;
 }
 
 export interface ScriptLine {
@@ -38,11 +39,19 @@ export interface ProjectActorRef {
 	name: string;
 }
 
+export interface ProjectAssetRef {
+	type: string;
+	id: string;
+	name: string;
+	path: string;
+}
+
 export interface ProjectIndex {
 	name: string;
 	actors: ProjectActorRef[];
 	variables: string[];
 	events: string[];
+	assets?: ProjectAssetRef[];
 	truncated: boolean;
 }
 
@@ -70,6 +79,7 @@ export interface CommandProposal {
 }
 
 import type { FileProposal } from './file-access.ts';
+import type { ProjectActionProposal, ProjectActionResult } from './project-actions/types.ts';
 
 export interface ChatMessage {
 	id: string;
@@ -78,6 +88,9 @@ export interface ChatMessage {
 	status: 'streaming' | 'done' | 'stopped' | 'error';
 	proposal?: CommandProposal;
 	fileProposal?: FileProposal;
+	projectProposal?: ProjectActionProposal;
+	projectResults?: ProjectActionResult[];
+	projectExecuted?: boolean;
 	scriptRetried?: boolean;
 	queryRound?: boolean;
 	createdAt?: number;

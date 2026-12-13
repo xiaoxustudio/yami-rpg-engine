@@ -12,7 +12,7 @@ import {
 import type { EventScriptSnapshot, ProjectIndex } from './types.ts';
 
 export interface PromptOptions {
-	includeEventContext?: boolean;
+	includeContext?: boolean;
 	systemPromptExtra?: string;
 	commandSamples?: string;
 	projectSamples?: string;
@@ -35,6 +35,17 @@ const indexBlock = (index: ProjectIndex): string => {
 		`变量：${variables || '无'}`,
 		`事件：${events || '无'}`
 	];
+	const assets = index.assets ?? [];
+	if (assets.length > 0) {
+		parts.push(
+			[
+				'## 项目资产（type | id | name | path）',
+				...assets.map(
+					(asset) => `${asset.type} | ${asset.id} | ${asset.name} | ${asset.path}`
+				)
+			].join('\n')
+		);
+	}
 	if (index.truncated) parts.push('（项目索引已截断，只列出部分条目）');
 	return parts.join('\n');
 };
@@ -47,17 +58,37 @@ const contextDisabledBlock = (snapshot: EventScriptSnapshot): string =>
 		'（用户已关闭「允许外发事件内容」，未提供指令正文、项目清单与角色详情；请根据用户描述回答，不要猜测具体行内容）'
 	].join('\n');
 
-const rules = (): string =>
+const contextDisabledProjectBlock = (): string =>
+	[
+		'## 上下文外发已关闭',
+		'（用户已关闭「允许外发事件内容」，未提供项目清单、项目文件索引、事件正文与角色详情；请只根据用户描述回答，不要猜测具体内容）'
+	].join('\n');
+
+const noEventBlock = (): string =>
+	[
+		'## 当前没有打开事件',
+		'- 用户没有打开事件窗口，或事件窗口中没有选中事件；不要引用行号，也不要输出 yami-commands 提案。',
+		'- 可以回答项目问题、读取项目文件、提出项目数据操作；如果用户要编写或修改事件指令，请提示用户先打开事件窗口并选中事件。'
+	].join('\n');
+
+const commonRules = (): string =>
 	[
 		'## 规则',
-		'1. 只能依据给出的“当前事件”和“项目索引”回答；不确定时直接说明，不要编造事件内容、指令 id、参数取值或行号。',
-		'2. 引用具体行时使用 [[line:行号]] 标记，行号必须来自当前事件的行号。',
-		'3. 行号以“执行内容”左侧行号槽为准；折叠块只占一行，内部指令不可按行号引用。',
-		'4. 新建指令时只能使用下方“指令参数结构（自动解析）”中的 id；id 前的 ! 表示禁用，新建时不要带 !，除非用户明确要求禁用；参数必须是 JSON 值；子指令放进 commands 数组。',
-		'5. params 必须与自动解析出的结构或真实运行参数示例一致；不要臆造嵌套字段名。变量引用只使用 {type:"local",key:"..."} 或 {type:"global",key:"..."}，不要写 {type:"variable",...}；setText 的 content 是纯文本字符串，引用变量写成 <local:变量名> 或 <global:变量id>，不要用对象。',
-		'6. 不要输出空字符串、空数组、{ "type": "trigger" } 这类占位参数；没有具体取值时先向用户说明需要确认的信息，不要输出提案。',
-		'7. 指令选择：优先用内置指令组织流程；script 可以与内置指令配合使用（例如内置循环/变量指令负责流程，script 负责表达式或字符串拼接），不要把整段逻辑都写进一个 script；仅当某一步无法用内置指令表达时才单独使用 script，并说明原因。',
-		'8. 你只能提出建议；写入由用户点击“插入”或开启“自动插入”后由编辑器执行。'
+		'1. 只能依据给出的项目上下文、文件内容和当前事件回答；不确定时直接说明，不要编造项目内容、指令 id、参数取值或行号。',
+		'2. 需要读取项目文件时，先输出 yami-query 让编辑器读取，不要假想文件内容。',
+		'3. 你只能提出建议；写入由用户确认后由编辑器执行。'
+	].join('\n');
+
+const eventRules = (): string =>
+	[
+		'## 事件规则',
+		'1. 引用具体行时使用 [[line:行号]] 标记，行号必须来自当前事件的行号。',
+		'2. 行号以“执行内容”左侧行号槽为准；折叠块只占一行，内部指令不可按行号引用。',
+		'3. 新建指令时只能使用下方“指令参数结构（自动解析）”中的 id；id 前的 ! 表示禁用，新建时不要带 !，除非用户明确要求禁用；参数必须是 JSON 值；子指令放进 commands 数组。',
+		'4. params 必须与自动解析出的结构或真实运行参数示例一致；不要臆造嵌套字段名。变量引用只使用 {type:"local",key:"..."} 或 {type:"global",key:"..."}，不要写 {type:"variable",...}；setText 的 content 是纯文本字符串，引用变量写成 <local:变量名> 或 <global:变量id>，不要用对象。',
+		'5. 不要输出空字符串、空数组、{ "type": "trigger" } 这类占位参数；没有具体取值时先向用户说明需要确认的信息，不要输出提案。',
+		'6. 指令选择：优先用内置指令组织流程；script 可以与内置指令配合使用（例如内置循环/变量指令负责流程，script 负责表达式或字符串拼接），不要把整段逻辑都写进一个 script；仅当某一步无法用内置指令表达时才单独使用 script，并说明原因。',
+		'7. 你只能提出建议；写入由用户点击“插入”或开启“自动插入”后由编辑器执行。'
 	].join('\n');
 
 const actionBlock = (): string =>
@@ -96,29 +127,53 @@ const scopeBlock = (): string =>
 		'- 与“优先使用内置指令”一致：作用域只用于内置指令的参数；script 仍按“内置指令组织流程、script 配合其中一步”的规则使用。'
 	].join('\n');
 
+const projectActionsBlock = (): string =>
+	[
+		'## 项目数据操作',
+		'- 需要新建/修改/重命名/删除项目数据时，在回答末尾追加一个 ```yami-project 代码块，内容为 JSON：',
+		'  {"ops":[{"op":"entity.create","type":"actor","name":"NPC 商人","dir":"Assets/角色","fields":{"speed":4}},{"op":"entity.update","type":"actor","id":"项目资产里出现的 id","patch":{"speed":5},"attributes":[{"key":"属性id","value":10}]},{"op":"entity.rename","type":"event","id":"...","name":"新名字"},{"op":"entity.delete","type":"item","id":"..."}]}',
+		'- type 只能是 actor/skill/item/equipment/state/trigger/event；update/rename/delete 的 id 必须来自下方“项目资产”列表（也可从文件名中 16 位十六进制段识别）。',
+		'- create 的 name 是新文件名（不含扩展名和 GUID）；dir 省略时使用当前目录；fields 只能覆盖该类型默认数据中已有的字段。',
+		'- update 前先用 yami-query 读取目标文件；patch 的字段必须已存在于目标数据中，不要新增未知字段。',
+		'- attributes 是对象属性值列表，key 使用 Data/attribute.json 里对应类型分组下属性项的 id；可先用 yami-query 读取该文件确认 key 和类型，value 类型必须匹配。',
+		'- 事件指令（包含 commands 字段）不能通过 yami-project 修改，必须使用 yami-commands 提案。',
+		'- 删除会进入系统回收站，执行前会显示确认卡片；一次最多 10 个操作。',
+		'- 操作只有在用户点击执行后才会生效；不要在回答里声称已经完成。'
+	].join('\n');
+
 export function buildSystemPrompt(
-	snapshot: EventScriptSnapshot,
+	snapshot: EventScriptSnapshot | null,
 	index: ProjectIndex,
 	options: PromptOptions = {}
 ): string {
-	const includeContext = options.includeEventContext !== false;
+	const includeContext = options.includeContext !== false;
 	const extra = (options.systemPromptExtra ?? '').trim();
 	const parts = [
-		'你是《Yami RPG Editor》事件编辑器内置的 AI 助手，帮助用户读懂当前事件、回答问题并起草事件指令。',
+		snapshot
+			? '你是《Yami RPG Editor》的 AI 助手，帮助用户读懂当前事件与项目、回答问题、起草事件指令，并在用户确认后修改项目数据。'
+			: '你是《Yami RPG Editor》的 AI 助手，帮助用户读懂项目、回答问题，并在用户确认后修改项目数据。当前没有打开的事件。',
 		`回答语言：${answerLanguage()}。`,
-		rules(),
+		commonRules(),
 		scopeBlock(),
-		formatCommandStructures(),
-		formatElementCommandGuide(),
-		actionBlock(),
-		fileBlock()
+		fileBlock(),
+		projectActionsBlock()
 	];
+	if (snapshot) {
+		parts.push(eventRules());
+		parts.push(formatCommandStructures());
+		parts.push(formatElementCommandGuide());
+		parts.push(actionBlock());
+	}
 	if (includeContext) {
 		parts.push(['## 当前项目', indexBlock(index)].join('\n'));
-		parts.push(['## 当前事件', formatScript(snapshot)].join('\n'));
-		const selectedCommand = formatSelectedCommand();
-		if (selectedCommand) {
-			parts.push(['## 当前选中指令', selectedCommand].join('\n'));
+		if (snapshot) {
+			parts.push(['## 当前事件', formatScript(snapshot)].join('\n'));
+			const selectedCommand = formatSelectedCommand();
+			if (selectedCommand) {
+				parts.push(['## 当前选中指令', selectedCommand].join('\n'));
+			}
+		} else {
+			parts.push(noEventBlock());
 		}
 		const activeTab = getActiveTabId();
 		if (activeTab) {
@@ -136,7 +191,7 @@ export function buildSystemPrompt(
 			parts.push(options.resourceContext);
 		}
 		parts.push(['## 项目文件索引', formatProjectFiles()].join('\n'));
-		if (options.commandSamples) {
+		if (snapshot && options.commandSamples) {
 			parts.push(
 				[
 					'## 当前事件指令参数（参考结构）',
@@ -155,7 +210,7 @@ export function buildSystemPrompt(
 			);
 		}
 	} else {
-		parts.push(contextDisabledBlock(snapshot));
+		parts.push(snapshot ? contextDisabledBlock(snapshot) : contextDisabledProjectBlock());
 	}
 	if (extra) parts.push(['## 用户补充要求', extra].join('\n'));
 	return parts.join('\n\n');
@@ -171,12 +226,12 @@ export function buildProposalRules(): string {
 }
 
 export function buildMessages(input: {
-	snapshot: EventScriptSnapshot;
+	snapshot: EventScriptSnapshot | null;
 	index: ProjectIndex;
 	actorDetails: string[];
 	history: Array<{ role: 'user' | 'assistant'; content: string }>;
 	text: string;
-	includeEventContext?: boolean;
+	includeContext?: boolean;
 	systemPromptExtra?: string;
 	commandSamples?: string;
 	projectSamples?: string;
@@ -184,12 +239,12 @@ export function buildMessages(input: {
 	resourceContext?: string;
 	systemHint?: string;
 }): AiChatMessage[] {
-	const includeContext = input.includeEventContext !== false;
+	const includeContext = input.includeContext !== false;
 	const messages: AiChatMessage[] = [
 		{
 			role: 'system',
 			content: buildSystemPrompt(input.snapshot, input.index, {
-				includeEventContext: includeContext,
+				includeContext,
 				systemPromptExtra: input.systemPromptExtra,
 				commandSamples: input.commandSamples,
 				projectSamples: input.projectSamples,
@@ -204,7 +259,9 @@ export function buildMessages(input: {
 			content: `## 相关角色\n${input.actorDetails.join('\n')}`
 		});
 	}
-	messages.push({ role: 'system', content: buildProposalRules() });
+	if (input.snapshot) {
+		messages.push({ role: 'system', content: buildProposalRules() });
+	}
 	if (input.systemHint) {
 		messages.push({ role: 'system', content: `## 上一次生成被拒绝\n${input.systemHint}` });
 	}

@@ -31,14 +31,8 @@
 		"event-type": {
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
 		},
-		"event-tab-events": {
-			"content": "Event"
-		},
-		"event-tab-ai": {
-			"content": "AI"
-		},
 		"event-ai-input": {
-			"placeholder": "Ask about this event, or type @ to reference the current context"
+			"placeholder": "Ask about the project, or type @ to reference the current context"
 		},
 		"event-ai-send": {
 			"content": "Send"
@@ -49,8 +43,11 @@
 		"event-ai-empty": {
 			"content": "Ask what this event does, or what a line contains"
 		},
+		"event-ai-empty-project": {
+			"content": "Ask about project files, actors or attributes, or let me edit project data. Open an event and select it to insert or edit event commands"
+		},
 		"event-ai-no-event": {
-			"content": "No event selected. Pick one in the Event list first"
+			"content": "No event selected. You can still ask about the project; open the event window and select an event to insert or edit commands"
 		},
 		"event-ai-not-configured": {
 			"content": "Model service is not configured. Open settings to fill in endpoint, model and key"
@@ -111,6 +108,60 @@
 		},
 		"event-ai-retry": {
 			"content": "Regenerate"
+		},
+		"event-ai-project-title": {
+			"content": "Project changes"
+		},
+		"event-ai-project-execute": {
+			"content": "Execute"
+		},
+		"event-ai-project-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-project-confirm": {
+			"content": "Confirm execute"
+		},
+		"event-ai-project-done": {
+			"content": "Executed"
+		},
+		"event-ai-project-delete-warning": {
+			"content": "This includes deletions: deleted files go to the system recycle bin. Confirm to execute"
+		},
+		"event-ai-project-save-hint": {
+			"content": "Changes are marked as unsaved. Press Ctrl+S to save the project"
+		},
+		"event-ai-project-create": {
+			"content": "Create"
+		},
+		"event-ai-project-update": {
+			"content": "Update"
+		},
+		"event-ai-project-rename": {
+			"content": "Rename"
+		},
+		"event-ai-project-delete": {
+			"content": "Delete"
+		},
+		"event-ai-project-type-actor": {
+			"content": "Actor"
+		},
+		"event-ai-project-type-skill": {
+			"content": "Skill"
+		},
+		"event-ai-project-type-item": {
+			"content": "Item"
+		},
+		"event-ai-project-type-equipment": {
+			"content": "Equipment"
+		},
+		"event-ai-project-type-state": {
+			"content": "State"
+		},
+		"event-ai-project-type-trigger": {
+			"content": "Trigger"
+		},
+		"event-ai-project-type-event": {
+			"content": "Event"
 		},
 		"event-ai-proposal-empty": {
 			"content": "(renders empty)"

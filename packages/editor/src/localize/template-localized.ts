@@ -2,8 +2,8 @@
  * 模板已承担的本地化键（**本文件由 scripts/i18n-skip-list.mjs 生成，勿手改**）。
  *
  * 这些键的**全部字段**都已由模板承担（`t('components.<键>.<字段>')` 或 `v-tip="t('…tip')"`），
- * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2218 键降到
- * 32 键。
+ * 因此 `localizeDomComponents` 对它们**跳过 DOM 查询**——扫描面从 2239 键降到
+ * 42 键。
  *
  * 键本身**不从语言文件删除**：`components` 既是本地化器的键表，也是 vue-i18n 的消息树，
  * 删键会让模板里的 `t('components.…')` 解析失败。
@@ -32,6 +32,9 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'addAnimationComponent-priority',
 	'addAnimationComponent-rotatable',
 	'addAnimationComponent-syncAngle',
+	'ai-assistant-ball',
+	'ai-assistant-close',
+	'ai-assistant-window',
 	'ancestorGetter',
 	'ancestorGetter-presetId',
 	'ancestorGetter-type',
@@ -459,6 +462,7 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-config-title',
 	'event-ai-config-warning',
 	'event-ai-empty',
+	'event-ai-empty-project',
 	'event-ai-file-apply',
 	'event-ai-file-delete',
 	'event-ai-file-title',
@@ -468,6 +472,13 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-no-event',
 	'event-ai-not-configured',
 	'event-ai-open-settings',
+	'event-ai-project-cancel',
+	'event-ai-project-confirm',
+	'event-ai-project-delete-warning',
+	'event-ai-project-done',
+	'event-ai-project-execute',
+	'event-ai-project-save-hint',
+	'event-ai-project-title',
 	'event-ai-proposal-action-clear',
 	'event-ai-proposal-action-delete',
 	'event-ai-proposal-action-replace',
@@ -488,13 +499,12 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'event-ai-session-untitled',
 	'event-ai-stop',
 	'event-commands-gutter-background',
+	'event-open-list',
 	'event-search-string',
 	'event-search-string-case-insensitive',
 	'event-search-string-match-line',
 	'event-search-string-regex',
 	'event-search-string-search',
-	'event-tab-ai',
-	'event-tab-events',
 	'event-type',
 	'exportLanguage',
 	'exportLanguage-first',
@@ -1754,6 +1764,7 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'setting-ai-autoResourceIndex',
 	'setting-ai-baseUrl',
 	'setting-ai-connection',
+	'setting-ai-keepFloatingBall',
 	'setting-ai-maxTokens',
 	'setting-ai-model',
 	'setting-ai-provider',

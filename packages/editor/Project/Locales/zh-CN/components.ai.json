@@ -1,0 +1,13 @@
+{
+	"components": {
+		"ai-assistant-window": {
+			"title": "AI 助手"
+		},
+		"ai-assistant-close": {
+			"tip": "关闭 AI 面板"
+		},
+		"ai-assistant-ball": {
+			"tip": "AI 助手：点击打开，拖动可停靠到屏幕边缘"
+		}
+	}
+}

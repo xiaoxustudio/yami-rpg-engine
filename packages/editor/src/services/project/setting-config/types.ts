@@ -64,6 +64,7 @@ export type SettingConfigShape = {
 		systemPromptExtra: string;
 		autoApply: boolean;
 		autoResourceIndex: boolean;
+		keepFloatingBall: boolean;
 		[key: string]: unknown;
 	};
 	[key: string]: Record<string, unknown>;

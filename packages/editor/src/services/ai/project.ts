@@ -5,10 +5,22 @@ import type { ProjectIndex } from './types.ts';
 const MAX_ACTORS = 120;
 const MAX_VARIABLES = 160;
 const MAX_EVENTS = 80;
+const MAX_ASSETS = 160;
+
+const ASSET_GROUPS: Array<[string, string]> = [
+	['actors', 'actor'],
+	['skills', 'skill'],
+	['triggers', 'trigger'],
+	['items', 'item'],
+	['equipments', 'equipment'],
+	['states', 'state'],
+	['events', 'event']
+];
 
 interface ManifestSource {
 	actors?: unknown[];
 	events?: unknown[];
+	[key: string]: unknown;
 }
 
 const manifestOf = (): ManifestSource | null => {
@@ -24,6 +36,11 @@ const metaName = (meta: unknown): string => {
 const metaId = (meta: unknown): string => {
 	const guid = (meta as { guid?: string } | null)?.guid;
 	return typeof guid === 'string' ? guid : '';
+};
+
+const metaPath = (meta: unknown): string => {
+	const path = (meta as { path?: string } | null)?.path;
+	return typeof path === 'string' ? path : '';
 };
 
 interface VariableNode {
@@ -53,14 +70,28 @@ export function buildProjectIndex(): ProjectIndex {
 		.filter(Boolean);
 	const variables: string[] = [];
 	flattenVariables(Data.variables as unknown as VariableNode[] | undefined, variables);
+	const assets: Array<{ type: string; id: string; name: string; path: string }> = [];
+	for (const [group, type] of ASSET_GROUPS) {
+		if (assets.length >= MAX_ASSETS) break;
+		const list = manifest?.[group];
+		if (!Array.isArray(list)) continue;
+		for (const meta of list) {
+			if (assets.length >= MAX_ASSETS) break;
+			const name = metaName(meta);
+			if (!name) continue;
+			assets.push({ type, id: metaId(meta), name, path: metaPath(meta) });
+		}
+	}
 	return {
 		name: getProjectName(),
 		actors,
 		variables,
 		events,
+		assets,
 		truncated:
 			(manifest?.actors?.length ?? 0) > MAX_ACTORS ||
-			(manifest?.events?.length ?? 0) > MAX_EVENTS
+			(manifest?.events?.length ?? 0) > MAX_EVENTS ||
+			assets.length >= MAX_ASSETS
 	};
 }
 

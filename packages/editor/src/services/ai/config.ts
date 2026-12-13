@@ -14,7 +14,8 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
 	allowEventContext: true,
 	systemPromptExtra: '',
 	autoApply: false,
-	autoResourceIndex: true
+	autoResourceIndex: true,
+	keepFloatingBall: true
 };
 
 export const REASONING_EFFORTS = ['off', 'low', 'medium', 'high'] as const;
@@ -62,10 +63,8 @@ export function getAiConfig(): AiConfig {
 		allowEventContext: booleanOr(config.allowEventContext, DEFAULT_AI_CONFIG.allowEventContext),
 		systemPromptExtra: String(config.systemPromptExtra ?? ''),
 		autoApply: booleanOr(config.autoApply, DEFAULT_AI_CONFIG.autoApply),
-		autoResourceIndex: booleanOr(
-			config.autoResourceIndex,
-			DEFAULT_AI_CONFIG.autoResourceIndex
-		)
+		autoResourceIndex: booleanOr(config.autoResourceIndex, DEFAULT_AI_CONFIG.autoResourceIndex),
+		keepFloatingBall: booleanOr(config.keepFloatingBall, DEFAULT_AI_CONFIG.keepFloatingBall)
 	};
 }
 

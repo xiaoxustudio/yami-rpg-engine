@@ -192,6 +192,10 @@
 			"label": "Build resource index automatically",
 			"tip": "Index actors, scenes, tilesets, autotiles and editor data after opening a project"
 		},
+		"setting-ai-keepFloatingBall": {
+			"label": "Keep floating ball",
+			"tip": "Show the floating ball after closing the AI panel; when off, open it from the Window menu or Ctrl+Shift+A"
+		},
 		"setting-ai-resourceIndex": {
 			"label": "Resource index status"
 		},

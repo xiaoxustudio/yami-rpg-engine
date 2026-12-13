@@ -69,7 +69,7 @@ describe('ai prompt', () => {
 			actorDetails: ['主角（id: a1）'],
 			history: [],
 			text: '这个事件做什么',
-			includeEventContext: false
+			includeContext: false
 		});
 		expect(messages[0].content).not.toContain('调用: @5 新的游戏');
 		expect(messages[0].content).not.toContain('示例项目');

@@ -33,12 +33,12 @@ afterEach(() => {
 });
 
 describe('assistant store', () => {
-	it('未选中事件时给出 no-event', () => {
+	it('未选中事件时仍进入发送流程，未配置时提示配置', () => {
 		EventEditor.list = null as never;
 		const store = getAssistantStore();
 		store.clear();
-		store.send('这个事件做什么');
-		expect(store.errorKind).toBe('no-event');
+		store.send('这个项目有哪些角色');
+		expect(store.errorKind).toBe('not-configured');
 		expect(store.messages).toHaveLength(0);
 	});
 

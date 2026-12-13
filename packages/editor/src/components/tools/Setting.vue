@@ -133,6 +133,14 @@
 							class="standard"
 						/>
 						<div class="text">
+							{{ t('components.setting-ai-keepFloatingBall.label') }}
+						</div>
+						<CheckBox
+							id="setting-ai-keepFloatingBall"
+							v-tip="t('components.setting-ai-keepFloatingBall.tip')"
+							class="standard"
+						/>
+						<div class="text">
 							{{ t('components.setting-ai-resourceIndex.label') }}
 						</div>
 						<div id="setting-ai-resourceIndex-box">

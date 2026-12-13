@@ -1,0 +1,13 @@
+{
+	"components": {
+		"ai-assistant-window": {
+			"title": "AI Assistant"
+		},
+		"ai-assistant-close": {
+			"tip": "Close the AI panel"
+		},
+		"ai-assistant-ball": {
+			"tip": "AI Assistant: click to open, drag to dock at the screen edge"
+		}
+	}
+}

@@ -240,7 +240,8 @@ export const settingSchema: SettingSection[] = [
 			{ key: 'allowEventContext', type: 'checkbox', default: true },
 			{ key: 'systemPromptExtra', type: 'text', default: '' },
 			{ key: 'autoApply', type: 'checkbox', default: false },
-			{ key: 'autoResourceIndex', type: 'checkbox', default: true }
+			{ key: 'autoResourceIndex', type: 'checkbox', default: true },
+			{ key: 'keepFloatingBall', type: 'checkbox', default: true }
 		]
 	}
 ];

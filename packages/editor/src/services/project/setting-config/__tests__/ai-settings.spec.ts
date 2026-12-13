@@ -19,7 +19,8 @@ describe('AI 设置分区', () => {
 			'allowEventContext',
 			'systemPromptExtra',
 			'autoApply',
-			'autoResourceIndex'
+			'autoResourceIndex',
+			'keepFloatingBall'
 		]);
 	});
 
@@ -38,7 +39,8 @@ describe('AI 设置分区', () => {
 			allowEventContext: true,
 			systemPromptExtra: '',
 			autoApply: false,
-			autoResourceIndex: true
+			autoResourceIndex: true,
+			keepFloatingBall: true
 		});
 	});
 

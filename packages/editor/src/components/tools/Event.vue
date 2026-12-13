@@ -15,42 +15,14 @@
 		></template>
 
 		<div class="field-set input pad" id="event-open-fieldset">
-			<div id="event-sidebar-tabs" role="tablist">
-				<button
-					id="event-tab-events"
-					type="button"
-					role="tab"
-					:aria-selected="panel === 'events' ? 'true' : 'false'"
-					:class="{ active: panel === 'events' }"
-					@click="panel = 'events'"
-				>
-					{{ t('components.event-tab-events.content') }}
-				</button>
-				<button
-					id="event-tab-ai"
-					type="button"
-					role="tab"
-					:aria-selected="panel === 'ai' ? 'true' : 'false'"
-					:class="{ active: panel === 'ai' }"
-					@click="panel = 'ai'"
-				>
-					{{ t('components.event-tab-ai.content') }}
-				</button>
-			</div>
-			<div id="event-sidebar-events" v-show="panel === 'events'">
-				<TreeList
-					id="event-open-list"
-					:ref="bind('openList')"
-					:node-extras="nodeExtras"
-					:node-icon-renderer="nodeIconRenderer"
-					@select="onContextChange"
-					@change="onContextChange"
-				/>
-			</div>
-			<EventAssistant
-				v-show="panel === 'ai'"
-				:active="panel === 'ai'"
-				:context-version="contextVersion"
+			<div class="legend">{{ t('components.event-open-list.label') }}</div>
+			<TreeList
+				id="event-open-list"
+				:ref="bind('openList')"
+				:node-extras="nodeExtras"
+				:node-icon-renderer="nodeIconRenderer"
+				@select="onContextChange"
+				@change="onContextChange"
 			/>
 		</div>
 		<div class="field-set input pad" id="event-commands-fieldset" :ref="bind('fieldset')">
@@ -66,28 +38,25 @@
 </template>
 
 <script setup lang="ts">
-import { h, onMounted, ref, type VNode, onUnmounted } from 'vue';
+import { h, onMounted, type VNode, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { eventEditorNodes } from '@app/composables/editor-window-nodes';
 import { removeTextTags, parseEventType } from '@app/composables/useCommandParse.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
+import { emitCustom } from '@app/events/custom-events';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CommandList from '@app/components/common/CommandList.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import TreeList from '@app/components/common/TreeList.vue';
-import EventAssistant from '@app/components/event-assistant/EventAssistant.vue';
 
 const { bind, dispose } = eventEditorNodes.scoped();
 onUnmounted(dispose);
 
 const { t } = useI18n();
 
-const panel = ref<'events' | 'ai'>('events');
-const contextVersion = ref(0);
-
 const onContextChange = () => {
-	contextVersion.value++;
+	emitCustom('assistant-context-change');
 };
 
 const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
@@ -146,53 +115,6 @@ onMounted(() => {});
 	top: 10px;
 	width: 280px;
 	bottom: 10px;
-}
-
-#event-sidebar-tabs {
-	position: absolute;
-	top: 6px;
-	left: 8px;
-	right: 8px;
-	height: 22px;
-	display: flex;
-	z-index: 3;
-}
-
-#event-tab-events,
-#event-tab-ai {
-	position: static;
-	flex: 1 1 0;
-	min-width: 0;
-	width: auto;
-	height: 22px;
-	padding: 0 8px;
-	background-color: var(--tab-item-background);
-	color: var(--text-color);
-	border: var(--tab-item-border);
-	border-radius: 2px;
-	cursor: pointer;
-	font-family: inherit;
-	font-size: 12px;
-	opacity: 0.7;
-}
-
-#event-tab-events.active,
-#event-tab-ai.active {
-	background-color: var(--tab-item-background-selected);
-	opacity: 1;
-}
-
-#event-tab-events:hover,
-#event-tab-ai:hover {
-	background-color: var(--tab-item-background-hover);
-}
-
-#event-sidebar-events {
-	position: absolute;
-	top: 34px;
-	left: 8px;
-	right: 8px;
-	bottom: 12px;
 }
 
 #event-commands-fieldset {

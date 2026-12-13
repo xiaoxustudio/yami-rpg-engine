@@ -14,6 +14,13 @@
 			:proposal="message.fileProposal"
 			@apply="emit('apply-files')"
 		/>
+		<ProjectActionCard
+			v-if="message.projectProposal"
+			:proposal="message.projectProposal"
+			:results="message.projectResults"
+			:executed="message.projectExecuted"
+			@execute="emit('execute-project')"
+		/>
 	</div>
 </template>
 
@@ -23,6 +30,7 @@ import type { ChatMessage } from '@app/services/ai/types.ts';
 import { renderMarkdown } from '@app/services/ai/markdown.ts';
 import { SUPPORTED_SCOPES } from '@app/services/ai/scopes.ts';
 import FileProposalCard from './FileProposalCard.vue';
+import ProjectActionCard from './ProjectActionCard.vue';
 import ProposalCard from './ProposalCard.vue';
 
 interface Props {
@@ -35,6 +43,7 @@ const emit = defineEmits<{
 	jump: [line: number];
 	apply: [];
 	'apply-files': [];
+	'execute-project': [];
 }>();
 
 const html = computed(() => renderMarkdown(props.message.content));
