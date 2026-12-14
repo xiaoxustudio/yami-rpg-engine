@@ -60,6 +60,13 @@ interface SceneExtrasNode {
 	image?: string;
 }
 
+interface SceneDragNode {
+	name?: string;
+	class?: string;
+	presetId?: string;
+	parent?: SceneDragNode | null;
+}
+
 const onSceneVisibilityPointerdown =
 	(item: SceneExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
 		if (event.button !== 0) return;
@@ -248,15 +255,11 @@ const bindObjectDrag = (): boolean => {
 	const element = sceneNodes.pickHandle('list')?.element();
 	if (!element) return false;
 	const list = treeListOf(element);
+	if (!list) return false;
 	getListConfig(list).onDragStart = (event: DragEvent, item: unknown) => {
 		const meta = Scene.meta;
 		if (!meta || !item) return;
-		const node = item as SceneExtrasNode & {
-			parent?: SceneExtrasNode | null;
-			children?: SceneExtrasNode[];
-			presetId?: string;
-			class?: string;
-		};
+		const node = item as SceneDragNode;
 		const objectPath: string[] = [];
 		let parent = node.parent ?? null;
 		while (parent) {
