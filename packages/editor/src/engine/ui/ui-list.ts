@@ -442,11 +442,14 @@ export function bindUiListMembers(list: UIListNodeShape): void {
 /** 列表配置回调：同样必须挂在真实元素上（初始化时可能还没挂载）。 */
 export function bindUiListConfig(list: UIListNodeShape): void {
 	const element = list.element;
-	getListConfig(element).onCreate = function (this: UIShape, item: UINodeShape) {
-		UI.registerPreset!(item);
-		UI.loadElement!(item);
+	const mount = function (item: UINodeShape) {
+		if (!item.instance) {
+			UI.registerPreset!(item);
+			UI.loadElement!(item);
+		}
 		UI.updateElement!(item);
 	} as (item: unknown) => void;
+	getListConfig(element).onCreate = mount;
 
 	getListConfig(element).onRemove = function (this: UIShape, item: UINodeShape) {
 		UI.updateElement!(item);
@@ -460,11 +463,7 @@ export function bindUiListConfig(list: UIListNodeShape): void {
 		UIEngine.requestRendering!.call(UI);
 	} as (item: unknown) => void;
 
-	getListConfig(element).onResume = function (this: UIShape, item: UINodeShape) {
-		UI.registerPreset!(item);
-		UI.loadElement!(item);
-		UI.updateElement!(item);
-	} as (item: unknown) => void;
+	getListConfig(element).onResume = mount;
 
 	getListConfig(element).onDragStart = function (event: DragEvent, item: unknown): void {
 		const meta = UI.meta;

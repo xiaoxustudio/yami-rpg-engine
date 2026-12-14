@@ -289,6 +289,20 @@ const createTextBox = (): TextBox => {
 
 let textBoxInstance: TextBox | null = null;
 
+const listContaining = (
+	nodes: readonly TreeItem[] | null | undefined,
+	item: TreeItem
+): TreeItem[] | null => {
+	if (!nodes) return null;
+	if ((nodes as TreeItem[]).includes(item)) return nodes as TreeItem[];
+	for (const node of nodes) {
+		if (!Array.isArray(node.children)) continue;
+		const found = listContaining(node.children, item);
+		if (found) return found;
+	}
+	return null;
+};
+
 export const treeListStatics = {
 	createParents: (items: object[], parent: object | null): void => {
 		treeCore.createParents(items as TreeShapeNode[], parent as TreeShapeNode | null);
@@ -667,6 +681,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			}
 
 			let dList: TreeItem[] | null | undefined;
+			let dParent: TreeItem | null = null;
 			let dIndex = 0;
 
 			const { data } = this;
@@ -676,20 +691,22 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			if ((dItem as unknown) === data) {
 				dList = data;
 				dIndex = data?.length ?? 0;
+				dParent = this.root;
 			} else if (dItem!.children && !insertBefore) {
 				dList = dItem!.children;
 				dIndex = dList.length;
+				dParent = dItem!;
 			} else {
-				dList = dItem!.parent!.children;
+				dParent = dItem!.parent ?? this.root;
+				dList = dParent?.children ?? null;
 				if (dList instanceof Array) {
 					dIndex = dList.indexOf(dItem!);
 				}
 			}
 			if (dList) {
+				const fresh = sItem.parent === undefined;
 				dList.splice(dIndex, 0, sItem);
-				if (sItem.parent === undefined) {
-					treeListStatics.createParents([sItem], null);
-				}
+				treeListStatics.createParents([sItem], dParent);
 				this.unselect();
 
 				let item = dItem!;
@@ -712,7 +729,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 					this.dispatchEvent(record);
 				}
 
-				if (!sItem.parent) getListConfig(this.element).onCreate?.(sItem);
+				if (!sItem.parent || fresh) getListConfig(this.element).onCreate?.(sItem);
 				this.update();
 				this.select(sItem);
 				this.scrollToSelection();
@@ -721,28 +738,36 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		},
 
 		deleteNode: function (this: TreeListHost, item: TreeItem): void {
-			const items = item.parent!.children!;
-			if (items instanceof Array) {
-				const index = items.indexOf(item);
-				items.splice(index, 1);
-
-				if (this.recordEventEnabled) {
-					const record: ValueEvent = new Event('record') as ValueEvent;
-					const response = {
-						type: 'delete',
-						items: items,
-						index: index,
-						item: item
-					};
-					record.value = response;
-					this.dispatchEvent(record);
-				}
-
-				this.unselectIn(item);
-				getListConfig(this.element).onDelete?.(item);
-				this.update();
-				dispatchChangeEvent(this.element);
+			const declared = item.parent?.children;
+			const items =
+				declared instanceof Array && declared.includes(item)
+					? declared
+					: listContaining(this.data, item);
+			if (!(items instanceof Array)) {
+				return;
 			}
+			const index = items.indexOf(item);
+			if (index === -1) {
+				return;
+			}
+			items.splice(index, 1);
+
+			if (this.recordEventEnabled) {
+				const record: ValueEvent = new Event('record') as ValueEvent;
+				const response = {
+					type: 'delete',
+					items: items,
+					index: index,
+					item: item
+				};
+				record.value = response;
+				this.dispatchEvent(record);
+			}
+
+			this.unselectIn(item);
+			getListConfig(this.element).onDelete?.(item);
+			this.update();
+			dispatchChangeEvent(this.element);
 		},
 
 		removeItemTo: function (
@@ -769,6 +794,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				}
 				if (dItem.expanded === false) {
 					dItem.expanded = true;
+				}
+				if (sItem.parent !== undefined) {
+					sItem.parent = dItem;
 				}
 
 				if (this.recordEventEnabled) {
@@ -817,6 +845,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				dList.splice(dIndex, 0, sItem);
 				if (sList === dList && sIndex === dIndex) {
 					return;
+				}
+				if (sItem.parent !== undefined) {
+					sItem.parent = dParent;
 				}
 
 				if (this.recordEventEnabled) {

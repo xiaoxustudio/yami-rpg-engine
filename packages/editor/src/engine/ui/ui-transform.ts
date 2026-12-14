@@ -87,8 +87,8 @@ const revealTarget = (function IIFE() {
 	});
 	return function (this: UIShape) {
 		const target = getUIStore().target;
-		if (target && !timer.target) {
-			const instance = target.instance!;
+		const instance = target === null ? undefined : target.instance;
+		if (target && instance && !timer.target) {
 			const matrix = instance.matrix;
 			const L = instance.x;
 			const T = instance.y;
@@ -134,8 +134,11 @@ const updateHover = function (this: UIShape) {
 
 const updateTarget = function (this: UIShape) {
 	const item = read(getUIStore().elements.listApi) ?? null;
-	if (item !== getUIStore().target) {
+	const target = getUIStore().target;
+	if (item !== target) {
 		this.setTarget!(item);
+	} else if (target !== null && !target.instance) {
+		this.setTarget!(null);
 	}
 };
 
@@ -310,7 +313,8 @@ const updateElement = function (this: UIShape, target: UINodeShape) {
 };
 
 const deleteElement = function (this: UIShape, target: UINodeShape) {
-	const instance = target.instance!;
+	const instance = target.instance;
+	if (!instance) return;
 	instance.remove();
 	instance.destroy();
 };

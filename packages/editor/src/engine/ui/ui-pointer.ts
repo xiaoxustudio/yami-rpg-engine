@@ -67,7 +67,7 @@ const marqueePointerdown = function (this: UIShape, event: UIPointerEvent) {
 				return;
 			}
 			const target = getUIStore().target;
-			if (this.controlPointActive && target) {
+			if (this.controlPointActive && target?.instance) {
 				const { transform } = target;
 				const points = this.controlPoints!;
 				this.dragging = event as UIDragEvent;
@@ -247,8 +247,8 @@ const pointermove = function (this: UIShape, event: UIPointerEvent) {
 			}
 			case 'object-resize': {
 				const target = getUIStore().target;
-				if (target) {
-					const instance = target.instance!;
+				const instance = target?.instance;
+				if (target && instance) {
 					const parent = instance.parent!;
 					const { transform } = instance;
 					const points = this.controlPoints!;

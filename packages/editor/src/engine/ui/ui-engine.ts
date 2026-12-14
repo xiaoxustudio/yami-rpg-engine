@@ -291,9 +291,9 @@ UIEngine.setControlPoint = function (this: UIShape, point: ControlPoint | null) 
 
 UIEngine.updateControlPoints = function (this: UIShape) {
 	const target = getUIStore().target;
-	if (target !== null) {
+	const instance = target === null ? undefined : target.instance;
+	if (instance) {
 		const POINT_RADIUS = 4 / this.scale;
-		const instance = target.instance!;
 		const points = this.controlPoints!;
 		const matrix = instance.matrix;
 		const L = instance.x;
@@ -426,8 +426,8 @@ UIEngine.drawElements = function (this: UIShape) {
 
 UIEngine.drawCoordinateAxes = function (this: UIShape) {
 	const target = getUIStore().target;
-	if (target !== null) {
-		const parent = target.instance!.parent!;
+	const parent = target === null ? null : (target.instance?.parent ?? null);
+	if (parent !== null) {
 		const gl = GL;
 		const vertices = gl.arrays[0].float32;
 		const matrix = gl.matrix.set(getUIStore().matrix!).multiply(parent.matrix);
@@ -498,26 +498,22 @@ UIEngine.drawCoordinateAxes = function (this: UIShape) {
 };
 
 UIEngine.drawHoverWireframe = function (this: UIShape) {
-	if (this.hover !== null && this.hover !== getUIStore().target) {
-		const { instance } = this.hover;
-		if (instance.visible) {
-			instance.drawWireframe(0xffffffff);
-		}
+	const instance = this.hover?.instance;
+	if (instance && this.hover !== getUIStore().target && instance.visible) {
+		instance.drawWireframe(0xffffffff);
 	}
 };
 
 UIEngine.drawTargetWireframe = function (this: UIShape) {
-	const target = getUIStore().target;
-	if (target !== null) {
-		const instance = target.instance!;
+	const instance = getUIStore().target?.instance;
+	if (instance) {
 		instance.drawWireframe(0xffc0ff00);
 	}
 };
 
 UIEngine.drawTargetAnchor = function (this: UIShape) {
-	const target = getUIStore().target;
-	if (target !== null) {
-		const instance = target.instance!;
+	const instance = getUIStore().target?.instance;
+	if (instance) {
 		const gl = GL;
 		const vertices = gl.arrays[0].float32;
 		const matrix = gl.matrix.set(getUIStore().matrix!).multiply(instance.matrix);
@@ -555,7 +551,7 @@ UIEngine.drawTargetAnchor = function (this: UIShape) {
 UIEngine.drawControlPoints = function (this: UIShape) {
 	const target = getUIStore().target;
 	const texture = this.controlPointTexture;
-	if (target !== null && texture !== null) {
+	if (target?.instance && texture !== null) {
 		UIEngine.updateControlPoints!.call(this);
 		const POINT_RADIUS = 4 / this.scale;
 		const gl = GL;
