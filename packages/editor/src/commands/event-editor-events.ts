@@ -250,7 +250,8 @@ EventEditor.typeInput = function (this: EventEditorShape, event: YamiMouseEvent)
 
 EventEditor.commandListChange = function (this: EventEditorShape, _event: YamiMouseEvent) {
 	if (EventEditor.closing) return;
-	const item = read(EventEditor.list) as EventListItem;
+	const item = read(EventEditor.list) as EventListItem | null;
+	if (!item) return;
 	if (!item.changed) {
 		item.changed = true;
 		item.name += '*';

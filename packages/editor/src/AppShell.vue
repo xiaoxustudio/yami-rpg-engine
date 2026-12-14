@@ -57,6 +57,8 @@
 		<FileBrowser />
 	</Teleport>
 	<SearchHistoryDropdown />
+	<AssistantPanel />
+	<AssistantBall />
 	<Teleport to="body">
 		<component
 			:is="comp"
@@ -87,6 +89,8 @@ import TabBar from './components/common/TabBar.vue';
 import { shellNodes } from '@app/composables/shell-nodes';
 import FileBrowser from './components/file-browser/FileBrowser.vue';
 import SearchHistoryDropdown from './components/file-browser/SearchHistoryDropdown.vue';
+import AssistantPanel from './components/assistant/AssistantPanel.vue';
+import AssistantBall from './components/assistant/AssistantBall.vue';
 import LayoutPanel from './components/layout/LayoutPanel.vue';
 import CommandSuggestions from './components/tools/CommandSuggestions.vue';
 import LogMessage from './components/tools/LogMessage.vue';
@@ -410,18 +414,28 @@ const inspectorPageComponents = inspectorPages.map(({ value, target, loader }) =
 	target,
 	comp: asyncComp(loader as () => Promise<Component>, () => undefined)
 }));
-void workspaceActivation.then(() =>
-	Promise.all(
-		Object.values(inspectorDomainModules).map(async (loader) => {
-			try {
-				await loader();
-				onInspectorMounted();
-			} catch (error: unknown) {
-				console.error('[inspector] preload domain failed:', error);
-			}
-		})
-	)
-);
+void workspaceActivation.then(async () => {
+	const loaders = Object.values(inspectorDomainModules);
+	const load = async (loader: () => Promise<unknown>): Promise<boolean> => {
+		try {
+			await loader();
+			onInspectorMounted();
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	const results = await Promise.all(loaders.map(load));
+	let failed = loaders.filter((_, index) => !results[index]);
+	if (failed.length > 0) {
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+		const retried = await Promise.all(failed.map(load));
+		failed = failed.filter((_, index) => !retried[index]);
+	}
+	if (failed.length > 0) {
+		console.warn(`[inspector] ${failed.length} domain modules failed to preload`);
+	}
+});
 </script>
 
 <style>

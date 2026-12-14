@@ -261,11 +261,15 @@ Scene.list.canSwitchState = (function IIFE() {
 })();
 
 Scene.list.updateHead = function (this: typeof Scene) {
-	const { page, head } = elementDataOf<{ page: HTMLElement; head: HTMLElement }>(this);
+	const data = elementDataOf<{ page?: HTMLElement; head?: HTMLElement }>(this);
+	const page = data?.page;
+	const head = data?.head;
+	if (!page || !head) return;
 	if (page.clientWidth !== 0) {
 		const nav = headNavOf(head);
+		if (!nav) return;
 		const item = lastNavItemOf(nav);
-		if (!nav || !item) return;
+		if (!item) return;
 		const nRect = rect(nav);
 		const iRect = rect(item);
 		const left = iRect.right - nRect.left;

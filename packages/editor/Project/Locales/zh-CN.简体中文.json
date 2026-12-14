@@ -376,6 +376,7 @@
 			}
 		},
 		"menuWindow": {
+			"assistant": "AI 助手",
 			"project": "项目设置",
 			"variable": "全局变量",
 			"attribute": "对象属性",

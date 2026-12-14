@@ -1,33 +1,33 @@
 packages:
-  - "packages/*"
+    - "packages/*"
 
 allowBuilds:
-  core-js: true
-  electron: true
-  esbuild: true
-  sharp: true
+    core-js: true
+    electron: true
+    esbuild: true
+    sharp: true
 
 overrides:
-  electron-builder-squirrel-windows: 25.1.8
-  dmg-builder: 25.1.8
+    electron-builder-squirrel-windows: 25.1.8
+    dmg-builder: 25.1.8
 
 catalog:
-  typescript: ^6.0.3
-  electron: 43.2.0
-  vue: ^3.6.0-rc.16
+    typescript: ^6.0.3
+    electron: 43.2.0
+    vue: ^3.6.0-rc.16
 
 minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
-  - '@vue/compiler-core@3.6.0-rc.16'
-  - '@vue/compiler-dom@3.6.0-rc.16'
-  - '@vue/compiler-sfc@3.6.0-rc.16'
-  - '@vue/compiler-ssr@3.6.0-rc.16'
-  - '@vue/compiler-vapor@3.6.0-rc.16'
-  - '@vue/reactivity@3.6.0-rc.16'
-  - '@vue/runtime-core@3.6.0-rc.16'
-  - '@vue/runtime-dom@3.6.0-rc.16'
-  - '@vue/runtime-vapor@3.6.0-rc.16'
-  - '@vue/server-renderer@3.6.0-rc.16'
-  - '@vue/shared@3.6.0-rc.16'
-  - vue@3.6.0-rc.16
+    - "@vue/compiler-core@3.6.0-rc.16"
+    - "@vue/compiler-dom@3.6.0-rc.16"
+    - "@vue/compiler-sfc@3.6.0-rc.16"
+    - "@vue/compiler-ssr@3.6.0-rc.16"
+    - "@vue/compiler-vapor@3.6.0-rc.16"
+    - "@vue/reactivity@3.6.0-rc.16"
+    - "@vue/runtime-core@3.6.0-rc.16"
+    - "@vue/runtime-dom@3.6.0-rc.16"
+    - "@vue/runtime-vapor@3.6.0-rc.16"
+    - "@vue/server-renderer@3.6.0-rc.16"
+    - "@vue/shared@3.6.0-rc.16"
+    - vue@3.6.0-rc.16

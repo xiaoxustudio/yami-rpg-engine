@@ -5,6 +5,7 @@ export interface CustomEventPayloads {
 	localize: undefined;
 	themechange: undefined;
 	datachange: { key?: string; last?: unknown };
+	'assistant-context-change': undefined;
 	variablechange: undefined;
 	enumchange: undefined;
 	dirchange: undefined;

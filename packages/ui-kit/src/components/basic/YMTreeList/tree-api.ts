@@ -1439,6 +1439,15 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 		},
 
 		dragstart: function (this: TreeListHost, event: TreeListDragEvent): void {
+			const row = seek(event.target, '.node-item');
+			const dragged = row ? rowData(row).item : this.read();
+			if (dragged !== undefined && dragged !== null) {
+				try {
+					getListConfig(this.element).onDragStart?.(event, dragged);
+				} catch {
+					void 0;
+				}
+			}
 			if (
 				getListConfig(this.element).removable &&
 				!treeData(this).dragging &&

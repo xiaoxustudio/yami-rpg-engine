@@ -42,6 +42,11 @@ const invoke: YamiInvokeApi = {
 	cancelDownload: (id: string) => ipcRenderer.invoke(CHANNELS.invoke.cancelDownload, id),
 	fetchJson: (options: { url: string; headers?: Record<string, string> }) =>
 		ipcRenderer.invoke(CHANNELS.invoke.fetchJson, options),
+	aiChatStart: (request: import('../src/services/ipc/ai-api.ts').AiChatRequest) =>
+		ipcRenderer.invoke(CHANNELS.invoke.aiChatStart, request),
+	aiChatAbort: (streamId: string) => ipcRenderer.invoke(CHANNELS.invoke.aiChatAbort, streamId),
+	aiChatTest: (request: { config: import('../src/services/ipc/ai-api.ts').AiChatConfig }) =>
+		ipcRenderer.invoke(CHANNELS.invoke.aiChatTest, request),
 	relaunchApp: () => ipcRenderer.invoke(CHANNELS.invoke.relaunchApp),
 	updaterGetState: () => ipcRenderer.invoke(CHANNELS.invoke.updaterGetState),
 	updaterCheck: () => ipcRenderer.invoke(CHANNELS.invoke.updaterCheck),

@@ -16,11 +16,11 @@
 				v-model="form.key"
 			/>
 			<div class="text">{{ t('components.setText-property-content.label') }}</div>
-			<TextAreaVar
+			<TextArea
 				id="setText-property-content"
 				:ref="fieldRef('setText-property-content')"
 				menu="tag-local-var tag-global-var tag-dynamic-global-var tag-localization"
-				v-model="form.content"
+				v-model="content"
 			/>
 			<div class="text">{{ t('components.setText-property-size.label') }}</div>
 			<NumberBox
@@ -132,7 +132,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import ColorBox from '@app/components/common/ColorBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
-import TextAreaVar from '@app/components/common/TextAreaVar.vue';
+import TextArea from '@app/components/common/TextArea.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import { TextProperty } from '@app/commands/property-window/set-text-property-window';
@@ -141,6 +141,13 @@ import { createAccessorFields } from '@app/commands/accessors/accessor-factory.t
 const { t } = useI18n();
 
 const form = TextProperty.form;
+
+const content = computed({
+	get: () => (typeof form.content === 'string' ? form.content : ''),
+	set: (value: string) => {
+		form.content = value;
+	}
+});
 
 const onConfirm = () => {
 	TextProperty.confirm?.();

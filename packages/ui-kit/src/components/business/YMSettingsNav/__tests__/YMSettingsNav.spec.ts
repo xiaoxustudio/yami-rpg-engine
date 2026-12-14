@@ -29,6 +29,7 @@ describe('YMSettingsNav', () => {
 		expect(wrapper.text()).toContain('Build');
 		expect(buttons[1].attributes('aria-selected')).toBe('true');
 		expect(buttons[0].attributes('aria-selected')).toBe('false');
+		expect(buttons[1].attributes('data-section')).toBe('other');
 	});
 
 	it('emits update and select on click', async () => {

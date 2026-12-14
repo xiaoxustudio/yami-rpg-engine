@@ -32,6 +32,154 @@
 					</div>
 				</section>
 
+				<section v-show="activeSection === 'ai'" id="setting-pane-ai">
+					<div class="text setting-title" id="setting-title-ai">
+						{{ t('components.setting-title-ai.content') }}
+					</div>
+					<div class="grid-box">
+						<div class="text">{{ t('components.setting-ai-provider.label') }}</div>
+						<SelectBox
+							:label="t('components.setting-ai-provider.label')"
+							id="setting-ai-provider"
+							v-tip="t('components.setting-ai-provider.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-baseUrl.label') }}</div>
+						<TextBox
+							:label="t('components.setting-ai-baseUrl.label')"
+							id="setting-ai-baseUrl"
+							v-tip="t('components.setting-ai-baseUrl.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-model.label') }}</div>
+						<TextBox
+							:label="t('components.setting-ai-model.label')"
+							id="setting-ai-model"
+							v-tip="t('components.setting-ai-model.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-apiKey.label') }}</div>
+						<TextBox
+							:label="t('components.setting-ai-apiKey.label')"
+							id="setting-ai-apiKey"
+							v-tip="t('components.setting-ai-apiKey.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-maxTokens.label') }}</div>
+						<NumberBox
+							:label="t('components.setting-ai-maxTokens.label')"
+							id="setting-ai-maxTokens"
+							v-tip="t('components.setting-ai-maxTokens.tip')"
+							:min="1"
+							:max="100000"
+						/>
+						<div class="text">{{ t('components.setting-ai-temperature.label') }}</div>
+						<NumberBox
+							:label="t('components.setting-ai-temperature.label')"
+							id="setting-ai-temperature"
+							v-tip="t('components.setting-ai-temperature.tip')"
+							:min="0"
+							:max="2"
+							:step="0.1"
+							:decimals="2"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-reasoningEffort.label') }}
+						</div>
+						<SelectBox
+							:label="t('components.setting-ai-reasoningEffort.label')"
+							id="setting-ai-reasoningEffort"
+							v-tip="t('components.setting-ai-reasoningEffort.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-timeoutMs.label') }}</div>
+						<NumberBox
+							:label="t('components.setting-ai-timeoutMs.label')"
+							id="setting-ai-timeoutMs"
+							v-tip="t('components.setting-ai-timeoutMs.tip')"
+							:min="1000"
+							:max="600000"
+							:step="1000"
+						/>
+						<div class="text">{{ t('components.setting-ai-stream.label') }}</div>
+						<CheckBox
+							id="setting-ai-stream"
+							v-tip="t('components.setting-ai-stream.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-allowEventContext.label') }}
+						</div>
+						<CheckBox
+							id="setting-ai-allowEventContext"
+							v-tip="t('components.setting-ai-allowEventContext.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-systemPromptExtra.label') }}
+						</div>
+						<TextBox
+							:label="t('components.setting-ai-systemPromptExtra.label')"
+							id="setting-ai-systemPromptExtra"
+							v-tip="t('components.setting-ai-systemPromptExtra.tip')"
+						/>
+						<div class="text">{{ t('components.setting-ai-autoApply.label') }}</div>
+						<CheckBox
+							id="setting-ai-autoApply"
+							v-tip="t('components.setting-ai-autoApply.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-autoResourceIndex.label') }}
+						</div>
+						<CheckBox
+							id="setting-ai-autoResourceIndex"
+							v-tip="t('components.setting-ai-autoResourceIndex.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-keepFloatingBall.label') }}
+						</div>
+						<CheckBox
+							id="setting-ai-keepFloatingBall"
+							v-tip="t('components.setting-ai-keepFloatingBall.tip')"
+							class="standard"
+						/>
+						<div class="text">
+							{{ t('components.setting-ai-resourceIndex.label') }}
+						</div>
+						<div id="setting-ai-resourceIndex-box">
+							<span id="setting-ai-resourceIndex-status">{{ indexStatusText }}</span>
+							<button
+								id="setting-ai-resourceIndex-build"
+								type="button"
+								:disabled="indexing"
+								@click="onBuildResourceIndex"
+							>
+								{{ t('components.setting-ai-resourceIndex-build.content') }}
+							</button>
+						</div>
+						<div class="text">{{ t('components.setting-ai-connection.label') }}</div>
+						<div id="setting-ai-test-box">
+							<button
+								id="setting-ai-test"
+								type="button"
+								:disabled="testing"
+								@click="onTestAi"
+							>
+								{{ t('components.setting-ai-test.content') }}
+							</button>
+							<span id="setting-ai-test-result">
+								<template v-if="testStatus === 'testing'">
+									{{ t('components.setting-ai-test-testing.content') }}
+								</template>
+								<template v-else-if="testStatus === 'ok'">
+									{{ t('components.setting-ai-test-ok.content') }}
+								</template>
+								<template v-else-if="testStatus === 'fail'">
+									{{ t('components.setting-ai-test-fail.content') }}
+									{{ testDetail }}
+								</template>
+							</span>
+						</div>
+					</div>
+				</section>
+
 				<section v-show="activeSection === 'apkbuild'" id="setting-pane-apkbuild">
 					<div class="text setting-title" id="setting-title-apkbuild">
 						{{ t('components.setting-title-apkbuild.content') }}
@@ -218,6 +366,12 @@ import CheckBox from '@app/components/common/CheckBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
+import { getAiConfig } from '@app/services/ai/config.ts';
+import {
+	rebuildResourceIndex,
+	resourceIndexStatus
+} from '@app/services/ai/resource-index/index.ts';
+import { YamiIpc } from '@app/services/ipc/bridge.ts';
 
 import { elementOf } from '@app/utils/element-utils';
 const onConfirm = () => {
@@ -228,6 +382,48 @@ const { t } = useI18n();
 
 const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
 const activeSection = ref('server');
+const testing = ref(false);
+const testStatus = ref<'' | 'testing' | 'ok' | 'fail'>('');
+const testDetail = ref('');
+const indexing = computed(() => resourceIndexStatus.state === 'building');
+const indexStatusText = computed(() => {
+	const status = resourceIndexStatus;
+	if (status.state === 'building') {
+		return `${t('components.setting-ai-resourceIndex-building.content')} ${status.progress.done}/${status.progress.total}`;
+	}
+	if (status.state === 'ready') {
+		return `${t('components.setting-ai-resourceIndex-ready.content')} ${status.total} ${t('components.setting-ai-resourceIndex-unit.content')}`;
+	}
+	if (status.state === 'error') {
+		return t('components.setting-ai-resourceIndex-error.content');
+	}
+	return t('components.setting-ai-resourceIndex-idle.content');
+});
+const onBuildResourceIndex = (): void => {
+	if (indexing.value) return;
+	void rebuildResourceIndex();
+};
+
+const onTestAi = async (): Promise<void> => {
+	if (testing.value) return;
+	testing.value = true;
+	testStatus.value = 'testing';
+	testDetail.value = '';
+	try {
+		const result = await YamiIpc.invoke.aiChatTest({ config: getAiConfig() });
+		if (result.ok) {
+			testStatus.value = 'ok';
+		} else {
+			testStatus.value = 'fail';
+			testDetail.value = result.message;
+		}
+	} catch (error) {
+		testStatus.value = 'fail';
+		testDetail.value = (error as Error).message;
+	} finally {
+		testing.value = false;
+	}
+};
 
 const navGroups = computed<SettingsNavGroup[]>(() => [
 	{
@@ -235,6 +431,7 @@ const navGroups = computed<SettingsNavGroup[]>(() => [
 		label: t('components.setting-group-general.content'),
 		items: [
 			{ id: 'server', label: t('components.setting-title-server.content') },
+			{ id: 'ai', label: t('components.setting-title-ai.content') },
 			{ id: 'other', label: t('components.setting-title-other.content') },
 			{ id: 'startup', label: t('components.setting-title-startup.content') },
 			{ id: 'update', label: t('components.setting-title-update.content') }
@@ -260,7 +457,12 @@ const navGroups = computed<SettingsNavGroup[]>(() => [
 
 onMounted(() => {
 	// 服务层只认「帧根元素」：设置项由 schema 渲染，没有固定控件可交
-	const api = { frame: () => elementOf(frame.value) as HTMLElement | null };
+	const api = {
+		frame: () => elementOf(frame.value) as HTMLElement | null,
+		openSection: (id: string) => {
+			activeSection.value = id;
+		}
+	};
 	provideSettingWindowBridge(api);
 	onUnmounted(() => resetSettingWindowBridge(api));
 });
@@ -318,6 +520,66 @@ onMounted(() => {
 #setting-cancel {
 	right: 10px;
 	bottom: 10px;
+}
+
+#setting-ai-resourceIndex-box {
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	column-gap: 8px;
+}
+
+#setting-ai-resourceIndex-status {
+	flex: 1;
+	min-width: 0;
+	color: var(--text-color-unit);
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#setting-ai-resourceIndex-build {
+	position: static;
+	width: auto;
+	height: 24px;
+	padding: 0 12px;
+}
+
+#setting-ai-test-box {
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	column-gap: 8px;
+}
+
+#setting-ai-test {
+	position: static;
+	width: auto;
+	height: 24px;
+	padding: 0 12px;
+	background-color: var(--tab-item-background);
+	color: var(--text-color);
+	border: var(--tab-item-border);
+	border-radius: 2px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 12px;
+}
+
+#setting-ai-test:hover:not(:disabled) {
+	background-color: var(--tab-item-background-hover);
+}
+
+#setting-ai-test:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+#setting-ai-test-result {
+	font-size: 12px;
+	color: var(--text-color-unit);
+	word-break: break-word;
 }
 
 #setting-confirm {

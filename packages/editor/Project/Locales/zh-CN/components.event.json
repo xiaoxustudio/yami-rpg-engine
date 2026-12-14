@@ -30,6 +30,442 @@
 		},
 		"event-type": {
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
+		},
+		"event-ai-input": {
+			"placeholder": "描述你想做什么；输入 @ 引用作用域，或拖入文件/对象作为上下文"
+		},
+		"event-ai-send": {
+			"content": "发送"
+		},
+		"event-ai-stop": {
+			"content": "停止"
+		},
+		"event-ai-empty": {
+			"content": "可以问我这个事件在做什么，或第几行是什么指令"
+		},
+		"event-ai-empty-project": {
+			"content": "可以询问项目文件、角色、属性，或让我修改项目数据；插入或修改事件指令需先打开事件并选中事件"
+		},
+		"event-ai-no-event": {
+			"content": "当前未选中事件；仍可询问项目内容，插入或修改事件指令需先打开事件窗口并选中事件"
+		},
+		"event-ai-not-configured": {
+			"content": "尚未配置模型服务，请点左下角设置填写接口地址、模型和密钥"
+		},
+		"event-ai-line": {
+			"content": "第 {line} 行"
+		},
+		"event-ai-config-title": {
+			"content": "AI 设置"
+		},
+		"event-ai-config-baseurl": {
+			"label": "接口地址"
+		},
+		"event-ai-config-model": {
+			"label": "模型"
+		},
+		"event-ai-config-key": {
+			"label": "密钥"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "最大输出"
+		},
+		"event-ai-config-temperature": {
+			"label": "温度"
+		},
+		"event-ai-config-warning": {
+			"content": "密钥保存在本机配置文件中，不会写入项目"
+		},
+		"event-ai-config-save": {
+			"content": "保存"
+		},
+		"event-ai-config-cancel": {
+			"content": "取消"
+		},
+		"event-ai-proposal-title": {
+			"content": "建议插入的指令"
+		},
+		"event-ai-proposal-insert": {
+			"content": "插入"
+		},
+		"event-ai-open-settings": {
+			"content": "打开设置"
+		},
+		"event-ai-config-more": {
+			"content": "更多设置"
+		},
+		"event-ai-session-new": {
+			"content": "新会话"
+		},
+		"event-ai-session-clear": {
+			"content": "清空当前会话"
+		},
+		"event-ai-session-list-title": {
+			"content": "会话"
+		},
+		"event-ai-session-untitled": {
+			"content": "新会话"
+		},
+		"event-ai-retry": {
+			"content": "重新生成"
+		},
+		"event-ai-project-title": {
+			"content": "项目操作"
+		},
+		"event-ai-project-execute": {
+			"content": "执行"
+		},
+		"event-ai-project-cancel": {
+			"content": "取消"
+		},
+		"event-ai-project-confirm": {
+			"content": "确认执行"
+		},
+		"event-ai-project-done": {
+			"content": "已执行"
+		},
+		"event-ai-project-delete-warning": {
+			"content": "包含删除操作：删除的文件会进入系统回收站，确认后执行"
+		},
+		"event-ai-project-save-hint": {
+			"content": "修改已标记为未保存，请按 Ctrl+S 保存项目"
+		},
+		"event-ai-project-object-hint": {
+			"content": "执行时会自动打开对应场景/UI 标签页，以便立即刷新并可撤销"
+		},
+		"event-ai-project-create": {
+			"content": "新建"
+		},
+		"event-ai-project-update": {
+			"content": "修改"
+		},
+		"event-ai-project-rename": {
+			"content": "改名"
+		},
+		"event-ai-project-delete": {
+			"content": "删除"
+		},
+		"event-ai-project-type-actor": {
+			"content": "角色"
+		},
+		"event-ai-project-type-skill": {
+			"content": "技能"
+		},
+		"event-ai-project-type-item": {
+			"content": "物品"
+		},
+		"event-ai-project-type-equipment": {
+			"content": "装备"
+		},
+		"event-ai-project-type-state": {
+			"content": "状态"
+		},
+		"event-ai-project-type-trigger": {
+			"content": "触发器"
+		},
+		"event-ai-project-type-event": {
+			"content": "事件"
+		},
+		"event-ai-project-type-attribute": {
+			"content": "对象属性"
+		},
+		"event-ai-project-type-scene": {
+			"content": "场景对象"
+		},
+		"event-ai-project-type-ui": {
+			"content": "界面元素"
+		},
+		"event-ai-project-wait-title": {
+			"content": "需要你操作后才能继续"
+		},
+		"event-ai-project-wait-hint": {
+			"content": "同意后会等你完成该操作，再自动继续剩余操作；拒绝则停止后续操作。"
+		},
+		"event-ai-project-waiting": {
+			"content": "等待你完成操作…"
+		},
+		"event-ai-project-wait-accept": {
+			"content": "同意并等待"
+		},
+		"event-ai-project-wait-decline": {
+			"content": "拒绝"
+		},
+		"event-ai-project-wait-cancel": {
+			"content": "取消等待"
+		},
+		"event-ai-proposal-empty": {
+			"content": "（渲染为空）"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "存在渲染为空的指令，插入已禁用；请让它重新生成提案"
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "整段逻辑由 script 实现；建议用内置指令组织流程，script 作为其中一步配合使用"
+		},
+		"event-ai-scope-event": {
+			"desc": "当前打开的事件指令窗口中的事件"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "检查器选中的对象"
+		},
+		"event-ai-auto-apply": {
+			"content": "自动插入",
+			"tip": "自动应用校验通过的 AI 提案到右侧「执行内容」"
+		},
+		"event-ai-scope-selected": {
+			"desc": "执行内容中选中的指令"
+		},
+		"event-ai-scope-tab": {
+			"desc": "当前激活的标签页"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "建议清空当前事件全部指令"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "建议删除第 {start}–{end} 行"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "建议替换第 {start}–{end} 行"
+		},
+		"event-ai-proposal-apply": {
+			"content": "应用"
+		},
+		"event-ai-file-title": {
+			"content": "建议的文件操作"
+		},
+		"event-ai-file-write": {
+			"content": "写入 {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "删除 {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "应用文件操作"
+		},
+		"event-ai-session-rename": {
+			"content": "重命名会话"
+		},
+		"event-ai-session-delete": {
+			"content": "删除会话"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "确认删除"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "取消"
+		},
+		"event-ai-guid-title": {
+			"content": "识别到的对象"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI 元素"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "场景对象"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "文件"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "角色"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "技能"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "触发器"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "物品"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "装备"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "状态"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "事件"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "脚本"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "场景"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI 文件"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "动画"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "粒子"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "图块"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "未知对象"
+		},
+		"event-ai-scope-mode-event": {
+			"content": "事件"
+		},
+		"event-ai-scope-mode-project": {
+			"content": "项目"
+		},
+		"event-ai-untitled-project": {
+			"content": "未命名项目"
+		},
+		"event-ai-scope-lines": {
+			"content": "{count} 行"
+		},
+		"event-ai-scope-index": {
+			"content": "索引 {count}"
+		},
+		"event-ai-scope-hint-event": {
+			"content": "本轮覆盖：事件正文、选中指令、当前标签页、检查器对象与项目索引"
+		},
+		"event-ai-scope-hint-project": {
+			"content": "本轮覆盖：项目索引与项目文件；未打开事件，不发送事件正文"
+		},
+		"event-ai-index-title": {
+			"content": "上下文索引"
+		},
+		"event-ai-index-empty": {
+			"content": "从左侧资源管理器或对象列表拖拽文件、对象到这里，或直接拖进 AI 窗口"
+		},
+		"event-ai-index-auto-building": {
+			"content": "自动索引构建中 {done}/{total}"
+		},
+		"event-ai-index-auto-ready": {
+			"content": "自动索引 {count} 条"
+		},
+		"event-ai-index-auto-error": {
+			"content": "自动索引失败"
+		},
+		"event-ai-index-auto-idle": {
+			"content": "自动索引未构建"
+		},
+		"event-ai-index-remove": {
+			"content": "移除"
+		},
+		"event-ai-index-summary-empty": {
+			"content": "暂无摘要；可以让我读取这个文件"
+		},
+		"event-ai-index-clear": {
+			"content": "清空索引"
+		},
+		"event-ai-drop-title": {
+			"content": "加入上下文索引"
+		},
+		"event-ai-drop-hint": {
+			"content": "松开鼠标，文件或对象会加入本轮 AI 上下文"
+		},
+		"event-ai-composer-event": {
+			"content": "事件上下文"
+		},
+		"event-ai-composer-project": {
+			"content": "项目上下文"
+		},
+		"event-ai-composer-index": {
+			"content": "{count} 个索引"
+		},
+		"event-ai-composer-hint": {
+			"content": "Enter 发送 · Shift+Enter 换行"
+		},
+		"event-ai-role-assistant": {
+			"content": "AI 助手"
+		},
+		"event-ai-role-user": {
+			"content": "你"
+		},
+		"event-ai-copy": {
+			"content": "复制"
+		},
+		"event-ai-copied": {
+			"content": "已复制"
+		},
+		"event-ai-empty-title": {
+			"content": "AI 项目助手"
+		},
+		"event-ai-empty-hint": {
+			"content": "拖入资源建立上下文 · 输入 @ 引用作用域"
+		},
+		"event-ai-guid-kind-image": {
+			"content": "图片"
+		},
+		"event-ai-guid-kind-audio": {
+			"content": "音频"
+		},
+		"event-ai-guid-kind-video": {
+			"content": "视频"
+		},
+		"event-ai-guid-kind-font": {
+			"content": "字体"
+		},
+		"event-ai-guid-kind-team": {
+			"content": "队伍"
+		},
+		"event-ai-guid-kind-project": {
+			"content": "项目"
+		},
+		"event-ai-guid-kind-attribute": {
+			"content": "属性"
+		},
+		"event-ai-guid-kind-enumeration": {
+			"content": "枚举"
+		},
+		"event-ai-guid-kind-autotile": {
+			"content": "自动图块"
+		},
+		"event-ai-rollback": {
+			"content": "回退到本轮之前"
+		},
+		"event-ai-rollback-dialog-title": {
+			"content": "回退对话"
+		},
+		"event-ai-rollback-dialog-turns": {
+			"content": "将移除本轮及之后共 {count} 轮对话。"
+		},
+		"event-ai-rollback-dialog-changes": {
+			"content": "同时撤销 AI 在本轮及之后产生的更改。若之后手动修改过相关内容，回退会覆盖这些修改。"
+		},
+		"event-ai-rollback-dialog-no-changes": {
+			"content": "本轮没有记录到可自动撤销的更改，仍可仅回退对话。"
+		},
+		"event-ai-rollback-conversation-only": {
+			"content": "仅回退对话"
+		},
+		"event-ai-rollback-with-changes": {
+			"content": "回退并撤销更改"
+		},
+		"event-ai-rollback-cancel": {
+			"content": "取消"
+		},
+		"event-ai-rollback-result-conversation": {
+			"content": "已回退 {count} 条消息。"
+		},
+		"event-ai-rollback-result-changes": {
+			"content": "恢复 {count} 项 AI 更改。"
+		},
+		"event-ai-rollback-result-warning": {
+			"content": "{count} 项未能撤销，详见提示。"
+		},
+		"event-ai-scope-index-label": {
+			"content": "索引"
+		},
+		"event-ai-scope-coverage": {
+			"content": "作用域 {active}/{total}"
+		},
+		"event-ai-guid-kind-animation-motion": {
+			"content": "动画动作"
+		},
+		"event-ai-guid-kind-animation-layer": {
+			"content": "动画图层"
+		},
+		"event-ai-guid-kind-particle-layer": {
+			"content": "粒子图层"
 		}
 	}
 }

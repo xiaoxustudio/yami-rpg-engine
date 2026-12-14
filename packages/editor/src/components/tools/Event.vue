@@ -21,6 +21,8 @@
 				:ref="bind('openList')"
 				:node-extras="nodeExtras"
 				:node-icon-renderer="nodeIconRenderer"
+				@select="onContextChange"
+				@change="onContextChange"
 			/>
 		</div>
 		<div class="field-set input pad" id="event-commands-fieldset" :ref="bind('fieldset')">
@@ -41,6 +43,7 @@ import { useI18n } from 'vue-i18n';
 import { eventEditorNodes } from '@app/composables/editor-window-nodes';
 import { removeTextTags, parseEventType } from '@app/composables/useCommandParse.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
+import { emitCustom } from '@app/events/custom-events';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CommandList from '@app/components/common/CommandList.vue';
@@ -51,6 +54,10 @@ const { bind, dispose } = eventEditorNodes.scoped();
 onUnmounted(dispose);
 
 const { t } = useI18n();
+
+const onContextChange = () => {
+	emitCustom('assistant-context-change');
+};
 
 const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 	const node = item as { filter?: string; type?: string };

@@ -1,4 +1,5 @@
 import type { DirLocation, ServerConfig, ToExcelBody } from './channels.ts';
+import type { AiChatConfig, AiChatRequest, AiChatTestResult } from './ai-api.ts';
 import type { UpdaterState } from './updater-api.ts';
 
 export interface ApkLogEntry {
@@ -20,6 +21,9 @@ export const SEND_CHANNELS = [
 	'tsc-log',
 	'player-window-closed',
 	'resource-download-progress',
+	'ai-chat-delta',
+	'ai-chat-done',
+	'ai-chat-error',
 	'updater-state'
 ] as const;
 
@@ -53,6 +57,9 @@ export interface YamiInvokeApi {
 		url: string;
 		headers?: Record<string, string>;
 	}): Promise<{ status: number; data: unknown; headers: Record<string, string> }>;
+	aiChatStart(request: AiChatRequest): Promise<{ streamId: string }>;
+	aiChatAbort(streamId: string): Promise<boolean>;
+	aiChatTest(request: { config: AiChatConfig }): Promise<AiChatTestResult>;
 	relaunchApp(): Promise<{ success: boolean; message?: string }>;
 	updaterGetState(): Promise<UpdaterState>;
 	updaterCheck(): Promise<UpdaterState>;

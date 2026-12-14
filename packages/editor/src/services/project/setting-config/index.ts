@@ -83,9 +83,30 @@ export const SettingConfig = new (class {
 		this.bindButtons();
 		this.load();
 		this.render();
+		this.applyPendingSection();
 		const frame = getSettingWindowBridge()?.frame() as YamiElement | null;
 		if (frame) on(frame, 'closed', () => this.close(), { once: true });
 	}
+
+	private _pendingSection: string | null = null;
+
+	/** 请求设置窗口切换到指定分区；窗口未挂载时记下，等 `open()` 时应用。 */
+	openAt(section: string): void {
+		const bridge = getSettingWindowBridge();
+		if (bridge) {
+			bridge.openSection?.(section);
+			return;
+		}
+		this._pendingSection = section;
+	}
+
+	private applyPendingSection(): void {
+		const section = this._pendingSection;
+		if (!section) return;
+		this._pendingSection = null;
+		getSettingWindowBridge()?.openSection?.(section);
+	}
+
 	close() {
 		this.save();
 	}

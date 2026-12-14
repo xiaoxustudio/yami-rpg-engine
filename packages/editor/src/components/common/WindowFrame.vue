@@ -28,6 +28,7 @@ import { YMWindowFrame } from '@yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout';
 import { getLocalStore } from '@app/stores/local';
 import { setLocalElement, type LocalComponentItem } from '@app/localize/dom-localizer';
+import { templateLocalizedKeys } from '@app/localize/template-localized';
 import { onLocalize as onLocalizeRequest } from '@app/localize/localize-event';
 import { registerWindowElement, unregisterWindowElement } from '@app/tools/tool-window-host';
 import { Window } from '@app/tools/window-object.ts';
@@ -54,8 +55,11 @@ const props = withDefaults(defineProps<Props>(), {
 const focusableSelector = computed<string>(() => Layout.focusableSelector as string);
 const localizeAdapter = computed(() => ({
 	components: getLocalStore().components,
-	setElement: (el: Element, item: unknown) =>
-		setLocalElement(el as HTMLElement, item as LocalComponentItem)
+	setElement: (el: Element, item: unknown) => {
+		const id = (el as HTMLElement).id;
+		if (id && templateLocalizedKeys.has(id)) return;
+		setLocalElement(el as HTMLElement, item as LocalComponentItem);
+	}
 }));
 
 const ym = ref<{
@@ -125,6 +129,7 @@ const onLocalize = (): void => {
 	const ids = new Set<string>([rootEl.id]);
 	rootEl.querySelectorAll<HTMLElement>('[id]').forEach((n) => ids.add(n.id));
 	for (const id of ids) {
+		if (templateLocalizedKeys.has(id)) continue;
 		const item = components[id];
 		if (item) {
 			const element =

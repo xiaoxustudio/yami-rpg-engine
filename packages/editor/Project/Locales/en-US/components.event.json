@@ -30,6 +30,442 @@
 		},
 		"event-type": {
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
+		},
+		"event-ai-input": {
+			"placeholder": "Describe what you want; type @ for scopes, or drop files/objects as context"
+		},
+		"event-ai-send": {
+			"content": "Send"
+		},
+		"event-ai-stop": {
+			"content": "Stop"
+		},
+		"event-ai-empty": {
+			"content": "Ask what this event does, or what a line contains"
+		},
+		"event-ai-empty-project": {
+			"content": "Ask about project files, actors or attributes, or let me edit project data. Open an event and select it to insert or edit event commands"
+		},
+		"event-ai-no-event": {
+			"content": "No event selected. You can still ask about the project; open the event window and select an event to insert or edit commands"
+		},
+		"event-ai-not-configured": {
+			"content": "Model service is not configured. Open settings to fill in endpoint, model and key"
+		},
+		"event-ai-line": {
+			"content": "Line {line}"
+		},
+		"event-ai-config-title": {
+			"content": "AI Settings"
+		},
+		"event-ai-config-baseurl": {
+			"label": "Endpoint"
+		},
+		"event-ai-config-model": {
+			"label": "Model"
+		},
+		"event-ai-config-key": {
+			"label": "API key"
+		},
+		"event-ai-config-maxtokens": {
+			"label": "Max output"
+		},
+		"event-ai-config-temperature": {
+			"label": "Temperature"
+		},
+		"event-ai-config-warning": {
+			"content": "The key is stored in the local config file and never written into the project"
+		},
+		"event-ai-config-save": {
+			"content": "Save"
+		},
+		"event-ai-config-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-proposal-title": {
+			"content": "Suggested commands"
+		},
+		"event-ai-proposal-insert": {
+			"content": "Insert"
+		},
+		"event-ai-open-settings": {
+			"content": "Open settings"
+		},
+		"event-ai-config-more": {
+			"content": "More settings"
+		},
+		"event-ai-session-new": {
+			"content": "New session"
+		},
+		"event-ai-session-clear": {
+			"content": "Clear session"
+		},
+		"event-ai-session-list-title": {
+			"content": "Sessions"
+		},
+		"event-ai-session-untitled": {
+			"content": "New session"
+		},
+		"event-ai-retry": {
+			"content": "Regenerate"
+		},
+		"event-ai-project-title": {
+			"content": "Project changes"
+		},
+		"event-ai-project-execute": {
+			"content": "Execute"
+		},
+		"event-ai-project-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-project-confirm": {
+			"content": "Confirm execute"
+		},
+		"event-ai-project-done": {
+			"content": "Executed"
+		},
+		"event-ai-project-delete-warning": {
+			"content": "This includes deletions: deleted files go to the system recycle bin. Confirm to execute"
+		},
+		"event-ai-project-save-hint": {
+			"content": "Changes are marked as unsaved. Press Ctrl+S to save the project"
+		},
+		"event-ai-project-object-hint": {
+			"content": "The related scene/UI tab will open automatically so the change is refreshed and undoable"
+		},
+		"event-ai-project-create": {
+			"content": "Create"
+		},
+		"event-ai-project-update": {
+			"content": "Update"
+		},
+		"event-ai-project-rename": {
+			"content": "Rename"
+		},
+		"event-ai-project-delete": {
+			"content": "Delete"
+		},
+		"event-ai-project-type-actor": {
+			"content": "Actor"
+		},
+		"event-ai-project-type-skill": {
+			"content": "Skill"
+		},
+		"event-ai-project-type-item": {
+			"content": "Item"
+		},
+		"event-ai-project-type-equipment": {
+			"content": "Equipment"
+		},
+		"event-ai-project-type-state": {
+			"content": "State"
+		},
+		"event-ai-project-type-trigger": {
+			"content": "Trigger"
+		},
+		"event-ai-project-type-event": {
+			"content": "Event"
+		},
+		"event-ai-project-type-attribute": {
+			"content": "Object attribute"
+		},
+		"event-ai-project-type-scene": {
+			"content": "Scene object"
+		},
+		"event-ai-project-type-ui": {
+			"content": "UI element"
+		},
+		"event-ai-project-wait-title": {
+			"content": "Action needed before continuing"
+		},
+		"event-ai-project-wait-hint": {
+			"content": "If you agree, I will wait for you to finish this action and then continue; if you decline, the remaining actions stop."
+		},
+		"event-ai-project-waiting": {
+			"content": "Waiting for you to finish…"
+		},
+		"event-ai-project-wait-accept": {
+			"content": "Agree and wait"
+		},
+		"event-ai-project-wait-decline": {
+			"content": "Decline"
+		},
+		"event-ai-project-wait-cancel": {
+			"content": "Cancel waiting"
+		},
+		"event-ai-proposal-empty": {
+			"content": "(renders empty)"
+		},
+		"event-ai-proposal-empty-warning": {
+			"content": "Some commands render empty, so insertion is disabled. Regenerate the proposal."
+		},
+		"event-ai-proposal-script-warning": {
+			"content": "The whole logic is in one script; prefer built-in commands for the flow and use the script as one step"
+		},
+		"event-ai-scope-event": {
+			"desc": "Event open in the command window"
+		},
+		"event-ai-scope-inspector": {
+			"desc": "Object selected in the inspector"
+		},
+		"event-ai-auto-apply": {
+			"content": "Auto",
+			"tip": "Apply validated AI proposals to the command list automatically"
+		},
+		"event-ai-scope-selected": {
+			"desc": "Selected command in the command list"
+		},
+		"event-ai-scope-tab": {
+			"desc": "Active editor tab"
+		},
+		"event-ai-proposal-action-clear": {
+			"content": "Clear all commands in this event"
+		},
+		"event-ai-proposal-action-delete": {
+			"content": "Delete lines {start}–{end}"
+		},
+		"event-ai-proposal-action-replace": {
+			"content": "Replace lines {start}–{end}"
+		},
+		"event-ai-proposal-apply": {
+			"content": "Apply"
+		},
+		"event-ai-file-title": {
+			"content": "Proposed file operations"
+		},
+		"event-ai-file-write": {
+			"content": "Write {path}"
+		},
+		"event-ai-file-delete": {
+			"content": "Delete {path}"
+		},
+		"event-ai-file-apply": {
+			"content": "Apply file operations"
+		},
+		"event-ai-session-rename": {
+			"content": "Rename session"
+		},
+		"event-ai-session-delete": {
+			"content": "Delete session"
+		},
+		"event-ai-session-delete-confirm": {
+			"content": "Delete"
+		},
+		"event-ai-session-delete-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-guid-title": {
+			"content": "Referenced objects"
+		},
+		"event-ai-guid-kind-ui-element": {
+			"content": "UI element"
+		},
+		"event-ai-guid-kind-scene-object": {
+			"content": "Scene object"
+		},
+		"event-ai-guid-kind-file": {
+			"content": "File"
+		},
+		"event-ai-guid-kind-actor": {
+			"content": "Actor"
+		},
+		"event-ai-guid-kind-skill": {
+			"content": "Skill"
+		},
+		"event-ai-guid-kind-trigger": {
+			"content": "Trigger"
+		},
+		"event-ai-guid-kind-item": {
+			"content": "Item"
+		},
+		"event-ai-guid-kind-equipment": {
+			"content": "Equipment"
+		},
+		"event-ai-guid-kind-state": {
+			"content": "State"
+		},
+		"event-ai-guid-kind-event": {
+			"content": "Event"
+		},
+		"event-ai-guid-kind-script": {
+			"content": "Script"
+		},
+		"event-ai-guid-kind-scene": {
+			"content": "Scene"
+		},
+		"event-ai-guid-kind-ui": {
+			"content": "UI file"
+		},
+		"event-ai-guid-kind-animation": {
+			"content": "Animation"
+		},
+		"event-ai-guid-kind-particle": {
+			"content": "Particle"
+		},
+		"event-ai-guid-kind-tileset": {
+			"content": "Tileset"
+		},
+		"event-ai-guid-kind-unknown": {
+			"content": "Unknown object"
+		},
+		"event-ai-scope-mode-event": {
+			"content": "Event"
+		},
+		"event-ai-scope-mode-project": {
+			"content": "Project"
+		},
+		"event-ai-untitled-project": {
+			"content": "Untitled project"
+		},
+		"event-ai-scope-lines": {
+			"content": "{count} lines"
+		},
+		"event-ai-scope-index": {
+			"content": "Index {count}"
+		},
+		"event-ai-scope-hint-event": {
+			"content": "This turn covers: event script, selected command, active tab, inspector object and project index"
+		},
+		"event-ai-scope-hint-project": {
+			"content": "This turn covers: project index and project files; no event script is sent"
+		},
+		"event-ai-index-title": {
+			"content": "Context index"
+		},
+		"event-ai-index-empty": {
+			"content": "Drag files or objects here from the resource explorer or object lists, or drop them anywhere in the AI window"
+		},
+		"event-ai-index-auto-building": {
+			"content": "Auto index building {done}/{total}"
+		},
+		"event-ai-index-auto-ready": {
+			"content": "Auto index {count} entries"
+		},
+		"event-ai-index-auto-error": {
+			"content": "Auto index failed"
+		},
+		"event-ai-index-auto-idle": {
+			"content": "Auto index not built"
+		},
+		"event-ai-index-remove": {
+			"content": "Remove"
+		},
+		"event-ai-index-summary-empty": {
+			"content": "No summary yet; ask me to read this file"
+		},
+		"event-ai-index-clear": {
+			"content": "Clear index"
+		},
+		"event-ai-drop-title": {
+			"content": "Add to context index"
+		},
+		"event-ai-drop-hint": {
+			"content": "Release to add these files or objects to the AI context"
+		},
+		"event-ai-composer-event": {
+			"content": "Event context"
+		},
+		"event-ai-composer-project": {
+			"content": "Project context"
+		},
+		"event-ai-composer-index": {
+			"content": "{count} indexed"
+		},
+		"event-ai-composer-hint": {
+			"content": "Enter to send · Shift+Enter for newline"
+		},
+		"event-ai-role-assistant": {
+			"content": "AI assistant"
+		},
+		"event-ai-role-user": {
+			"content": "You"
+		},
+		"event-ai-copy": {
+			"content": "Copy"
+		},
+		"event-ai-copied": {
+			"content": "Copied"
+		},
+		"event-ai-empty-title": {
+			"content": "AI project assistant"
+		},
+		"event-ai-empty-hint": {
+			"content": "Drop resources to build context · type @ to reference scopes"
+		},
+		"event-ai-guid-kind-image": {
+			"content": "Image"
+		},
+		"event-ai-guid-kind-audio": {
+			"content": "Audio"
+		},
+		"event-ai-guid-kind-video": {
+			"content": "Video"
+		},
+		"event-ai-guid-kind-font": {
+			"content": "Font"
+		},
+		"event-ai-guid-kind-team": {
+			"content": "Team"
+		},
+		"event-ai-guid-kind-project": {
+			"content": "Project"
+		},
+		"event-ai-guid-kind-attribute": {
+			"content": "Attribute"
+		},
+		"event-ai-guid-kind-enumeration": {
+			"content": "Enum"
+		},
+		"event-ai-guid-kind-autotile": {
+			"content": "Autotile"
+		},
+		"event-ai-rollback": {
+			"content": "Roll back to before this turn"
+		},
+		"event-ai-rollback-dialog-title": {
+			"content": "Roll back conversation"
+		},
+		"event-ai-rollback-dialog-turns": {
+			"content": "This removes this turn and {count} turn(s) from here on."
+		},
+		"event-ai-rollback-dialog-changes": {
+			"content": "AI changes from this point are reverted too. Manual edits made afterwards will be overwritten."
+		},
+		"event-ai-rollback-dialog-no-changes": {
+			"content": "No automatically revertible changes were recorded for this turn; conversation rollback is still available."
+		},
+		"event-ai-rollback-conversation-only": {
+			"content": "Conversation only"
+		},
+		"event-ai-rollback-with-changes": {
+			"content": "Conversation and changes"
+		},
+		"event-ai-rollback-cancel": {
+			"content": "Cancel"
+		},
+		"event-ai-rollback-result-conversation": {
+			"content": "Removed {count} messages."
+		},
+		"event-ai-rollback-result-changes": {
+			"content": "Reverted {count} AI changes."
+		},
+		"event-ai-rollback-result-warning": {
+			"content": "{count} item(s) could not be reverted; see details."
+		},
+		"event-ai-scope-index-label": {
+			"content": "Index"
+		},
+		"event-ai-scope-coverage": {
+			"content": "Scopes {active}/{total}"
+		},
+		"event-ai-guid-kind-animation-motion": {
+			"content": "Animation motion"
+		},
+		"event-ai-guid-kind-animation-layer": {
+			"content": "Animation layer"
+		},
+		"event-ai-guid-kind-particle-layer": {
+			"content": "Particle layer"
 		}
 	}
 }

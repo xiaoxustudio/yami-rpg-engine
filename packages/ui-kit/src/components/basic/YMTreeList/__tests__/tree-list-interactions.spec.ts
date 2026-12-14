@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { treeListHandleOf } from '../tree-api';
 
 /** 元素只作 DOM；列表方法在句柄上。 */
@@ -131,6 +131,21 @@ describe('YMTreeList 拖拽交互', () => {
 		expect(Object.getOwnPropertyDescriptor(listData(el).dragging!, 'offsetY')).toMatchObject({
 			writable: true
 		});
+		wrapper.unmount();
+	});
+
+	it('dragstart 调用列表配置的 onDragStart', async () => {
+		const { wrapper, el, data } = await mountList();
+		const onDragStart = vi.fn();
+		getListConfig(el).removable = true;
+		getListConfig(el).onDragStart = onDragStart;
+		api(el).select(data[1]);
+		await nextTick();
+		fireMouse(treeRowElement(data[1]) as HTMLElement, 'dragstart', {
+			dataTransfer: makeDataTransfer()
+		});
+		expect(onDragStart).toHaveBeenCalledTimes(1);
+		expect(onDragStart.mock.calls[0][1]).toBe(data[1]);
 		wrapper.unmount();
 	});
 

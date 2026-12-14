@@ -376,6 +376,7 @@
 			}
 		},
 		"menuWindow": {
+			"assistant": "AI Assistant",
 			"project": "Project Settings",
 			"variable": "Global Variable",
 			"attribute": "Object Attribute",

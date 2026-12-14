@@ -14,6 +14,7 @@ interface ListConfig {
 	onDelete?: (item: unknown) => void;
 	onRemove?: (item: unknown) => void;
 	onResume?: (item: unknown) => void;
+	onDragStart?: (event: DragEvent, item: unknown) => void;
 }
 
 export type { ListConfig };
@@ -129,6 +130,12 @@ export function getListConfig(el: object): ListConfig {
 		},
 		set onResume(value: ((item: unknown) => void) | undefined) {
 			write(data, 'onResume', value);
+		},
+		get onDragStart() {
+			return read<(event: DragEvent, item: unknown) => void>(data, 'onDragStart');
+		},
+		set onDragStart(value: ((event: DragEvent, item: unknown) => void) | undefined) {
+			write(data, 'onDragStart', value);
 		}
 	};
 	configMap.set(key, config);

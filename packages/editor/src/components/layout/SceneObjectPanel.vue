@@ -19,10 +19,13 @@
 </template>
 
 <script setup lang="ts">
-import { h, type VNode, onUnmounted } from 'vue';
+import { h, onMounted, onUnmounted, type VNode } from 'vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import { sceneNodes } from '@app/composables/scene-nodes';
 import TreeList from '@app/components/common/TreeList.vue';
+import { treeListOf } from '@app/components/tree-list.ts';
+import { getListConfig } from '@yami/ui-kit';
+import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
 import {
 	callSetRecursiveStates,
 	callUpdateFolderState,
@@ -55,6 +58,13 @@ interface SceneExtrasNode {
 	green?: number;
 	blue?: number;
 	image?: string;
+}
+
+interface SceneDragNode {
+	name?: string;
+	class?: string;
+	presetId?: string;
+	parent?: SceneDragNode | null;
 }
 
 const onSceneVisibilityPointerdown =
@@ -240,4 +250,43 @@ const onSceneListOpen = (event: Event & { value?: unknown }) => {
 const onSceneListChange = (event: Event) => {
 	Scene?.listChange?.(event);
 };
+
+const bindObjectDrag = (): boolean => {
+	const element = sceneNodes.pickHandle('list')?.element();
+	if (!element) return false;
+	const list = treeListOf(element);
+	if (!list) return false;
+	getListConfig(list).onDragStart = (event: DragEvent, item: unknown) => {
+		const meta = Scene.meta;
+		if (!meta || !item) return;
+		const node = item as SceneDragNode;
+		const objectPath: string[] = [];
+		let parent = node.parent ?? null;
+		while (parent) {
+			if (typeof parent.name === 'string' && parent.name) objectPath.unshift(parent.name);
+			parent = parent.parent ?? null;
+		}
+		if (typeof node.name === 'string' && node.name) objectPath.push(node.name);
+		writeObjectDrag(event, [
+			objectDragRef({
+				assetType: 'scene',
+				assetId: meta.guid,
+				assetPath: meta.path,
+				kind: 'scene-object',
+				id: node.presetId || node.name || node.class || 'object',
+				name: node.name || node.class || '对象',
+				className: node.class,
+				objectPath,
+				summary: ['场景对象', node.class, objectPath.join(' / ')]
+					.filter(Boolean)
+					.join(' · ')
+			})
+		]);
+	};
+	return true;
+};
+
+onMounted(() => {
+	bindObjectDrag();
+});
 </script>

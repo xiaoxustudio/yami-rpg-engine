@@ -100,7 +100,8 @@ export {
 	commandListPrototype,
 	commandListStatics,
 	type CommandListApiOptions,
-	type CommandListElementApi
+	type CommandListElementApi,
+	type CommandRowText
 } from './components/business/YMCommandList/command-api';
 export { default as YMCustomBox } from './components/business/YMCustomBox/YMCustomBox.vue';
 export {

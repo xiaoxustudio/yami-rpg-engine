@@ -421,8 +421,9 @@ async function main() {
 			assert(open, '设置窗口没有打开');
 			const switched = await cdp.evaluate(`(() => {
 				const items = [...document.querySelectorAll('#setting-nav button')];
-				if (items.length < 8) return false;
-				items[1].click();
+				const target = document.querySelector('#setting-nav button[data-section="other"]');
+				if (items.length < 8 || !target) return false;
+				target.click();
 				return true;
 			})()`);
 			assert(switched, '设置左侧导航项不足');
@@ -434,11 +435,29 @@ async function main() {
 					&& !!server && getComputedStyle(server).display === 'none';
 			})()`);
 			assert(paneVisible, '设置左侧导航没有切换右侧面板');
+			const indexReady = await cdp.evaluate(`(() => {
+				const target = document.querySelector('#setting-nav button[data-section="ai"]');
+				if (!target) return false;
+				target.click();
+				return true;
+			})()`);
+			assert(indexReady, '设置左侧导航没有 AI 分区');
+			const indexStatus = await cdp.waitFor(
+				`(() => {
+					const status = document.querySelector('#setting-ai-resourceIndex-status');
+					const button = document.querySelector('#setting-ai-resourceIndex-build');
+					if (!status || !button) return '';
+					const text = status.textContent?.trim() ?? '';
+					return text && !text.includes('尚未') ? text : '';
+				})()`,
+				{ timeoutMs: 15000 }
+			);
+			assert(indexStatus, '设置窗口没有显示资源索引状态');
 			await cdp.evaluate(`window.Window.close('setting'); true`);
 			await sleep(200);
 			return `opened, nav=${await cdp.evaluate(
 				`document.querySelectorAll('#setting-nav button').length`
-			)}`;
+			)}, index=${indexStatus}`;
 		});
 
 		await step('运行期无缺失文案 key', async () => {

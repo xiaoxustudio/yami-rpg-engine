@@ -7,6 +7,7 @@ import type { MenuItem } from '@yami/ui-kit';
 import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import { getYamiI18n } from '@app/i18n';
+import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
@@ -464,6 +465,34 @@ export function bindUiListConfig(list: UIListNodeShape): void {
 		UI.loadElement!(item);
 		UI.updateElement!(item);
 	} as (item: unknown) => void;
+
+	getListConfig(element).onDragStart = function (event: DragEvent, item: unknown): void {
+		const meta = UI.meta;
+		if (!meta || !item) return;
+		const node = item as UINodeShape;
+		const objectPath: string[] = [];
+		let parent = node.parent ?? null;
+		while (parent) {
+			if (typeof parent.name === 'string' && parent.name) objectPath.unshift(parent.name);
+			parent = parent.parent ?? null;
+		}
+		if (node.name) objectPath.push(node.name);
+		writeObjectDrag(event, [
+			objectDragRef({
+				assetType: 'ui',
+				assetId: meta.guid,
+				assetPath: meta.path,
+				kind: 'ui-element',
+				id: node.presetId || node.name || node.class,
+				name: node.name || node.class,
+				className: node.class,
+				objectPath,
+				summary: ['界面元素', node.class, objectPath.join(' / ')]
+					.filter(Boolean)
+					.join(' · ')
+			})
+		]);
+	};
 }
 
 /** 列表头上方搜索框的定位（窗口 resize / 打开文件 / 面板尺寸变化后都要跑一次）。 */

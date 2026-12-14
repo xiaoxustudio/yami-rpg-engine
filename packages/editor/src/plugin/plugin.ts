@@ -34,6 +34,17 @@ export interface ParameterPaneHost extends HTMLElement {
 	update(): void;
 }
 
+export interface ParameterPaneApiHost {
+	bind(list: unknown): void;
+	update(): void;
+	clear(): void;
+	on(
+		type: string,
+		listener: (event: Event) => void,
+		options?: boolean | AddEventListenerOptions
+	): void;
+}
+
 export type OverviewShape = {
 	requires: { plugin: string; version: string }[];
 	plugin?: string;
@@ -84,6 +95,7 @@ export interface PluginManagerShape {
 	overview: HTMLElement | null;
 	/** 参数面板宿主：`bind`/`update` 由 YMParameterPane 挂在根元素上（拆工厂前） */
 	parameterPane: ParameterPaneHost | null;
+	parameterPaneApi: ParameterPaneApiHost | null;
 	data: PluginItemShape[] | null;
 	meta: PluginMetaShape | null;
 	symbol: symbol | null;
@@ -135,6 +147,7 @@ const pluginManager = {
 	overviewPane: null,
 	overview: null,
 	parameterPane: null,
+	parameterPaneApi: null,
 	data: null,
 	meta: null,
 	symbol: null,

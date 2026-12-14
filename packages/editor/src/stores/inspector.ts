@@ -36,6 +36,10 @@ export const useInspectorStore = defineStore('inspector', () => {
 		Inspector?.close?.(type);
 	}
 
+	function refresh() {
+		Inspector?.refresh?.();
+	}
+
 	function update(type: string, target: unknown, key: string, value: unknown) {
 		Inspector?.[type]?.update?.(target, key, value);
 	}
@@ -73,6 +77,7 @@ export const useInspectorStore = defineStore('inspector', () => {
 		getMeta,
 		open,
 		close,
+		refresh,
 		update,
 		create,
 		getKey,

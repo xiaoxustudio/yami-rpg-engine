@@ -49,6 +49,7 @@ import { UndoManager } from '@app/tools/undo-manager.ts';
 
 import { Zoom } from '@app/composables/useZoomWindow';
 import { getUIStore } from '@app/stores/ui';
+import { getAssistantUiStore } from '@app/stores/assistant-ui';
 import { ctrl } from '@app/utils/event-accessors';
 import { Variable } from '@app/variable/variable.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
@@ -64,6 +65,7 @@ interface MenubarShape {
 
 	initialize: (() => void) | null;
 	toggleFullScreen: MenubarMethod;
+	toggleAssistant: MenubarMethod;
 	popupFileMenu: MenubarMethod;
 	popupEditMenu: MenubarMethod;
 	popupViewMenu: MenubarMethod;
@@ -107,6 +109,7 @@ export const Menubar: MenubarShape = {
 	initialize: null,
 	state: 'closed',
 	toggleFullScreen: null,
+	toggleAssistant: null,
 	popupFileMenu: null,
 	popupEditMenu: null,
 	popupViewMenu: null,
@@ -132,6 +135,10 @@ Menubar.initialize = function (this: typeof Menubar) {
 
 Menubar.toggleFullScreen = function (this: typeof Menubar) {
 	YamiIpc.send.toggleFullScreen();
+};
+
+Menubar.toggleAssistant = function (this: typeof Menubar) {
+	getAssistantUiStore().togglePanel();
 };
 
 Menubar.popupFileMenu = function (this: typeof Menubar, target: HTMLElement) {
@@ -536,6 +543,16 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 				}
 			},
 			[
+				{
+					label: get('assistant'),
+					accelerator: process.platform === 'darwin' ? 'Cmd+Shift+A' : 'Ctrl+Shift+A',
+					enabled: open,
+					checked: getAssistantUiStore().open,
+					click: () => {
+						Menubar.toggleAssistant!();
+					}
+				},
+				{ type: 'separator' },
 				{
 					label: get('project'),
 					accelerator: 'F1',

@@ -686,21 +686,15 @@ Title.tabBarClosed = function (this: TitleShape, event: YamiEvent & { closedItem
 		}
 	}
 	if (closedItems.includes(lastValue)) {
-		const items = this.data;
-		const index = Math.min(this.selectionIndex, items.length - 1);
-		const item = items[index];
-		if (item instanceof Object) {
-			this.select!(item);
-		} else {
-			Layout.manager.switch('directory');
-		}
+		const items = this.tabBar?.data ?? [];
+		if (items.length === 0) Layout.manager.switch('directory');
 	}
 };
 
 Title.tabBarPopup = function (this: TitleShape, event: YamiMouseEvent) {
 	const item = event.value;
 	if (!item) return;
-	const items = this.data;
+	const items = this.tabBar?.data ?? [];
 	const last = items[items.length - 1];
 	const get = (key: string) => t('menuTab.' + key);
 	Menu.popup!(

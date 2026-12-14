@@ -5,9 +5,9 @@ import { sceneActorNodes } from '@app/composables/inspector-page-nodes';
 import { Data } from '@app/data/data-object.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { Scene } from '@app/scene/scene-window.ts';
-import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent } from '@app/types/editor-event';
 import { radians } from '@app/utils/math';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 {
 	interface SceneActorPlayer {
@@ -42,6 +42,13 @@ import { radians } from '@app/utils/math';
 
 	SceneActor.initialize = function () {};
 
+	const teamSelectApi = () =>
+		(sceneActorNodes.getTarget('teamId') ??
+			controlApiOfElement(sceneActorNodes.pickHandle('teamId')?.element())) as {
+			loadItems?: (items: unknown[]) => void;
+			update?: () => void;
+		} | null;
+
 	SceneActor.create = function (this: typeof SceneActor) {
 		return {
 			class: 'actor',
@@ -67,8 +74,13 @@ import { radians } from '@app/utils/math';
 		if (this.target !== actor) {
 			this.target = actor;
 
-			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element() as YamiElement;
-			elTeamId.loadItems(Data.createTeamItems!());
+			const items = Data.createTeamItems!();
+			const teamApi = teamSelectApi();
+			if (teamApi?.loadItems) {
+				teamApi.loadItems(items);
+			} else {
+				requestAnimationFrame(() => teamSelectApi()?.loadItems?.(items));
+			}
 
 			const write = getElementWriter('sceneActor', actor);
 			write('conditions');
@@ -148,11 +160,12 @@ import { radians } from '@app/utils/math';
 
 	SceneActor.datachange = function (this: typeof SceneActor, event: Event & { key: string }) {
 		if (this.target && event.key === 'teams') {
-			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element() as YamiElement;
-			elTeamId.loadItems(Data.createTeamItems!());
+			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element();
+			const teamApi = teamSelectApi();
+			teamApi?.loadItems?.(Data.createTeamItems!());
 			this.target.teamId = '';
-			elTeamId.update();
-			elTeamId.dispatchEvent(new Event('input'));
+			teamApi?.update?.();
+			elTeamId?.dispatchEvent(new Event('input'));
 		}
 	}.bind(SceneActor);
 

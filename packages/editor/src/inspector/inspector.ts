@@ -148,6 +148,7 @@ export const Inspector: DynamicShape = {
 	initialize: null,
 	open: null,
 	close: null,
+	refresh: null,
 	getKey: null,
 	inspectorResize: null,
 	managerKeydown: null,
@@ -349,6 +350,30 @@ Inspector.close = function (this: typeof Inspector, type?: string) {
 		this.type = null;
 		this.meta = null;
 		this.manager.switch(null);
+	}
+};
+
+Inspector.refresh = function (this: typeof Inspector) {
+	const type = this.type;
+	if (!type) return;
+	const page = this[type] as
+		| {
+				target?: unknown;
+				meta?: unknown;
+				open?: (target: unknown, meta?: unknown) => void;
+		  }
+		| null
+		| undefined;
+	if (!page || typeof page.open !== 'function') return;
+	const target = page.target;
+	if (target === undefined || target === null) return;
+	const meta = page.meta ?? this.meta;
+	if ('target' in page) page.target = null;
+	if ('meta' in page) page.meta = null;
+	try {
+		page.open(target, meta);
+	} catch (error: unknown) {
+		console.error('[Inspector.refresh] reopen failed:', (error as Error)?.message);
 	}
 };
 
