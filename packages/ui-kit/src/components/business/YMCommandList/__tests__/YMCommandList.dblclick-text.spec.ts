@@ -56,10 +56,17 @@ async function setup() {
 }
 
 /** 模拟一次真实按下：事件从命中的那个节点冒泡到列表根 */
-const press = (target: Element, x = 60, y = 10): void => {
-	target.dispatchEvent(
-		new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y })
-	);
+const press = (target: Element, x = 60, y = 10, timeStamp?: number): void => {
+	const event = new MouseEvent('pointerdown', {
+		bubbles: true,
+		button: 0,
+		clientX: x,
+		clientY: y
+	});
+	if (timeStamp !== undefined) {
+		Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+	}
+	target.dispatchEvent(event);
 };
 
 describe('YMCommandList 双击行内文本', () => {
@@ -68,9 +75,9 @@ describe('YMCommandList 双击行内文本', () => {
 		const row = el.querySelector('.command-item') as HTMLElement;
 		expect(row).toBeTruthy();
 
-		press(row.querySelector('.command-text') as HTMLElement);
+		press(row.querySelector('.command-text') as HTMLElement, 60, 10, 1000);
 		await nextTick();
-		press((row.querySelector('.command-text') as HTMLElement | null) ?? row);
+		press((row.querySelector('.command-text') as HTMLElement | null) ?? row, 60, 10, 1050);
 		await nextTick();
 
 		expect(edit).toHaveBeenCalledTimes(1);
@@ -81,9 +88,9 @@ describe('YMCommandList 双击行内文本', () => {
 		const { el, edit, wrapper } = await setup();
 		const row = el.querySelector('.command-item') as HTMLElement;
 
-		press(row);
+		press(row, 60, 10, 2000);
 		await nextTick();
-		press(el.querySelector('.command-item') as HTMLElement);
+		press(el.querySelector('.command-item') as HTMLElement, 60, 10, 2050);
 		await nextTick();
 
 		expect(edit).toHaveBeenCalledTimes(1);

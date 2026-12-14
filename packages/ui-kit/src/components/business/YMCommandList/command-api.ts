@@ -2823,6 +2823,7 @@ export const commandListPrototype: Record<
 					this.insert('script');
 					break;
 				case 'Delete':
+					event.preventDefault();
 					this.delete();
 					break;
 				case 'ArrowUp':
@@ -2947,6 +2948,9 @@ export const commandListPrototype: Record<
 				}
 				break;
 			}
+		}
+		if (document.activeElement !== this) {
+			this.focus({ preventScroll: true });
 		}
 	},
 

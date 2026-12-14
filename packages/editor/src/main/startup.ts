@@ -10,6 +10,7 @@ import { request } from '@app/utils/dom';
 import { Window } from '@app/tools/window-object.ts';
 import { getYamiI18n } from '@app/i18n';
 import { GL } from '@app/engine/webgl/webgl-init.ts';
+import { installNumpadDeleteAdapter } from '@app/utils/event-accessors';
 
 initCommandColorBridges();
 initCommandParseBridges();
@@ -17,6 +18,7 @@ initUpdater();
 initBrowserSearchHistory();
 initEslints();
 initEditorService();
+installNumpadDeleteAdapter();
 
 configureFileItemDisplay({
 	request,

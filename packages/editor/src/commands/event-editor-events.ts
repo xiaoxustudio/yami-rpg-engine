@@ -125,6 +125,23 @@ EventEditor.windowResize = function (this: EventEditorShape, _event: YamiMouseEv
 };
 
 EventEditor.windowKeydown = function (this: EventEditorShape, event: KeyboardEvent) {
+	if (
+		event.code === 'Delete' &&
+		!event.defaultPrevented &&
+		!event.ctrlKey &&
+		!event.metaKey &&
+		!event.altKey &&
+		!event.shiftKey &&
+		Window.getTopWindow!()?.id === 'event'
+	) {
+		const target = event.target as HTMLElement | null;
+		const tag = target?.tagName;
+		if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !target?.isContentEditable) {
+			event.preventDefault();
+			EventEditor.commandList?.delete?.();
+			return;
+		}
+	}
 	if (event.ctrlKey || event.metaKey) {
 		switch (event.code) {
 			case 'KeyW':
