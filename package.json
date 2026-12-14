@@ -72,5 +72,5 @@
 		"oxlint": "^1.95.0",
 		"oxlint-tsgolint": "^7.0.2008"
 	},
-	"packageManager": "pnpm@12.15.0"
+	"packageManager": "pnpm@12.29.0"
 }
