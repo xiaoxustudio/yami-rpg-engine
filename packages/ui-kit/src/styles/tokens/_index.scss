@@ -22,14 +22,6 @@
 	@include ym.vars(theme.$dpx-alias);
 }
 
-@each $ratio, $values in theme.$ym-dpx-scales {
-	@media (min-resolution: #{$ratio}dppx) {
-		:root {
-			@include ym.vars(theme.$dpx-alias);
-		}
-	}
-}
-
 :root {
 	@include ym.vars(legacy.$legacy-light);
 }

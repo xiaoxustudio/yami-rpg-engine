@@ -15,7 +15,7 @@ export default defineConfig({
 	css: {
 		preprocessorOptions: {
 			scss: {
-				loadPaths: [resolve(__dirname, '../src/styles')]
+				loadPaths: [resolve(__dirname, '../src/styles'), resolve(__dirname, 'src')]
 			}
 		}
 	},

@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath } from 'url';
 
 export default defineConfig({
+	base: './',
 	plugins: [vue()],
 	css: {
 		preprocessorOptions: {
@@ -20,7 +21,11 @@ export default defineConfig({
 		rollupOptions: {
 			external: ['vue'],
 			output: {
-				globals: { vue: 'Vue' }
+				globals: { vue: 'Vue' },
+				assetFileNames: (assetInfo) => {
+					const name = assetInfo.names?.[0] ?? assetInfo.name ?? '';
+					return name.endsWith('.css') ? '[name][extname]' : '[name]-[hash][extname]';
+				}
 			}
 		}
 	}

@@ -2,18 +2,18 @@
 
 @include ym.webkit-scrollbar {
 	::-webkit-scrollbar-button:horizontal:start:decrement {
-		background-image: url(../../Images/scrollbar_arrow_left.png);
+		background-image: url(../../Images/scrollbar_arrow_left.png?no-inline);
 	}
 
 	::-webkit-scrollbar-button:horizontal:end:increment {
-		background-image: url(../../Images/scrollbar_arrow_right.png);
+		background-image: url(../../Images/scrollbar_arrow_right.png?no-inline);
 	}
 
 	::-webkit-scrollbar-button:vertical:start:decrement {
-		background-image: url(../../Images/scrollbar_arrow_up.png);
+		background-image: url(../../Images/scrollbar_arrow_up.png?no-inline);
 	}
 
 	::-webkit-scrollbar-button:vertical:end:increment {
-		background-image: url(../../Images/scrollbar_arrow_down.png);
+		background-image: url(../../Images/scrollbar_arrow_down.png?no-inline);
 	}
 }

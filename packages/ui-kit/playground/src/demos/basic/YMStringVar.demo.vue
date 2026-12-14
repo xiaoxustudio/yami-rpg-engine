@@ -57,19 +57,17 @@ const resetConstant = (): void => {
 </template>
 
 <style scoped lang="scss">
+@use 'demo' as demo;
+
 .field {
 	width: 240px;
 }
 
 .var-cell {
-	display: flex;
-	align-items: center;
-	gap: var(--ym-space-2);
-	min-height: 20px;
+	@include demo.var-cell;
 }
 
 .var-key {
-	color: var(--ym-color-text);
-	font-size: var(--ym-font-size-sm);
+	@include demo.var-key;
 }
 </style>

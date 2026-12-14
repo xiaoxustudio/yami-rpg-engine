@@ -30,21 +30,14 @@ const onInput = (value: string) => {
 </template>
 
 <style scoped lang="scss">
+@use 'demo' as demo;
+
 .demo {
-	display: flex;
-	flex-direction: column;
-	gap: var(--ym-space-3);
-	padding: var(--ym-space-4);
-	background: var(--ym-color-surface);
-	border: 1px solid var(--ym-color-border);
-	border-radius: var(--ym-radius-md);
+	@include demo.panel;
 }
 
 .row {
-	display: flex;
-	align-items: center;
-	gap: var(--ym-space-3);
-	flex-wrap: wrap;
+	@include demo.row;
 }
 
 .box {
@@ -52,8 +45,6 @@ const onInput = (value: string) => {
 }
 
 .hint {
-	margin: 0;
-	font-size: var(--ym-font-size-sm);
-	color: var(--ym-color-text-unit);
+	@include demo.hint-note;
 }
 </style>

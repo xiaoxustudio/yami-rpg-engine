@@ -902,16 +902,16 @@ defineExpose({
 
 :global(:where(.file-nav-icon.icon-folder)) {
 	background-color: var(--folder-icon-color);
-	-webkit-mask-image: url(../../../Images/folder_folded.png);
-	mask-image: url(../../../Images/folder_folded.png);
+	-webkit-mask-image: url(../../../Images/folder_folded.png?no-inline);
+	mask-image: url(../../../Images/folder_folded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }
 
 :global(:where(.file-nav-icon.icon-folder.expanded)) {
 	background-color: var(--folder-icon-color);
-	-webkit-mask-image: url(../../../Images/folder_expanded.png);
-	mask-image: url(../../../Images/folder_expanded.png);
+	-webkit-mask-image: url(../../../Images/folder_expanded.png?no-inline);
+	mask-image: url(../../../Images/folder_expanded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }

@@ -398,15 +398,15 @@ defineExpose({ root, list });
 
 :global(.node-icon.icon-folder) {
 	background-color: var(--folder-icon-color);
-	-webkit-mask-image: url(../../../Images/folder_folded.png);
-	mask-image: url(../../../Images/folder_folded.png);
+	-webkit-mask-image: url(../../../Images/folder_folded.png?no-inline);
+	mask-image: url(../../../Images/folder_folded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }
 
 :global(.node-icon.icon-folder.expanded) {
-	-webkit-mask-image: url(../../../Images/folder_expanded.png);
-	mask-image: url(../../../Images/folder_expanded.png);
+	-webkit-mask-image: url(../../../Images/folder_expanded.png?no-inline);
+	mask-image: url(../../../Images/folder_expanded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }
@@ -420,8 +420,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-file)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/file_common.png);
-	mask-image: url(../../../Images/file_common.png);
+	-webkit-mask-image: url(../../../Images/file_common.png?no-inline);
+	mask-image: url(../../../Images/file_common.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }
@@ -476,8 +476,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-image)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 0;
@@ -486,8 +486,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-text)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -100%;
@@ -496,8 +496,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-textbox)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -200%;
@@ -506,8 +506,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-dialogbox)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -300%;
@@ -516,8 +516,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-progressbar)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -400%;
@@ -526,8 +526,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-button)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -500%;
@@ -536,8 +536,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-animation)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -600%;
@@ -546,8 +546,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-video)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -700%;
@@ -556,8 +556,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-window)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -800%;
@@ -566,8 +566,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-container)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -900%;
@@ -576,8 +576,8 @@ defineExpose({ root, list });
 
 :global(:where(.icon-ui-reference)) {
 	background-color: var(--file-icon-color);
-	-webkit-mask-image: url(../../../Images/ui_components.png);
-	mask-image: url(../../../Images/ui_components.png);
+	-webkit-mask-image: url(../../../Images/ui_components.png?no-inline);
+	mask-image: url(../../../Images/ui_components.png?no-inline);
 	-webkit-mask-size: 100% 1100%;
 	mask-size: 100% 1100%;
 	-webkit-mask-position: 0 -1000%;
