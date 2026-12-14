@@ -47,19 +47,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #activateScene {
 	width: 324px;
 	height: 98px;
-}
-
-#activateScene-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#activateScene-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

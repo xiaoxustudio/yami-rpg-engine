@@ -66,7 +66,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileScene-ambient-red-slider,
 #fileScene-ambient-green-slider,
 #fileScene-ambient-blue-slider,

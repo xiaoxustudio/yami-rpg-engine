@@ -21,7 +21,7 @@
 		"packages/editor/jsons/**",
 		"packages/editor/Project/Templates/**",
 		"packages/editor/index.html",
-		"packages/editor/Project/index.css",
+		"packages/editor/Project/index.scss",
 		"packages/editor/Project/Apk/**",
 		"packages/editor/Project/Fonts/**",
 		"packages/editor/Project/Images/**",

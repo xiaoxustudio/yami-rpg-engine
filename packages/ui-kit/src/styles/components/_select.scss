@@ -1,0 +1,30 @@
+@use '../abstracts' as ym;
+@use '../abstracts/variables' as vars;
+
+.select-list {
+	display: block;
+	position: fixed;
+	margin-left: var(--1dpx);
+	background-color: var(--select-list-background);
+	outline: var(--input-border);
+	pointer-events: auto;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.select-item {
+	display: block;
+	padding: 0 4px;
+	height: vars.$control-height;
+	line-height: vars.$control-height;
+	@include ym.text-ellipsis(pre);
+
+	&.selected {
+		color: white;
+		background-color: var(--selected-background);
+	}
+
+	&.disabled {
+		color: var(--text-color-disabled);
+	}
+}

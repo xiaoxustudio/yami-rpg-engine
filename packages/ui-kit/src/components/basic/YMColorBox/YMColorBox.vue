@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .background {
 	position: absolute;
 	inset: 0;

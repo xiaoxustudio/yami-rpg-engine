@@ -1085,7 +1085,7 @@ defineExpose(api);
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.parameter-pane)) {
 	display: block;
 	padding-bottom: 60px;

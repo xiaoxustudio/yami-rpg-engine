@@ -1,0 +1,103 @@
+:root {
+	--grid-background: url(../../Images/grid_light.png);
+}
+
+:root.dark {
+	--grid-background: url(../../Images/grid_dark.png);
+}
+
+.scroll-bar {
+	display: none;
+
+	&.visible {
+		display: block;
+	}
+
+	&.horizontal {
+		position: absolute;
+		bottom: 0;
+		width: 100%;
+		height: 12px;
+
+		&.with-corner {
+			width: calc(100% - 12px);
+		}
+	}
+
+	&.vertical {
+		position: absolute;
+		right: 0;
+		width: 12px;
+		height: 100%;
+
+		&.with-corner {
+			height: calc(100% - 12px);
+		}
+	}
+}
+
+.scroll-thumb {
+	position: absolute;
+	opacity: 0;
+	visibility: hidden;
+	transition-property: opacity, visibility;
+	transition-delay: 0.4s;
+	transition-duration: 0.8s;
+
+	.scroll-bar:hover > &,
+	.scroll-bar:active > &,
+	.scroll-bar.dragging > & {
+		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
+		transition-duration: 0.2s;
+	}
+}
+
+.scroll-thumb-inner {
+	position: absolute;
+	left: 1px;
+	top: 1px;
+	right: 1px;
+	bottom: 1px;
+	background-color: var(--custom-scrollbar-thumb-background);
+	border: var(--custom-scrollbar-thumb-border);
+	border-radius: 2px;
+	pointer-events: none;
+
+	.scroll-thumb:hover > &,
+	.scroll-thumb:active > & {
+		background-color: var(--custom-scrollbar-thumb-background-hover);
+	}
+}
+
+.scroll-corner {
+	display: none;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 12px;
+	height: 12px;
+
+	&.visible {
+		display: block;
+	}
+}
+
+body {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	overflow: hidden;
+	background-color: var(--workspace-background);
+}
+
+body.border {
+	left: var(--1dpx);
+	top: var(--1dpx);
+	right: var(--1dpx);
+	bottom: var(--1dpx);
+	outline: var(--window-outline);
+}

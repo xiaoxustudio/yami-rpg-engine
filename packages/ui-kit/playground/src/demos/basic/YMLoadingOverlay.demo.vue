@@ -31,7 +31,7 @@ const showByApi = (): void => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .hint {
 	color: var(--ym-color-text-unit);
 	font-size: var(--ym-font-size-sm);

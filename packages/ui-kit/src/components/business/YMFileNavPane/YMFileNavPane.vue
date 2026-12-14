@@ -852,7 +852,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-nav-pane)) {
 	position: absolute;
 	width: 18%;

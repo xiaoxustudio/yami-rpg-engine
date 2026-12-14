@@ -5,7 +5,7 @@
 //
 // `packages/editor` 的 255 个 `<style>` 块都**不带** scoped / module，是全局样式。约定是
 // 「组件只写自己那个唯一 `#id` 的规则，通用类（`.box` / `.text` / `.item` …）一律放进
-// `Project/css/*.css`」。2026-10-01 实测全仓 **0 处**违约 —— 也就是说这条约定当前
+// `Project/scss/`」。2026-10-01 实测全仓 **0 处**违约 —— 也就是说这条约定当前
 // **只靠人脑维持**：没有任何工具拦得住下一个人在组件里写 `.my-class { }`。
 //
 // 裸类选择器一旦写进组件样式就会泄漏到整个应用，而且是**静默**的：Vite 只在组件被加载时
@@ -55,6 +55,8 @@ const blankComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, blank);
 
 const blankStrings = (css) => css.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, blank);
 
+const blankSassDirectives = (css) => css.replace(/@(?:use|forward|import)\b[^;]*;/g, blank);
+
 /**
  * 解析一段扁平 CSS，返回违约选择器。
  *
@@ -65,9 +67,9 @@ const blankStrings = (css) => css.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])
  * @returns {{ selector: string, index: number }[]}
  */
 function findLeakedClasses(css) {
-	// 先去掉注释与字符串字面量：`content: "}"` 会让花括号配对错位，
-	// `[data-x=".b"]` 里的 `.b` 也不是类选择器。
-	const text = blankStrings(blankComments(css));
+	// 先去掉注释、字符串字面量与 SCSS 加载语句：`content: "}"` 会让花括号配对错位，
+	// `[data-x=".b"]` 里的 `.b` 也不是类选择器，`@use` 不是样式规则。
+	const text = blankSassDirectives(blankStrings(blankComments(css)));
 
 	const violations = [];
 	/** 每一层的类型：'at' = at 规则块，'rule' = 规则块 */
@@ -193,6 +195,11 @@ const FIXTURES = [
 		expect: 0
 	},
 	{ name: '注释里的类不计', css: '/* .box { } */ #a { color: red }', expect: 0 },
+	{
+		name: 'SCSS @use 之后的裸类',
+		css: "@use 'abstracts' as ym;\n\n.box { color: red }",
+		expect: 1
+	},
 	{ name: '字符串里的点与花括号不计', css: '#a[data-x=".b"] { content: "}" }', expect: 0 }
 ];
 
@@ -238,7 +245,7 @@ const main = () => {
 		);
 		for (const v of violations) console.error(`  ${v.file}:${v.line}  ${v.selector}`);
 		console.error(
-			'\n修法：通用类规则放进 packages/editor/Project/css/*.css；' +
+			'\n修法：通用类规则放进 packages/editor/Project/scss/；' +
 				'组件私有规则改用该组件唯一的 #id 作用域。'
 		);
 	}

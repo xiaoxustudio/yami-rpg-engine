@@ -112,7 +112,7 @@ const actionTitle = computed(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #event-ai-messages .event-ai-proposal {
 	margin-top: 6px;
 	padding: 4px;

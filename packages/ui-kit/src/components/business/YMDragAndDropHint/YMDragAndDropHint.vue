@@ -34,7 +34,7 @@ onMounted(() => {
 	<div ref="root" class="drag-and-drop-hint" :id="props.id" />
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.drag-and-drop-hint)) {
 	display: block;
 	position: absolute;

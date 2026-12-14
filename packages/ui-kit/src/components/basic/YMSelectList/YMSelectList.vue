@@ -64,7 +64,7 @@ onMounted(() => {
 	<div ref="root" class="select-list" :id="props.id" />
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.select-list)) {
 	display: block;
 	position: fixed;

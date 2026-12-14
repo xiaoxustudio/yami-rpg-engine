@@ -206,7 +206,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-var-variable)) {
 	width: 100%;
 	min-width: 0;

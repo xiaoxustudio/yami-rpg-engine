@@ -85,23 +85,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setObjectProperty {
 	width: 324px;
 	height: 220px;
+	@include ym.dialog-actions;
 }
 
 #setObjectProperty-list {
 	height: 102px;
-}
-
-#setObjectProperty-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setObjectProperty-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

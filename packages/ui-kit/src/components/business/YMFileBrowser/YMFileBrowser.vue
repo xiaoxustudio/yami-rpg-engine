@@ -865,7 +865,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-browser)) {
 	position: absolute;
 	inset: 0;

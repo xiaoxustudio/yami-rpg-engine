@@ -503,7 +503,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.window-frame)) {
 	display: none;
 	position: fixed;

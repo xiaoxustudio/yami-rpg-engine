@@ -1,0 +1,197 @@
+#team-list > .common-item {
+	padding-right: 26px;
+}
+
+.team-icon {
+	margin: 3px 4px 3px 0;
+	width: 14px;
+	height: 14px;
+	border: var(--node-icon-border);
+	pointer-events: inherit;
+}
+
+.team-relation-mark {
+	position: absolute;
+	right: 30px;
+	width: 20px;
+	font-size: 16px;
+	font-family: var(--font-family-symbol);
+	text-align: center;
+
+	&.enemy {
+		color: var(--team-relation-mark-color-enemy);
+	}
+
+	&.friend {
+		color: var(--team-relation-mark-color-friend);
+	}
+}
+
+.team-collision-mark {
+	position: absolute;
+	right: 10px;
+	width: 20px;
+	font-size: 16px;
+	font-family: var(--font-family-symbol);
+	text-align: center;
+	color: var(--team-collision-mark-color-off);
+
+	.selected > & {
+		color: var(--team-collision-mark-color-off-selected);
+	}
+
+	&.on {
+		color: var(--team-collision-mark-color-on);
+	}
+}
+
+.variable-item,
+.attribute-item,
+.enum-item {
+	padding-right: 20px;
+}
+
+.shared-variable {
+	color: var(--shared-variable-color);
+}
+
+.temporary-variable {
+	color: var(--temporary-variable-color);
+}
+
+.variable-init-text,
+.attribute-init-text,
+.enum-init-text,
+.localization-init-text {
+	pointer-events: none;
+	color: var(--text-color-variable-init);
+}
+
+.selected > .variable-init-text,
+.selected > .attribute-init-text,
+.selected > .enum-init-text,
+.selected > .localization-init-text {
+	color: var(--text-color-accelerator-selected);
+}
+
+.node-icon.icon-note {
+	position: absolute;
+	margin: 2px;
+	right: 0;
+	width: 16px;
+	height: 16px;
+	line-height: 16px;
+	color: var(--text-color-variable-init);
+
+	.selected > & {
+		color: var(--text-color-accelerator-selected);
+	}
+}
+
+.localization-item {
+	padding-right: 4px;
+}
+
+.localization-init-text {
+	white-space: nowrap;
+}
+
+.localization-text-area {
+	margin: 4px;
+	width: calc(100% - 8px);
+	height: 40px;
+}
+
+.plugin-item {
+	padding-left: 10px;
+	padding-right: 20px;
+}
+
+.plugin-item-button {
+	position: absolute;
+	margin-right: 0;
+	right: 0;
+	top: 0;
+}
+
+#plugin-inspector,
+#command-inspector {
+	&::-webkit-scrollbar-track {
+		border-left: none;
+	}
+
+	&::-webkit-scrollbar-button {
+		border-left: none;
+	}
+}
+
+.plugin-title {
+	display: inline-block;
+	margin-bottom: 4px;
+}
+
+.plugin-name {
+	color: var(--plugin-name-color);
+	font-size: 18px;
+	white-space: pre;
+}
+
+.plugin-version {
+	color: var(--text-color-unit);
+	font-size: 10px;
+	white-space: pre;
+}
+
+.plugin-deprecated {
+	color: #e8a33d;
+	font-size: 10px;
+	white-space: pre;
+	margin-left: 4px;
+}
+
+.plugin-require-warn {
+	display: block;
+	color: #e05a4d;
+	font-size: 11px;
+	white-space: pre-wrap;
+	margin-top: 4px;
+}
+
+.plugin-wrap {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.plugin-label {
+	white-space: pre;
+}
+
+.plugin-link {
+	cursor: pointer;
+	text-decoration: underline var(--text-color-unit);
+
+	&:hover {
+		background-color: var(--plugin-link-background-hover);
+	}
+
+	&:active {
+		color: white;
+		background-color: var(--selected-background);
+	}
+}
+
+.plugin-key {
+	color: var(--plugin-key-color);
+	white-space: pre;
+}
+
+.plugin-type {
+	color: var(--plugin-type-color);
+	white-space: pre;
+}
+
+.plugin-param-desc {
+	display: block;
+	margin-left: 12px;
+}

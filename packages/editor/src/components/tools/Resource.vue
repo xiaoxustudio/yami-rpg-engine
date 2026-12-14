@@ -107,7 +107,7 @@ const onCheckVersion = (): void => void Resources.checkVersion();
 const onOpenDir = (): void => Resources.openDir();
 </script>
 
-<style>
+<style lang="scss">
 #resource {
 	width: 520px;
 	height: 700px;

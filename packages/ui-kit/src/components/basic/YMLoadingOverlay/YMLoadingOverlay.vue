@@ -36,7 +36,7 @@ watch(
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .overlay {
 	position: fixed;
 	inset: 0;

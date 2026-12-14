@@ -3,11 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const cssArg = (process.argv.find((a) => a.endsWith('.css')) ?? 'command.css').replace(
-	/^.*[\\/]/,
-	''
-);
-const cssFile = path.join(root, 'Project/css', cssArg);
+const cssArg = (
+	process.argv.find((a) => a.endsWith('.css') || a.endsWith('.scss')) ?? '_command.scss'
+).replace(/^.*[\\/]/, '');
+const cssFile = path.join(root, 'Project/scss/modules', cssArg);
 const srcDir = path.join(root, 'src');
 
 const dryRun = process.argv.includes('--dry-run');
@@ -151,7 +150,7 @@ if (files.length > 30) log(`  ... 其余 ${files.length - 30} 个组件`);
 log(`\n新增 <style> 的组件数: ${files.length}`);
 if (dryRun) return;
 
-const styleNote = `/* 样式迁移：由 Project/css/${cssArg} 迁入组件（选择器为全局 id，不能用 scoped） */`;
+const styleNote = `/* 样式迁移：由 Project/scss/modules/${cssArg} 迁入组件（选择器为全局 id，不能用 scoped） */`;
 for (const f of files) {
 	const full = path.join(root, f);
 	let text = fs.readFileSync(full, 'utf8');
@@ -173,7 +172,11 @@ for (const f of files) {
 		const head = text.slice(0, ai + tag.length);
 		const headNL = head.endsWith('\n') ? head : head + '\n';
 		text =
-			headNL + '\n<style>\n' + css.trimEnd() + '\n</style>\n' + text.slice(ai + tag.length);
+			headNL +
+			'\n<style lang="scss">\n' +
+			css.trimEnd() +
+			'\n</style>\n' +
+			text.slice(ai + tag.length);
 	}
 	fs.writeFileSync(full, text);
 	log(`+ <style> 写入 ${f}`);

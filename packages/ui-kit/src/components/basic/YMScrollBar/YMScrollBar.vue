@@ -339,7 +339,7 @@ defineExpose({ bind, updateHorizontalBar, updateVerticalBar, updateDisplay, root
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(.scroll-bar) {
 	display: none;
 }

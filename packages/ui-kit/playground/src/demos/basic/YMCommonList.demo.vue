@@ -172,7 +172,7 @@ const refill = (): void => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .stage {
 	position: relative;
 	margin-top: var(--ym-space-3);

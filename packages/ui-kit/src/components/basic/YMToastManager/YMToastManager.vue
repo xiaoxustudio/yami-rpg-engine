@@ -58,7 +58,7 @@ defineExpose({ show, dismiss, root });
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.toast-manager)) {
 	position: fixed;
 	right: var(--ym-space-4);

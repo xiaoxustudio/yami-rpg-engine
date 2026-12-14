@@ -67,23 +67,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setVideo {
 	width: 324px;
 	height: 204px;
+	@include ym.dialog-actions;
 }
 
 #setVideo-properties {
 	height: 102px;
-}
-
-#setVideo-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setVideo-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

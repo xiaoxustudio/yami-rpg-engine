@@ -443,23 +443,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setString {
 	width: 324px;
 	height: 242px;
+	@include ym.dialog-actions;
 }
 
 #setString-operand-common-value {
 	height: 92px;
-}
-
-#setString-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setString-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

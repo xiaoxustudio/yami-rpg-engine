@@ -1,0 +1,28 @@
+@use 'tokens';
+@use 'components/button';
+@use 'components/select';
+@use 'components/field';
+@use 'components/tooltip';
+@use 'base/scrollbar';
+@use 'base/animations';
+@use 'base/reset';
+@use 'components/headings';
+@use 'components/toolbar';
+@use 'components/icons';
+@use 'components/suggestions';
+@use 'components/code';
+@use 'components/grid';
+@use 'components/window-chrome';
+
+body {
+	margin: 0;
+	font-size: var(--font-size-normal);
+	font-family: var(--font-family-normal);
+	font-feature-settings: 'tnum', 'zero';
+	color: var(--text-color);
+	user-select: none;
+}
+
+.hidden {
+	display: none !important;
+}

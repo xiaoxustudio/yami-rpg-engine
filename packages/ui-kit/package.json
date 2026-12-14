@@ -8,6 +8,7 @@
 	"type": "module",
 	"sideEffects": [
 		"**/*.css",
+		"**/*.scss",
 		"./dist/ui-kit.js"
 	],
 	"main": "./dist/ui-kit.js",
@@ -36,6 +37,7 @@
 		"@vitest/coverage-v8": "4.1.12",
 		"@vue/test-utils": "^2.4.11",
 		"jsdom": "^30.0.1",
+		"sass": "^1.109.0",
 		"typescript": "catalog:",
 		"vite": "^8.1.5",
 		"vitest": "^4.1.10",

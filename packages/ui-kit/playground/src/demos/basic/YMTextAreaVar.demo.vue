@@ -56,7 +56,7 @@ const resetConstant = (): void => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .field {
 	width: 320px;
 	height: 96px;

@@ -140,19 +140,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #shakeScreen {
 	width: 324px;
 	height: 218px;
-}
-
-#shakeScreen-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#shakeScreen-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

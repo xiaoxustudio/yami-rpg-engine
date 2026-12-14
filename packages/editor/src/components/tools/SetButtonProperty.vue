@@ -186,26 +186,19 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 /* 裁切 / 色调都是 4 个数字框横排，窗口必须容得下它们的 60px 最小宽：
    2×10(外边距) + 100(标签列) + 4(列间 gap) + 4×60(数字框) + 3×4(格内 gap) = 376，留 4px 余量。
    低于这个宽度时网格列会被数字框撑开，整行被窗口边缘裁掉。 */
 #setButton-property {
 	width: 380px;
 	height: 194px;
+	@include ym.dialog-actions;
 }
 
 #setButton-property-content {
 	height: 92px;
-}
-
-#setButton-property-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setButton-property-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

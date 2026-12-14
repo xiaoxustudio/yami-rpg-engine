@@ -37,7 +37,7 @@ const closeDialog = (id: string) => (document.getElementById(id) as FrameElement
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .demo {
 	margin-bottom: 24px;
 }

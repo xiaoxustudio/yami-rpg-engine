@@ -274,10 +274,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #tintImage {
 	width: 428px;
 	height: 290px;
+	@include ym.dialog-actions;
 }
 
 #tintImage-grid-box {
@@ -290,15 +293,5 @@ onMounted(() => {
 	top: 10px;
 	width: 100px;
 	height: 212px;
-}
-
-#tintImage-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#tintImage-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

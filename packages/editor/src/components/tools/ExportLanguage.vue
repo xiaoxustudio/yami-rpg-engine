@@ -91,19 +91,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #exportLanguage {
 	width: 324px;
 	height: 122px;
-}
-
-#exportLanguage-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#exportLanguage-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

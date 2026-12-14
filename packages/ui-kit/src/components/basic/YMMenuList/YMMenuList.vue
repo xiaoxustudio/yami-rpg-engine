@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
 	<div ref="root" class="menu-list" :id="props.id" />
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.menu-list)) {
 	display: block;
 	position: fixed;

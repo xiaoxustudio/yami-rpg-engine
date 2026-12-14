@@ -133,19 +133,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setShortcut {
 	width: 324px;
 	height: 170px;
-}
-
-#setShortcut-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setShortcut-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

@@ -54,19 +54,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #switchCollisionSystem {
 	width: 324px;
 	height: 98px;
-}
-
-#switchCollisionSystem-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#switchCollisionSystem-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

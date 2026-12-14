@@ -1898,7 +1898,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-body-pane)) {
 	position: absolute;
 	left: 18%;

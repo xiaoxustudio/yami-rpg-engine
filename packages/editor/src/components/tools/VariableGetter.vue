@@ -141,19 +141,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #variableGetter {
 	width: 324px;
 	height: 146px;
-}
-
-#variableGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#variableGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

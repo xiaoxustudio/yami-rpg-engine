@@ -118,7 +118,7 @@ const toggleDisabled = () => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .demo {
 	margin-bottom: 24px;
 }

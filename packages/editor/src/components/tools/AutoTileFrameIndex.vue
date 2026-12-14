@@ -66,7 +66,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #autoTile-frameIndex {
 	width: auto;
 	height: auto;

@@ -240,7 +240,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.text-area-var-variable)) {
 	width: 100%;
 	min-width: 0;

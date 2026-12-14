@@ -28,7 +28,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #palette-head {
 	display: flex;
 	position: absolute;

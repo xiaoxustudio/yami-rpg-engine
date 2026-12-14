@@ -158,7 +158,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.number-box)) {
 	display: block;
 	position: relative;

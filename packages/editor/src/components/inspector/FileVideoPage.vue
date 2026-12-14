@@ -70,7 +70,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileVideo-video-detail {
 	flex-grow: 1;
 }

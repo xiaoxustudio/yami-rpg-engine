@@ -1,0 +1,8 @@
+.setting-title,
+.project-summary {
+	grid-column-start: 1;
+	grid-column-end: 3;
+	font-size: 1.2em;
+	font-weight: bold;
+	font-family: var(--font-family-bold);
+}

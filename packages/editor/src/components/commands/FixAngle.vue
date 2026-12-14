@@ -62,19 +62,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #fixAngle {
 	width: 324px;
 	height: 122px;
-}
-
-#fixAngle-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#fixAngle-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

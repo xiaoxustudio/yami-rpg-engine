@@ -986,7 +986,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #ai-assistant-panel {
 	position: absolute;
 	top: 2px;

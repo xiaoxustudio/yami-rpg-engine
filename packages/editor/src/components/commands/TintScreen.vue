@@ -206,10 +206,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #tintScreen {
 	width: 428px;
 	height: 242px;
+	@include ym.dialog-actions;
 }
 
 #tintScreen-grid-box {
@@ -222,15 +225,5 @@ onMounted(() => {
 	top: 10px;
 	width: 100px;
 	height: 164px;
-}
-
-#tintScreen-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#tintScreen-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

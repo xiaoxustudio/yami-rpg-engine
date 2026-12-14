@@ -75,7 +75,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .box {
 	display: block;
 }

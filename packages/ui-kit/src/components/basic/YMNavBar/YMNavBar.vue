@@ -132,7 +132,7 @@ defineExpose({ read, write, unselect, on, root });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.nav-bar)) {
 	display: flex;
 	position: absolute;

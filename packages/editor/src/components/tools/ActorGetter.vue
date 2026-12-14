@@ -83,19 +83,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #actorGetter {
 	width: 324px;
 	height: 122px;
-}
-
-#actorGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#actorGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

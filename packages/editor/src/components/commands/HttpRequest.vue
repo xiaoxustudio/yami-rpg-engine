@@ -161,10 +161,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #httpRequest {
 	width: 324px;
 	height: 530px;
+	@include ym.dialog-actions;
 }
 
 #httpRequest-header {
@@ -173,15 +176,5 @@ onMounted(() => {
 
 #httpRequest-data {
 	height: 102px;
-}
-
-#httpRequest-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#httpRequest-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

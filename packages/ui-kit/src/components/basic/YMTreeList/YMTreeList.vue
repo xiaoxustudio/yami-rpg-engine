@@ -140,7 +140,7 @@ defineExpose({ root, list });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(.tree-list) {
 	display: block;
 	width: 100%;

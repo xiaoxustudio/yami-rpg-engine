@@ -42,19 +42,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #removeTarget {
 	width: 324px;
 	height: 122px;
-}
-
-#removeTarget-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#removeTarget-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

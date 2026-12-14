@@ -224,7 +224,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileAudio-volume,
 #fileAudio-pan,
 #fileAudio-dry,

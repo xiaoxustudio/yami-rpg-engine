@@ -124,7 +124,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #updater {
 	width: 460px;
 	height: 300px;

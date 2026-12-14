@@ -54,7 +54,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #project-browser {
 	width: 100%;
 	height: 100%;

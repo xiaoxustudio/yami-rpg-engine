@@ -116,19 +116,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #moveActor {
 	width: 324px;
 	height: 170px;
-}
-
-#moveActor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#moveActor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

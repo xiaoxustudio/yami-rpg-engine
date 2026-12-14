@@ -24,7 +24,7 @@ const customIcon =
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .stage {
 	display: flex;
 	align-items: center;

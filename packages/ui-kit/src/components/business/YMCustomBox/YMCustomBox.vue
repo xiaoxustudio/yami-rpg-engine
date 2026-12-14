@@ -320,7 +320,7 @@ onMounted(initializeApi);
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.custom-box)) {
 	display: block;
 	position: relative;

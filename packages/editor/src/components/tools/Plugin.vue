@@ -149,7 +149,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #plugin {
 	width: 700px;
 	height: 700px;

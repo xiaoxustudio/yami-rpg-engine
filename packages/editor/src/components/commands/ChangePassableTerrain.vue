@@ -70,19 +70,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #changePassableTerrain {
 	width: 324px;
 	height: 122px;
-}
-
-#changePassableTerrain-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#changePassableTerrain-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

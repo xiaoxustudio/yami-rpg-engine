@@ -79,7 +79,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #reference {
 	width: 800px;
 	height: 600px;

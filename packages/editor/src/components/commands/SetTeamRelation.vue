@@ -83,19 +83,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setTeamRelation {
 	width: 324px;
 	height: 146px;
-}
-
-#setTeamRelation-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setTeamRelation-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

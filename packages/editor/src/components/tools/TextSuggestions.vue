@@ -24,7 +24,7 @@ onUnmounted(dispose);
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #text-suggestions {
 	display: block;
 	position: fixed;

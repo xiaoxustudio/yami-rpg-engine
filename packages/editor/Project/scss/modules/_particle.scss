@@ -1,7 +1,5 @@
-/* --------------------------------
- * 粒子
- * --------------------------------
- */
+@use '../abstracts' as ed;
+
 #particle-head {
 	display: flex;
 	position: absolute;
@@ -18,36 +16,23 @@
 	display: flex;
 	flex: 0 0 auto;
 	width: 57px;
-	/* background: yellow; */
 }
 
 #particle-head-start > .toolbar-item::after {
-	content: '';
-	display: block;
-	margin: 4px 6px;
-	width: 16px;
-	height: 16px;
-	background-color: var(--text-color);
-	-webkit-mask-image: url(../Images/particle_view.png);
-	mask-image: url(../Images/particle_view.png);
-	-webkit-mask-size: 100% 200%;
-	mask-size: 100% 200%;
+	@include ed.toolbar-icon('./Images/particle_view.png', 2, 0);
 }
 
 #particle-view-wireframe::after {
-	-webkit-mask-position: 0 0;
-	mask-position: 0 0;
+	@include ed.mask-position(0);
 }
 
 #particle-view-anchor::after {
-	-webkit-mask-position: 0 -100%;
-	mask-position: 0 -100%;
+	@include ed.mask-position(1);
 }
 
 #particle-head-center {
 	display: flex;
 	flex: 0 0 auto;
-	/* background: green; */
 	border-left: var(--toolbar-item-border);
 }
 
@@ -61,16 +46,7 @@
 }
 
 #particle-control > .toolbar-item::after {
-	content: '';
-	display: block;
-	margin: 4px 6px;
-	width: 16px;
-	height: 16px;
-	background-color: var(--text-color);
-	-webkit-mask-image: url(../Images/particle_animation.png);
-	mask-image: url(../Images/particle_animation.png);
-	-webkit-mask-size: 100% 200%;
-	mask-size: 100% 200%;
+	@include ed.toolbar-icon('./Images/particle_animation.png', 2, 0);
 }
 
 #particle-control > .toolbar-item.selected::after,
@@ -79,22 +55,18 @@
 }
 
 #particle-control-restart::after {
-	-webkit-mask-position: 0 0;
-	mask-position: 0 0;
+	@include ed.mask-position(0);
 }
 
 #particle-control-pause::after {
-	-webkit-mask-position: 0 -100%;
-	mask-position: 0 -100%;
+	@include ed.mask-position(1);
 }
 
 #particle-head-end {
 	flex: 0 0 auto;
-	/* background: blue; */
 }
 
 #particle-zoom {
-	/* position: absolute; */
 	margin: 2px 4px;
 	right: 0;
 	width: 80px;
@@ -126,10 +98,6 @@
 	height: 100%;
 }
 
-/* --------------------------------
- * 粒子 - 图层页面
- * --------------------------------
- */
 #particleLayer-anchor-x-0,
 #particleLayer-anchor-x-1,
 #particleLayer-anchor-y-0,
@@ -201,16 +169,12 @@
 	flex: 1 1 auto;
 }
 
-#particleLayer-color-tint-0-slider,
-#particleLayer-color-tint-1-slider,
-#particleLayer-color-tint-2-slider,
-#particleLayer-color-tint-3-slider {
-	flex: 2 1 auto;
-}
+@for $i from 0 through 3 {
+	#particleLayer-color-tint-#{$i}-slider {
+		flex: 2 1 auto;
+	}
 
-#particleLayer-color-tint-0,
-#particleLayer-color-tint-1,
-#particleLayer-color-tint-2,
-#particleLayer-color-tint-3 {
-	flex: 1 1 auto;
+	#particleLayer-color-tint-#{$i} {
+		flex: 1 1 auto;
+	}
 }

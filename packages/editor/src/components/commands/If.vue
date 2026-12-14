@@ -61,10 +61,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #if {
 	width: 324px;
 	height: 180px;
+	@include ym.dialog-actions;
 }
 
 #if-branches {
@@ -74,16 +77,6 @@ onMounted(() => {
 #if-else {
 	position: absolute;
 	left: 10px;
-	bottom: 10px;
-}
-
-#if-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#if-cancel {
-	right: 10px;
 	bottom: 10px;
 }
 </style>

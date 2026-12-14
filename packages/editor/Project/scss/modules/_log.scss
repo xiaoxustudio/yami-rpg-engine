@@ -1,0 +1,140 @@
+#log-message.open {
+	display: block;
+}
+
+.log-item {
+	display: block;
+	white-space: pre;
+	user-select: text;
+
+	&.error {
+		color: var(--text-color-error);
+	}
+}
+
+.log-path {
+	cursor: pointer;
+	color: var(--command-color-file);
+
+	&:hover {
+		background-color: var(--command-global-event-link-background);
+	}
+}
+
+.log-num {
+	color: var(--command-color-number);
+}
+
+.log-weak {
+	color: var(--command-color-weak);
+}
+
+.log-strong {
+	text-decoration: underline wavy var(--command-color-invalid-wave);
+}
+
+.update-log-tab {
+	padding: 2px 16px;
+	background-color: var(--tab-item-background);
+	border-right: var(--tab-item-border);
+	color: var(--text-color);
+	cursor: pointer;
+	font-size: 0.9em;
+	transition: all 0.2s ease;
+	flex-shrink: 0;
+	border: none;
+	font-family: inherit;
+	position: relative;
+
+	&:first-child {
+		border-left: var(--tab-item-border);
+	}
+
+	&:hover:not(.active) {
+		background-color: var(--tab-item-background-hover);
+	}
+
+	&.active {
+		background-color: var(--tab-item-background-selected);
+		color: var(--toolbar-item-color-highlight);
+	}
+}
+
+.update-log-title {
+	display: block;
+	color: var(--plugin-name-color);
+	font-size: 1.5em;
+
+	p {
+		margin: 0 auto;
+	}
+}
+
+.update-log-major {
+	display: block;
+	font-size: 1.1em;
+	margin-bottom: 10px;
+}
+
+.update-log-minor {
+	display: block;
+	opacity: 0.5;
+}
+
+#update-log-content {
+	h1,
+	h2,
+	h3,
+	h4 {
+		margin: 0.5em 0 0.25em;
+		color: var(--plugin-name-color);
+	}
+
+	ul,
+	ol {
+		margin: 0.25em 0;
+		padding-left: 1.5em;
+	}
+
+	li {
+		margin: 0.15em 0;
+	}
+
+	p {
+		margin: 0.25em 0;
+	}
+
+	pre {
+		background-color: #818b981f;
+		border-radius: 6px;
+		padding: 8px;
+		overflow-x: auto;
+	}
+
+	a {
+		color: var(--plugin-name-color);
+	}
+}
+
+.donation-list {
+	display: block;
+	margin-top: 15px;
+	padding: 10px;
+	border: 1px solid var(--plugin-name-color);
+	border-radius: 4px;
+}
+
+.donation-item {
+	display: block;
+	padding: 5px 0;
+	border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+
+	a {
+		color: var(--plugin-name-color);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}

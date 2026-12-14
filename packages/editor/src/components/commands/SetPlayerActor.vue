@@ -35,19 +35,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setPlayerActor {
 	width: 324px;
 	height: 98px;
-}
-
-#setPlayerActor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setPlayerActor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

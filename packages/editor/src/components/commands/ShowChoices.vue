@@ -60,23 +60,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #showChoices {
 	width: 400px;
 	height: 204px;
+	@include ym.dialog-actions;
 }
 
 #showChoices-choices {
 	height: 102px;
-}
-
-#showChoices-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#showChoices-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

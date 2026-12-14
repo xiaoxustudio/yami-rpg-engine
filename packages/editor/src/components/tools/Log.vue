@@ -19,7 +19,7 @@ import CommonList from '@app/components/common/CommonList.vue';
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #log-message {
 	display: none;
 	position: absolute;

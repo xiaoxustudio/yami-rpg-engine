@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.command-list)) {
 	display: block;
 	width: 100%;

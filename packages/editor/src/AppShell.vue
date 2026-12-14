@@ -438,7 +438,7 @@ void workspaceActivation.then(async () => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #title {
 	display: flex;
 	position: absolute;

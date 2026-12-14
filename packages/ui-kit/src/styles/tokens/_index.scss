@@ -1,0 +1,39 @@
+@use '../abstracts' as ym;
+@use 'theme';
+@use 'legacy';
+
+:root {
+	@include ym.vars(theme.$ym-light);
+}
+
+@each $ratio, $values in theme.$ym-dpx-scales {
+	@media (min-resolution: #{$ratio}dppx) {
+		:root {
+			@include ym.vars($values);
+		}
+	}
+}
+
+:root.dark {
+	@include ym.vars(theme.$ym-dark);
+}
+
+:root {
+	@include ym.vars(theme.$dpx-alias);
+}
+
+@each $ratio, $values in theme.$ym-dpx-scales {
+	@media (min-resolution: #{$ratio}dppx) {
+		:root {
+			@include ym.vars(theme.$dpx-alias);
+		}
+	}
+}
+
+:root {
+	@include ym.vars(legacy.$legacy-light);
+}
+
+:root.dark {
+	@include ym.vars(legacy.$legacy-dark);
+}

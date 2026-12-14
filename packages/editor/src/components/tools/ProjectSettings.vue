@@ -55,7 +55,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #project-settings {
 	width: 480px;
 	height: 700px;

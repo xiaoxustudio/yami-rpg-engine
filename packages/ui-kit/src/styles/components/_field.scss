@@ -1,0 +1,75 @@
+@use '../abstracts' as ym;
+
+.grid-box {
+	display: grid;
+	margin: 10px;
+	grid-gap: 4px;
+	grid-template-columns: 100px 1fr;
+	line-height: 20px;
+	white-space: nowrap;
+
+	> .text {
+		line-height: 20px;
+		@include ym.text-ellipsis;
+	}
+}
+
+.flex-box {
+	display: flex;
+	row-gap: 4px;
+	column-gap: 4px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.field-set {
+	position: absolute;
+	background-color: var(--fieldset-background);
+	border: var(--fieldset-border);
+	border-radius: 2px;
+
+	> .flex-box {
+		margin: 10px;
+	}
+
+	&.input {
+		background-color: var(--input-background);
+	}
+
+	&.pad {
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			right: 12px;
+			height: 10px;
+			background-color: inherit;
+			z-index: 1;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			left: 0;
+			bottom: 0;
+			right: 12px;
+			height: 10px;
+			background-color: inherit;
+		}
+	}
+}
+
+.legend {
+	position: absolute;
+	padding-left: 2px;
+	padding-right: 2px;
+	left: 8px;
+	top: -7px;
+	height: 7px;
+	line-height: 14px;
+	font-weight: bold;
+	font-family: var(--font-family-bold);
+	border-bottom: 1px solid var(--window-background);
+	z-index: 1;
+}

@@ -451,19 +451,12 @@ const bridgeApi: NumberOperandApi = {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setNumber-operand {
 	width: 324px;
 	height: 190px;
-}
-
-#setNumber-operand-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setNumber-operand-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

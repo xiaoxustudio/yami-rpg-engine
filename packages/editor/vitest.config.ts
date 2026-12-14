@@ -4,6 +4,13 @@ import { resolve } from 'path';
 
 export default defineConfig({
 	plugins: [vue()],
+	css: {
+		preprocessorOptions: {
+			scss: {
+				loadPaths: [resolve(__dirname, '../ui-kit/src/styles')]
+			}
+		}
+	},
 	resolve: {
 		alias: {
 			'@app': resolve(__dirname, 'src'),

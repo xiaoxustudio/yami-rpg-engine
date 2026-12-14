@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #ai-assistant {
 	position: fixed;
 	display: flex;

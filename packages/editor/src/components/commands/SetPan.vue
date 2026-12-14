@@ -115,19 +115,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setPan {
 	width: 324px;
 	height: 194px;
-}
-
-#setPan-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setPan-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

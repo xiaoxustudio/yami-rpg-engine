@@ -132,19 +132,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #registerEvent {
 	width: 324px;
 	height: 212px;
-}
-
-#registerEvent-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#registerEvent-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

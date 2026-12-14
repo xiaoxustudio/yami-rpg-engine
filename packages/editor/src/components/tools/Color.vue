@@ -141,7 +141,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #color {
 	width: 410px;
 	height: 306px;

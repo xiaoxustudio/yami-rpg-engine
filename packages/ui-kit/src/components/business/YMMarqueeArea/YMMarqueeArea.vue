@@ -137,7 +137,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.marquee-area)) {
 	display: block;
 	position: absolute;

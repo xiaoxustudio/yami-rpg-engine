@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #ai-assistant-ball {
 	position: fixed;
 	z-index: 40;

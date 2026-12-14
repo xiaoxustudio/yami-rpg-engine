@@ -203,19 +203,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #stopEvent {
 	width: 324px;
 	height: 146px;
-}
-
-#stopEvent-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#stopEvent-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

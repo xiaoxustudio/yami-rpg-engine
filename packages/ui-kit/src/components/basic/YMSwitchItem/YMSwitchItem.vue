@@ -103,7 +103,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 .switchItem {
 	display: inline-block;
 	width: 16px;

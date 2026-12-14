@@ -63,19 +63,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #tilemapGetter {
 	width: 324px;
 	height: 122px;
-}
-
-#tilemapGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#tilemapGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

@@ -1,0 +1,44 @@
+.uiElement-transform-align {
+	position: static;
+	width: auto;
+	flex: 1 1 auto;
+	font-family: var(--font-family-symbol);
+
+	&.rotated > .text {
+		display: block;
+		transform: rotate(90deg);
+	}
+}
+
+.uiText-align {
+	display: block;
+	width: auto;
+	height: 20px;
+	flex: 1 1 auto;
+	line-height: 18px;
+	text-align: center;
+	font-family: var(--font-family-symbol);
+	background-color: var(--button-background);
+	border-top: var(--input-border-light);
+	border-left: var(--input-border-light);
+	border-right: var(--input-border-light);
+	border-bottom: var(--input-border-dark);
+	border-radius: 2px;
+
+	&:hover {
+		background-color: var(--button-background-hover);
+	}
+
+	&:focus {
+		border-color: var(--input-border-color-focus);
+	}
+
+	&.selected {
+		background-color: var(--selected-background);
+	}
+
+	&.rotated > .text {
+		display: block;
+		transform: rotate(90deg);
+	}
+}

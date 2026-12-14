@@ -48,7 +48,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #copyProgress {
 	width: 380px;
 	height: 116px;

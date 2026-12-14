@@ -46,19 +46,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setTriggerSpeed {
 	width: 324px;
 	height: 122px;
-}
-
-#setTriggerSpeed-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setTriggerSpeed-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

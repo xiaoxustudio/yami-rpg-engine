@@ -63,7 +63,7 @@ const emit = defineEmits<{
 	</YMWindowFrame>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(#request-keyValue) {
 	width: 324px;
 	height: 120px;

@@ -41,7 +41,7 @@ const onToggle = (value: 'open' | 'closed'): void => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .stage {
 	margin-top: var(--ym-space-3);
 	width: 360px;

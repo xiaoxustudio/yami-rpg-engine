@@ -283,10 +283,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #autoTile {
 	width: 504px;
 	height: 520px;
+	@include ym.dialog-actions;
 }
 
 #autoTile-general-fieldset {
@@ -356,15 +359,5 @@ onMounted(() => {
 
 #autoTile-frames {
 	font-family: var(--font-family-mono);
-}
-
-#autoTile-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#autoTile-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

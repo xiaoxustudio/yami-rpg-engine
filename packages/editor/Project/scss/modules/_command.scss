@@ -1,0 +1,46 @@
+@use 'abstracts' as ym;
+@use '../abstracts' as ed;
+
+#animation-easing-settings::after {
+	@include ed.toolbar-icon('./Images/curve_settings.png');
+}
+
+.command-suggestion-item.selected {
+	color: var(--text-color-rename);
+}
+
+.text-suggestion-item {
+	padding-left: 4px;
+	padding-right: 4px;
+}
+
+.text-suggestion-content {
+	pointer-events: none;
+
+	&.error {
+		text-decoration: underline wavy var(--command-color-invalid-wave);
+	}
+}
+
+.callEvent-argument-string > .text-area {
+	height: 92px;
+}
+
+#request-keyValue {
+	@include ym.dialog-window(ym.$dialog-width, ym.$dialog-height-md);
+}
+
+[name='easing-scale'] {
+	display: block;
+	position: relative;
+	margin: 0 -10px;
+	width: 44px;
+	text-indent: 10px;
+	line-height: 12px;
+	font-size: 12px;
+	opacity: 0.25;
+
+	&.selected {
+		opacity: 1;
+	}
+}

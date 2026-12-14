@@ -87,7 +87,7 @@ watch(
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #event-search-string-previous {
 	right: 108px;
 	bottom: 10px;

@@ -146,19 +146,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setProgressBar-property {
 	width: 324px;
 	height: 122px;
-}
-
-#setProgressBar-property-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setProgressBar-property-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

@@ -95,19 +95,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #renderOutline {
 	width: 324px;
 	height: 146px;
-}
-
-#renderOutline-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#renderOutline-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

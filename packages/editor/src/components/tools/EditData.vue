@@ -32,12 +32,15 @@ const { t } = useI18n();
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #edit-data {
 	width: 720px;
 	height: calc(238px * 1.5);
 
 	overflow: visible;
+	@include ym.dialog-actions;
 }
 
 #edit-data-current {
@@ -50,15 +53,5 @@ onMounted(() => {});
 	background-color: var(--input-background);
 	border: var(--fieldset-border);
 	border-radius: 2px;
-}
-
-#edit-data-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#edit-data-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

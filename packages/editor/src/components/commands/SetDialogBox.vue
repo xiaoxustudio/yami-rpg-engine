@@ -67,23 +67,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setDialogBox {
 	width: 324px;
 	height: 204px;
+	@include ym.dialog-actions;
 }
 
 #setDialogBox-properties {
 	height: 102px;
-}
-
-#setDialogBox-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setDialogBox-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

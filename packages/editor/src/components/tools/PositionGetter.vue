@@ -116,10 +116,13 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #positionGetter {
 	width: 324px;
 	height: 146px;
+	@include ym.dialog-actions;
 }
 
 #positionGetter-absolute-x,
@@ -127,15 +130,5 @@ const onConfirm = () => {
 #positionGetter-relative-x,
 #positionGetter-relative-y {
 	width: 86px;
-}
-
-#positionGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#positionGetter-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

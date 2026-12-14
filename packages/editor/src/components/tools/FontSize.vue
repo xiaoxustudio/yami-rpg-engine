@@ -32,19 +32,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #fontSize {
 	width: 324px;
 	height: 98px;
-}
-
-#fontSize-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#fontSize-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

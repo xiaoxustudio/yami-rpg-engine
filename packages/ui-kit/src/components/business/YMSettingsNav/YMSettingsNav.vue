@@ -44,7 +44,7 @@ const select = (id: string): void => {
 	</nav>
 </template>
 
-<style module>
+<style module lang="scss">
 .nav {
 	flex: 0 0 210px;
 	min-width: 0;

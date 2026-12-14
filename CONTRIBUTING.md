@@ -86,7 +86,7 @@ yami-rpg-editor/
 │   ├── editor/              # @yami/editor 编辑器
 │   │   ├── src/             #   渲染进程（Vue 3 + Pinia + TS）
 │   │   ├── main/            #   Electron 主进程（main / preload / apk / IPC / services）
-│   │   ├── Project/         #   运行期资源：Locales 多语言 / Fonts / Images / css + index.css / commands.json / default.json / global.d.ts
+│   │   ├── Project/         #   运行期资源：Locales 多语言 / Fonts / Images / scss + index.scss / commands.json / default.json / global.d.ts
 │   │   ├── index.html       #   渲染页面（手写，含 electron 等模块的 importmap 垫片）
 │   │   ├── vite/plugins/    #   构建插件（静态资源拷贝、dev middleware、electron 解析、monaco 懒加载修复）
 │   │   ├── vitest.setup.ts  #   渲染进程测试的全局环境（含 electron stub）
@@ -112,12 +112,13 @@ yami-rpg-editor/
 
 ### 5.2 样式
 
-- 组件样式写在组件自己的 `<style module>` 里；ui-kit 需要全局类名兜底时用
+- 样式统一使用 Dart Sass（`sass`）的 SCSS 语法，跨文件复用只允许 `@use` / `@forward`，不要使用已弃用的 Sass `@import`。
+- 共享样式层位于 `packages/ui-kit/src/styles/`：`abstracts/`（变量、函数、mixin）、`tokens/`（设计 token 输出 `:root` / `:root.dark`）、`base/`（字体、重置、滚动条、动画）、`components/`（基础组件样式块），入口是 `index.scss`。
+- 编辑器全局样式按模块放在 `packages/editor/Project/scss/`（`base/` 与 `modules/`）；`Project/index.scss` 是**手动维护**的入口，新增模块后必须在这里补 `@use`。
+- 组件样式写在组件自己的 `<style module lang="scss">`（ui-kit）或 `<style lang="scss">`（editor）里；ui-kit 需要全局类名兜底时用
   `:global(:where(…))`（特异性归零，编辑器 CSS 永远胜出）。
-- 编辑器全局样式按模块放在 `packages/editor/Project/css/`；`Project/index.css` 是**手动维护**的入口，
-  新增模块后必须在这里补 `@import`。
 - 配色必须同时支持**亮色**与**暗色**：优先用 design token（ui-kit 的 `--ym-*`、
-  `Project/css/` 里已有的变量），不要写死颜色值。
+  `Project/scss/` 里已有的变量），不要写死颜色值。
 - 外部工程消费 `@yami/ui-kit` 时，除了 `import { YMButton } from '@yami/ui-kit'`，
   还必须**单独** `import '@yami/ui-kit/style.css'`——tokens、基础样式与组件 SFC 样式都在这个文件里，
   漏引会「有结构没样式」。

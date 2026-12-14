@@ -57,7 +57,7 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 │   │   │   ├── inspector/ tools/ commands/ scene/ animation/ particle/ palette/ file/
 │   │   │   ├── i18n/ localize/         # vue-i18n 唯一真源 + 兼容层
 │   │   │   └── utils/ types/ constants/ events/ module/ directives/ plugin/
-│   │   ├── Project/                    # 运行期资源：index.html / css / jsons / Templates / global.d.ts
+│   │   ├── Project/                    # 运行期资源：index.html / scss / jsons / Templates / global.d.ts
 │   │   ├── vite/plugins/               # 构建插件（静态资源拷贝 / dev middleware / monaco 懒加载修复）
 │   │   └── dist/ dist-electron/        # 构建产物
 │   ├── ui-kit/                         # components/{basic,business} + composables / styles / theme / utils

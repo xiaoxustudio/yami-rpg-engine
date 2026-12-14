@@ -110,23 +110,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #uploadFile {
 	width: 324px;
 	height: 430px;
+	@include ym.dialog-actions;
 }
 
 #uploadFile-header {
 	height: 102px;
-}
-
-#uploadFile-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#uploadFile-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

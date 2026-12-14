@@ -333,7 +333,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-head-pane)) {
 	display: flex;
 	position: absolute;

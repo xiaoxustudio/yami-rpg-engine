@@ -42,7 +42,7 @@ const emit = defineEmits<{
 	</YMWindowFrame>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(#arrayList-number) {
 	width: 300px;
 	height: 98px;

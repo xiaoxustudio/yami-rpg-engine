@@ -67,23 +67,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setAnimation {
 	width: 324px;
 	height: 204px;
+	@include ym.dialog-actions;
 }
 
 #setAnimation-properties {
 	height: 102px;
-}
-
-#setAnimation-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setAnimation-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

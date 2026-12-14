@@ -73,7 +73,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #sceneParallax-tint-0-slider,
 #sceneParallax-tint-1-slider,
 #sceneParallax-tint-2-slider,

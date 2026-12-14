@@ -60,7 +60,7 @@ const onChange = (value: number) => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .demo {
 	display: flex;
 	flex-direction: column;

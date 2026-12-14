@@ -78,23 +78,16 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #fileEvent-parameter {
 	width: 324px;
 	height: 218px;
+	@include ym.dialog-actions;
 }
 
 #fileEvent-parameter-note {
 	height: 92px;
-}
-
-#fileEvent-parameter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#fileEvent-parameter-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

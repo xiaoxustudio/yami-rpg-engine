@@ -74,19 +74,12 @@ import TextBox from '@app/components/common/TextBox.vue';
 const { t } = useI18n();
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #object-folder {
 	width: 324px;
 	height: 242px;
-}
-
-#object-folder-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#object-folder-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

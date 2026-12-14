@@ -220,7 +220,7 @@ function onConfirm(): void {
 }
 </script>
 
-<style>
+<style lang="scss">
 #event-ai-messages .event-ai-project {
 	margin-top: 6px;
 	padding: 6px;

@@ -40,7 +40,7 @@ const wheel = ref(50);
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .demo {
 	display: flex;
 	flex-direction: column;

@@ -34,10 +34,13 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #comment {
 	width: 720px;
 	height: 238px;
+	@include ym.dialog-actions;
 }
 
 #comment-comment {
@@ -47,15 +50,5 @@ const onConfirm = () => {
 	width: 700px;
 	height: 160px;
 	background-color: var(--input-background);
-}
-
-#comment-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#comment-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

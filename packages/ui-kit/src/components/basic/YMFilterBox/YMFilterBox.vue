@@ -121,7 +121,7 @@ defineExpose({ read, write, update, clear, root });
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 .box {
 	display: block;
 	overflow: hidden;

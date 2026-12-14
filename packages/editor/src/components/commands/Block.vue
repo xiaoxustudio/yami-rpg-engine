@@ -59,10 +59,13 @@ const onConfirm = () => {
 defineExpose({ form });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #block {
 	width: 520px;
 	height: 98px;
+	@include ym.dialog-actions;
 }
 
 #block-note {
@@ -75,16 +78,6 @@ defineExpose({ form });
 #block-asynchronous {
 	position: absolute;
 	left: 10px;
-	bottom: 10px;
-}
-
-#block-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#block-cancel {
-	right: 10px;
 	bottom: 10px;
 }
 </style>

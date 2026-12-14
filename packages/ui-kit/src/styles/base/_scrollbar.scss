@@ -1,0 +1,19 @@
+@use '../abstracts' as ym;
+
+@include ym.webkit-scrollbar {
+	::-webkit-scrollbar-button:horizontal:start:decrement {
+		background-image: url(../../Images/scrollbar_arrow_left.png);
+	}
+
+	::-webkit-scrollbar-button:horizontal:end:increment {
+		background-image: url(../../Images/scrollbar_arrow_right.png);
+	}
+
+	::-webkit-scrollbar-button:vertical:start:decrement {
+		background-image: url(../../Images/scrollbar_arrow_up.png);
+	}
+
+	::-webkit-scrollbar-button:vertical:end:increment {
+		background-image: url(../../Images/scrollbar_arrow_down.png);
+	}
+}

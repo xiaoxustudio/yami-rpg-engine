@@ -365,7 +365,7 @@ onMounted(() => {
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 .list {
 	display: block;
 	width: 100%;

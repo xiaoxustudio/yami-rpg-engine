@@ -77,19 +77,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #discardTargets {
 	width: 324px;
 	height: 146px;
-}
-
-#discardTargets-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#discardTargets-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

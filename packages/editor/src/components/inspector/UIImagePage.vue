@@ -106,7 +106,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #uiImage-tint-0-slider,
 #uiImage-tint-1-slider,
 #uiImage-tint-2-slider,

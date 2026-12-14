@@ -117,19 +117,12 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #textEffect {
 	width: 324px;
 	height: 170px;
-}
-
-#textEffect-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#textEffect-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>

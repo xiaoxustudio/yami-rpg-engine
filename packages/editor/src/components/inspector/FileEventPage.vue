@@ -254,7 +254,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileEvent-description {
 	height: 92px;
 }

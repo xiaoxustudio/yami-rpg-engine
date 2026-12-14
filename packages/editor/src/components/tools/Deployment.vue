@@ -127,10 +127,13 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #deployment {
 	width: 448px;
 	height: 166px;
+	@include ym.dialog-actions;
 }
 
 #deployment-folder {
@@ -157,15 +160,5 @@ onMounted(() => {
 	line-height: 20px;
 	white-space: nowrap;
 	background-color: var(--selected-background);
-}
-
-#deployment-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#deployment-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

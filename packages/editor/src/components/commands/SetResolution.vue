@@ -64,19 +64,12 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setResolution {
 	width: 324px;
 	height: 170px;
-}
-
-#setResolution-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setResolution-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-actions;
 }
 </style>
