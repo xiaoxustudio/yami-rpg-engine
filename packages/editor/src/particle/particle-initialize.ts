@@ -4,6 +4,8 @@ import { particlePanelNodes } from '@app/composables/particle-nodes';
 import { Particle } from './particle-window.ts';
 import type { ParticleHistoryData } from './particle-window.ts';
 import { getListConfig } from '@yami/ui-kit';
+import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
+import type { ParticleLayerShape } from './particle-window.ts';
 import { addSetScrollMethod, hide, on } from '@app/utils/element-utils.ts';
 import { History } from '@app/tools/history.ts';
 import { Timer } from '@app/utils/timer';
@@ -99,6 +101,25 @@ Particle.initialize = function () {
 	getListConfig(list).removable = true;
 	getListConfig(list).renamable = true;
 	list.bind(() => this.layers);
+	getListConfig(list).onDragStart = function (event: DragEvent, item: unknown): void {
+		const meta = Particle.meta;
+		if (!meta || !item) return;
+		const layer = item as ParticleLayerShape;
+		const index = Particle.layers?.indexOf(layer) ?? -1;
+		const name = String(layer.data?.name ?? `图层 ${index + 1}`);
+		writeObjectDrag(event, [
+			objectDragRef({
+				assetType: 'particle',
+				assetId: meta.guid,
+				assetPath: meta.path,
+				kind: 'particle-layer',
+				id: `${index}`,
+				name,
+				objectPath: [name],
+				summary: ['粒子图层', name].filter(Boolean).join(' · ')
+			})
+		]);
+	};
 
 	History.processors['particle-layer-create'] =
 		History.processors['particle-layer-delete'] =

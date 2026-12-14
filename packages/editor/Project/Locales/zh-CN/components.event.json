@@ -32,7 +32,7 @@
 			"tip": "$类型\n一些特定行为会自动触发相关类型的事件"
 		},
 		"event-ai-input": {
-			"placeholder": "描述你想做什么；输入 @ 引用作用域，或拖入资源作为上下文"
+			"placeholder": "描述你想做什么；输入 @ 引用作用域，或拖入文件/对象作为上下文"
 		},
 		"event-ai-send": {
 			"content": "发送"
@@ -333,7 +333,7 @@
 			"content": "上下文索引"
 		},
 		"event-ai-index-empty": {
-			"content": "从左侧资源管理器拖拽文件到这里，或直接把文件拖进 AI 窗口"
+			"content": "从左侧资源管理器或对象列表拖拽文件、对象到这里，或直接拖进 AI 窗口"
 		},
 		"event-ai-index-auto-building": {
 			"content": "自动索引构建中 {done}/{total}"
@@ -360,7 +360,7 @@
 			"content": "加入上下文索引"
 		},
 		"event-ai-drop-hint": {
-			"content": "松开鼠标，文件会加入本轮 AI 上下文"
+			"content": "松开鼠标，文件或对象会加入本轮 AI 上下文"
 		},
 		"event-ai-composer-event": {
 			"content": "事件上下文"
@@ -457,6 +457,15 @@
 		},
 		"event-ai-scope-coverage": {
 			"content": "作用域 {active}/{total}"
+		},
+		"event-ai-guid-kind-animation-motion": {
+			"content": "动画动作"
+		},
+		"event-ai-guid-kind-animation-layer": {
+			"content": "动画图层"
+		},
+		"event-ai-guid-kind-particle-layer": {
+			"content": "粒子图层"
 		}
 	}
 }

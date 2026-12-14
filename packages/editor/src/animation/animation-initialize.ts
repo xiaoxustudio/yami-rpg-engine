@@ -6,6 +6,7 @@ import type { AnimationElement } from '@app/animation/animation-window.ts';
 import { Animation } from './animation-window.ts';
 import type {
 	AnimationMotion,
+	AnimationLayer,
 	AnimationHistoryObject,
 	AnimationHistoryMotionId,
 	AnimationHistoryMotionMode,
@@ -32,6 +33,7 @@ import { GL } from '@app/engine/webgl/webgl-init.ts';
 import { getAnimationStore } from '@app/stores/animation';
 import type { YamiElement } from '@app/types/element-api';
 import { roundTo } from '@app/utils/math';
+import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
 
 Animation.initialize = function (this: typeof Animation) {
 	this.page = animationNodes.pickHandle('animation')?.element() as typeof this.page;
@@ -251,11 +253,54 @@ Animation.initialize = function (this: typeof Animation) {
 	getListConfig(list).updaters.push((item: unknown) =>
 		list.updateItemName(item as AnimationMotion)
 	);
+	getListConfig(list).onDragStart = function (event: DragEvent, item: unknown): void {
+		const meta = Animation.meta;
+		if (!meta || !item) return;
+		const motion = item as AnimationMotion;
+		const name =
+			typeof motion.name === 'string' && motion.name.length > 0 ? motion.name : motion.id;
+		writeObjectDrag(event, [
+			objectDragRef({
+				assetType: 'animation',
+				assetId: meta.guid,
+				assetPath: meta.path,
+				kind: 'animation-motion',
+				id: motion.id,
+				name,
+				objectPath: [name],
+				summary: ['动画动作', name].filter(Boolean).join(' · ')
+			})
+		]);
+	};
 
 	const { layerList } = this;
 	getListConfig(layerList).removable = true;
 	getListConfig(layerList).renamable = true;
 	layerList.bind(() => this.layers);
+	getListConfig(layerList).onDragStart = function (event: DragEvent, item: unknown): void {
+		const meta = Animation.meta;
+		if (!meta || !item) return;
+		const layer = item as AnimationLayer;
+		const index = Animation.layers.indexOf(layer);
+		const rawName = (layer as { name?: unknown }).name;
+		const name =
+			typeof rawName === 'string' && rawName.length > 0
+				? rawName
+				: layer.class || `图层 ${index + 1}`;
+		writeObjectDrag(event, [
+			objectDragRef({
+				assetType: 'animation',
+				assetId: meta.guid,
+				assetPath: meta.path,
+				kind: 'animation-layer',
+				id: `${index}`,
+				name,
+				className: layer.class,
+				objectPath: [name],
+				summary: ['动画图层', layer.class, name].filter(Boolean).join(' · ')
+			})
+		]);
+	};
 	layerList.restoreRecursiveStates = Scene.list.restoreRecursiveStates as (
 		...args: unknown[]
 	) => unknown;

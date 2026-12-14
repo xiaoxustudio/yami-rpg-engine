@@ -396,14 +396,15 @@ export const useAssistantStore = defineStore('assistant', () => {
 	const MAX_CONTEXT_FILES = 24;
 
 	function addContextFiles(files: AiContextFile[]): void {
-		const existing = new Set(contextFiles.value.map((file) => file.path));
-		const added = files.filter((file) => file.path && !existing.has(file.path));
+		const keyOf = (file: AiContextFile): string => file.key || file.path;
+		const existing = new Set(contextFiles.value.map(keyOf));
+		const added = files.filter((file) => file.path && !existing.has(keyOf(file)));
 		if (added.length === 0) return;
 		contextFiles.value = [...contextFiles.value, ...added].slice(-MAX_CONTEXT_FILES);
 	}
 
-	function removeContextFile(path: string): void {
-		contextFiles.value = contextFiles.value.filter((file) => file.path !== path);
+	function removeContextFile(key: string): void {
+		contextFiles.value = contextFiles.value.filter((file) => (file.key || file.path) !== key);
 	}
 
 	function clearContextFiles(): void {

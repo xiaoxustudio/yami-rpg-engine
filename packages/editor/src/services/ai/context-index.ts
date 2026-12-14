@@ -120,7 +120,7 @@ export function formatContextIndex(files: AiContextFile[]): string {
 	if (files.length === 0) return '';
 	const lines = [
 		'## 用户上下文索引',
-		'以下文件由用户拖入 AI 窗口，作为本轮及后续回答的显式上下文；相关内容优先参考这些文件。'
+		'以下文件或对象由用户拖入 AI 窗口，作为本轮及后续回答的显式上下文；相关内容优先参考这些条目。'
 	];
 	for (const file of files.slice(0, MAX_CONTEXT_FILES)) {
 		const kind = file.kind || 'file';
@@ -135,7 +135,7 @@ export function formatContextIndex(files: AiContextFile[]): string {
 		}
 	}
 	lines.push(
-		'索引只提供路径和摘要；需要完整内容时用 yami-query 读取对应文件，不要猜测文件内容。'
+		'索引只提供路径和摘要；需要完整内容时用 yami-query 读取对应文件，不要猜测文件或对象内容。'
 	);
 	return lines.join('\n');
 }

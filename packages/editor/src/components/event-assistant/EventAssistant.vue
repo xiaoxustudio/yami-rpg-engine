@@ -85,11 +85,11 @@
 					<div v-else id="event-ai-index-rows">
 						<div
 							v-for="file in contextFiles"
-							:key="file.path"
+							:key="contextKeyOf(file)"
 							class="event-ai-index-row"
-							:class="{ expanded: expandedContextPath === file.path }"
+							:class="{ expanded: expandedContextPath === contextKeyOf(file) }"
 							:title="file.path"
-							@click="toggleContextFile(file.path)"
+							@click="toggleContextFile(contextKeyOf(file))"
 						>
 							<span class="event-ai-index-kind">{{
 								guidKindLabel(file.kind || 'file')
@@ -102,12 +102,12 @@
 								class="event-ai-index-remove"
 								type="button"
 								:title="t('components.event-ai-index-remove.content')"
-								@click.stop="onRemoveContextFile(file.path)"
+								@click.stop="onRemoveContextFile(contextKeyOf(file))"
 							>
 								×
 							</button>
 							<div
-								v-if="expandedContextPath === file.path"
+								v-if="expandedContextPath === contextKeyOf(file)"
 								class="event-ai-index-summary"
 							>
 								{{
@@ -425,6 +425,11 @@ import {
 	parseAssetDragPaths,
 	resolveContextFiles
 } from '@app/services/ai/context-index.ts';
+import {
+	OBJECT_DRAG_MIME,
+	parseObjectDrag,
+	resolveObjectContextFiles
+} from '@app/services/ai/object-drag.ts';
 import { resourceIndexStatus } from '@app/services/ai/resource-index/index.ts';
 import { SUPPORTED_SCOPES, getScopeStatuses, type ScopeStatus } from '@app/services/ai/scopes.ts';
 import type { ChatMessage } from '@app/services/ai/types.ts';
@@ -616,7 +621,8 @@ function refreshScope(): void {
 }
 
 function hasAssetDrag(event: DragEvent): boolean {
-	return Array.from(event.dataTransfer?.types ?? []).includes(ASSET_DRAG_MIME);
+	const types = new Set(event.dataTransfer?.types ?? []);
+	return types.has(ASSET_DRAG_MIME) || types.has(OBJECT_DRAG_MIME);
 }
 
 function onDragEnter(event: DragEvent): void {
@@ -647,20 +653,25 @@ function onDrop(event: DragEvent): void {
 	event.stopPropagation();
 	dragActive.value = false;
 	if (!event.dataTransfer) return;
-	const files = resolveContextFiles(parseAssetDragPaths(event.dataTransfer));
+	const types = Array.from(event.dataTransfer.types);
+	const files = types.includes(OBJECT_DRAG_MIME)
+		? resolveObjectContextFiles(parseObjectDrag(event.dataTransfer))
+		: resolveContextFiles(parseAssetDragPaths(event.dataTransfer));
 	if (files.length === 0) return;
 	store.addContextFiles(files);
 	contextExpanded.value = true;
 	contextIndexOpen.value = true;
 }
 
-function toggleContextFile(path: string): void {
-	expandedContextPath.value = expandedContextPath.value === path ? '' : path;
+const contextKeyOf = (file: { key?: string; path: string }): string => file.key || file.path;
+
+function toggleContextFile(key: string): void {
+	expandedContextPath.value = expandedContextPath.value === key ? '' : key;
 }
 
-function onRemoveContextFile(path: string): void {
-	store.removeContextFile(path);
-	if (expandedContextPath.value === path) expandedContextPath.value = '';
+function onRemoveContextFile(key: string): void {
+	store.removeContextFile(key);
+	if (expandedContextPath.value === key) expandedContextPath.value = '';
 }
 
 function onClearContextFiles(): void {
@@ -709,6 +720,9 @@ const GUID_KIND_KEYS: Record<string, string> = {
 	ui: 'components.event-ai-guid-kind-ui.content',
 	animation: 'components.event-ai-guid-kind-animation.content',
 	particle: 'components.event-ai-guid-kind-particle.content',
+	'animation-motion': 'components.event-ai-guid-kind-animation-motion.content',
+	'animation-layer': 'components.event-ai-guid-kind-animation-layer.content',
+	'particle-layer': 'components.event-ai-guid-kind-particle-layer.content',
 	tileset: 'components.event-ai-guid-kind-tileset.content',
 	autotile: 'components.event-ai-guid-kind-autotile.content',
 	image: 'components.event-ai-guid-kind-image.content',

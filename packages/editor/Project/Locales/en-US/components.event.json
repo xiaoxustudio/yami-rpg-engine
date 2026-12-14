@@ -32,7 +32,7 @@
 			"tip": "$Type\nCertain specific actions will automatically trigger related types of events"
 		},
 		"event-ai-input": {
-			"placeholder": "Describe what you want; type @ for scopes, or drop files as context"
+			"placeholder": "Describe what you want; type @ for scopes, or drop files/objects as context"
 		},
 		"event-ai-send": {
 			"content": "Send"
@@ -333,7 +333,7 @@
 			"content": "Context index"
 		},
 		"event-ai-index-empty": {
-			"content": "Drag files here from the resource explorer, or drop them anywhere in the AI window"
+			"content": "Drag files or objects here from the resource explorer or object lists, or drop them anywhere in the AI window"
 		},
 		"event-ai-index-auto-building": {
 			"content": "Auto index building {done}/{total}"
@@ -360,7 +360,7 @@
 			"content": "Add to context index"
 		},
 		"event-ai-drop-hint": {
-			"content": "Release to add these files to the AI context"
+			"content": "Release to add these files or objects to the AI context"
 		},
 		"event-ai-composer-event": {
 			"content": "Event context"
@@ -457,6 +457,15 @@
 		},
 		"event-ai-scope-coverage": {
 			"content": "Scopes {active}/{total}"
+		},
+		"event-ai-guid-kind-animation-motion": {
+			"content": "Animation motion"
+		},
+		"event-ai-guid-kind-animation-layer": {
+			"content": "Animation layer"
+		},
+		"event-ai-guid-kind-particle-layer": {
+			"content": "Particle layer"
 		}
 	}
 }

@@ -86,6 +86,7 @@ import type {
 } from './project-actions/types.ts';
 
 export interface AiContextFile {
+	key?: string;
 	path: string;
 	id?: string;
 	kind?: string;

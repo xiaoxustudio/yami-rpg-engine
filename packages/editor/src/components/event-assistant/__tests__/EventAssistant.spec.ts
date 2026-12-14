@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import type { EventListItem } from '@app/commands/event-editor.ts';
 import { ASSET_DRAG_MIME } from '@app/services/ai/context-index.ts';
+import { OBJECT_DRAG_MIME } from '@app/services/ai/object-drag.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
 import { getAssistantStore } from '@app/stores/assistant';
 import EventAssistant from '../EventAssistant.vue';
@@ -247,6 +248,40 @@ describe('EventAssistant', () => {
 		await row.find('.event-ai-index-remove').trigger('click');
 		expect(store.contextFiles).toHaveLength(0);
 		Data.manifest = originalManifest;
+	});
+
+	it('拖入对象列表条目加入上下文索引', async () => {
+		const store = getAssistantStore();
+		store.clearContextFiles();
+		const wrapper = mount(EventAssistant);
+		const dataTransfer = {
+			types: [OBJECT_DRAG_MIME],
+			dropEffect: 'none',
+			getData: () =>
+				JSON.stringify([
+					{
+						assetType: 'scene',
+						assetId: 'scene-1',
+						assetPath: 'Assets/场景.scene',
+						kind: 'scene-object',
+						id: 'preset-1',
+						name: '主角',
+						className: 'actor',
+						objectPath: ['主角'],
+						summary: '场景对象 · actor'
+					}
+				])
+		};
+		const panel = wrapper.find('#ai-assistant-panel');
+		await panel.trigger('drop', { dataTransfer });
+		await wrapper.vm.$nextTick();
+
+		expect(store.contextFiles).toHaveLength(1);
+		const row = wrapper.find('#event-ai-index-rows .event-ai-index-row');
+		expect(row.text()).toContain('主角');
+		expect(row.find('.event-ai-index-kind').exists()).toBe(true);
+		await row.find('.event-ai-index-remove').trigger('click');
+		expect(store.contextFiles).toHaveLength(0);
 	});
 
 	it('用户消息可回退本轮对话', async () => {
