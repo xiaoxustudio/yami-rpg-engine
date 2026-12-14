@@ -193,12 +193,12 @@ onBeforeUnmount(() => {
 	color: var(--text-color-accelerator-selected) !important;
 }
 
-:global(:where(.command-item.disabled > .command-mark-major)),
-:global(:where(.command-item.disabled > .command-mark-minor)),
-:global(:where(.command-item.disabled > .command-fold)),
-:global(:where(.command-item.disabled > .command-text:not(.transparent))),
-:global(:where(.command-item.disabled > .text)) {
-	color: var(--command-color-mark-minor);
+:global(:where(.command-item.disabled:not(.selected) > .command-mark-major)),
+:global(:where(.command-item.disabled:not(.selected) > .command-mark-minor)),
+:global(:where(.command-item.disabled:not(.selected) > .command-fold)),
+:global(:where(.command-item.disabled:not(.selected) > .command-text:not(.transparent))),
+:global(:where(.command-item.disabled:not(.selected) > .text)) {
+	color: var(--command-color-mark-minor) !important;
 }
 
 :global(:where(.command-item:not(.selected):hover)) {
