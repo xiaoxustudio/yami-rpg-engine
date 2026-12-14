@@ -186,8 +186,17 @@ function onPanelKeydown(event: KeyboardEvent): void {
 	ui.closePanel();
 }
 
+function prepareAssistantSession(): void {
+	void import('@app/stores/assistant')
+		.then(({ getAssistantStore }) => {
+			getAssistantStore().prepareFreshSession();
+		})
+		.catch(() => undefined);
+}
+
 function onPanelMounted(): void {
 	void nextTick(() => {
+		prepareAssistantSession();
 		panelRef.value?.refresh();
 		panelRef.value?.focusComposer();
 	});
@@ -215,6 +224,7 @@ watch(
 		openedOnce = true;
 		if (!positioned) syncPosition();
 		else clampPosition();
+		prepareAssistantSession();
 		void nextTick(() => panelRef.value?.refresh());
 	}
 );
@@ -224,9 +234,12 @@ watch(
 	(state) => {
 		if (state !== 'open') {
 			if (openedOnce) {
-				void import('@app/stores/assistant').then(({ getAssistantStore }) => {
-					getAssistantStore().stop();
-				});
+				void import('@app/stores/assistant')
+					.then(({ getAssistantStore }) => {
+						getAssistantStore().stop();
+						getAssistantStore().syncProject();
+					})
+					.catch(() => undefined);
 			}
 			ui.resetForProject(false);
 		} else {
@@ -237,7 +250,10 @@ watch(
 );
 
 onMounted(() => {
-	if (ui.open) syncPosition();
+	if (ui.open) {
+		syncPosition();
+		prepareAssistantSession();
+	}
 	window.addEventListener('keydown', onWindowKeydown, true);
 	window.addEventListener('resize', onResize);
 	offContext = onCustom('assistant-context-change', () => panelRef.value?.refresh());

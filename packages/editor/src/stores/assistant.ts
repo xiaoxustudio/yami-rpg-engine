@@ -97,6 +97,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 	const stream = shallowRef<ChatSession | null>(null);
 	const lastRequest = ref<{ text: string } | null>(null);
 	const contextFiles = ref<AiContextFile[]>([]);
+	const pendingNewSession = ref(true);
 
 	const projectSessions = computed(() =>
 		sessions.value.filter((session) => session.project === project.value)
@@ -117,6 +118,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		project.value = next;
 		contextFiles.value = [];
 		clearAllRollbackJournals();
+		pendingNewSession.value = true;
 		const latest = projectSessions.value.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
 		activeSessionId.value = latest?.id ?? '';
 	};
@@ -167,6 +169,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		stop();
 		syncProject();
 		createActiveSession();
+		pendingNewSession.value = false;
 		clearErrors();
 	}
 
@@ -175,7 +178,24 @@ export const useAssistantStore = defineStore('assistant', () => {
 		if (!target) return;
 		stop();
 		activeSessionId.value = id;
+		pendingNewSession.value = false;
 		clearErrors();
+	}
+
+	function prepareFreshSession(force = false): void {
+		syncProject();
+		if (!pendingNewSession.value && !force) return;
+		pendingNewSession.value = false;
+		const current = activeSession.value;
+		if (!current) {
+			createActiveSession();
+			clearErrors();
+			return;
+		}
+		if (force || current.messages.length > 0) {
+			createActiveSession();
+			clearErrors();
+		}
 	}
 
 	const SCRIPT_PRIORITY_HINT =
@@ -339,6 +359,8 @@ export const useAssistantStore = defineStore('assistant', () => {
 		const item = getOpenEventItem();
 		clearErrors();
 		lastRequest.value = { text: content };
+		syncProject();
+		if (pendingNewSession.value) prepareFreshSession();
 		const session = ensureSession();
 		if (!session.title) session.title = content.slice(0, TITLE_LENGTH);
 		session.updatedAt = Date.now();
@@ -697,6 +719,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		for (const cancel of waitCancels.values()) cancel();
 		waitCancels.clear();
 		clearAllRollbackJournals();
+		pendingNewSession.value = false;
 		stop();
 		const session = activeSession.value;
 		if (session) {
@@ -731,6 +754,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 			if (next) activeSessionId.value = next.id;
 			else createActiveSession();
 		}
+		pendingNewSession.value = false;
 		clearErrors();
 	}
 
@@ -763,6 +787,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 			syncProject();
 			const current = activeSession.value;
 			if (!current || current.messages.length === 0) {
+				if (!pendingNewSession.value) return;
 				const latest = projectSessions.value
 					.slice()
 					.sort((a, b) => b.updatedAt - a.updatedAt)[0];
@@ -809,6 +834,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 		clear,
 		newSession,
 		switchSession,
+		prepareFreshSession,
 		renameSession,
 		deleteSession,
 		syncProject
