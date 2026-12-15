@@ -114,9 +114,7 @@ onMounted(() => {});
 @use 'abstracts' as ym;
 
 #presetElement {
-	width: 340px;
-	height: 528px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(340px, 528px);
 }
 
 #presetElement-uiId {

@@ -143,7 +143,7 @@
 }
 
 .plugin-deprecated {
-	color: #e8a33d;
+	color: var(--ym-color-warning);
 	font-size: 10px;
 	white-space: pre;
 	margin-left: 4px;
@@ -151,7 +151,7 @@
 
 .plugin-require-warn {
 	display: block;
-	color: #e05a4d;
+	color: var(--ym-color-danger-soft);
 	font-size: 11px;
 	white-space: pre-wrap;
 	margin-top: 4px;

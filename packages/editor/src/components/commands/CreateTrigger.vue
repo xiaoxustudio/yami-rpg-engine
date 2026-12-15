@@ -93,8 +93,6 @@ const onConfirm = () => {
 @use 'abstracts' as ym;
 
 #createTrigger {
-	width: 346px;
-	height: 242px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(346px, 242px);
 }
 </style>

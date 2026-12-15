@@ -74,9 +74,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #switch-branch {
-	width: 324px;
-	height: 180px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 180px);
 }
 
 #switch-branch-conditions {

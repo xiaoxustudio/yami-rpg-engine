@@ -60,7 +60,27 @@ $ym-light: (
 	'ym-dpx-3': '3px',
 	'ym-dpx-16': '16px',
 	'ym-transition-fast': '0.15s ease',
-	'ym-transition-normal': '0.3s ease'
+	'ym-transition-normal': '0.3s ease',
+	'ym-color-warning': '#e8a33d',
+	'ym-color-warning-bg': 'rgba(232, 163, 61, 0.1)',
+	'ym-color-warning-border': 'rgba(232, 163, 61, 0.3)',
+	'ym-color-danger-soft': '#e05a4d',
+	'ym-color-highlight': '#ffcc20',
+	'ym-color-code-bg': '#818b981f',
+	'ym-color-divider-soft': 'rgba(0, 0, 0, 0.1)',
+	'ym-color-badge-bg': 'rgba(0, 0, 0, 0.2)',
+	'ym-color-marquee-invalid': 'rgba(255, 0, 0, 0.4)',
+	'ym-color-marquee-source': 'rgba(0, 255, 0, 0.4)',
+	'ym-color-marquee-target': 'rgba(255, 255, 0, 0.4)',
+	'ym-color-icon-selected': '#7cc4ff',
+	'ym-color-pointer-line': '#cc0000',
+	'ym-color-overlay-control': 'rgba(255, 255, 255, 0.25)',
+	'ym-color-focus-line':
+		'linear-gradient(to right, rgba(64, 128, 192, 0) 0%, rgba(64, 128, 192, 0.5) 20%, rgba(64, 128, 192, 0.5) 80%, rgba(64, 128, 192, 0) 100%)',
+	'ym-color-focus-line-strong':
+		'linear-gradient(to right, rgba(64, 128, 192, 0) 0%, rgba(64, 128, 192, 1) 20%, rgba(64, 128, 192, 1) 80%, rgba(64, 128, 192, 0) 100%)',
+	'ym-shadow-window': '0 0 16px 0 rgba(0, 0, 0, 0.5)',
+	'ym-shadow-highlight': '0 0 8px rgba(0, 0, 0, 0.6)'
 );
 
 $ym-dark: (

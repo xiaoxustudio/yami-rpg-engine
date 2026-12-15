@@ -65,9 +65,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #if {
-	width: 324px;
-	height: 180px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 180px);
 }
 
 #if-branches {

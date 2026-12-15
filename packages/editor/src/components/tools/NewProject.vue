@@ -119,9 +119,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #newProject {
-	width: 448px;
-	height: 146px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(448px, 146px);
 }
 
 #newProject-folder {

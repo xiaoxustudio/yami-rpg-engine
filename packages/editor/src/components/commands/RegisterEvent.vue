@@ -136,8 +136,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #registerEvent {
-	width: 324px;
-	height: 212px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 212px);
 }
 </style>

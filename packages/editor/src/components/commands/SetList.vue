@@ -298,9 +298,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #setList {
-	width: 324px;
-	height: calc(194px + 24px);
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, calc(194px + 24px));
 }
 
 #setList-string,

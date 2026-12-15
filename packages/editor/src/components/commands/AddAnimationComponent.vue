@@ -158,8 +158,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #addAnimationComponent {
-	width: 324px;
-	height: 242px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 242px);
 }
 </style>

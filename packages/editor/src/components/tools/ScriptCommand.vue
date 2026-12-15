@@ -41,8 +41,7 @@ onMounted(() => {});
 @use 'abstracts' as ym;
 
 #scriptCommand {
-	width: 324px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, null);
 }
 
 #scriptCommand-parameter-grid {

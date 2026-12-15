@@ -22,6 +22,6 @@ spacing {
 @include ym.focus-ring;
 
 ::selection {
-	color: #ffffff;
+	color: var(--ym-color-on-primary);
 	background-color: var(--selection-background);
 }

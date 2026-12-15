@@ -121,9 +121,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #object-attribute {
-	width: 324px;
-	height: 194px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 194px);
 }
 
 #object-attribute-string-value {

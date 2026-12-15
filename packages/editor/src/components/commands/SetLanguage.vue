@@ -69,8 +69,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #setLanguage {
-	width: 324px;
-	height: 98px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 98px);
 }
 </style>

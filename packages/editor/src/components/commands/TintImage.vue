@@ -278,9 +278,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #tintImage {
-	width: 428px;
-	height: 290px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(428px, 290px);
 }
 
 #tintImage-grid-box {

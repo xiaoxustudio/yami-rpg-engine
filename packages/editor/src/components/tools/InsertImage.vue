@@ -128,8 +128,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #insertImage {
-	width: 324px;
-	height: 194px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 194px);
 }
 </style>

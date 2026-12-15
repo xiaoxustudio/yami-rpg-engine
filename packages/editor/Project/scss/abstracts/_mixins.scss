@@ -16,14 +16,14 @@
 	mask-position: 0 ym.mask-row-position($row);
 }
 
-@mixin toolbar-icon($image, $rows: 1, $row: 0, $color: var(--text-color)) {
+@mixin toolbar-icon($image, $rows: 1, $row: 0, $color: var(--text-color), $position: false) {
 	content: '';
 	display: block;
 	margin: ym.$toolbar-icon-margin;
 	width: ym.$toolbar-icon-size;
 	height: ym.$toolbar-icon-size;
 	background-color: $color;
-	@include mask-sprite($image, $rows, $row);
+	@include mask-sprite($image, $rows, $row, $position);
 }
 
 @mixin toolbar-icon-box($color: var(--text-color)) {

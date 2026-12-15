@@ -123,9 +123,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #moveLight {
-	width: 324px;
-	height: 276px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 276px);
 }
 
 #moveLight-properties {

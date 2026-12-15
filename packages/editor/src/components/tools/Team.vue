@@ -118,9 +118,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #team {
-	width: 304px;
-	height: 420px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(304px, 420px);
 }
 
 #team-list-fieldset {

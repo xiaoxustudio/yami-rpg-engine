@@ -139,8 +139,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #castSkill {
-	width: 324px;
-	height: 196px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 196px);
 }
 </style>

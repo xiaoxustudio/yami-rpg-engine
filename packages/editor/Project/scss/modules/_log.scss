@@ -105,7 +105,7 @@
 	}
 
 	pre {
-		background-color: #818b981f;
+		background-color: var(--ym-color-code-bg);
 		border-radius: 6px;
 		padding: 8px;
 		overflow-x: auto;
@@ -127,7 +127,7 @@
 .donation-item {
 	display: block;
 	padding: 5px 0;
-	border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+	border-bottom: 1px dashed var(--ym-color-divider-soft);
 
 	a {
 		color: var(--plugin-name-color);

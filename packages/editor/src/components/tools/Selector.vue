@@ -37,9 +37,7 @@ onMounted(() => {});
 @use 'abstracts' as ym;
 
 #selector {
-	width: 1200px;
-	height: 700px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(1200px, 700px);
 }
 
 #selector-browser {

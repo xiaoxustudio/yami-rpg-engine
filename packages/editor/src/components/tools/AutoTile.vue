@@ -287,9 +287,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #autoTile {
-	width: 504px;
-	height: 520px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(504px, 520px);
 }
 
 #autoTile-general-fieldset {

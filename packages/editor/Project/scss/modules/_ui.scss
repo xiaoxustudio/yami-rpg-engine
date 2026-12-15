@@ -99,7 +99,7 @@
 }
 
 #ui-head-center > .toolbar-item::after {
-	@include ed.toolbar-icon('./Images/ui_components.png', 11, 0);
+	@include ed.toolbar-icon('../../ui-kit/src/Images/ui_components.png', 11, 0);
 }
 
 #ui-element-image::after {
@@ -223,8 +223,8 @@
 		border-color: transparent;
 	}
 	50% {
-		border-color: #ffcc20;
-		box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+		border-color: var(--ym-color-highlight);
+		box-shadow: var(--ym-shadow-highlight);
 	}
 	100% {
 		border-color: black;

@@ -38,9 +38,7 @@ const onConfirm = () => {
 @use 'abstracts' as ym;
 
 #comment {
-	width: 720px;
-	height: 238px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(720px, 238px);
 }
 
 #comment-comment {

@@ -48,7 +48,9 @@
 
 @mixin dialog-window($width: vars.$dialog-width, $height: vars.$dialog-height-sm) {
 	width: $width;
-	height: $height;
+	@if $height != null {
+		height: $height;
+	}
 	@include dialog-actions;
 }
 
@@ -123,7 +125,7 @@
 
 @mixin inline-code {
 	white-space: break-spaces;
-	background-color: #818b981f;
+	background-color: var(--ym-color-code-bg);
 	border-radius: 6px;
 	margin: 0;
 	padding: 0.2em 0.4em;

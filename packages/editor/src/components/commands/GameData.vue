@@ -97,8 +97,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #gameData {
-	width: 324px;
-	height: 146px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

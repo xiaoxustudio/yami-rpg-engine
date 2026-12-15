@@ -55,8 +55,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #choice {
-	width: 400px;
-	height: 98px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(400px, 98px);
 }
 </style>

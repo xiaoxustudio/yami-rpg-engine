@@ -65,9 +65,7 @@ const onConfirm = () => {
 @use 'abstracts' as ym;
 
 #showText {
-	width: 720px;
-	height: 268px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(720px, 268px);
 }
 
 #showText-target {

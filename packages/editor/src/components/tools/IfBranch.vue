@@ -93,9 +93,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #if-branch {
-	width: 324px;
-	height: 200px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 200px);
 }
 
 #if-branch-conditions {

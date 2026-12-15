@@ -163,9 +163,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #easing {
-	width: 800px;
-	height: 604px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(800px, 604px);
 }
 
 #easing-list-fieldset {

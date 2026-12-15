@@ -168,9 +168,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #downloadFile {
-	width: 324px;
-	height: 430px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 430px);
 }
 
 #downloadFile-header {

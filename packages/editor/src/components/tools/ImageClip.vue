@@ -95,9 +95,7 @@ onUnmounted(() => {
 @use 'abstracts' as ym;
 
 #imageClip {
-	width: 1080px;
-	height: 700px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(1080px, 700px);
 }
 
 #imageClip-screen {

@@ -210,9 +210,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #tintScreen {
-	width: 428px;
-	height: 242px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(428px, 242px);
 }
 
 #tintScreen-grid-box {

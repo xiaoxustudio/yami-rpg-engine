@@ -281,8 +281,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #getActor {
-	width: 324px;
-	height: 362px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 362px);
 }
 </style>

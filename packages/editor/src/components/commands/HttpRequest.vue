@@ -165,9 +165,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #httpRequest {
-	width: 324px;
-	height: 530px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 530px);
 }
 
 #httpRequest-header {

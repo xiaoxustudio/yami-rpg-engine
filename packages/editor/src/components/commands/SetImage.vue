@@ -70,9 +70,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #setImage {
-	width: 324px;
-	height: 204px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 204px);
 }
 
 #setImage-properties {

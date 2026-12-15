@@ -82,9 +82,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #fileEvent-parameter {
-	width: 324px;
-	height: 218px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 218px);
 }
 
 #fileEvent-parameter-note {

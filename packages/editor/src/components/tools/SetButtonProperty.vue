@@ -193,9 +193,7 @@ onMounted(() => {
    2×10(外边距) + 100(标签列) + 4(列间 gap) + 4×60(数字框) + 3×4(格内 gap) = 376，留 4px 余量。
    低于这个宽度时网格列会被数字框撑开，整行被窗口边缘裁掉。 */
 #setButton-property {
-	width: 380px;
-	height: 194px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(380px, 194px);
 }
 
 #setButton-property-content {

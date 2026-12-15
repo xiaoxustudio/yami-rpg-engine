@@ -124,9 +124,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #moveElement {
-	width: 324px;
-	height: 276px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 276px);
 }
 
 #moveElement-properties {

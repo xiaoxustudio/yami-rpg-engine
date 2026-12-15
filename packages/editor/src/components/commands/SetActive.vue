@@ -66,8 +66,6 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #setActive {
-	width: 324px;
-	height: 122px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 122px);
 }
 </style>

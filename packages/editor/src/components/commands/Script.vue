@@ -56,11 +56,9 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #script {
-	width: 720px;
-	height: calc(238px * 1.5);
+	@include ym.dialog-window(720px, calc(238px * 1.5));
 
 	overflow: visible;
-	@include ym.dialog-actions;
 }
 
 #script-script {

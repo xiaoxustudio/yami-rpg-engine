@@ -131,9 +131,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #deployment {
-	width: 448px;
-	height: 166px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(448px, 166px);
 }
 
 #deployment-folder {

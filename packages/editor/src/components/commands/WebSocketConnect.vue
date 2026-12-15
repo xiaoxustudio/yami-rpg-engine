@@ -83,8 +83,6 @@ const onConfirm = () => {
 @use 'abstracts' as ym;
 
 #webSocketConnect {
-	width: 324px;
-	height: 430px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 430px);
 }
 </style>

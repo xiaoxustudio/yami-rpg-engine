@@ -149,9 +149,7 @@ onMounted(() => {});
 @use 'abstracts' as ym;
 
 #presetObject {
-	width: 340px;
-	height: 528px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(340px, 528px);
 }
 
 #presetObject-sceneId {

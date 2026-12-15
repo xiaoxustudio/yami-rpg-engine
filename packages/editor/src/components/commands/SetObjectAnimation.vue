@@ -322,9 +322,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #setObjectAnimation {
-	width: 324px;
-	height: 314px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 314px);
 }
 
 #setObjectAnimation-grid-box {

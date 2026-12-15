@@ -205,9 +205,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #switch-condition {
-	width: 324px;
-	height: 146px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 146px);
 }
 
 #switch-condition-string-value {

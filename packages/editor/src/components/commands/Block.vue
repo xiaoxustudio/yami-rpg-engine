@@ -63,9 +63,7 @@ defineExpose({ form });
 @use 'abstracts' as ym;
 
 #block {
-	width: 520px;
-	height: 98px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(520px, 98px);
 }
 
 #block-note {

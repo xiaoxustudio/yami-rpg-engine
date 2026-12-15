@@ -455,8 +455,6 @@ const bridgeApi: NumberOperandApi = {
 @use 'abstracts' as ym;
 
 #setNumber-operand {
-	width: 324px;
-	height: 190px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(324px, 190px);
 }
 </style>

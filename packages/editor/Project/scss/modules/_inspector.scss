@@ -59,15 +59,15 @@
 }
 
 #palette-marquee.explicit > selection {
-	background-color: rgba(255, 0, 0, 0.4);
+	background-color: var(--ym-color-marquee-invalid);
 }
 
 #palette-marquee > #source-selection {
-	background-color: rgba(0, 255, 0, 0.4);
+	background-color: var(--ym-color-marquee-source);
 }
 
 #palette-marquee > #destination-selection {
-	background-color: rgba(255, 255, 0, 0.4);
+	background-color: var(--ym-color-marquee-target);
 }
 
 #fileTileset-general-detail:not([open]) > .detail-summary {

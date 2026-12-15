@@ -60,9 +60,7 @@ onMounted(() => {
 @use 'abstracts' as ym;
 
 #arrayList {
-	width: 340px;
-	height: 480px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(340px, 480px);
 }
 
 #arrayList-list {
@@ -73,9 +71,7 @@ onMounted(() => {
 	height: 402px;
 }
 #arrayList-number {
-	width: 300px;
-	height: 98px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(300px, 98px);
 }
 
 #arrayList-number-value {
@@ -85,9 +81,7 @@ onMounted(() => {
 	width: 280px;
 }
 #arrayList-string {
-	width: 300px;
-	height: 122px;
-	@include ym.dialog-actions;
+	@include ym.dialog-window(300px, 122px);
 }
 
 #arrayList-string-value {
