@@ -309,6 +309,49 @@ describe('YMParameterPane', () => {
 		expect(changed).toBe(1);
 	});
 
+	it('componentChange with an exposed handle dispatches change on its host element', () => {
+		const wrapper = mount(YMParameterPane, {
+			props: makeProps({
+				dataManifest: () => ({
+					guidMap: {
+						s1: {
+							parameters: [{ key: 'a', type: 'text-box', alias: 'alpha' }],
+							langMap: { update: () => new Map() },
+							manager: { states: {} }
+						}
+					}
+				})
+			})
+		});
+		const vm = wrapper.vm as unknown as ParameterPaneElement;
+		const host = document.createElement('div');
+		host.classList.add('param-list');
+		const params = { a: 'A1' };
+		const save = vi.fn();
+		const handle = {
+			root: host,
+			data: [{ id: 's1', parameters: params }],
+			object: { update: () => {} },
+			history: { editor: { target: {}, meta: {} }, save }
+		};
+		vm.bind(handle);
+		vm.update();
+		const input = wrapper.element.querySelector('.mock-input') as unknown as HTMLElement & {
+			[k: string]: unknown;
+		};
+		inputData(input).dataValue = 'A2';
+		inputData(input).parameters = params;
+		inputData(input).key = 'a';
+		let changed = 0;
+		host.addEventListener('change', () => changed++);
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(params.a).toBe('A2');
+		expect(changed).toBe(1);
+		expect(save).toHaveBeenCalledWith(
+			expect.objectContaining({ type: 'script-parameter-change', key: 'a' })
+		);
+	});
+
 	it('clear removes rendered content', () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({

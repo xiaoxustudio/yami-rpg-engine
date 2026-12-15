@@ -303,6 +303,13 @@ interface ParamScriptListHandle {
 	data?: ScriptDef[];
 }
 
+const scriptListHostOf = (): Element | null => {
+	const { scriptList } = api;
+	if (!scriptList) return null;
+	if (scriptList.root instanceof Element) return scriptList.root;
+	return scriptList instanceof Element ? scriptList : null;
+};
+
 const bind = (scriptList: ParamScriptListHandle): void => {
 	const self = api;
 	self.scriptList = scriptList as unknown as ParamScriptListElement;
@@ -335,7 +342,8 @@ const rewrite = (parameters: Record<string, unknown>, key: string): void => {
 		for (const { input } of wrap.children) {
 			if (inputData(input).key === key) {
 				write(input, parameters[key]);
-				if (self.scriptList) dispatchChangeEvent(self.scriptList);
+				const host = scriptListHostOf();
+				if (host) dispatchChangeEvent(host);
 				if (input.branched) {
 					getPlugin()?.reconstruct(script);
 					self.updateParamDisplay(wrap.box);
@@ -439,7 +447,8 @@ const update = (): void => {
 		}
 	}
 	if (changed) {
-		if (self.scriptList) dispatchChangeEvent(self.scriptList);
+		const host = scriptListHostOf();
+		if (host) dispatchChangeEvent(host);
 	}
 	if (self.updateEventEnabled) {
 		dispatchUpdateEvent(el!);
@@ -911,7 +920,8 @@ const componentChange = (event: Event): void => {
 		key: string;
 	}>(element);
 	const { scriptList } = self;
-	if (scriptList?.classList?.contains('param-list')) {
+	const host = scriptListHostOf();
+	if (scriptList && host?.classList.contains('param-list')) {
 		const { history } = scriptList;
 		const { editor } = history;
 		if (editor) {
@@ -928,7 +938,7 @@ const componentChange = (event: Event): void => {
 		}
 	}
 	parameters[key] = read(element);
-	if (scriptList) dispatchChangeEvent(scriptList, 1);
+	if (host) dispatchChangeEvent(host, 1);
 	const grid = element.parentNode as HTMLElement;
 	const detail = grid.parentNode as DetailBoxElement | null;
 	if (detail?.meta) {
