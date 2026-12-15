@@ -202,7 +202,11 @@ $legacy-light: (
 	'shared-variable-color': '#009090',
 	'temporary-variable-color': '#0000c0',
 	'about-credit-name-color': 'linear-gradient(0deg, #8a4b00, #e6b800)',
-	'about-credit-name-color-hover': 'linear-gradient(0deg, #c00000, #e67e00)'
+	'about-credit-name-color-hover': 'linear-gradient(0deg, #c00000, #e67e00)',
+	'text-color-weak': fn.css-var('ym-color-text-unit'),
+	'panel-background': fn.css-var('ym-color-surface'),
+	'menu-background': fn.css-var('ym-color-popup-bg'),
+	'menu-border': fn.css-var('ym-color-input-border')
 );
 
 $legacy-dark: (
@@ -396,5 +400,9 @@ $legacy-dark: (
 	'shared-variable-color': '#4ec9b0',
 	'temporary-variable-color': '#bce0ff',
 	'about-credit-name-color': 'linear-gradient(0deg, #f0c000, #ffffff)',
-	'about-credit-name-color-hover': 'linear-gradient(0deg, #c0ff00, #ffffff)'
+	'about-credit-name-color-hover': 'linear-gradient(0deg, #c0ff00, #ffffff)',
+	'text-color-weak': fn.css-var('ym-color-text-unit'),
+	'panel-background': fn.css-var('ym-color-surface'),
+	'menu-background': fn.css-var('ym-color-popup-bg'),
+	'menu-border': fn.css-var('ym-color-input-border')
 );
