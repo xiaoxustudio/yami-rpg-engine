@@ -214,10 +214,10 @@ export class AttributeListInterface implements IListInterface {
 		const api = typeBoxApi();
 		api?.enableHiddenMode();
 		api?.relate([
-			{ case: 'boolean', targets: getObjectAttribute()?.elementsOf(['boolean']) ?? [] },
-			{ case: 'number', targets: getObjectAttribute()?.elementsOf(['number']) ?? [] },
-			{ case: 'string', targets: getObjectAttribute()?.elementsOf(['string']) ?? [] },
-			{ case: 'enum', targets: getObjectAttribute()?.elementsOf(['enum']) ?? [] }
+			{ case: 'boolean', targets: getObjectAttribute()?.controlsOf(['boolean']) ?? [] },
+			{ case: 'number', targets: getObjectAttribute()?.controlsOf(['number']) ?? [] },
+			{ case: 'string', targets: getObjectAttribute()?.controlsOf(['string']) ?? [] },
+			{ case: 'enum', targets: getObjectAttribute()?.controlsOf(['enum']) ?? [] }
 		]);
 
 		const boolValEl = getObjectAttribute()?.control('boolean');

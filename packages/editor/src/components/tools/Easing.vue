@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="easing" ref="frame" @confirm="onConfirm">
+	<WindowFrame id="easing" @confirm="onConfirm" @close="onClose" @closed="onClosed">
 		<template #title
 			><TitleBar
 				>{{ t('components.easing.title') }}
@@ -20,7 +20,7 @@
 				@change="onListChange"
 			/>
 		</div>
-		<EasingPointsSection />
+		<EasingPointsSection @data-change="onPointsDataChange" @mode-select="onModeSelect" />
 		<div class="field-set" id="easing-curve-fieldset">
 			<div class="legend">{{ t('components.easing-curve-canvas.label') }}</div>
 			<canvas id="easing-curve-canvas" ref="curveRef" width="0" height="0" tabindex="-1" />
@@ -75,7 +75,7 @@ import {
 	resetEasingWindowHandles,
 	type EasingWindowHandles
 } from '@app/composables/easing-handles';
-import type { YamiElement } from '@app/types/element-api';
+import { applyLocalizedItems } from '@app/utils/localized-items';
 import { Easing } from '@app/data/transition-window.ts';
 import { useEasingWindow } from '@app/composables/useEasingWindow';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
@@ -88,6 +88,18 @@ import EasingPointsSection from './easing/EasingPointsSection.vue';
 
 const onConfirm = () => {
 	Easing?.confirm?.();
+};
+const onClose = (event: Event) => {
+	Easing?.windowClose?.(event as never);
+};
+const onClosed = () => {
+	Easing?.windowClosed?.({} as never);
+};
+const onPointsDataChange = (event: Event) => {
+	Easing?.dataChange?.(event as never);
+};
+const onModeSelect = () => {
+	Easing?.modeSelect?.({} as never);
 };
 
 const { t } = useI18n();
@@ -130,31 +142,27 @@ const nodeIconRenderer = (item: unknown): VNode[] => {
 	return [h('span', { class: ['node-icon', ['icon-command', 'flow']] })];
 };
 
-/** 窗口根 / 列表 / 两条画布 / 预览开关一次交给单例（它长期持有这些节点）。 */
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
-const listRef = ref<unknown>(null);
-const curveRef = ref<unknown>(null);
-const previewRef = ref<unknown>(null);
+const listRef = ref<InstanceType<typeof TreeList> | null>(null);
+const curveRef = ref<HTMLCanvasElement | null>(null);
+const previewRef = ref<HTMLCanvasElement | null>(null);
 const previewReverseRef = ref<InstanceType<typeof SelectBox> | null>(null);
 
-const rootOf = (target: unknown): YamiElement | null => {
-	const instance = target as { root?: unknown; $el?: unknown } | null;
-	const el = instance?.root ?? instance?.$el ?? target;
-	return el instanceof HTMLElement ? (el as YamiElement) : null;
-};
-
 let handles: EasingWindowHandles | null = null;
+let disposePreviewReverse: (() => void) | null = null;
 
 onMounted(() => {
-	const root = rootOf(frame.value);
-	const list = rootOf(listRef.value);
-	const curve = rootOf(curveRef.value);
-	const preview = rootOf(previewRef.value);
+	const list = listRef.value?.list ?? null;
+	const curve = curveRef.value;
+	const preview = previewRef.value;
 	const previewReverse = previewReverseRef.value;
-	if (!root || !list || !curve || !preview || !previewReverse) return;
-	handles = { root, list, curve, preview, previewReverse };
+	if (!list || !curve || !preview || !previewReverse) return;
+	handles = { list, curve, preview };
 	provideEasingWindowHandles(handles);
+	disposePreviewReverse = applyLocalizedItems('easing-preview-reverse', [true, false], (items) =>
+		previewReverse.loadItems(items)
+	);
 	onUnmounted(() => {
+		disposePreviewReverse?.();
 		if (handles) resetEasingWindowHandles(handles);
 	});
 });

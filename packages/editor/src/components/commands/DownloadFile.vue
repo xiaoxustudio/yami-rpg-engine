@@ -88,7 +88,7 @@ import StringVar from '@app/components/common/StringVar.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import { useControlRefs } from '@app/composables/control-refs';
-import { elementOf } from '@app/utils/element-utils';
+
 import {
 	provideDownloadFileBridge,
 	resetDownloadFileBridge,
@@ -155,9 +155,7 @@ onMounted(() => {
 		{ name: 'PUT', value: 'PUT' },
 		{ name: 'DELETE', value: 'DELETE' }
 	]);
-	controls['downloadFile-isBackground']?.relate?.([
-		elementOf(controls['downloadFile-isBackground-path'])
-	]);
+	controls['downloadFile-isBackground']?.relate?.([controls['downloadFile-isBackground-path']]);
 	setPathEnabled(false);
 	controls['downloadFile-header']?.bind?.(RequestkeyValueBind);
 	controls['downloadFile-data']?.bind?.(RequestkeyValueBind);

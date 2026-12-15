@@ -1,4 +1,5 @@
 import { Easing } from '@app/data/transition-window.ts';
+import type { TreeListElement } from '@app/components/tree-list.ts';
 
 export interface PluginItemShape {
 	id: string;
@@ -90,7 +91,7 @@ export interface ClipboardShape {
 }
 
 export interface PluginManagerShape {
-	list: HTMLElement | null;
+	list: TreeListElement | null;
 	overviewPane: HTMLElement | null;
 	overview: HTMLElement | null;
 	/** 参数面板宿主：`bind`/`update` 由 YMParameterPane 挂在根元素上（拆工厂前） */

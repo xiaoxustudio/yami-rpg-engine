@@ -13,10 +13,10 @@ import { Command } from '@app/commands/command-object.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { Data } from '@app/data/data-object.ts';
-import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
+import type { TreeListElement } from '@app/components/tree-list.ts';
 
 PluginManager.listKeydown = function (event: KeyboardEvent) {
-	const list = treeListOf(PluginManager.list);
+	const list = PluginManager.list;
 	if (!list) return;
 	const item = read(list);
 	if (event.ctrlKey || event.metaKey) {
@@ -64,7 +64,8 @@ PluginManager.listPopup = function (
 	this: typeof PluginManager,
 	event: PointerEvent & { value?: PluginItemShape | null }
 ) {
-	const list = treeListOf(PluginManager.list)!;
+	const list = PluginManager.list;
+	if (!list) return;
 	const item = event.value;
 	const selected = !!item;
 	const pastable = GlobalClipboard.has('yami.data.plugin');
@@ -131,7 +132,7 @@ PluginManager.listOpen = function (
 	this: typeof PluginManager,
 	event: Event & { value?: PluginItemShape }
 ) {
-	treeListOf(PluginManager.list)?.edit(event.value);
+	PluginManager.list?.edit(event.value);
 } as ((...args: unknown[]) => void) | null;
 
 PluginManager.list_edit = function (this: TreeListElement, item: PluginItemShape) {

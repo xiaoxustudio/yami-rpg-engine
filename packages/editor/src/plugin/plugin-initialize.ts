@@ -12,10 +12,12 @@ import { clone as deepClone } from '@app/utils/object';
 
 function ensureDomBound() {
 	if (PluginManager.list) return;
-	const listElement = pluginNodes.pickHandle('list')?.element() as YamiElement;
-	const list = treeListOf(listElement) as TreeListElement | null;
-	if (!listElement || !list) return;
-	PluginManager.list = listElement;
+	const listTarget = pluginNodes.getTarget('list') as {
+		list?: TreeListElement | null;
+	} | null;
+	const list = listTarget?.list ?? treeListOf(pluginNodes.pickHandle('list')?.element());
+	if (!list) return;
+	PluginManager.list = list;
 	PluginManager.overviewPane = pluginNodes.pickHandle('overviewDetail')?.element() as YamiElement;
 	hide(PluginManager.overviewPane);
 	PluginManager.overview = pluginNodes.pickHandle('overview')?.element() as YamiElement;
@@ -52,7 +54,7 @@ function ensureDomBound() {
 
 PluginManager.initialize = function (this: typeof PluginManager) {
 	ensureDomBound();
-	const list = treeListOf(this.list);
+	const list = this.list;
 	if (!list) return;
 	getListConfig(list).removable = true;
 	getListConfig(list).foldable = false;
@@ -77,7 +79,7 @@ PluginManager.open = function (this: typeof PluginManager) {
 
 	this.data = deepClone(Data.plugins);
 
-	treeListOf(this.list)?.restoreSelection();
+	this.list?.restoreSelection();
 
 	getFocus(this.list);
 

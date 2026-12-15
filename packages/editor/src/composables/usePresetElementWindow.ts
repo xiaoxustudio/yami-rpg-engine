@@ -1,11 +1,12 @@
 import { treeRowCount, treeRowItemAt, type TreeListHost } from '@yami/ui-kit';
 import { presetElementNodes } from '@app/composables/window-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, write } from '@app/utils/element-utils';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { treeListOf } from '@app/components/tree-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getUIStore } from '@app/stores/ui';
-import type { YamiElement } from '@app/types/element-api';
 
 export type PresetElementNode = {
 	class: string;
@@ -27,9 +28,9 @@ export type PresetElementTarget = {
 };
 
 interface PresetElementWindow {
-	ui: YamiElement;
+	ui: ControlApi;
 	list: PresetElementList;
-	searcher: YamiElement;
+	searcher: ControlApi;
 	target: PresetElementTarget | null;
 	nodes: PresetElementNode[] | null;
 	initialize: () => void;
@@ -44,24 +45,35 @@ interface PresetElementWindow {
 	confirm: (event?: Event) => void;
 }
 
-let ui: YamiElement;
+let ui: ControlApi;
 let list: PresetElementList;
-let searcher: YamiElement;
+let searcher: ControlApi;
 let target: PresetElementTarget | null = null;
 let nodes: PresetElementNode[] | null = null;
 let initializedElement: PresetElementList | null = null;
 
+const controlOf = (key: 'ui' | 'searcher' | 'frame'): ControlApi | null => {
+	const target = presetElementNodes.getTarget(key) as ControlApi | null;
+	if (target) return target;
+	return controlApiOfElement(presetElementNodes.pickHandle(key)?.element()) as ControlApi | null;
+};
+
 function initialize(): void {
-	const current = presetElementNodes.pickHandle('list')?.element() as PresetElementList | null;
+	const listTarget = presetElementNodes.getTarget('list') as {
+		list?: PresetElementList | null;
+	} | null;
+	const current =
+		listTarget?.list ?? treeListOf(presetElementNodes.pickHandle('list')?.element());
 	if (!current) return;
 	if (initializedElement === current) return;
-	initializedElement = treeListOf(current);
-	ui = presetElementNodes.pickHandle('ui')?.element() as YamiElement;
-	list = treeListOf(current)!;
-	searcher = presetElementNodes.pickHandle('searcher')?.element() as YamiElement;
+	initializedElement = current;
+	ui = controlOf('ui')!;
+	list = current;
+	searcher = controlOf('searcher')!;
+	const frame = controlOf('frame');
 	list.bind(() => nodes);
 	on(searcher, 'keydown', searcherKeydown);
-	on(presetElementNodes.pickHandle('frame'), 'closed', windowClosed);
+	on(frame, 'closed', windowClosed);
 }
 
 function open(openTarget: PresetElementTarget): void {
@@ -162,7 +174,7 @@ function confirm(_event?: Event): void {
 	const node = list.read() as PresetElementNode | null;
 	const presetId = node?.presetId;
 	if (!presetId) {
-		return getFocus(list.element);
+		return getFocus(list);
 	}
 	target?.input?.(presetId);
 	getWindowStore().close('presetElement');

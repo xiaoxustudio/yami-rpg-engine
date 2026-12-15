@@ -8,7 +8,8 @@ import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Timer } from '@app/utils/timer';
-import { elementDataValueOf, setElementApi } from '@yami/ui-kit';
+import { setElementApi } from '@yami/ui-kit';
+import { read } from '@app/utils/element-utils';
 
 vi.mock('@app/utils/css', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@app/utils/css')>()),
@@ -86,14 +87,21 @@ const getList = (): HTMLElement => document.getElementById('animation-easing-id'
 
 type ListOption = { name?: string; tip?: string };
 let listItems: Array<{ name: string; value: string; tip?: string }> = [];
+let listValue: unknown = null;
 let listControl: {
 	loadItems: Mock;
 	setItemNames: Mock;
+	setRelatedVisible: Mock;
 };
 
 const createListControl = () => {
 	listItems = [];
+	listValue = null;
 	const control = {
+		read: vi.fn(() => listValue),
+		write: vi.fn((value: unknown) => {
+			listValue = value;
+		}),
 		loadItems: vi.fn((items: unknown[]) => {
 			listItems = items as typeof listItems;
 		}),
@@ -103,6 +111,9 @@ const createListControl = () => {
 				if (typeof option === 'string') item.name = option;
 				else if (option?.name !== undefined) item.name = option.name;
 			}
+		}),
+		setRelatedVisible: vi.fn((visible: boolean) => {
+			getList().classList.toggle('hidden', !visible);
 		})
 	};
 	setElementApi(getList(), control);
@@ -204,10 +215,11 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 		curve.load(frame);
 		expect(curve.target).toBe(frame);
 		expect(getList().classList.contains('hidden')).toBe(false);
-		expect(elementDataValueOf(getList())).toBe('easing-1');
+		expect(read(getList())).toBe('easing-1');
 		curve.load(null);
 		expect(curve.target).toBeNull();
 		expect(curve.index).toBeNull();
+		expect(getList().classList.contains('hidden')).toBe(true);
 	});
 
 	it('load 同一目标不重复载入', async () => {
@@ -216,7 +228,7 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 		const frame = { easingId: 'easing-1', key };
 		curve.load(frame);
 		curve.load(frame);
-		expect(elementDataValueOf(getList())).toBe('easing-1');
+		expect(read(getList())).toBe('easing-1');
 	});
 
 	it('easingIdWrite 更新选中 id 并刷新曲线', async () => {
@@ -272,7 +284,7 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 		event.key = 'easings';
 		window.dispatchEvent(event);
 		expect(curve.index).toBeNull();
-		expect(elementDataValueOf(getList())).toBe('easing-1');
+		expect(read(getList())).toBe('easing-1');
 	});
 
 	it('settingsPointerdown 打开过渡窗口', async () => {

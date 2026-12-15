@@ -7,23 +7,19 @@
  */
 import { createFormBridge } from './form-bridge';
 import type { ControlApi } from './control-refs';
-import type { YamiElement } from '@app/types/element-api';
+import type { TreeListElement } from '@app/components/tree-list';
 
-/** `Easing.vue` 提供：窗口根、列表、两条画布、预览反向开关。 */
+/** `Easing.vue` 提供：列表句柄与两条画布。 */
 export interface EasingWindowHandles {
-	root: YamiElement;
-	list: YamiElement;
-	curve: YamiElement;
-	preview: YamiElement;
-	previewReverse: ControlApi;
+	list: TreeListElement;
+	curve: HTMLElement;
+	preview: HTMLElement;
 }
 
-/** `EasingPointsSection.vue` 提供：网格、模式下拉、16 个控制点输入。 */
+/** `EasingPointsSection.vue` 提供：16 个控制点输入。 */
 export interface EasingPointsHandles {
-	grid: YamiElement;
-	mode: ControlApi;
 	/** 键形如 `easing-points-0-x`。 */
-	points: Record<string, HTMLElement>;
+	points: Record<string, ControlApi>;
 }
 
 const windowBridge = createFormBridge<EasingWindowHandles>('easingWindow');

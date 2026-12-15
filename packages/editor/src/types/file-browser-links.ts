@@ -31,6 +31,9 @@ export interface FileBrowserHeadHandle {
 		input?: HTMLInputElement;
 		addCloseButton?(): void;
 		write?(value: string): void;
+		read?(): string;
+		getFocus?(mode?: string | null): unknown;
+		on?(type: string, listener: (event: Event) => void): void;
 		deleteInputContent?(): void;
 	};
 	updateAddress?(): void;

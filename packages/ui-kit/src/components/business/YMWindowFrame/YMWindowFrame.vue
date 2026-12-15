@@ -67,7 +67,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
 	open: [];
-	close: [];
+	close: [event: Event];
 	closed: [];
 	resize: [];
 	maximize: [];
@@ -468,7 +468,7 @@ onMounted(() => {
 		configurable: true
 	});
 	on('open', () => emit('open'));
-	on('close', () => emit('close'));
+	on('close', (event) => emit('close', event));
 	on('closed', () => emit('closed'));
 	on('resize', () => emit('resize'));
 	on('maximize', () => emit('maximize'));

@@ -50,7 +50,6 @@ import { File } from '@app/file/file-system-core.ts';
 import { getBrowserStore } from '@app/stores/browser';
 import { PluginManager } from '@app/plugin/plugin.ts';
 import type { ParameterPaneApiHost, PluginMetaShape } from '@app/plugin/plugin.ts';
-import { treeListOf } from '@app/components/tree-list';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import DetailBox from '@app/components/common/DetailBox.vue';
@@ -71,7 +70,7 @@ const registerParameterPane = (): void => {
 	const api = parameterPaneRef.value;
 	if (!api) return;
 	PluginManager.parameterPaneApi = api as unknown as ParameterPaneApiHost;
-	if (PluginManager.list) api.bind(treeListOf(PluginManager.list) as never);
+	if (PluginManager.list) api.bind(PluginManager.list as never);
 };
 onUnmounted(() => {
 	if (PluginManager.parameterPaneApi === (parameterPaneRef.value as unknown)) {

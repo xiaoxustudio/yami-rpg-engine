@@ -10,6 +10,7 @@
 		:confirm-disabled="confirmDisabled"
 		:scrollable="scrollable"
 		@open="emit('open')"
+		@close="emit('close', $event)"
 		@closed="emit('closed')"
 		@resize="emit('resize')"
 		@confirm="emit('confirm')"
@@ -102,6 +103,7 @@ const emit = defineEmits<{
 	apply: [];
 	cancel: [];
 	open: [];
+	close: [event: Event];
 	closed: [];
 	resize: [];
 }>();

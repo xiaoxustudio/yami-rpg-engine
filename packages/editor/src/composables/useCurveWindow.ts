@@ -1,4 +1,5 @@
 import { animationNodes } from '@app/composables/animation-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
 import { addClass, hide, on, rect, removeClass, show, write } from '@app/utils/element-utils.ts';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Timer } from '@app/utils/timer';
@@ -27,7 +28,7 @@ export type CurveCanvas = HTMLCanvasElement & {
 	curveColor?: string;
 };
 
-export type CurveList = HTMLElement;
+export type CurveList = ControlApi;
 
 type CurveMapInstance = Float64Array & {
 	count: number;
@@ -100,10 +101,12 @@ const initialize = (): void => {
 	// 骨架节点来自缓动面板交出的表（`pick` 带 id 兜底：引擎初始化可能早于面板挂载）
 	page = animationNodes.pickHandle('easing')?.element() ?? null;
 	head = animationNodes.pickHandle('easingHead')?.element() ?? null;
-	list = animationNodes.pickHandle('easingId')?.element() as CurveList | null;
+	list =
+		(animationNodes.getTarget('easingId') as CurveList | null) ??
+		(controlApiOfElement(animationNodes.pickHandle('easingId')?.element()) as CurveList | null);
 	canvas = animationNodes.pickHandle('easingCanvas')?.element() as CurveCanvas | null;
 	hide(page);
-	hide(list);
+	list?.setRelatedVisible?.(false);
 	if (!page || !list || !canvas) return;
 
 	curveMap = new Easing.CurveMap!();
@@ -135,10 +138,10 @@ const load = (...args: unknown[]): void => {
 	if (curve.target !== frame) {
 		curve.target = frame;
 		if (frame) {
-			show(list!);
+			list?.setRelatedVisible?.(true);
 			write(list, frame.easingId);
 		} else {
-			hide(list!);
+			list?.setRelatedVisible?.(false);
 			curve.index = null;
 			requestRendering();
 		}
@@ -187,10 +190,7 @@ const updateEasingOptions = (): void => {
 	loadedList = currentList;
 	loadedEasings = easings;
 	const items = Data.createEasingItems!();
-	const api = controlApiOfElement(currentList) as {
-		loadItems?(items: unknown[]): void;
-	} | null;
-	api?.loadItems?.([defaultItem, ...items]);
+	currentList.loadItems?.([defaultItem, ...items]);
 };
 
 const updateTimeline = (frameTarget: CurveFrame): void => {

@@ -69,14 +69,13 @@ import {
 	resetObjectAttribute,
 	type ObjectAttributeApi
 } from '@app/composables/object-attribute-bridge';
-import { toControl } from '@app/composables/control-refs';
+import { toControl, type ControlApi } from '@app/composables/control-refs';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import TextArea from '@app/components/common/TextArea.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import { AttributeListInterface, form } from '@app/tools/property-list';
-import { elementOf } from '@app/utils/element-utils';
 
 const { t } = useI18n();
 
@@ -105,10 +104,10 @@ const controlsOf = (): Record<string, unknown> => ({
 
 const bridgeApi: ObjectAttributeApi = {
 	control: (name) => toControl(controlsOf()[name] ?? null),
-	elementsOf: (names) =>
+	controlsOf: (names) =>
 		names
-			.map((name) => elementOf(toControl(controlsOf()[name] ?? null)))
-			.filter((element): element is HTMLElement => element != null)
+			.map((name) => toControl(controlsOf()[name] ?? null))
+			.filter((control): control is ControlApi => control != null)
 };
 
 onMounted(() => {

@@ -9,11 +9,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, shallowRef } from 'vue';
 import { Fragment, h, render, type VNode } from 'vue';
 import { YMTreeList } from '@yami/ui-kit';
 import { on } from '@app/utils/element-utils';
-import { treeListOf } from '@app/components/tree-list.ts';
+import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 
 interface Props {
 	id?: string;
@@ -54,18 +54,20 @@ const renderNodeIcon = (item: unknown, container: HTMLElement): void => {
 
 const ym = ref<{ $el: HTMLElement | null } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.$el ?? null);
+const list = shallowRef<TreeListElement | null>(null);
 
-defineExpose({ root });
+defineExpose({ root, list });
 
 onMounted(() => {
 	const el = root.value;
 	if (!el) return;
-	const list = treeListOf(el);
-	if (!list) return;
-	on(list, 'select', (event: Event & { value?: unknown }) => emit('select', event));
-	on(list, 'record', (event: Event & { value?: unknown }) => emit('record', event));
-	on(list, 'popup', (event: Event & { value?: unknown }) => emit('popup', event));
-	on(list, 'open', (event: Event & { value?: unknown }) => emit('open', event));
-	on(list, 'change', (event: Event & { value?: unknown }) => emit('change', event));
+	const tree = treeListOf(el);
+	if (!tree) return;
+	list.value = tree;
+	on(tree, 'select', (event: Event & { value?: unknown }) => emit('select', event));
+	on(tree, 'record', (event: Event & { value?: unknown }) => emit('record', event));
+	on(tree, 'popup', (event: Event & { value?: unknown }) => emit('popup', event));
+	on(tree, 'open', (event: Event & { value?: unknown }) => emit('open', event));
+	on(tree, 'change', (event: Event & { value?: unknown }) => emit('change', event));
 });
 </script>

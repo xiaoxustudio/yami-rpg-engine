@@ -1,13 +1,11 @@
 import { PluginManager } from './plugin.ts';
 import type { ParameterShape, PluginMetaShape } from './plugin.ts';
 import type { EditorProjectShape } from '@app/stores/editor';
-import { clear } from '@app/utils/element-utils.ts';
 import { Window } from '@app/tools/window-object.ts';
 import { getYamiI18n } from '@app/i18n';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
-import { treeListOf } from '@app/components/tree-list.ts';
 
 PluginManager.checkValidate = function (
 	this: typeof PluginManager,
@@ -60,11 +58,9 @@ PluginManager.windowClose = function (this: typeof PluginManager, event: Event) 
 }.bind(PluginManager) as ((...args: unknown[]) => void) | null;
 
 PluginManager.windowClosed = function (this: typeof PluginManager, _event: Event) {
-	treeListOf(this.list)?.saveSelection();
+	this.list?.saveSelection();
 	this.data = null;
-	const tree = treeListOf(this.list);
-	if (tree?.clear) tree.clear();
-	else clear(this.list);
+	this.list?.clear();
 	window.removeEventListener('keydown', this.keydown!);
 	window.removeEventListener('pointerdown', this.pointerdown!);
 	window.removeEventListener('script-change', this.scriptChange!);

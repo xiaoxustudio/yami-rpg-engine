@@ -12,8 +12,7 @@ export type ObjectAttributeKey = 'key' | 'boolean' | 'number' | 'string' | 'enum
 export interface ObjectAttributeApi {
 	/** 取控件（未挂载时 null）。 */
 	control(name: ObjectAttributeKey): ControlApi | null;
-	/** 取若干行的根元素（单例自己的 typeBox 用 `relate` 时需要 DOM）。 */
-	elementsOf(names: ObjectAttributeKey[]): HTMLElement[];
+	controlsOf(names: ObjectAttributeKey[]): ControlApi[];
 }
 
 const bridge = createFormBridge<ObjectAttributeApi>('objectAttribute');

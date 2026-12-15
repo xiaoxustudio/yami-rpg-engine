@@ -2,7 +2,7 @@ import { getGetterWindowsStore } from '@app/stores/getter-windows';
 import { elementDataOf } from '@yami/ui-kit';
 import { type ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
-import { getFocus, on, read, elementOf } from '@app/utils/element-utils';
+import { getFocus, read } from '@app/utils/element-utils';
 import { getVariable } from '@app/utils/safe';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Attribute } from '@app/attribute/attribute-window.ts';
@@ -29,18 +29,6 @@ export const provideVariableGetterControls = (
 	controlTables[prefix] = table;
 };
 
-/**
- * 按 `prefix` 取控件**根元素**。
- *
- * 这个模块要的是元素语义：`enableHiddenMode().relate(...)` 的链式写法、`typeEl.setItemNames`
- * 覆写、`TextSuggestion.listen(el)`、`registryElement<CustomBoxApi>().filter` 都落在元素上
- * （P3 之前 ui-kit 的元素 API 仍在）。因此这里只换**寻址来源**，不换用法 —— 元素来自窗口
- * 交出的表，而不是 `ElementRegistry`。
- */
-const el = (prefix: string, id: string): YamiElement | null =>
-	elementOf(controlTables[prefix]?.()[`${prefix}-${id}`] ?? null) as YamiElement | null;
-
-/** 控件级能力只从组件实例上拿（元素上只剩 `enableHiddenMode().relate` 的 targets 语义）。 */
 const ctrl = (prefix: string, id: string): ControlApi | null =>
 	controlTables[prefix]?.()[`${prefix}-${id}`] ?? null;
 
@@ -233,37 +221,34 @@ const getTypeItems = (filter: string, prefix: string): VarTypeItem[] => {
 	return types.all;
 };
 
-/** 已装配的类型下拉。窗口每次挂载都会换新元素，WeakSet 因此天然支持重新装配。 */
-const initializedTypeEls = new WeakSet<Element>();
+const initializedTypeControls = new WeakSet<object>();
 
 /** 需要「属性键清单」的变量类型（类型切换或重新打开时按当前类型重填）。 */
 const PRESET_TYPES = new Set(['actor', 'skill', 'state', 'equipment', 'item', 'element']);
 
-/**
- * 装配一个变量窗口：隐藏行关系、类型项本地化、输入联动。
- * 窗口是懒挂载的，控件不在注册表时静默返回；挂载完成后由 initialize / open 再跑一次。
- */
-const getTypeApi = (
-	prefix: string
-): { enableHiddenMode?: () => unknown; setItemNames?: unknown } | null =>
-	ctrl(prefix, 'type') as { enableHiddenMode?: () => unknown; setItemNames?: unknown } | null;
+const getTypeApi = (prefix: string): ControlApi | null => ctrl(prefix, 'type');
+
+const relateTypeControl = (control: ControlApi, entries: unknown[]): void => {
+	const handle = control.enableHiddenMode?.() as
+		| { relate?: (items: unknown) => void }
+		| undefined;
+	if (handle?.relate) {
+		handle.relate(entries);
+		return;
+	}
+	control.relate?.(entries);
+};
 
 const initializeWindow = (prefix: string): void => {
-	const typeEl = el(prefix, 'type');
-	if (!typeEl || initializedTypeEls.has(typeEl)) return;
-	initializedTypeEls.add(typeEl);
+	const typeControl = getTypeApi(prefix);
+	if (!typeControl || initializedTypeControls.has(typeControl)) return;
+	initializedTypeControls.add(typeControl);
 	if (prefix === 'variableGetter2') {
-		// 同一次装配里每个控件只寻址一次：`preset-key` 原来在 4 个 case 里各取一遍。
 		const commonKeyCtrl = ctrl(prefix, 'common-key');
 		const globalKeyCtrl = ctrl(prefix, 'global-key');
 		const elementCtrl = ctrl(prefix, 'element');
 		const presetKeyCtrl = ctrl(prefix, 'preset-key');
-		// enableHiddenMode 只在实例上：元素不再挂方法
-		(
-			getTypeApi(prefix)?.enableHiddenMode?.() as
-				| { relate(entries: unknown): void }
-				| undefined
-		)?.relate([
+		relateTypeControl(typeControl, [
 			{ case: 'local', targets: [commonKeyCtrl] },
 			{ case: 'global', targets: [globalKeyCtrl] },
 			{
@@ -284,10 +269,7 @@ const initializeWindow = (prefix: string): void => {
 	const itemCtrl = ctrl(prefix, 'item');
 	const elementCtrl = ctrl(prefix, 'element');
 
-	// enableHiddenMode 只在实例上：元素不再挂方法
-	(
-		getTypeApi(prefix)?.enableHiddenMode?.() as { relate(entries: unknown): void } | undefined
-	)?.relate([
+	relateTypeControl(typeControl, [
 		{ case: 'local', targets: [commonKeyCtrl] },
 		{ case: 'global', targets: [globalKeyCtrl] },
 		{
@@ -319,8 +301,8 @@ const initializeWindow = (prefix: string): void => {
 	if (commonKeyCtrl) {
 		TextSuggestion.listen!(commonKeyCtrl, createVarListGenerator(filterState));
 	}
-	on(typeEl, 'write', typeWrite);
-	on(typeEl, 'input', typeInput);
+	typeControl.on?.('write', typeWrite as (event: Event) => void);
+	typeControl.on?.('input', typeInput as (event: Event) => void);
 };
 
 const initialize = (): void => {
@@ -330,14 +312,9 @@ const initialize = (): void => {
 
 /** 控件侧的接线：类型项、隐藏行关系、全局键过滤、属性键清单、焦点。窗口挂载后才有效。 */
 const syncControls = (prefix: string, filter: string): boolean => {
-	const typeEl = el(prefix, 'type');
-	if (!typeEl) return false;
+	const typeApi = getTypeApi(prefix);
+	if (!typeApi) return false;
 	initializeWindow(prefix);
-	const typeApi = ctrl(prefix, 'type') as {
-		loadItems?: (items: unknown[]) => void;
-		write?: (value: unknown) => void;
-		read?: () => unknown;
-	} | null;
 	const typeItems = getTypeItems(filter, prefix);
 	// 对象筛选（对象属性条件）允许编辑 preset 属性取值（如 对象角色.魔法值）：
 	// 当前类型若是 preset 类型，放开到全部类型，否则下拉会显示原始值并标红。
@@ -361,7 +338,7 @@ const syncControls = (prefix: string, filter: string): boolean => {
 	} else if (PRESET_TYPES.has(form.type)) {
 		loadPresetKeys(form.type);
 	}
-	getFocus(typeEl);
+	getFocus(typeApi);
 	return true;
 };
 

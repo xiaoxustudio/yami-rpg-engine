@@ -68,11 +68,6 @@ export function createPropertyWindow(config: PropertyWindowConfig): PropertyWind
 	let setupDone = false;
 	const fieldOf = (id: string): AccessorFieldControl | undefined =>
 		PropertyWindow.fields?.get(`${prefix}-property-${id}`) ?? undefined;
-	const fieldRootOf = (id: string): HTMLElement | null | undefined => {
-		const control = fieldOf(id);
-		if (control === undefined) return undefined;
-		return control instanceof HTMLElement ? control : control.root;
-	};
 	const ensureSetup = (): boolean => {
 		const keyEl = fieldOf('key');
 		if (!keyEl) return false;
@@ -85,8 +80,8 @@ export function createPropertyWindow(config: PropertyWindowConfig): PropertyWind
 				const caseValue = k.cases ?? k.value;
 				const uiName = k.uiName ?? k.value;
 				const targets = k.targets
-					? k.targets.map((id: string) => fieldRootOf(id))
-					: [fieldRootOf(uiName)];
+					? k.targets.map((id: string) => fieldOf(id))
+					: [fieldOf(uiName)];
 				return { case: caseValue, targets };
 			});
 			keyEl.enableHiddenMode?.()?.relate?.(relates);
@@ -95,7 +90,7 @@ export function createPropertyWindow(config: PropertyWindowConfig): PropertyWind
 				for (const sr of subRelates) {
 					const subRelates2 = sr.cases.map((c: { case: string; targets: string[] }) => ({
 						case: c.case,
-						targets: c.targets.map((id: string) => fieldRootOf(id))
+						targets: c.targets.map((id: string) => fieldOf(id))
 					}));
 					fieldOf(sr.selector)?.enableHiddenMode?.()?.relate?.(subRelates2);
 				}
@@ -170,7 +165,7 @@ export function createPropertyWindow(config: PropertyWindowConfig): PropertyWind
 
 		Object.assign(form, defaults, { key });
 		ensureSetup();
-		getFocus(fieldRootOf('key'));
+		getFocus(fieldOf('key'));
 	};
 
 	PropertyWindow.save = function (this: PropertyWindow) {

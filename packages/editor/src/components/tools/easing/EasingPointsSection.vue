@@ -1,7 +1,7 @@
 <template>
 	<div class="field-set" id="easing-points-fieldset">
 		<div class="legend">{{ t('components.easing-points-grid.label') }}</div>
-		<div class="grid-box" id="easing-points-grid" ref="gridRef">
+		<div class="grid-box" id="easing-points-grid" @change="emit('dataChange', $event)">
 			<div class="text">{{ t('components.easing-mode.label') }}</div>
 			<SelectBox
 				:label="t('components.easing-mode.label')"
@@ -9,6 +9,7 @@
 				v-tip="t('components.easing-mode.tip')"
 				ref="modeRef"
 				v-model="form.mode"
+				@input="emit('modeSelect')"
 			/>
 			<div class="text" id="easing-points-0">
 				{{ t('components.easing-points-0.content') }}
@@ -230,41 +231,57 @@ import {
 	resetEasingPointsHandles,
 	type EasingPointsHandles
 } from '@app/composables/easing-handles';
-import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from '@app/composables/control-refs';
+import { toControl } from '@app/composables/control-refs';
+import { applyLocalizedItems } from '@app/utils/localized-items';
 import { useEasingWindow } from '@app/composables/useEasingWindow';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 
+const emit = defineEmits<{
+	dataChange: [event: Event];
+	modeSelect: [];
+}>();
+
 const { t } = useI18n();
 const { form } = useEasingWindow();
 
-/** 网格 / 模式下拉 / 16 个控制点一次交给单例。 */
-const gridRef = ref<unknown>(null);
 const modeRef = ref<InstanceType<typeof SelectBox> | null>(null);
-const pointEls: Record<string, HTMLElement> = {};
-
-const rootOf = (target: unknown): YamiElement | null => {
-	const instance = target as { root?: unknown; $el?: unknown } | null;
-	const el = instance?.root ?? instance?.$el ?? target;
-	return el instanceof HTMLElement ? (el as YamiElement) : null;
-};
+const pointEls: Record<string, ControlApi> = {};
 
 const setPoint = (id: string, target: unknown): void => {
-	const instance = target as { root?: unknown; $el?: unknown } | null;
-	const el = instance?.root ?? instance?.$el ?? target;
-	if (el instanceof HTMLElement) pointEls[id] = el;
+	const control = toControl(target);
+	if (control) pointEls[id] = control;
 	else delete pointEls[id];
 };
 
 let pointsHandles: EasingPointsHandles | null = null;
 
 onMounted(() => {
-	const grid = rootOf(gridRef.value);
 	const mode = modeRef.value;
-	if (!grid || !mode || Object.keys(pointEls).length === 0) return;
-	pointsHandles = { grid, mode, points: pointEls };
+	if (!mode || Object.keys(pointEls).length === 0) return;
+
+	const inputs: ControlApi[] = [];
+	for (let i = 0; i < 8; i++) {
+		const x = pointEls[`easing-points-${i}-x`];
+		const y = pointEls[`easing-points-${i}-y`];
+		if (x) inputs.push(x);
+		if (y) inputs.push(y);
+	}
+	const disposeLocalized = applyLocalizedItems('easing-mode', [2, 5, 8], (items) =>
+		mode.loadItems(items)
+	);
+	mode.enableHiddenMode();
+	mode.relate?.([
+		{ case: 2, targets: inputs.slice(0, 4) },
+		{ case: 5, targets: inputs.slice(0, 10) },
+		{ case: 8, targets: inputs }
+	]);
+
+	pointsHandles = { points: pointEls };
 	provideEasingPointsHandles(pointsHandles);
 	onUnmounted(() => {
+		disposeLocalized();
 		if (pointsHandles) resetEasingPointsHandles(pointsHandles);
 	});
 });

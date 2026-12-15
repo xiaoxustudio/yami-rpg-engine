@@ -49,15 +49,8 @@ type PresetObjectListEl = HTMLElement & {
 	rowItemAt(index: number): { class: string } | undefined;
 };
 
-interface SearcherEl extends HTMLElement {
-	write(value: string): void;
-}
-
 const getList = (): PresetObjectListEl =>
 	document.getElementById('presetObject-list') as unknown as PresetObjectListEl;
-
-const getSearcher = (): SearcherEl =>
-	document.getElementById('presetObject-searcher') as unknown as SearcherEl;
 
 const makeNodes = (): PresetObjectNode[] => [
 	{
@@ -208,7 +201,9 @@ describe('usePresetObjectWindow（场景对象预设窗口 composable：列表�
 		presetObject.open({ filter: 'actor', input: vi.fn() });
 		const list = getList();
 		const clear = vi.spyOn(treeListOf(list)!, 'clear').mockReturnValue({} as never);
-		const write = vi.spyOn(getSearcher(), 'write').mockImplementation(() => undefined);
+		const write = vi
+			.spyOn(controlApi('presetObject-searcher') as { write(value: string): void }, 'write')
+			.mockImplementation(() => undefined);
 		presetObject.windowClosed(new Event('closed'));
 		expect(presetObject.target).toBeNull();
 		expect(presetObject.nodes).toBeNull();

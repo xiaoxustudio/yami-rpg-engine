@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import { textBoxApiOf } from '@app/utils/text-box-api';
 import { selectorNodes } from '@app/composables/page-shell-nodes';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import type { MenuItem } from '@yami/ui-kit';
@@ -103,7 +102,7 @@ export const useSelectorStore = defineStore('selector', () => {
 		Selector.body?.on?.('open', bodyOpen);
 		Selector.body?.on?.('popup', bodyPopup);
 		const searcher = Selector.head?.searcher;
-		textBoxApiOf(searcher?.root)?.on?.('keydown', searcherKeydown);
+		searcher?.on?.('keydown', (event) => searcherKeydown(event as KeyboardEvent));
 		const panel =
 			(selectorNodes.getTarget('panel') as ControlApi | null) ??
 			selectorNodes.pickHandle('panel')?.element();
@@ -146,7 +145,7 @@ export const useSelectorStore = defineStore('selector', () => {
 		} else {
 			nav?.load?.(Directory?.getFolder?.(Selector.lastDir ?? 'Assets'));
 		}
-		textBoxApiOf(head?.searcher?.root)?.getFocus?.();
+		head?.searcher?.getFocus?.();
 	}
 
 	function close() {
@@ -253,7 +252,7 @@ export const useSelectorStore = defineStore('selector', () => {
 				break;
 			case 'Enter':
 			case 'NumpadEnter':
-				if (textBoxApiOf(Selector.head?.searcher?.root)?.read?.()) {
+				if (Selector.head?.searcher?.read?.()) {
 					event.stopImmediatePropagation();
 					const { body } = Selector;
 					const rows = body?.getRowFiles?.() ?? [];

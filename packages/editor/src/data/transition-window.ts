@@ -5,11 +5,9 @@ import {
 	type RadioProxyElement,
 	type TreeListHost
 } from '@yami/ui-kit';
-import { treeListOf } from '@app/components/tree-list.ts';
 import { getEasingPointsHandles, getEasingWindowHandles } from '@app/composables/easing-handles';
 import { getRelativeCoords, relate } from '@app/utils/element-utils';
 import { Window } from '@app/tools/window-object.ts';
-import { $ } from '@app/utils/dom';
 import { getFocus, on, read, write } from '@app/utils/element-utils.ts';
 import {
 	useEasingWindow,
@@ -175,8 +173,7 @@ function ensureDomBound() {
 	if (Easing.list) return;
 	const handles = getEasingWindowHandles();
 	if (!handles) return;
-	const list = handles.list;
-	const host = treeListOf(list) as NonNullable<EasingSlots['list']>;
+	const host = handles.list as unknown as NonNullable<EasingSlots['list']>;
 	Easing.list = host;
 	Easing.curve = handles.curve as unknown as EasingCanvasShape;
 	Easing.preview = handles.preview as unknown as EasingCanvasShape;
@@ -215,25 +212,6 @@ Easing.initialize = () => {
 	list.bind(() => getEasingStore().data);
 	// oxlint-disable-next-line unbound-method
 	getListConfig(list).updaters.push(list.updateTextNode as (item: unknown) => void);
-
-	applyLocalizedItems('easing-mode', [2, 5, 8], (items) =>
-		getEasingPointsHandles()?.mode?.loadItems?.(items)
-	);
-
-	applyLocalizedItems('easing-preview-reverse', [true, false], (items) =>
-		getEasingWindowHandles()?.previewReverse?.loadItems?.(items)
-	);
-
-	const inputs = [];
-	for (let i = 0; i < 8; i++) {
-		inputs.push($(`#easing-points-${i}-x`), $(`#easing-points-${i}-y`));
-	}
-	getEasingPointsHandles()?.mode?.enableHiddenMode?.();
-	getEasingPointsHandles()?.mode?.relate?.([
-		{ case: 2, targets: inputs.slice(0, 4) },
-		{ case: 5, targets: inputs.slice(0, 10) },
-		{ case: 8, targets: inputs }
-	]);
 
 	Easing.scale = 1;
 	const easingScaleInit = radioProxyMap['easing-scale'] as RadioProxyElement | undefined;
@@ -283,15 +261,8 @@ Easing.initialize = () => {
 
 	window.addEventListener('dprchange', Easing.dprchange as EventListener);
 	window.addEventListener('themechange', Easing.themechange as EventListener);
-	const windowHandles = getEasingWindowHandles();
-	if (windowHandles) {
-		on(windowHandles.root, 'close', Easing.windowClose);
-		on(windowHandles.root, 'closed', Easing.windowClosed);
-	}
-	const pointsHandles = getEasingPointsHandles();
-	if (pointsHandles) on(pointsHandles.grid, 'change', Easing.dataChange);
 	on(list, 'keydown', Easing.listKeydown);
-	if (pointsHandles) on(pointsHandles.mode, 'input', Easing.modeSelect);
+	const pointsHandles = getEasingPointsHandles();
 	for (const el of Object.values(pointsHandles?.points ?? {})) {
 		on(el, 'input', Easing.pointInput);
 	}
@@ -1342,7 +1313,6 @@ Easing.list_updateTextNode = function (this: YamiElement, item: EasingListItem) 
 };
 
 import { getEasingStore } from '@app/stores/easing';
-import { applyLocalizedItems } from '@app/utils/localized-items';
 import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent } from '@app/types/editor-event';
 import { clamp, roundTo } from '@app/utils/math';
