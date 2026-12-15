@@ -26,8 +26,8 @@ vi.mock('@app/file/file-system-core.ts', () => ({
 }));
 
 vi.mock('@app/i18n', () => ({
-	getYamiI18n: () => ({ global: { t: () => '' } }),
-	getLoadedLocaleData: () => ({ properties: { languages: {} } })
+	getYamiI18n: () => ({ global: { t: () => '', locale: { value: 'zh-CN' } } }),
+	getLoadedLocaleData: () => ({ properties: { languages: { zh: '中文', en: 'English' } } })
 }));
 
 vi.mock('@app/log/log-window.ts', () => ({
@@ -143,6 +143,38 @@ describe('useProjectSettingsWindow（项目设置窗口 composable：表单填�
 		expect(settings.form.window.width).toBe(960);
 		expect(settings.form.script.autoCompile).toBe(true);
 		expect(settings.form.localization.languages).toEqual([{ name: 'zh', font: '', scale: 1 }]);
+		wrapper.unmount();
+	});
+
+	it('open 后各下拉框选项已装载（不显示红色无效值）', async () => {
+		const { wrapper, settings } = await mountAndInit();
+		vi.mocked(Data).config = makeConfig() as never;
+		settings.open();
+		await wrapper.vm.$nextTick();
+		await wrapper.vm.$nextTick();
+		const ids = [
+			'config-window-display',
+			'config-collision-actor-enabled',
+			'config-collision-scene-enabled',
+			'config-collision-trigger-collideWithActorShape',
+			'config-text-highDefinition',
+			'config-soundAttenuation-easingId',
+			'config-webgl-desynchronized',
+			'config-webgl-textureMagFilter',
+			'config-webgl-textureMinFilter',
+			'config-script-autoCompile',
+			'config-save-location',
+			'config-localization-default',
+			'config-preload'
+		];
+		for (const id of ids) {
+			const root = document.getElementById(id);
+			expect(root, id).toBeTruthy();
+			const info = root!.querySelector('.select-box-text');
+			expect(info, id).toBeTruthy();
+			expect(info!.classList.contains('invalid'), id).toBe(false);
+			expect(info!.textContent, id).not.toBe('');
+		}
 		wrapper.unmount();
 	});
 

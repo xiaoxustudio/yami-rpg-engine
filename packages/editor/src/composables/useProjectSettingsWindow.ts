@@ -1,8 +1,10 @@
 import { getWindowFormsStore } from '@app/stores/window-forms';
 import {
-	getProjectSettingsElement,
+	getProjectSettingsControl,
 	getProjectSettingsFrame
 } from '@app/composables/project-settings-controls';
+import type { ControlApi } from '@app/composables/control-refs';
+import { onToolWindowMounted } from '@app/tools/tool-window-host';
 import { getLanguage } from '@app/composables/language-window-bridge';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { getSelectorInstance } from '@app/stores/selector.ts';
@@ -19,7 +21,8 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 
 function getLanguageMap(): Record<string, string> {
-	const properties = getLoadedLocaleData(getYamiI18n().global.locale.value)?.properties as
+	const locale = getYamiI18n().global.locale?.value;
+	const properties = (locale ? getLoadedLocaleData(locale)?.properties : undefined) as
 		| Record<string, unknown>
 		| undefined;
 	return (properties?.languages ?? {}) as Record<string, string>;
@@ -30,7 +33,6 @@ import { requestFocus } from '@app/directives/focus';
 import '@app/utils/object';
 import { getProjectStore } from '@app/stores/project';
 import { createPayloadEvent } from '@yami/ui-kit';
-import type { YamiElement } from '@app/types/element-api';
 import { clone as deepClone } from '@app/utils/object';
 
 type ImportedFonts = {
@@ -279,13 +281,7 @@ let changed = false;
 let tscStarted = false;
 let languageList: { inserting?: boolean } = {};
 
-/**
- * 取控件根元素：来自 5 个 section 交出的控件表。
- *
- * 这里仍要元素（`on` / `write` / `enableHiddenMode().relate(...)` 都是元素语义），
- * 但寻址不再经过注册表 —— 窗口未挂载时返回 null，调用点一律可选链。
- */
-const el = (id: string): YamiElement | null => getProjectSettingsElement(id) as YamiElement | null;
+const control = (id: string): ControlApi | null => getProjectSettingsControl(id);
 
 const PARAM_IDS = [
 	'config-window-title',
@@ -336,83 +332,87 @@ const PARAM_IDS = [
 ];
 
 function initialize(): void {
-	if (!el('config-window-display')) return;
-	el('config-window-display')?.loadItems?.([
+	if (!control('config-window-display')) {
+		onToolWindowMounted('project-settings', initialize);
+		return;
+	}
+	control('config-window-display')?.loadItems?.([
 		{ name: 'Windowed', value: 'windowed' },
 		{ name: 'Maximized', value: 'maximized' },
 		{ name: 'Fullscreen', value: 'fullscreen' }
 	]);
 
-	el('config-collision-actor-enabled')?.loadItems?.([
+	control('config-collision-actor-enabled')?.loadItems?.([
 		{ name: 'Enabled', value: true },
 		{ name: 'Disabled', value: false }
 	]);
 
-	el('config-collision-scene-enabled')?.loadItems?.([
+	control('config-collision-scene-enabled')?.loadItems?.([
 		{ name: 'Enabled', value: true },
 		{ name: 'Disabled', value: false }
 	]);
 
-	const sceneEnabled = el('config-collision-scene-enabled');
+	const sceneEnabled = control('config-collision-scene-enabled');
 	sceneEnabled?.enableHiddenMode?.();
-	// `enableHiddenMode` 返回 `unknown`（刻意不参与链式调用），所以拆成两句
-	(sceneEnabled as { relate?: (list: unknown[]) => void } | null | undefined)?.relate?.([
-		{ case: true, targets: [el('config-collision-scene-actorSize')] }
+	sceneEnabled?.relate?.([
+		{ case: true, targets: [control('config-collision-scene-actorSize')] }
 	]);
 
-	el('config-collision-trigger-collideWithActorShape')?.loadItems?.([
+	control('config-collision-trigger-collideWithActorShape')?.loadItems?.([
 		{ name: "Collide With Actor's Shape", value: true },
 		{ name: "Collide With Actor's Anchor", value: false }
 	]);
 
-	el('config-text-importedFonts')?.bind?.(importedFonts);
+	control('config-text-importedFonts')?.bind?.(importedFonts);
 
-	el('config-text-highDefinition')?.loadItems?.([
+	control('config-text-highDefinition')?.loadItems?.([
 		{ name: 'Yes', value: true },
 		{ name: 'No', value: false }
 	]);
 
-	el('config-actor-tempAttributes')?.bind?.(new AttributeListInterface());
+	control('config-actor-tempAttributes')?.bind?.(new AttributeListInterface());
 
-	el('config-webgl-desynchronized')?.loadItems?.([
+	control('config-webgl-desynchronized')?.loadItems?.([
 		{ name: 'Enabled', value: true },
 		{ name: 'Disabled', value: false }
 	]);
 
-	el('config-webgl-textureMagFilter')?.loadItems?.([
+	control('config-webgl-textureMagFilter')?.loadItems?.([
 		{ name: 'Nearest', value: 'nearest' },
 		{ name: 'Linear', value: 'linear' }
 	]);
 
-	el('config-webgl-textureMinFilter')?.loadItems?.([
+	control('config-webgl-textureMinFilter')?.loadItems?.([
 		{ name: 'Nearest', value: 'nearest' },
 		{ name: 'Linear', value: 'linear' }
 	]);
 
-	el('config-script-autoCompile')?.loadItems?.([
+	control('config-script-autoCompile')?.loadItems?.([
 		{ name: 'Enabled', value: true },
 		{ name: 'Disabled', value: false }
 	]);
 
-	el('config-save-location')?.loadItems?.([
+	control('config-save-location')?.loadItems?.([
 		{ name: 'App Data', value: 'app-data' },
 		{ name: 'Documents', value: 'documents' },
 		{ name: 'Local Directory', value: 'local' }
 	]);
 
-	const saveLocation = el('config-save-location');
+	const saveLocation = control('config-save-location');
 	saveLocation?.enableHiddenMode?.();
-	(saveLocation as { relate?: (list: unknown[]) => void } | null | undefined)?.relate?.([
-		{ case: ['app-data', 'documents'], targets: [el('config-save-subdir')] }
+	saveLocation?.relate?.([
+		{ case: ['app-data', 'documents'], targets: [control('config-save-subdir')] }
 	]);
 
-	el('config-localization-languages')?.bind?.(languages);
+	control('config-localization-languages')?.bind?.(languages);
 
-	el('config-preload')?.loadItems?.([
+	control('config-preload')?.loadItems?.([
 		{ name: 'Never', value: 'never' },
 		{ name: 'Always', value: 'always' },
 		{ name: 'Only on Deployment', value: 'deployed' }
 	]);
+
+	control('config-soundAttenuation-easingId')?.loadItems?.(Data.createEasingItems());
 
 	window.addEventListener('datachange', projectChange as EventListener);
 	const frame = getProjectSettingsFrame();
@@ -420,29 +420,30 @@ function initialize(): void {
 	on(frame, 'closed', windowClosed);
 	on(frame, 'change', dataChange);
 	for (const id of PARAM_IDS) {
-		const control = el(id);
-		if (control) on(control, 'input', paramInput);
+		const item = control(id);
+		if (item) on(item, 'input', paramInput);
 	}
 }
 
 function open(): void {
-	getWindowStore().open('project-settings');
-
 	getProjectStore().data = deepClone(Data.config);
 	getProjectStore().target = getProjectStore().data;
 
 	getProjectStore().state = 'open';
 
-	el('config-soundAttenuation-easingId')?.loadItems?.(Data.createEasingItems());
-
 	const data = getProjectStore().data;
 	if (data) {
 		Object.assign(form, data);
-		write(el('config-virtualAxis-up'), data.virtualAxis.up);
-		write(el('config-virtualAxis-down'), data.virtualAxis.down);
-		write(el('config-virtualAxis-left'), data.virtualAxis.left);
-		write(el('config-virtualAxis-right'), data.virtualAxis.right);
 	}
+	getWindowStore().openWith('project-settings', () => {
+		control('config-soundAttenuation-easingId')?.loadItems?.(Data.createEasingItems());
+		const current = getProjectStore().data;
+		if (!current) return;
+		write(control('config-virtualAxis-up'), current.virtualAxis.up);
+		write(control('config-virtualAxis-down'), current.virtualAxis.down);
+		write(control('config-virtualAxis-left'), current.virtualAxis.left);
+		write(control('config-virtualAxis-right'), current.virtualAxis.right);
+	});
 }
 
 function startTSC(): void {
@@ -615,7 +616,7 @@ const languages: LanguagesInterface = {
 		return getLanguage()?.getLanguage() ?? { name: '', font: '', scale: 1 };
 	},
 	update: function () {
-		const selectBox = el('config-localization-default');
+		const selectBox = control('config-localization-default');
 		if (!selectBox) return;
 		const defaultLang = read(selectBox);
 		selectBox.loadItems?.(languages.createValidItems());

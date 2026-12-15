@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import ProjectSettings from '@app/components/tools/ProjectSettings.vue';
 import { useProjectSettingsWindow } from '@app/composables/useProjectSettingsWindow';
+import { getProjectSettingsControl } from '@app/composables/project-settings-controls';
 const composableEls = createTestElementRegistry();
 import { getProjectStore } from '@app/stores/project';
 import { Window } from '@app/tools/window-object.ts';
@@ -85,8 +86,6 @@ const CONFIG_IDS = [
 	'config-deadzone'
 ];
 
-type LoadableEl = HTMLElement & { loadItems?: (items: unknown[]) => void };
-
 const makeConfig = () => ({
 	window: { title: 'YAMI', width: 960, height: 540, display: 'windowed' },
 	resolution: { width: 960, height: 540, sceneScale: 1, uiScale: 1 },
@@ -141,19 +140,18 @@ describe('项目设置窗口注册表', () => {
 		const wrapper = mount(ProjectSettings, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
-		const display = document.getElementById('config-window-display') as unknown as LoadableEl;
-		const loadItems = vi.fn();
-		display.loadItems = loadItems;
+		const display = controlApi('config-window-display') as {
+			loadItems: (items: unknown[]) => unknown;
+		};
+		const loadItems = vi.spyOn(display, 'loadItems');
 
-		const sceneEnabled = document.getElementById(
-			'config-collision-scene-enabled'
-		) as unknown as HTMLElement & {
-			enableHiddenMode(): { relate(cases: unknown[]): void };
-			relate?(cases: unknown[]): void;
+		const sceneEnabled = controlApi('config-collision-scene-enabled') as {
+			enableHiddenMode: () => unknown;
+			relate: (cases: unknown[]) => void;
 		};
 		const relate = vi.fn();
-		sceneEnabled.enableHiddenMode = () => ({ relate });
-		sceneEnabled.relate = relate;
+		vi.spyOn(sceneEnabled, 'enableHiddenMode').mockImplementation(() => undefined);
+		vi.spyOn(sceneEnabled, 'relate').mockImplementation(relate);
 
 		useProjectSettingsWindow().initialize();
 
@@ -164,7 +162,7 @@ describe('项目设置窗口注册表', () => {
 		expect(relate).toHaveBeenCalledTimes(1);
 		const cases = relate.mock.calls[0][0] as Array<{ case: unknown; targets: unknown[] }>;
 		expect(cases[0].targets[0]).toBe(
-			document.getElementById('config-collision-scene-actorSize')
+			getProjectSettingsControl('config-collision-scene-actorSize')
 		);
 
 		wrapper.unmount();
