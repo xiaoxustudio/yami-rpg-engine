@@ -112,7 +112,7 @@ const select = (id: string): void => {
 .active,
 .active:hover,
 .active:active {
-	color: white;
+	color: var(--ym-color-contrast);
 	background: var(--selected-background);
 }
 
@@ -125,6 +125,6 @@ const select = (id: string): void => {
 	height: 16px;
 	margin-top: -8px;
 	border-radius: 2px;
-	background: white;
+	background: var(--ym-color-contrast);
 }
 </style>

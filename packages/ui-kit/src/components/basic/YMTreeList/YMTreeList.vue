@@ -211,7 +211,7 @@ defineExpose({ root, list });
 }
 
 :global(.tree-list:focus > .node-item.selected) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -271,7 +271,7 @@ defineExpose({ root, list });
 :global(:focus > .selected > .node-icon.icon-ui-window),
 :global(:focus > .selected > .node-icon.icon-ui-container),
 :global(:focus > .selected > .node-icon.icon-ui-reference) {
-	background-color: white;
+	background-color: var(--ym-color-contrast);
 }
 
 :global(.node-icon.icon-boolean),

@@ -1927,7 +1927,7 @@ defineExpose({
 }
 
 :global(:where(.file-body-content:focus > .file-body-item.selected)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -2012,7 +2012,7 @@ defineExpose({
 	font-family: var(--font-family-bold);
 	font-weight: bold;
 	text-align: center;
-	color: green;
+	color: var(--ym-color-file-event);
 	background-image: url(../../../Images/file_other.png?no-inline);
 	opacity: 0.8;
 }
@@ -2022,24 +2022,24 @@ defineExpose({
 }
 
 :global(:where(.file-body-icon.icon-file-script)) {
-	color: #004080;
+	color: var(--ym-color-file-script);
 }
 
 :global(:where(.file-body-icon.icon-file-audio)) {
 	font-family: var(--font-family-symbol);
-	color: #008080;
+	color: var(--ym-color-file-audio);
 }
 
 :global(:where(.file-body-icon.icon-file-video)) {
 	font-family: var(--font-family-symbol);
-	color: #000000;
+	color: var(--ym-color-file-video);
 }
 
 :global(:where(.file-body-icon.icon-file-other)) {
 	font-family: var(--font-family-bold);
 	font-weight: bold;
 	text-align: center;
-	color: #404040;
+	color: var(--ym-color-file-other);
 	overflow: hidden;
 	white-space: pre;
 	text-overflow: ellipsis;

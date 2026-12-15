@@ -80,7 +80,28 @@ $ym-light: (
 	'ym-color-focus-line-strong':
 		'linear-gradient(to right, rgba(64, 128, 192, 0) 0%, rgba(64, 128, 192, 1) 20%, rgba(64, 128, 192, 1) 80%, rgba(64, 128, 192, 0) 100%)',
 	'ym-shadow-window': '0 0 16px 0 rgba(0, 0, 0, 0.5)',
-	'ym-shadow-highlight': '0 0 8px rgba(0, 0, 0, 0.6)'
+	'ym-shadow-highlight': '0 0 8px rgba(0, 0, 0, 0.6)',
+	'ym-shadow-popup': '0 2px 8px rgba(0, 0, 0, 0.15)',
+	'ym-shadow-floating': '0 2px 10px rgba(0, 0, 0, 0.5)',
+	'ym-shadow-floating-hover': '0 3px 14px rgba(0, 0, 0, 0.6)',
+	'ym-shadow-panel': '0 4px 24px rgba(0, 0, 0, 0.55)',
+	'ym-shadow-dialog': '0 8px 24px rgb(0 0 0 / 38%)',
+	'ym-color-checker-bg': '#ffffff',
+	'ym-color-checker': '#ccc',
+	'ym-color-number-label-green': '#00c000',
+	'ym-color-number-label-blue': '#0000ff',
+	'ym-color-drop-nav': 'rgba(0, 255, 0, 0.25)',
+	'ym-color-drop-group': 'rgba(0, 128, 255, 0.25)',
+	'ym-color-selected-border': 'rgba(255, 255, 255, 0.1)',
+	'ym-color-file-script': '#004080',
+	'ym-color-file-audio': '#008080',
+	'ym-color-file-video': '#000000',
+	'ym-color-file-other': '#404040',
+	'ym-color-file-event': '#008000',
+	'ym-color-overlay-muted': 'rgba(0, 0, 0, 0.25)',
+	'ym-color-overlay-border': 'rgba(0, 0, 0, 0.5)',
+	'ym-color-contrast': '#ffffff',
+	'ym-color-invalid': '#ff0000'
 );
 
 $ym-dark: (
@@ -121,7 +142,9 @@ $ym-dark: (
 	'ym-color-overlay': 'rgba(0, 0, 0, 0.6)',
 	'ym-scrollbar-track-bg': 'rgba(0, 0, 0, 0.1)',
 	'ym-scrollbar-thumb-bg': 'rgba(255, 255, 255, 0.2)',
-	'ym-scrollbar-thumb-bg-hover': 'rgba(255, 255, 255, 0.24)'
+	'ym-scrollbar-thumb-bg-hover': 'rgba(255, 255, 255, 0.24)',
+	'ym-color-checker-bg': '#202020',
+	'ym-color-checker': '#545454'
 );
 
 $dpx-alias: (

@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
 	top: 4px;
 	width: 10px;
 	height: 2px;
-	background-color: red;
+	background-color: var(--ym-color-invalid);
 	transform-origin: center;
 	transform: rotate(-45deg);
 }

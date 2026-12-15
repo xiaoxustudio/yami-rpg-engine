@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
 	height: min(680px, calc(100vh - 96px));
 	overflow: hidden;
 	background-color: var(--window-background);
-	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+	box-shadow: var(--ym-shadow-panel);
 	outline: var(--window-outline);
 	border-radius: 3px;
 	pointer-events: auto;

@@ -1163,9 +1163,9 @@ defineExpose(api);
 	padding: 6px 10px;
 	margin: 4px 4px 0;
 	font-size: 11px;
-	color: #e8a33d;
-	background: rgba(232, 163, 61, 0.1);
-	border: 1px solid rgba(232, 163, 61, 0.3);
+	color: var(--ym-color-warning);
+	background: var(--ym-color-warning-bg);
+	border: 1px solid var(--ym-color-warning-border);
 	border-radius: 2px;
 }
 

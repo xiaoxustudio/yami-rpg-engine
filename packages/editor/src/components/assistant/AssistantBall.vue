@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
 	border: var(--window-outline);
 	border-radius: 50%;
 	background-color: var(--window-background);
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+	box-shadow: var(--ym-shadow-floating);
 	color: var(--text-color);
 	cursor: pointer;
 	pointer-events: auto;
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 
 #ai-assistant-ball:hover {
 	background-color: var(--tab-item-background-hover);
-	box-shadow: 0 3px 14px rgba(0, 0, 0, 0.6);
+	box-shadow: var(--ym-shadow-floating-hover);
 }
 
 #ai-assistant-ball:active {

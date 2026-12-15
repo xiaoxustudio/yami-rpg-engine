@@ -94,15 +94,15 @@ onMounted(() => {
 	position: absolute;
 	width: 100%;
 	height: 100%;
-	border-left: 0 solid rgba(0, 0, 0, 0.5);
-	border-top: 0 solid rgba(0, 0, 0, 0.5);
+	border-left: 0 solid var(--ym-color-overlay-border);
+	border-top: 0 solid var(--ym-color-overlay-border);
 }
 
 #autoTile-frameIndex-info {
 	position: absolute;
 	padding: 0 4px;
 	line-height: 20px;
-	color: white;
+	color: var(--ym-color-contrast);
 	overflow: hidden;
 	white-space: pre;
 	text-overflow: ellipsis;

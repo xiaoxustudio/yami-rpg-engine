@@ -272,7 +272,7 @@ onMounted(() => {
 #fileAudio-progress-pointer {
 	position: absolute;
 	height: 160px;
-	border-left: 1px dotted #cc0000;
+	border-left: 1px dotted var(--ym-color-pointer-line);
 	pointer-events: none;
 }
 
@@ -295,7 +295,7 @@ onMounted(() => {
 	line-height: 16px;
 	font-size: 16px;
 	font-family: var(--font-family-mono);
-	background-color: rgba(0, 0, 0, 0.25);
+	background-color: var(--ym-color-overlay-muted);
 	border-radius: 2px;
 	pointer-events: none;
 }

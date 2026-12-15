@@ -880,7 +880,7 @@ defineExpose({
 }
 
 :global(:where(.file-nav-pane:focus > .file-nav-item.selected)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -897,7 +897,7 @@ defineExpose({
 }
 
 :global(:where(:focus > .selected > .file-nav-icon.icon-folder)) {
-	background-color: white;
+	background-color: var(--ym-color-contrast);
 }
 
 :global(:where(.file-nav-icon.icon-folder)) {

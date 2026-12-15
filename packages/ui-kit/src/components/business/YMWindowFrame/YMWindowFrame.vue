@@ -507,7 +507,7 @@ onMounted(() => {
 :global(:where(.window-frame)) {
 	display: none;
 	position: fixed;
-	box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.5);
+	box-shadow: var(--ym-shadow-window);
 	background-color: var(--window-background);
 	outline: var(--window-outline);
 	overflow: hidden;

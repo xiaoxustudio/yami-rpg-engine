@@ -1845,7 +1845,7 @@ onUnmounted(() => {
 	background-color: var(--window-background);
 	border: 1px solid var(--fieldset-border);
 	border-radius: 5px;
-	box-shadow: 0 8px 24px rgb(0 0 0 / 38%);
+	box-shadow: var(--ym-shadow-dialog);
 }
 
 #event-ai-rollback-dialog .event-ai-rollback-title {

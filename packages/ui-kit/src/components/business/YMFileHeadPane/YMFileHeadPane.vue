@@ -418,8 +418,8 @@ defineExpose({
 		file-head-address-arrow.active
 	)
 ) {
-	color: white;
-	border-color: white;
+	color: var(--ym-color-contrast);
+	border-color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -451,7 +451,7 @@ defineExpose({
 }
 
 :global(:where(.upper-level-directory:active)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
