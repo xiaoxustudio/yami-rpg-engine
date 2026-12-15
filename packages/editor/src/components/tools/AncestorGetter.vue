@@ -62,19 +62,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #ancestorGetter {
-	width: 324px;
-	height: 146px;
-}
-
-#ancestorGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#ancestorGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

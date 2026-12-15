@@ -176,23 +176,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #if-condition {
-	width: 324px;
-	height: 218px;
+	@include ym.dialog-window(324px, 218px);
 }
 
 #if-condition-string-constant-value {
 	height: 44px;
-}
-
-#if-condition-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#if-condition-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

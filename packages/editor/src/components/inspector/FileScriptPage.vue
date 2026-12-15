@@ -67,7 +67,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileScript-overview {
 	display: block;
 	margin: 4px;

@@ -133,19 +133,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setReverb {
-	width: 324px;
-	height: 218px;
-}
-
-#setReverb-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setReverb-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 218px);
 }
 </style>

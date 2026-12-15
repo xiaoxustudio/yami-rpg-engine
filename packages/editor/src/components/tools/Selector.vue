@@ -33,10 +33,11 @@ const { bind } = selectorNodes.scoped();
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #selector {
-	width: 1200px;
-	height: 700px;
+	@include ym.dialog-window(1200px, 700px);
 }
 
 #selector-browser {
@@ -46,15 +47,5 @@ onMounted(() => {});
 	background-color: var(--selector-browser-background);
 	border-top: var(--selector-browser-border);
 	border-bottom: var(--selector-browser-border);
-}
-
-#selector-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#selector-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

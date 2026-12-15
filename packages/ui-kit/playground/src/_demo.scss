@@ -1,0 +1,55 @@
+@mixin panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ym-space-3);
+	padding: var(--ym-space-4);
+	background: var(--ym-color-surface);
+	border: 1px solid var(--ym-color-border);
+	border-radius: var(--ym-radius-md);
+}
+
+@mixin row-wrap {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 8px 0;
+}
+
+@mixin row {
+	display: flex;
+	align-items: center;
+	gap: var(--ym-space-3);
+	flex-wrap: wrap;
+}
+
+@mixin desc {
+	color: var(--ym-color-text);
+	opacity: 0.7;
+	font-size: 0.9em;
+	margin: 4px 0;
+}
+
+@mixin hint {
+	color: var(--ym-color-text);
+	opacity: 0.8;
+	font-size: 0.9em;
+}
+
+@mixin hint-note {
+	margin: 0;
+	font-size: var(--ym-font-size-sm);
+	color: var(--ym-color-text-unit);
+}
+
+@mixin var-cell {
+	display: flex;
+	align-items: center;
+	gap: var(--ym-space-2);
+	min-height: 20px;
+}
+
+@mixin var-key {
+	color: var(--ym-color-text);
+	font-size: var(--ym-font-size-sm);
+}

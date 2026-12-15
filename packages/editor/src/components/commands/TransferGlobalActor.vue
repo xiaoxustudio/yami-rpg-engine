@@ -42,19 +42,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #transferGlobalActor {
-	width: 324px;
-	height: 122px;
-}
-
-#transferGlobalActor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#transferGlobalActor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 122px);
 }
 </style>

@@ -37,19 +37,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #wait {
-	width: 324px;
-	height: 98px;
-}
-
-#wait-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#wait-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 98px);
 }
 </style>

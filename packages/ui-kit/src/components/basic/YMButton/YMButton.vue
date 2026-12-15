@@ -44,7 +44,7 @@ const onClick = (event: MouseEvent) => {
 };
 </script>
 
-<style module>
+<style module lang="scss">
 .base {
 	position: relative;
 	width: auto;

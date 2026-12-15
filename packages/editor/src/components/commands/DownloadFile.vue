@@ -164,10 +164,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #downloadFile {
-	width: 324px;
-	height: 430px;
+	@include ym.dialog-window(324px, 430px);
 }
 
 #downloadFile-header {
@@ -176,15 +177,5 @@ onMounted(() => {
 
 #downloadFile-data {
 	height: 102px;
-}
-
-#downloadFile-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#downloadFile-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

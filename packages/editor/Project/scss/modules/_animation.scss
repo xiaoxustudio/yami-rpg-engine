@@ -1,0 +1,451 @@
+@use '../abstracts' as ed;
+
+#animation-head {
+	display: flex;
+	position: absolute;
+	flex: 1 0 auto;
+	justify-content: space-between;
+	top: -25px;
+	right: 0;
+	height: 24px;
+	overflow: hidden;
+	background-color: var(--group-head-background);
+}
+
+#animation-head-start {
+	display: flex;
+	flex: 0 0 auto;
+}
+
+#animation-head-start > .toolbar-item::after {
+	@include ed.toolbar-icon-box;
+}
+
+#animation-switch-mark::after {
+	@include ed.mask-sprite('./Images/animation_layer.png', 3, 0);
+}
+
+#animation-switch-onionskin::after {
+	@include ed.mask-sprite('./Images/animation_buttons.png', 2, 0);
+}
+
+#animation-switch-mirror::after {
+	@include ed.mask-sprite('./Images/animation_buttons.png', 2, 1);
+}
+
+#animation-switch-settings::after {
+	@include ed.mask-sprite('./Images/common_settings.png');
+}
+
+#animation-head-center {
+	display: flex;
+	flex: 0 0 auto;
+}
+
+#animation-speed {
+	margin: 2px;
+	width: 82px;
+}
+
+#animation-head-end {
+	flex: 0 0 auto;
+}
+
+#animation-zoom {
+	margin: 2px 4px;
+	right: 0;
+	width: 80px;
+}
+
+#animation-screen {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+#animation-dirList {
+	display: flex;
+	flex-direction: column;
+	position: absolute;
+	width: 100px;
+	height: 100px;
+}
+
+.anim-dir {
+	margin: 4px 0 0 4px;
+	width: 32px;
+	height: 32px;
+	line-height: 32px;
+	text-align: center;
+	font-size: 1.2em;
+	color: white;
+	background-color: var(--ym-color-overlay-control);
+	border-radius: 4px;
+	opacity: 0.25;
+
+	&:hover {
+		opacity: 0.5;
+	}
+
+	&.selected {
+		opacity: 1;
+	}
+}
+
+#animation-timeline {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+}
+
+#animation-timeline-head {
+	position: absolute;
+	top: -25px;
+	left: 0;
+	right: 0;
+	height: 24px;
+	background-color: var(--group-head-background);
+	z-index: 2;
+	overflow: hidden;
+}
+
+#animation-timeline-toolbar {
+	display: flex;
+	align-items: center;
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 24px;
+	background-color: var(--group-head-background);
+	z-index: 1;
+	min-width: 96px;
+	color: var(--text-color);
+	font-family: var(--font-family-symbol);
+
+	> .toolbar-item {
+		min-width: 16px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		> svg {
+			width: 16px;
+			height: 16px;
+			fill: currentColor;
+			stroke: currentColor;
+			pointer-events: none;
+		}
+
+		&.selected {
+			color: var(--ym-color-icon-selected);
+		}
+	}
+}
+
+#animation-timeline-ruler-outer {
+	position: absolute;
+	top: 0;
+	left: 18%;
+	right: 0;
+	height: 24px;
+	overflow: hidden;
+}
+
+#animation-timeline-ruler-inner {
+	display: flex;
+	position: absolute;
+	margin-left: -16px;
+	height: 24px;
+	background-image: var(--timeline-ruler-background);
+	background-size: 16px 24px;
+}
+
+.timeline-number {
+	flex: 0 0 auto;
+	padding-left: 0;
+	padding-right: 32px;
+	width: 80px;
+	height: 24px;
+	line-height: 24px;
+	text-align: center;
+	text-shadow: var(--timeline-ruler-number-shadow);
+}
+
+#animation-layer-list {
+	position: absolute;
+	padding-bottom: 12px;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 18%;
+	border-right: var(--nav-bar-border);
+
+	&::-webkit-scrollbar:vertical {
+		width: 0;
+	}
+
+	> node-item {
+		background-clip: padding-box;
+		border-bottom: 1px solid transparent;
+	}
+}
+
+:focus > .selected > node-icon.anim-layer-joint,
+:focus > .selected > node-icon.anim-layer-sprite {
+	background-color: white;
+}
+
+.anim-layer-joint {
+	background-color: var(--file-icon-color);
+	@include ed.mask-sprite('./Images/animation_layer.png', 3, 0);
+}
+
+.anim-layer-sprite {
+	background-color: var(--file-icon-color);
+	@include ed.mask-sprite('./Images/animation_layer.png', 3, 1);
+}
+
+.anim-layer-particle {
+	background-color: var(--file-icon-color);
+	@include ed.mask-sprite('./Images/scene_view.png', 4, 3);
+}
+
+.anim-layer-sound {
+	background-color: var(--file-icon-color);
+	@include ed.mask-sprite('./Images/animation_layer.png', 3, 2);
+}
+
+#animation-timeline-list-outer {
+	position: absolute;
+	left: 18%;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	overflow-x: auto;
+	background-color: var(--timeline-frame-list-background);
+
+	&:focus {
+		background-image: var(--ym-color-focus-line);
+		background-size: 100% 1px;
+		background-repeat: no-repeat;
+	}
+}
+
+#animation-timeline-list-inner {
+	display: block;
+}
+
+.timeline-frames {
+	display: block;
+	width: 100%;
+	height: 20px;
+	background-image: var(--timeline-grid);
+	background-size: 80px 20px;
+	border-bottom: var(--timeline-grid-border);
+	pointer-events: none;
+}
+
+.timeline-key {
+	position: absolute;
+	width: 16px;
+	height: 20px;
+	background-color: var(--timeline-key-background);
+	pointer-events: none;
+
+	&::before {
+		content: '';
+		position: absolute;
+		margin-left: 2px;
+		margin-top: 4px;
+		width: 11px;
+		height: 11px;
+		background-color: var(--timeline-key-mark-color);
+		border-radius: 50%;
+	}
+
+	&.easing::before {
+		background-color: var(--timeline-key-easing-color);
+	}
+
+	&.long:not(.easing)::after {
+		content: '';
+		position: absolute;
+		margin-right: 3px;
+		margin-top: 4px;
+		top: 0;
+		right: 0;
+		width: 9px;
+		height: 9px;
+		border: 1px solid var(--timeline-key-long-color);
+	}
+
+	&.long.easing::after {
+		content: '';
+		position: absolute;
+		top: 9px;
+		left: 15px;
+		right: 0;
+		border-top: 1px dotted var(--timeline-key-mark-color);
+	}
+}
+
+#animation-timeline-cursor,
+#animation-timeline-marquee,
+#animation-timeline-marquee-shift {
+	position: absolute;
+	height: 20px;
+	background-clip: content-box;
+	border-right: 1px solid transparent;
+	border-bottom: 1px solid transparent;
+	pointer-events: none;
+}
+
+#animation-timeline-cursor {
+	width: 16px;
+	background-color: var(--timeline-cursor-background);
+}
+
+#animation-timeline-marquee {
+	background-color: var(--timeline-marquee-background);
+}
+
+#animation-timeline-marquee-shift {
+	background-color: var(--timeline-marquee-shift-background);
+
+	&.disabled {
+		background-color: var(--timeline-marquee-shift-background-disabled);
+	}
+}
+
+#animation-timeline-pointer-area-outer {
+	position: absolute;
+	left: 18%;
+	top: -25px;
+	right: 0;
+	bottom: 0;
+	overflow: hidden;
+	pointer-events: none;
+
+	&.has-horiz-scrollbar {
+		bottom: 12px;
+	}
+
+	&.has-vert-scrollbar {
+		right: 12px;
+	}
+}
+
+#animation-timeline-pointer-area-inner {
+	position: absolute;
+	height: 100%;
+}
+
+#animation-timeline-pointer {
+	position: absolute;
+	margin-left: 7px;
+	top: 21px;
+	bottom: 0;
+	border-left: 1px dotted var(--ym-color-pointer-line);
+}
+
+#animation-list-head {
+	position: absolute;
+	top: -25px;
+	right: 0;
+	height: 24px;
+	overflow: hidden;
+	background-color: var(--group-head-background);
+}
+
+#animation-searcher {
+	margin: 2px;
+	width: calc(100% - 4px);
+}
+
+#animation-list {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+}
+
+#animSpriteFrame {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+
+	&-tint {
+		@for $i from 0 through 3 {
+			&-#{$i}-slider {
+				flex: 2 1 auto;
+			}
+
+			&-#{$i} {
+				flex: 1 1 auto;
+			}
+		}
+	}
+
+	&-sprite-detail {
+		flex-grow: 1;
+	}
+
+	&-sprite-summary {
+		display: flex;
+		justify-content: space-between;
+	}
+}
+
+#sprite-label {
+	margin-right: 4px;
+	width: 84px;
+	overflow: hidden;
+	white-space: pre;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+
+#sprite-info {
+	font-weight: bold;
+	font-family: var(--font-family-bold);
+	text-indent: 0;
+	text-align: center;
+	overflow: hidden;
+	white-space: pre;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+
+#sprite-zoom {
+	flex: 0 0 auto;
+	margin: 0 4px;
+	width: 80px;
+	text-indent: 0;
+}
+
+#sprite-body {
+	display: block;
+	position: relative;
+	width: 100%;
+	height: calc(100% - 22px);
+	overflow: hidden;
+}
+
+#sprite-canvas {
+	position: absolute;
+	background-image: var(--grid-background);
+	background-size: var(--16dpx);
+	outline: var(--window-outline);
+}
+
+#sprite-screen {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+#sprite-marquee > .selection {
+	@include ed.marquee-selection;
+}

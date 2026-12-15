@@ -52,10 +52,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #script {
-	width: 720px;
-	height: calc(238px * 1.5);
+	@include ym.dialog-window(720px, calc(238px * 1.5));
 
 	overflow: visible;
 }
@@ -75,15 +76,5 @@ onMounted(() => {
 #script-change {
 	margin-left: 20px;
 	margin-top: 5px;
-}
-
-#script-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#script-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

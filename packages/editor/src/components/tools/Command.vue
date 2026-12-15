@@ -156,7 +156,7 @@ const onConfirm = () => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #command {
 	width: 700px;
 	height: 700px;

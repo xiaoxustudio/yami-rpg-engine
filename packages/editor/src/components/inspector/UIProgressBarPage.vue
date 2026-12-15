@@ -78,7 +78,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #uiProgressBar-color-0-slider,
 #uiProgressBar-color-1-slider,
 #uiProgressBar-color-2-slider,

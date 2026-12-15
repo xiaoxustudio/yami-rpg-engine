@@ -98,19 +98,10 @@ onMounted(() => {
 onUnmounted(() => bridge.reset(bridgeApi));
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #lightGetter {
-	width: 324px;
-	height: 122px;
-}
-
-#lightGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#lightGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 122px);
 }
 </style>

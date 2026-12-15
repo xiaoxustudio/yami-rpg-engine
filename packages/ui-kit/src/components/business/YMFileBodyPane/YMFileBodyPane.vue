@@ -1898,7 +1898,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-body-pane)) {
 	position: absolute;
 	left: 18%;
@@ -1927,7 +1927,7 @@ defineExpose({
 }
 
 :global(:where(.file-body-content:focus > .file-body-item.selected)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -1957,54 +1957,54 @@ defineExpose({
 
 :global(:where(.file-body-icon.icon-folder)) {
 	background-color: var(--folder-icon-color);
-	mask-image: url(../../../Images/folder_folded.png);
-	-webkit-mask-image: url(../../../Images/folder_folded.png);
+	mask-image: url(../../../Images/folder_folded.png?no-inline);
+	-webkit-mask-image: url(../../../Images/folder_folded.png?no-inline);
 	mask-size: 100%;
 	-webkit-mask-size: 100%;
 }
 
 :global(:where(.file-body-icon.icon-file-scene)) {
-	background-image: url(../../../Images/file_scene.png);
+	background-image: url(../../../Images/file_scene.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-ui)) {
-	background-image: url(../../../Images/file_ui.png);
+	background-image: url(../../../Images/file_ui.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-animation)) {
-	background-image: url(../../../Images/file_animation.png);
+	background-image: url(../../../Images/file_animation.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-particle)) {
-	background-image: url(../../../Images/file_particle.png);
+	background-image: url(../../../Images/file_particle.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-actor)) {
-	background-image: url(../../../Images/file_actor.png);
+	background-image: url(../../../Images/file_actor.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-cube)) {
-	background-image: url(../../../Images/file_cube.png);
+	background-image: url(../../../Images/file_cube.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-trigger)) {
-	background-image: url(../../../Images/file_trigger.png);
+	background-image: url(../../../Images/file_trigger.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-tileset)) {
-	background-image: url(../../../Images/file_tileset.png);
+	background-image: url(../../../Images/file_tileset.png?no-inline);
 	opacity: 0.8;
 }
 
 :global(:where(.file-body-icon.icon-file-font)) {
-	background-image: url(../../../Images/file_font.png);
+	background-image: url(../../../Images/file_font.png?no-inline);
 	opacity: 0.8;
 }
 
@@ -2012,8 +2012,8 @@ defineExpose({
 	font-family: var(--font-family-bold);
 	font-weight: bold;
 	text-align: center;
-	color: green;
-	background-image: url(../../../Images/file_other.png);
+	color: var(--ym-color-file-event);
+	background-image: url(../../../Images/file_other.png?no-inline);
 	opacity: 0.8;
 }
 
@@ -2022,28 +2022,28 @@ defineExpose({
 }
 
 :global(:where(.file-body-icon.icon-file-script)) {
-	color: #004080;
+	color: var(--ym-color-file-script);
 }
 
 :global(:where(.file-body-icon.icon-file-audio)) {
 	font-family: var(--font-family-symbol);
-	color: #008080;
+	color: var(--ym-color-file-audio);
 }
 
 :global(:where(.file-body-icon.icon-file-video)) {
 	font-family: var(--font-family-symbol);
-	color: #000000;
+	color: var(--ym-color-file-video);
 }
 
 :global(:where(.file-body-icon.icon-file-other)) {
 	font-family: var(--font-family-bold);
 	font-weight: bold;
 	text-align: center;
-	color: #404040;
+	color: var(--ym-color-file-other);
 	overflow: hidden;
 	white-space: pre;
 	text-overflow: ellipsis;
-	background-image: url(../../../Images/file_other.png);
+	background-image: url(../../../Images/file_other.png?no-inline);
 	opacity: 0.8;
 }
 

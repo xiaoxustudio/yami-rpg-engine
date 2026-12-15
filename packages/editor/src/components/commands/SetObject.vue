@@ -208,19 +208,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setObject {
-	width: 324px;
-	height: 170px;
-}
-
-#setObject-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setObject-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 170px);
 }
 </style>

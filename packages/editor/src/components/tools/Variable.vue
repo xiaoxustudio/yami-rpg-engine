@@ -130,7 +130,7 @@ onMounted(() => {
 	getVariableStore().initialize();
 });
 </script>
-<style>
+<style lang="scss">
 #variable {
 	width: 572px;
 	height: 700px;

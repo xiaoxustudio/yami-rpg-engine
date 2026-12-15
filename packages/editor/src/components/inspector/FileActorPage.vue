@@ -35,7 +35,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileActor-inventory-confirm {
 	right: 108px;
 	bottom: 10px;

@@ -54,7 +54,7 @@ const openAt = (event: MouseEvent): void => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .target {
 	display: flex;
 	align-items: center;

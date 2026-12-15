@@ -83,7 +83,7 @@ defineExpose({ toggle, on, root });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .summary {
 	display: block;
 	padding: 0 4px;

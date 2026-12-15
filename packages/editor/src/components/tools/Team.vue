@@ -114,10 +114,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #team {
-	width: 304px;
-	height: 420px;
+	@include ym.dialog-window(304px, 420px);
 }
 
 #team-list-fieldset {
@@ -129,15 +130,5 @@ onMounted(() => {
 
 #team-list {
 	font-family: var(--font-family-mono);
-}
-
-#team-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#team-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

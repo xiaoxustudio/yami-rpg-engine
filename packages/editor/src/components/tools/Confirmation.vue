@@ -41,7 +41,7 @@ watch(
 );
 </script>
 
-<style>
+<style lang="scss">
 #confirmation {
 	width: 304px;
 	height: 98px;

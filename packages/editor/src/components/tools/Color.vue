@@ -141,7 +141,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #color {
 	width: 410px;
 	height: 306px;
@@ -168,7 +168,7 @@ onUnmounted(() => {
 	position: absolute;
 	width: 11px;
 	height: 11px;
-	border: 2px solid #ffffff;
+	border: 2px solid var(--ym-color-contrast);
 	border-radius: 50%;
 	pointer-events: none;
 }

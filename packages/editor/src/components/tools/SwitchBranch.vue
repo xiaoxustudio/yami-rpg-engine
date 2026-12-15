@@ -70,23 +70,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #switch-branch {
-	width: 324px;
-	height: 180px;
+	@include ym.dialog-window(324px, 180px);
 }
 
 #switch-branch-conditions {
 	height: 102px;
-}
-
-#switch-branch-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#switch-branch-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

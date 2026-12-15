@@ -1,0 +1,27 @@
+@use '../abstracts' as ym;
+
+* {
+	box-sizing: border-box;
+}
+
+input {
+	font-size: 1em;
+	font-family: inherit;
+	color: inherit;
+	text-overflow: ellipsis;
+}
+
+text.weak {
+	opacity: 0.5;
+}
+
+spacing {
+	width: 8px;
+}
+
+@include ym.focus-ring;
+
+::selection {
+	color: var(--ym-color-on-primary);
+	background-color: var(--selection-background);
+}

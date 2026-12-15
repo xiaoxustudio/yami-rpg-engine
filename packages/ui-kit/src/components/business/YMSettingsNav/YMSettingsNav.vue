@@ -44,7 +44,7 @@ const select = (id: string): void => {
 	</nav>
 </template>
 
-<style module>
+<style module lang="scss">
 .nav {
 	flex: 0 0 210px;
 	min-width: 0;
@@ -112,7 +112,7 @@ const select = (id: string): void => {
 .active,
 .active:hover,
 .active:active {
-	color: white;
+	color: var(--ym-color-contrast);
 	background: var(--selected-background);
 }
 
@@ -125,6 +125,6 @@ const select = (id: string): void => {
 	height: 16px;
 	margin-top: -8px;
 	border-radius: 2px;
-	background: white;
+	background: var(--ym-color-contrast);
 }
 </style>

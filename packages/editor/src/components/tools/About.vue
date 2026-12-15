@@ -80,7 +80,7 @@ const onHrefClick = (event: MouseEvent): void => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #about {
 	width: 280px;
 	height: 400px;

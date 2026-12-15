@@ -43,19 +43,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #label {
-	width: 324px;
-	height: 98px;
-}
-
-#label-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#label-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 98px);
 }
 </style>

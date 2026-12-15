@@ -53,19 +53,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #loadSubscene {
-	width: 324px;
-	height: 146px;
-}
-
-#loadSubscene-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#loadSubscene-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

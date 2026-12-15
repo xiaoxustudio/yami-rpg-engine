@@ -32,15 +32,11 @@ const onClick = (variant: string) => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+@use 'demo' as demo;
+
 .demo {
-	display: flex;
-	flex-direction: column;
-	gap: var(--ym-space-3);
-	padding: var(--ym-space-4);
-	background: var(--ym-color-surface);
-	border: 1px solid var(--ym-color-border);
-	border-radius: var(--ym-radius-md);
+	@include demo.panel;
 }
 
 .row {
@@ -51,8 +47,6 @@ const onClick = (variant: string) => {
 }
 
 .hint {
-	margin: 0;
-	font-size: var(--ym-font-size-sm);
-	color: var(--ym-color-text-unit);
+	@include demo.hint-note;
 }
 </style>

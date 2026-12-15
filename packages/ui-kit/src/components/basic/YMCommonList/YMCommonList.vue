@@ -365,7 +365,7 @@ onMounted(() => {
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 .list {
 	display: block;
 	width: 100%;
@@ -394,7 +394,7 @@ onMounted(() => {
 }
 
 :global(:where(.common-list:focus > .common-item.selected)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 

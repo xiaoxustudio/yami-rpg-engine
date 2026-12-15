@@ -852,7 +852,7 @@ defineExpose({
 });
 </script>
 
-<style module>
+<style module lang="scss">
 :global(:where(.file-nav-pane)) {
 	position: absolute;
 	width: 18%;
@@ -880,7 +880,7 @@ defineExpose({
 }
 
 :global(:where(.file-nav-pane:focus > .file-nav-item.selected)) {
-	color: white;
+	color: var(--ym-color-contrast);
 	background-color: var(--selected-background);
 }
 
@@ -897,21 +897,21 @@ defineExpose({
 }
 
 :global(:where(:focus > .selected > .file-nav-icon.icon-folder)) {
-	background-color: white;
+	background-color: var(--ym-color-contrast);
 }
 
 :global(:where(.file-nav-icon.icon-folder)) {
 	background-color: var(--folder-icon-color);
-	-webkit-mask-image: url(../../../Images/folder_folded.png);
-	mask-image: url(../../../Images/folder_folded.png);
+	-webkit-mask-image: url(../../../Images/folder_folded.png?no-inline);
+	mask-image: url(../../../Images/folder_folded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }
 
 :global(:where(.file-nav-icon.icon-folder.expanded)) {
 	background-color: var(--folder-icon-color);
-	-webkit-mask-image: url(../../../Images/folder_expanded.png);
-	mask-image: url(../../../Images/folder_expanded.png);
+	-webkit-mask-image: url(../../../Images/folder_expanded.png?no-inline);
+	mask-image: url(../../../Images/folder_expanded.png?no-inline);
 	-webkit-mask-size: 100%;
 	mask-size: 100%;
 }

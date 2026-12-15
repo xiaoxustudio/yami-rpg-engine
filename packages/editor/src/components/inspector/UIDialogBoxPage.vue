@@ -75,7 +75,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #uiDialogBox-content {
 	height: 140px;
 }

@@ -323,19 +323,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setAnimationComponent {
-	width: 324px;
-	height: 218px;
-}
-
-#setAnimationComponent-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setAnimationComponent-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 218px);
 }
 </style>

@@ -64,7 +64,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileImage-image-detail {
 	flex-grow: 1;
 }

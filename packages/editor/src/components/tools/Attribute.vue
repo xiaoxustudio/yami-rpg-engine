@@ -306,7 +306,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #attribute {
 	width: 572px;
 	height: 700px;

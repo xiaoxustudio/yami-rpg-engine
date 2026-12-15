@@ -2,6 +2,7 @@ packages:
     - "packages/*"
 
 allowBuilds:
+    "@parcel/watcher": false
     core-js: true
     electron: true
     esbuild: true

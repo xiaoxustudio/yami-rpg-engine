@@ -80,19 +80,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #elementGetter {
-	width: 324px;
-	height: 146px;
-}
-
-#elementGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#elementGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

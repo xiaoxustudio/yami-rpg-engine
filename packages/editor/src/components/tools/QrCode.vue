@@ -59,7 +59,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #qr-code {
 	width: 320px;
 	height: 400px;

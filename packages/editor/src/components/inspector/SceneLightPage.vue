@@ -74,7 +74,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #sceneLight-range-slider,
 #sceneLight-intensity-slider,
 #sceneLight-anchorX-slider,

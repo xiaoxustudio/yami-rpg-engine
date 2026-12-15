@@ -225,31 +225,22 @@ onBeforeUnmount(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .background {
 	position: absolute;
 	inset: 0;
-	background-color: #ffffff;
+	background-color: var(--ym-color-checker-bg);
 	background-image:
-		linear-gradient(45deg, #ccc 25%, transparent 25%),
-		linear-gradient(-45deg, #ccc 25%, transparent 25%),
-		linear-gradient(45deg, transparent 75%, #ccc 75%),
-		linear-gradient(-45deg, transparent 75%, #ccc 75%);
+		linear-gradient(45deg, var(--ym-color-checker) 25%, transparent 25%),
+		linear-gradient(-45deg, var(--ym-color-checker) 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, var(--ym-color-checker) 75%),
+		linear-gradient(-45deg, transparent 75%, var(--ym-color-checker) 75%);
 	background-size: 8px 8px;
 	background-position:
 		0 0,
 		0 4px,
 		4px -4px,
 		-4px 0;
-}
-
-:global(:root.dark) .background {
-	background-color: #202020;
-	background-image:
-		linear-gradient(45deg, #545454 25%, transparent 25%),
-		linear-gradient(-45deg, #545454 25%, transparent 25%),
-		linear-gradient(45deg, transparent 75%, #545454 75%),
-		linear-gradient(-45deg, transparent 75%, #545454 75%);
 }
 
 .foreground {
@@ -266,7 +257,7 @@ onBeforeUnmount(() => {
 	background-color: var(--ym-color-popup-bg);
 	border: 1px solid var(--ym-color-border);
 	border-radius: var(--ym-radius-sm);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	box-shadow: var(--ym-shadow-popup);
 }
 
 :global(:where(.color-box)) {

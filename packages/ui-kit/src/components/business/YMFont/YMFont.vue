@@ -50,7 +50,7 @@ defineExpose({ root: computed(() => frame.value?.root ?? null) });
 	</YMWindowFrame>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(#font) {
 	width: 324px;
 	height: 98px;

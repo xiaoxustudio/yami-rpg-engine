@@ -94,10 +94,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #requestURL {
-	width: 324px;
-	height: 360px;
+	@include ym.dialog-window(324px, 360px);
 }
 
 #requestURL-header {
@@ -106,15 +107,5 @@ onMounted(() => {
 
 #requestURL-data {
 	height: 102px;
-}
-
-#requestURL-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#requestURL-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

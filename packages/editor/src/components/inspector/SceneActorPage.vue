@@ -61,7 +61,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #sceneActor-angle-slider,
 #sceneActor-scale-slider {
 	flex: 2 1 auto;

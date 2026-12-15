@@ -58,7 +58,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #sceneAnimation-angle-slider,
 #sceneAnimation-scale-slider,
 #sceneAnimation-speed-slider,

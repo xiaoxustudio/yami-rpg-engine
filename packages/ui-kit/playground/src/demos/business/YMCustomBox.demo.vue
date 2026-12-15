@@ -118,17 +118,15 @@ const toggleDisabled = () => {
 	</section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+@use 'demo' as demo;
+
 .demo {
 	margin-bottom: 24px;
 }
 
 .row {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin: 8px 0;
+	@include demo.row-wrap;
 }
 
 .field {
@@ -146,15 +144,10 @@ const toggleDisabled = () => {
 }
 
 .hint {
-	color: var(--ym-color-text);
-	opacity: 0.8;
-	font-size: 0.9em;
+	@include demo.hint;
 }
 
 .desc {
-	color: var(--ym-color-text);
-	opacity: 0.7;
-	font-size: 0.9em;
-	margin: 4px 0;
+	@include demo.desc;
 }
 </style>

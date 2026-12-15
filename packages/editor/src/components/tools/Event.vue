@@ -104,7 +104,7 @@ const onConfirm = () => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #event {
 	width: 1280px;
 	height: 700px;

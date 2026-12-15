@@ -35,7 +35,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 </script>
 
-<style>
+<style lang="scss">
 #event-ai-messages .event-ai-file-proposal {
 	margin-top: 6px;
 	padding: 4px;

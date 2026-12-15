@@ -74,19 +74,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #changeActorMotion {
-	width: 324px;
-	height: 146px;
-}
-
-#changeActorMotion-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#changeActorMotion-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

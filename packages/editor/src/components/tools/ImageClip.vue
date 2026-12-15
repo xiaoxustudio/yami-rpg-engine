@@ -91,10 +91,11 @@ onUnmounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #imageClip {
-	width: 1080px;
-	height: 700px;
+	@include ym.dialog-window(1080px, 700px);
 }
 
 #imageClip-screen {
@@ -128,15 +129,5 @@ onUnmounted(() => {
 #imageClip-width,
 #imageClip-height {
 	width: 100px;
-}
-
-#imageClip-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#imageClip-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

@@ -65,7 +65,7 @@ defineExpose({ focusFirstButton });
 	</YMWindowFrame>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(#confirmation) {
 	width: 304px;
 	height: 98px;

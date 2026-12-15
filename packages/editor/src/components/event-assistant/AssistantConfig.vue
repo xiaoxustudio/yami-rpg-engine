@@ -84,7 +84,7 @@ function onOpenSettings(): void {
 }
 </script>
 
-<style>
+<style lang="scss">
 #event-ai-config {
 	position: absolute;
 	top: 0;

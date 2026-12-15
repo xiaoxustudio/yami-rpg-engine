@@ -626,7 +626,7 @@ onBeforeUnmount(() => {
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.tab-bar)) {
 	display: block;
 	position: relative;

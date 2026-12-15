@@ -126,7 +126,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileActor-inventory-goods {
 	width: 324px;
 	height: 146px;

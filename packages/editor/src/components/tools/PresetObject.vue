@@ -145,10 +145,11 @@ const onConfirm = () => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #presetObject {
-	width: 340px;
-	height: 528px;
+	@include ym.dialog-window(340px, 528px);
 }
 
 #presetObject-sceneId {
@@ -177,15 +178,5 @@ onMounted(() => {});
 	left: 10px;
 	top: 440px;
 	width: 320px;
-}
-
-#presetObject-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#presetObject-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

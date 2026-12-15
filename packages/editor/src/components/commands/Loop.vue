@@ -68,23 +68,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #loop {
-	width: 324px;
-	height: 204px;
+	@include ym.dialog-window(324px, 204px);
 }
 
 #loop-conditions {
 	height: 102px;
-}
-
-#loop-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#loop-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

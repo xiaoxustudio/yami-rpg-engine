@@ -55,7 +55,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #autoTile-selectNode {
 	width: auto;
 	height: auto;

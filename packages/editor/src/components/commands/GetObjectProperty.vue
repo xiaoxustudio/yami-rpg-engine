@@ -83,23 +83,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #getObjectProperty {
-	width: 324px;
-	height: 220px;
+	@include ym.dialog-window(324px, 220px);
 }
 
 #getObjectProperty-list {
 	height: 102px;
-}
-
-#getObjectProperty-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#getObjectProperty-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

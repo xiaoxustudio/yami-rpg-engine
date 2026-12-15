@@ -89,23 +89,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #if-branch {
-	width: 324px;
-	height: 200px;
+	@include ym.dialog-window(324px, 200px);
 }
 
 #if-branch-conditions {
 	height: 102px;
-}
-
-#if-branch-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#if-branch-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

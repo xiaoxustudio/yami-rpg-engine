@@ -16,6 +16,19 @@ const COMMANDS_DIR = join(__dirname, '..', 'commands');
 const WINDOW_TAG = /<(?:WindowFrame|YMWindowFrame)\b[\s\S]*?\bid="([A-Za-z0-9_-]+)"/;
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/;
 
+const dimensionsOf = (style: string, id: string): { width?: string; height?: string } => {
+	const body = new RegExp(`#${id}\\s*\\{([^}]*)\\}`).exec(style)?.[1] ?? '';
+	const mixin = /@include\s+ym\.dialog-window\(\s*([^,]+?)\s*,\s*(.+?)\s*\);/.exec(body);
+	if (mixin) {
+		const height = mixin[2].trim();
+		return { width: mixin[1].trim(), height: height === 'null' ? undefined : height };
+	}
+	return {
+		width: /(?:^|[\s;])width\s*:\s*([^;]+);/.exec(body)?.[1]?.trim(),
+		height: /(?:^|[\s;])height\s*:\s*([^;]+);/.exec(body)?.[1]?.trim()
+	};
+};
+
 const windows = readdirSync(COMMANDS_DIR)
 	.filter((file) => file.endsWith('.vue'))
 	.map((file) => ({
@@ -26,14 +39,14 @@ const windows = readdirSync(COMMANDS_DIR)
 
 describe('指令窗口尺寸：显示出来的窗口都带 #id 的宽高', () => {
 	for (const { file, source } of windows) {
-		const id = WINDOW_TAG.exec(source)?.[1];
+		const id = WINDOW_TAG.exec(source)?.[1] ?? '';
 
 		it(`${file} 的 #${id} 规则声明了 width / height`, () => {
 			expect(id, '模板里找不到窗口 id').toBeTruthy();
 			const style = STYLE_BLOCK.exec(source)?.[1] ?? '';
-			const rule = new RegExp(`#${id}\\s*\\{[^}]*\\}`).exec(style)?.[0] ?? '';
-			expect(rule, `#${id} 缺少样式规则（窗口会挤成一条）`).toContain('width');
-			expect(rule, `#${id} 缺少样式规则（窗口会挤成一条）`).toContain('height');
+			const { width, height } = dimensionsOf(style, id);
+			expect(width, `#${id} 缺少 width（窗口会挤成一条）`).toBeTruthy();
+			expect(height, `#${id} 缺少 height（窗口会挤成一条）`).toBeTruthy();
 		});
 	}
 });
@@ -48,13 +61,11 @@ describe('指令窗口尺寸：显示出来的窗口都带 #id 的宽高', () =>
 const TOOLS_DIR = join(__dirname, '..', 'tools');
 const FOUR_COLUMN_MIN_WIDTH = 376;
 
-const WIDTH_IN_RULE = /width:\s*(\d+)px/;
-
 const windowWidthOf = (source: string, id: string): number => {
 	const style = STYLE_BLOCK.exec(source)?.[1] ?? '';
-	const rule = new RegExp(`#${id}\\s*\\{[^}]*\\}`).exec(style)?.[0] ?? '';
-	const width = WIDTH_IN_RULE.exec(rule)?.[1];
-	return width === undefined ? Number.NaN : Number(width);
+	const width = dimensionsOf(style, id).width ?? '';
+	const match = /^(\d+)px$/.exec(width);
+	return match ? Number(match[1]) : Number.NaN;
 };
 
 const toolSources = readdirSync(TOOLS_DIR)

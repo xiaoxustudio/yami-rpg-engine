@@ -132,7 +132,7 @@ defineExpose({ read, write, unselect, on, root });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.nav-bar)) {
 	display: flex;
 	position: absolute;
@@ -168,7 +168,7 @@ defineExpose({ read, write, unselect, on, root });
 }
 
 :global(:where(.nav-item.drag-entered)) {
-	background-color: rgba(0, 255, 0, 0.25);
+	background-color: var(--ym-color-drop-nav);
 	z-index: 1;
 }
 

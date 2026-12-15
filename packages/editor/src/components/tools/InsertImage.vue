@@ -124,19 +124,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #insertImage {
-	width: 324px;
-	height: 194px;
-}
-
-#insertImage-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#insertImage-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 194px);
 }
 </style>

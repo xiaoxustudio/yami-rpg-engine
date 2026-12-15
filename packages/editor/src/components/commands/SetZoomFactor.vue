@@ -96,19 +96,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setZoomFactor {
-	width: 324px;
-	height: 170px;
-}
-
-#setZoomFactor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setZoomFactor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 170px);
 }
 </style>

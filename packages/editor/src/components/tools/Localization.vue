@@ -109,7 +109,7 @@ const onApply = () => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #localization {
 	width: 972px;
 	height: 700px;

@@ -56,10 +56,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #arrayList {
-	width: 340px;
-	height: 480px;
+	@include ym.dialog-window(340px, 480px);
 }
 
 #arrayList-list {
@@ -69,20 +70,8 @@ onMounted(() => {
 	width: 320px;
 	height: 402px;
 }
-
-#arrayList-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#arrayList-cancel {
-	right: 10px;
-	bottom: 10px;
-}
-
 #arrayList-number {
-	width: 300px;
-	height: 98px;
+	@include ym.dialog-window(300px, 98px);
 }
 
 #arrayList-number-value {
@@ -91,20 +80,8 @@ onMounted(() => {
 	top: 10px;
 	width: 280px;
 }
-
-#arrayList-number-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#arrayList-number-cancel {
-	right: 10px;
-	bottom: 10px;
-}
-
 #arrayList-string {
-	width: 300px;
-	height: 122px;
+	@include ym.dialog-window(300px, 122px);
 }
 
 #arrayList-string-value {
@@ -113,15 +90,5 @@ onMounted(() => {
 	top: 10px;
 	width: 280px;
 	height: 44px;
-}
-
-#arrayList-string-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#arrayList-string-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

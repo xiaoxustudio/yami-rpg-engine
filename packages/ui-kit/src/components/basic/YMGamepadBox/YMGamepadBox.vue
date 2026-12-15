@@ -182,7 +182,7 @@ defineExpose({ read, write, enable, disable, getFocus, root });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .box {
 	display: block;
 	position: relative;

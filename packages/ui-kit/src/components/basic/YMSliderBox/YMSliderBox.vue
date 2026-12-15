@@ -122,7 +122,7 @@ defineExpose({ root, bar, filler, input: inputEl, read, write, updateFiller });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.slider-box)) {
 	position: relative;
 	display: block;

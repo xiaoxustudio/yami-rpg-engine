@@ -159,10 +159,11 @@ onMounted(() => {
 	});
 });
 </script>
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #easing {
-	width: 800px;
-	height: 604px;
+	@include ym.dialog-window(800px, 604px);
 }
 
 #easing-list-fieldset {
@@ -254,15 +255,5 @@ onMounted(() => {
 #easing-preview-duration,
 #easing-preview-delay {
 	width: 80px;
-}
-
-#easing-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#easing-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

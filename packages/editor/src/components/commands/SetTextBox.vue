@@ -67,23 +67,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setTextBox {
-	width: 324px;
-	height: 204px;
+	@include ym.dialog-window(324px, 204px);
 }
 
 #setTextBox-properties {
 	height: 102px;
-}
-
-#setTextBox-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setTextBox-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

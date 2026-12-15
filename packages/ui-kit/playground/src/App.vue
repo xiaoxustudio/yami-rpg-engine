@@ -173,7 +173,7 @@ onUnmounted(() => {
 	</ThemeProvider>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .page {
 	max-width: 960px;
 	margin: 0 auto;

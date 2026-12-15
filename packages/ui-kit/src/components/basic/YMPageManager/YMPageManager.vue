@@ -131,7 +131,7 @@ defineExpose({ switch: switchover, on, root });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .manager {
 	display: block;
 	position: relative;

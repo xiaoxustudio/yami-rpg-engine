@@ -34,7 +34,7 @@ onMounted(() => {
 	<div ref="root" class="drag-and-drop-hint" :id="props.id" />
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.drag-and-drop-hint)) {
 	display: block;
 	position: absolute;
@@ -47,6 +47,6 @@ onMounted(() => {
 }
 
 :global(:where(.drag-and-drop-hint.for-group)) {
-	background-color: rgba(0, 128, 255, 0.25);
+	background-color: var(--ym-color-drop-group);
 }
 </style>

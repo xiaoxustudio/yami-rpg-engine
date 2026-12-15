@@ -37,9 +37,11 @@ const onConfirm = () => {
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #scriptCommand {
-	width: 324px;
+	@include ym.dialog-window(324px, null);
 }
 
 #scriptCommand-parameter-grid {
@@ -47,15 +49,5 @@ onMounted(() => {});
 	margin: 10px;
 	grid-gap: 4px;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-
-#scriptCommand-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#scriptCommand-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

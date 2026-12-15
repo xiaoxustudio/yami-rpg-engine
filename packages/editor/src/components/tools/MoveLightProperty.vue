@@ -162,19 +162,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #moveLight-property {
-	width: 324px;
-	height: 122px;
-}
-
-#moveLight-property-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#moveLight-property-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 122px);
 }
 </style>

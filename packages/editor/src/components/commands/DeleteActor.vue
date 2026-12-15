@@ -35,19 +35,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #deleteActor {
-	width: 324px;
-	height: 98px;
-}
-
-#deleteActor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#deleteActor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 98px);
 }
 </style>

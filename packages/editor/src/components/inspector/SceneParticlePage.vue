@@ -60,7 +60,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #sceneParticle-angle-slider,
 #sceneParticle-scale-slider,
 #sceneParticle-speed-slider,

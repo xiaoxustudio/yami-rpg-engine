@@ -54,7 +54,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #project-browser {
 	width: 100%;
 	height: 100%;
@@ -121,7 +121,7 @@ onMounted(() => {
 	position: absolute;
 	padding: 0 4px;
 	line-height: 20px;
-	color: white;
+	color: var(--ym-color-contrast);
 	overflow: hidden;
 	white-space: pre;
 	text-overflow: ellipsis;

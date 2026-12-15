@@ -79,7 +79,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.check-box)) {
 	display: inline-block;
 	white-space: nowrap;

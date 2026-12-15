@@ -17,7 +17,7 @@ onUnmounted(dispose);
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 #command-widget {
 	width: 400px;
 	height: 20px;

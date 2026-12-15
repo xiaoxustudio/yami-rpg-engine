@@ -28,7 +28,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #palette-head {
 	display: flex;
 	position: absolute;
@@ -79,7 +79,7 @@ onMounted(() => {
 	top: 0;
 	padding: 0 4px;
 	line-height: 20px;
-	color: white;
+	color: var(--ym-color-contrast);
 	overflow: hidden;
 	white-space: pre;
 	text-overflow: ellipsis;

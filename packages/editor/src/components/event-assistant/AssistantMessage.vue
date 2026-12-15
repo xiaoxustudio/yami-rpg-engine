@@ -166,7 +166,7 @@ function onContentClick(event: MouseEvent): void {
 }
 </script>
 
-<style>
+<style lang="scss">
 #event-ai-messages .event-ai-message {
 	position: relative;
 	display: block;

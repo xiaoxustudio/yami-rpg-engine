@@ -12,6 +12,13 @@ export default defineConfig({
 			'@ui-kit': resolve(__dirname, '../src/index.ts')
 		}
 	},
+	css: {
+		preprocessorOptions: {
+			scss: {
+				loadPaths: [resolve(__dirname, '../src/styles'), resolve(__dirname, 'src')]
+			}
+		}
+	},
 	server: {
 		host: 'localhost',
 		port: 5199,

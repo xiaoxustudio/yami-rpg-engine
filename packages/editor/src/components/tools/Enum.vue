@@ -192,7 +192,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #enum {
 	width: 572px;
 	height: 700px;

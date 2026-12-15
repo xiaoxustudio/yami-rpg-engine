@@ -158,7 +158,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.number-box)) {
 	display: block;
 	position: relative;
@@ -197,11 +197,11 @@ onMounted(() => {
 }
 
 :global(:where(.number-box > .label.green)) {
-	color: #00c000;
+	color: var(--ym-color-number-label-green);
 }
 
 :global(:where(.number-box > .label.blue)) {
-	color: #0000ff;
+	color: var(--ym-color-number-label-blue);
 }
 
 :global(:where(.number-box > .unit)) {

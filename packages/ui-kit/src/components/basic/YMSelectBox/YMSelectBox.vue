@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .popup {
 	position: absolute;
 	top: 100%;

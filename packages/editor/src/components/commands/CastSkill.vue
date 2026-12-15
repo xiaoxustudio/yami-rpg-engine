@@ -135,19 +135,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #castSkill {
-	width: 324px;
-	height: 196px;
-}
-
-#castSkill-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#castSkill-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 196px);
 }
 </style>

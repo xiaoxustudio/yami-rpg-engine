@@ -23,7 +23,7 @@ const useUiKitDist = process.env.VITE_UI_KIT === 'dist' || !isServe;
 const uiKitAliases: Record<string, string> = useUiKitDist
 	? {}
 	: {
-			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.css'),
+			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.scss'),
 			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts')
 		};
 
@@ -226,6 +226,14 @@ export default defineConfig({
 				target: 'https://cdn.jsdelivr.net',
 				changeOrigin: true,
 				rewrite: (p) => p.replace(/^\/jsdelivr\//, '/')
+			}
+		}
+	},
+
+	css: {
+		preprocessorOptions: {
+			scss: {
+				loadPaths: [fileToPath('../ui-kit/src/styles')]
 			}
 		}
 	},

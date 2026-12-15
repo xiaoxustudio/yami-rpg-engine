@@ -77,19 +77,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setTile {
-	width: 324px;
-	height: 218px;
-}
-
-#setTile-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setTile-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 218px);
 }
 </style>

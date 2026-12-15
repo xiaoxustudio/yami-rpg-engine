@@ -468,10 +468,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setting {
-	width: 760px;
-	height: 640px;
+	@include ym.dialog-window(760px, 640px);
 }
 
 #setting-layout {
@@ -516,12 +517,6 @@ onMounted(() => {
 	box-shadow: none;
 	text-decoration: none;
 }
-
-#setting-cancel {
-	right: 10px;
-	bottom: 10px;
-}
-
 #setting-ai-resourceIndex-box {
 	display: flex;
 	align-items: center;
@@ -580,10 +575,5 @@ onMounted(() => {
 	font-size: 12px;
 	color: var(--text-color-unit);
 	word-break: break-word;
-}
-
-#setting-confirm {
-	right: 108px;
-	bottom: 10px;
 }
 </style>

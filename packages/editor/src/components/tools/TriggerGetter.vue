@@ -53,19 +53,10 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #triggerGetter {
-	width: 324px;
-	height: 122px;
-}
-
-#triggerGetter-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#triggerGetter-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 122px);
 }
 </style>

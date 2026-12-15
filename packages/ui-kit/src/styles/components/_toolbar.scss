@@ -1,0 +1,14 @@
+.toolbar-item {
+	width: 29px;
+	height: 24px;
+	border-right: var(--toolbar-item-border);
+
+	&:hover {
+		background-color: var(--toolbar-item-background-hover);
+	}
+
+	&:active,
+	&.selected {
+		background-color: var(--toolbar-item-background-selected);
+	}
+}

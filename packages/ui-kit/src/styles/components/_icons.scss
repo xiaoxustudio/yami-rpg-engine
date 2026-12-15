@@ -1,0 +1,104 @@
+@use '../abstracts' as ym;
+
+.icon-command,
+.node-icon.icon-boolean,
+.node-icon.icon-number,
+.node-icon.icon-string,
+.node-icon.icon-object,
+.node-icon.icon-any,
+.node-icon.icon-label {
+	@include ym.node-dot;
+}
+
+.node-icon.icon-command {
+	@include ym.node-dot;
+}
+
+.icon-command.message,
+.icon-command.ui {
+	background-color: var(--command-color-element);
+}
+
+.icon-command.message-comment {
+	background-color: var(--command-color-comment);
+}
+
+.icon-command.variable {
+	background-color: var(--command-color-variable);
+}
+
+.icon-command.flow {
+	background-color: var(--command-color-flow);
+}
+
+.icon-command.flow-label {
+	background-color: var(--command-color-label);
+}
+
+.icon-command.flow-wait {
+	background-color: var(--command-color-wait);
+}
+
+.icon-command.object {
+	background-color: var(--command-color-object);
+}
+
+.icon-command.audio {
+	background-color: var(--command-color-audio);
+}
+
+.icon-command.actor {
+	background-color: var(--command-color-actor);
+}
+
+.icon-command.skill {
+	background-color: var(--command-color-skill);
+}
+
+.icon-command.inventory {
+	background-color: var(--command-color-inventory);
+}
+
+.icon-command.scene {
+	background-color: var(--command-color-scene);
+}
+
+.icon-command.network {
+	background-color: var(--command-color-network);
+}
+
+.icon-command.system {
+	background-color: var(--command-color-system);
+}
+
+.icon-command.system-javascript {
+	background-color: var(--command-color-text);
+}
+
+.icon-command.custom {
+	background-color: var(--command-color-custom);
+}
+
+.node-icon.icon-boolean {
+	background-color: var(--variable-color-boolean);
+}
+
+.node-icon.icon-number {
+	background-color: var(--variable-color-number);
+}
+
+.node-icon.icon-string {
+	background-color: var(--variable-color-string);
+}
+
+.node-icon.icon-object {
+	background-color: var(--variable-color-object);
+}
+
+.node-icon.icon-any {
+	background-color: var(--variable-color-any);
+}
+
+.node-icon.icon-label {
+	background-color: var(--command-color-label);
+}

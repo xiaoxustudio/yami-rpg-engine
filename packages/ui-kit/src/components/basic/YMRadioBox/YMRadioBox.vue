@@ -109,7 +109,7 @@ defineExpose({ root, select });
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.radio-box)) {
 	display: inline-block;
 	white-space: nowrap;

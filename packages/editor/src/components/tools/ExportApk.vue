@@ -150,7 +150,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #export-apk {
 	width: 480px;
 	height: 720px;

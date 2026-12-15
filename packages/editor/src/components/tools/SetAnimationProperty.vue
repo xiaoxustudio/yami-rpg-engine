@@ -85,23 +85,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setAnimation-property {
-	width: 324px;
-	height: 122px;
+	@include ym.dialog-window(324px, 122px);
 }
 
 #setAnimation-property-content {
 	height: 92px;
-}
-
-#setAnimation-property-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setAnimation-property-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

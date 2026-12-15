@@ -1,0 +1,31 @@
+.text-suggestion-ref-count,
+.reference-count {
+	margin-left: 4px;
+	padding: 0 2px;
+	color: var(--text-color-suggestion-ref-count);
+	background-color: var(--ym-color-badge-bg);
+	border-radius: 4px;
+	pointer-events: none;
+}
+
+.text-suggestion-comment,
+.command-suggestion-comment {
+	position: absolute;
+	margin-right: 4px;
+	left: auto;
+	right: 0;
+	color: var(--text-color-suggestion-comment);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: right;
+	pointer-events: none;
+}
+
+.text-suggestion-comment {
+	width: 90px;
+}
+
+.command-suggestion-comment {
+	width: 180px;
+}

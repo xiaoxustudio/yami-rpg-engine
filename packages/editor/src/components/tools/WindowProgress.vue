@@ -38,7 +38,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #windowProgress {
 	width: 380px;
 	height: 116px;

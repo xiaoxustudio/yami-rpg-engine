@@ -318,23 +318,14 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setObjectAnimation {
-	width: 324px;
-	height: 314px;
+	@include ym.dialog-window(324px, 314px);
 }
 
 #setObjectAnimation-grid-box {
 	width: 304px;
-}
-
-#setObjectAnimation-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setObjectAnimation-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

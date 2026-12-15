@@ -1389,7 +1389,7 @@ onMounted(() => {
 	/>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.param-list)) {
 	display: block;
 	width: 100%;

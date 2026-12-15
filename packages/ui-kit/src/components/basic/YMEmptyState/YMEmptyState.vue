@@ -32,7 +32,7 @@ const iconHtml = computed(() => (props.icon ? escapeHtml(props.icon) : defaultIc
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .emptyState {
 	display: flex;
 	flex-direction: column;

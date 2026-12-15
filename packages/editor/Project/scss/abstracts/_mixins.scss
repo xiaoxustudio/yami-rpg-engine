@@ -1,0 +1,44 @@
+@use 'abstracts' as ym;
+
+@mixin mask-sprite($image, $rows: 1, $row: 0, $position: true) {
+	-webkit-mask-image: url(#{$image});
+	mask-image: url(#{$image});
+	-webkit-mask-size: 100% #{$rows * 100%};
+	mask-size: 100% #{$rows * 100%};
+	@if $position {
+		-webkit-mask-position: 0 ym.mask-row-position($row);
+		mask-position: 0 ym.mask-row-position($row);
+	}
+}
+
+@mixin mask-position($row) {
+	-webkit-mask-position: 0 ym.mask-row-position($row);
+	mask-position: 0 ym.mask-row-position($row);
+}
+
+@mixin toolbar-icon($image, $rows: 1, $row: 0, $color: var(--text-color), $position: false) {
+	content: '';
+	display: block;
+	margin: ym.$toolbar-icon-margin;
+	width: ym.$toolbar-icon-size;
+	height: ym.$toolbar-icon-size;
+	background-color: $color;
+	@include mask-sprite($image, $rows, $row, $position);
+}
+
+@mixin toolbar-icon-box($color: var(--text-color)) {
+	content: '';
+	display: block;
+	margin: ym.$toolbar-icon-margin;
+	width: ym.$toolbar-icon-size;
+	height: ym.$toolbar-icon-size;
+	background-color: $color;
+}
+
+@mixin marquee-selection($animated: false) {
+	background-color: var(--marquee-background);
+	border: var(--marquee-border);
+	@if $animated {
+		animation: marquee-flash 0.25s linear infinite alternate;
+	}
+}

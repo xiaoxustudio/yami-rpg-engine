@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(.command-list)) {
 	display: block;
 	width: 100%;
@@ -359,7 +359,7 @@ onBeforeUnmount(() => {
 
 :global(:where(.command-item.selected > .command-fold)) {
 	background-color: transparent;
-	border-color: rgba(255, 255, 255, 0.1);
+	border-color: var(--ym-color-selected-border);
 }
 
 :global(:where(.command-fold:hover)) {

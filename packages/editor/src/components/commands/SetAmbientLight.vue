@@ -118,10 +118,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setAmbientLight {
-	width: 324px;
-	height: 218px;
+	@include ym.dialog-window(324px, 218px);
 }
 
 #setAmbientLight-filter {
@@ -130,15 +131,5 @@ onMounted(() => {
 	top: 10px;
 	width: 100px;
 	height: 164px;
-}
-
-#setAmbientLight-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setAmbientLight-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

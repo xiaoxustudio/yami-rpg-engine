@@ -61,10 +61,11 @@ const onConfirm = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #showText {
-	width: 720px;
-	height: 268px;
+	@include ym.dialog-window(720px, 268px);
 }
 
 #showText-target {
@@ -89,15 +90,5 @@ const onConfirm = () => {
 	width: 700px;
 	height: 160px;
 	background-color: var(--input-background);
-}
-
-#showText-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#showText-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

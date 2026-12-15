@@ -16,9 +16,9 @@
 		<meta charset="utf-8" content="text/html" />
 		<meta name="viewport" content="width=device-width" />
 
-		<!-- 启动加载层。必须内联，且不能依赖 Project/index.css：外链样式表是**阻塞渲染**的，
+		<!-- 启动加载层。必须内联，且不能依赖 Project/index.scss：外链样式表是**阻塞渲染**的，
 		     等它解析完才可能画出第一帧，而这一层存在的意义正是抢在那之前先有画面。
-		     底色写死 #181818 —— 与暗色主题的 --workspace-background（Project/css/foundation.css）
+		     底色写死 #181818 —— 与暗色主题的 --workspace-background（Project/scss/base/_foundation.scss）
 		     同值。这里刻意不用 design token：token 恰恰就在那份还没解析完的 CSS 里。
 		     移除时机见 src/main.ts 的 dismissBootSplash。 -->
 		<style>
@@ -101,7 +101,7 @@
 			type="font/woff2"
 			crossorigin
 		/>
-		<link rel="stylesheet" href="Project/index.css" />
+		<link rel="stylesheet" href="Project/index.scss" />
 
 		<!-- 社区- start -->
 		<!-- 指令 -->

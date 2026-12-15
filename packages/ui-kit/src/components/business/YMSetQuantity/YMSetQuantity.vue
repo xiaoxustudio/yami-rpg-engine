@@ -45,7 +45,7 @@ const emit = defineEmits<{
 	</YMWindowFrame>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(#setQuantity) {
 	width: 324px;
 	height: 98px;

@@ -79,7 +79,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #fileFont-font-grid {
 	grid-gap: 20px;
 	grid-template-columns: 1fr;

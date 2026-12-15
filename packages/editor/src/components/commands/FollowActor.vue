@@ -223,19 +223,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #followActor {
-	width: 324px;
-	height: 338px;
-}
-
-#followActor-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#followActor-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 338px);
 }
 </style>

@@ -1,0 +1,74 @@
+@use 'abstracts' as ym;
+
+.reference-comment {
+	color: var(--command-color-comment);
+}
+
+.alt > .reference {
+	cursor: pointer;
+
+	&:hover {
+		background-color: var(--command-global-event-link-background);
+	}
+}
+
+text.export-apk-major {
+	display: block;
+	font-size: 1.1em;
+	margin-bottom: 10px;
+}
+
+@keyframes neon-border-animation {
+	0% {
+		border-image-source: linear-gradient(90deg, red, blue);
+	}
+	25% {
+		border-image-source: linear-gradient(90deg, blue, green);
+	}
+	50% {
+		border-image-source: linear-gradient(90deg, green, yellow);
+	}
+	75% {
+		border-image-source: linear-gradient(90deg, yellow, red);
+	}
+	100% {
+		border-image-source: linear-gradient(90deg, red, blue);
+	}
+}
+
+#about-credits {
+	font-size: 1.25em;
+}
+
+.href {
+	font-size: 1.25em;
+	font-weight: bold;
+	cursor: pointer;
+	background: var(--about-credit-name-color);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+
+	&:hover {
+		background: var(--about-credit-name-color-hover);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+}
+
+#zoom {
+	@include ym.dialog-window;
+}
+
+#rename {
+	@include ym.dialog-window;
+}
+
+#setKey {
+	@include ym.dialog-window;
+}
+
+#setQuantity {
+	@include ym.dialog-window;
+}

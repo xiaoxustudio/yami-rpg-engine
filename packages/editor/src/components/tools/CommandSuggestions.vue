@@ -52,7 +52,7 @@ onUnmounted(dispose);
 onMounted(() => {});
 </script>
 
-<style>
+<style lang="scss">
 /* 列表窗口自己的定位（固定定位 + 宽度）：样式留在这里，不依赖懒加载的 Command.vue。 */
 #command-suggestions {
 	display: block;

@@ -157,7 +157,7 @@ defineExpose({ read, write, inputCode, enable, disable, getFocus, on, root, inpu
 	</div>
 </template>
 
-<style module>
+<style module lang="scss">
 .box {
 	display: block;
 }

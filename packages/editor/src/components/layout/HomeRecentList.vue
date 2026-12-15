@@ -60,7 +60,7 @@ onMounted(() => {
 useEventListener(window, 'home-recent-update', refresh);
 </script>
 
-<style>
+<style lang="scss">
 #home-recent-list {
 	display: flex;
 	position: absolute;

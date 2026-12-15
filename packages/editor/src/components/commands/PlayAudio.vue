@@ -99,19 +99,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #playAudio {
-	width: 324px;
-	height: 170px;
-}
-
-#playAudio-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#playAudio-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 170px);
 }
 </style>

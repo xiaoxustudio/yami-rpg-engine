@@ -81,10 +81,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #switch {
-	width: 324px;
-	height: 204px;
+	@include ym.dialog-window(324px, 204px);
 }
 
 #switch-branches {
@@ -94,16 +95,6 @@ onMounted(() => {
 #switch-default {
 	position: absolute;
 	left: 10px;
-	bottom: 10px;
-}
-
-#switch-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#switch-cancel {
-	right: 10px;
 	bottom: 10px;
 }
 </style>

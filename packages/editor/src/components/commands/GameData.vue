@@ -93,19 +93,10 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #gameData {
-	width: 324px;
-	height: 146px;
-}
-
-#gameData-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#gameData-cancel {
-	right: 10px;
-	bottom: 10px;
+	@include ym.dialog-window(324px, 146px);
 }
 </style>

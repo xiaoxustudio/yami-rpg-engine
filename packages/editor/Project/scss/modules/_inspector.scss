@@ -1,0 +1,133 @@
+@use '../abstracts' as ed;
+
+#fileAudio-progress.visible {
+	opacity: 1;
+}
+
+.fileFont-preview {
+	font-family: preview;
+	white-space: pre;
+}
+
+@each $size in 12, 18, 24, 36, 48, 60, 72 {
+	#fileFont-#{$size}px::before {
+		content: '#{$size}px ';
+		line-height: 1em;
+		font: 12px var(--font-family-normal);
+	}
+}
+
+#palette-head-start > .toolbar-item::after {
+	@include ed.toolbar-icon-box;
+}
+
+#palette-scroll::after {
+	@include ed.mask-sprite('./Images/tileset_buttons.png', 3, 0);
+}
+
+#palette-priority::after {
+	@include ed.mask-sprite('./Images/tileset_buttons.png', 3, 1);
+}
+
+#palette-tag::after {
+	@include ed.mask-sprite('./Images/tileset_buttons.png', 3, 2);
+}
+
+#palette-terrain::after {
+	@include ed.mask-sprite('./Images/scene_tilemap.png', 13, 7);
+}
+
+#palette-edit::after {
+	@include ed.mask-sprite('./Images/common_settings.png');
+}
+
+#palette-flip::after {
+	@include ed.mask-sprite('./Images/animation_buttons.png', 2, 1);
+}
+
+#palette-screen.scrollable {
+	overflow: scroll;
+}
+
+#palette-screen::-webkit-scrollbar {
+	width: 0;
+	height: 0;
+}
+
+#palette-marquee > selection {
+	@include ed.marquee-selection;
+}
+
+#palette-marquee.explicit > selection {
+	background-color: var(--ym-color-marquee-invalid);
+}
+
+#palette-marquee > #source-selection {
+	background-color: var(--ym-color-marquee-source);
+}
+
+#palette-marquee > #destination-selection {
+	background-color: var(--ym-color-marquee-target);
+}
+
+#fileTileset-general-detail:not([open]) > .detail-summary {
+	margin-bottom: 0;
+	height: 21px;
+	border-bottom: none;
+}
+
+.autoTile-switch {
+	display: block;
+	width: 30px;
+	height: 30px;
+	background-clip: content-box;
+	background-color: var(--input-background);
+	background-image: url(../../Images/tile_ruleview.png);
+	background-size: 100% 1100%;
+	border: var(--input-border);
+	border-radius: 50%;
+
+	&:hover {
+		background-color: var(--input-background-hover);
+	}
+}
+
+@for $i from 0 through 7 {
+	#autoTile-rule-#{$i}.zero {
+		background-image: none;
+	}
+
+	#autoTile-rule-#{$i}.one {
+		background-position: 0 (-$i * 100%);
+	}
+
+	#autoTile-rule-#{$i}.two {
+		background-position: 0 -800%;
+	}
+}
+
+#autoTile-frameIndex-marquee > selection,
+#autoTile-selectNode-marquee > selection,
+#imageClip-marquee > selection {
+	@include ed.marquee-selection(true);
+}
+
+#selector-browser {
+	> .file-nav-pane {
+		width: 240px;
+		top: 24px;
+		height: calc(100% - 24px);
+		border-right: var(--selector-browser-border);
+	}
+
+	> .file-head-pane {
+		padding-left: 240px;
+		left: 0;
+	}
+
+	> .file-body-pane {
+		left: 240px;
+		top: 24px;
+		height: calc(100% - 24px);
+	}
+}

@@ -1,0 +1,10 @@
+@function css-var($name) {
+	@return var(--#{$name});
+}
+
+@function mask-row-position($row) {
+	@if $row == 0 {
+		@return 0;
+	}
+	@return $row * -100%;
+}

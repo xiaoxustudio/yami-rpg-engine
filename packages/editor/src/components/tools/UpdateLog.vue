@@ -138,7 +138,7 @@ const onWindowClosed = () => {
 };
 </script>
 
-<style>
+<style lang="scss">
 #update-log {
 	width: 900px;
 	height: 700px;

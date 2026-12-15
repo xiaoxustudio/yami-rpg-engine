@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<Props>(), { id: '' });
 	</section>
 </template>
 
-<style module>
+<style module lang="scss">
 .content {
 	flex: 1;
 	min-width: 0;

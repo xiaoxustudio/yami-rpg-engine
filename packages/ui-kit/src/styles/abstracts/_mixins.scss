@@ -1,0 +1,133 @@
+@use 'variables' as vars;
+@use 'functions' as fn;
+
+@mixin vars($values) {
+	@each $name, $value in $values {
+		--#{$name}: #{$value};
+	}
+}
+
+@mixin text-ellipsis($white-space: nowrap) {
+	overflow: hidden;
+	white-space: $white-space;
+	text-overflow: ellipsis;
+}
+
+@mixin focus-ring {
+	:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	:focus-visible {
+		outline: fn.css-var('1dpx') solid fn.css-var('input-border-color-focus');
+		outline-offset: -1px;
+	}
+
+	.text-box-input:focus-visible,
+	.number-box-input:focus-visible,
+	.text-area-input:focus-visible {
+		outline: none;
+	}
+}
+
+@mixin dialog-actions(
+	$confirm-right: vars.$dialog-confirm-right,
+	$action-right: vars.$dialog-action-right,
+	$bottom: vars.$dialog-action-bottom
+) {
+	&-confirm {
+		right: $confirm-right;
+		bottom: $bottom;
+	}
+
+	&-cancel {
+		right: $action-right;
+		bottom: $bottom;
+	}
+}
+
+@mixin dialog-window($width: vars.$dialog-width, $height: vars.$dialog-height-sm) {
+	width: $width;
+	@if $height != null {
+		height: $height;
+	}
+	@include dialog-actions;
+}
+
+@mixin webkit-scrollbar($size: vars.$scrollbar-size) {
+	::-webkit-scrollbar {
+		width: $size;
+		height: $size;
+	}
+
+	::-webkit-scrollbar-track,
+	::-webkit-scrollbar-button:single-button {
+		background-clip: content-box;
+		background-color: fn.css-var('scrollbar-track-background');
+	}
+
+	::-webkit-scrollbar-track:horizontal {
+		border-top: fn.css-var('scrollbar-track-border');
+	}
+
+	::-webkit-scrollbar-track:vertical {
+		border-left: fn.css-var('scrollbar-track-border');
+	}
+
+	::-webkit-scrollbar-button:single-button:horizontal {
+		width: 10px;
+		background-repeat: no-repeat;
+		background-position: center;
+		border-top: fn.css-var('scrollbar-track-border');
+	}
+
+	::-webkit-scrollbar-button:single-button:vertical {
+		height: 10px;
+		background-repeat: no-repeat;
+		background-position: center;
+		border-left: fn.css-var('scrollbar-track-border');
+	}
+
+	@content;
+
+	::-webkit-scrollbar-thumb {
+		background-clip: content-box;
+		background-color: fn.css-var('scrollbar-thumb-background');
+	}
+
+	::-webkit-scrollbar-thumb:hover:not(:active) {
+		background-color: fn.css-var('scrollbar-thumb-background-hover');
+	}
+
+	::-webkit-scrollbar-thumb:horizontal {
+		border-top: fn.css-var('2dpx') solid transparent;
+		border-bottom: fn.css-var('1dpx') solid transparent;
+		border-radius: fn.css-var('3dpx') fn.css-var('3dpx') fn.css-var('2dpx') fn.css-var('2dpx');
+	}
+
+	::-webkit-scrollbar-thumb:vertical {
+		border-left: fn.css-var('2dpx') solid transparent;
+		border-right: fn.css-var('1dpx') solid transparent;
+		border-radius: fn.css-var('3dpx') fn.css-var('2dpx') fn.css-var('2dpx') fn.css-var('3dpx');
+	}
+
+	::-webkit-scrollbar-corner {
+		background-color: fn.css-var('scrollbar-track-background');
+	}
+}
+
+@mixin node-dot {
+	margin: 6px 6px 6px 4px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
+
+@mixin inline-code {
+	white-space: break-spaces;
+	background-color: var(--ym-color-code-bg);
+	border-radius: 6px;
+	margin: 0;
+	padding: 0.2em 0.4em;
+	font-size: 85%;
+}

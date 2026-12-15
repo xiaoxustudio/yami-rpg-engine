@@ -71,7 +71,7 @@ const dispatch = (type: 'confirm' | 'apply' | 'cancel', event: MouseEvent): void
 	</button>
 </template>
 
-<style module>
+<style module lang="scss">
 :global(:where(button[name='confirm'])) {
 	right: 108px;
 	bottom: 10px;

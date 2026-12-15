@@ -78,7 +78,7 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
 #uiText-content {
 	height: 140px;
 }

@@ -1,0 +1,36 @@
+@use '../abstracts/variables' as vars;
+
+button {
+	position: absolute;
+	padding: 0;
+	width: 88px;
+	height: vars.$control-height;
+	white-space: nowrap;
+	font-size: 1em;
+	font-family: var(--font-family-normal);
+	color: var(--text-color);
+	background-color: var(--button-background);
+	border-top: var(--input-border-light);
+	border-left: var(--input-border-light);
+	border-right: var(--input-border-light);
+	border-bottom: var(--input-border-dark);
+	border-radius: 2px;
+
+	&:disabled {
+		pointer-events: none;
+		color: var(--text-color-disabled);
+		background-color: var(--button-background-disabled);
+	}
+
+	&:hover {
+		background-color: var(--button-background-hover);
+	}
+
+	&:active {
+		background-color: var(--button-background-active);
+	}
+
+	&:focus {
+		border-color: var(--input-border-color-focus);
+	}
+}

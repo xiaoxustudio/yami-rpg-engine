@@ -115,10 +115,11 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #newProject {
-	width: 448px;
-	height: 146px;
+	@include ym.dialog-window(448px, 146px);
 }
 
 #newProject-folder {
@@ -141,15 +142,5 @@ onMounted(() => {
 	line-height: 20px;
 	white-space: nowrap;
 	background-color: var(--selected-background);
-}
-
-#newProject-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#newProject-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>

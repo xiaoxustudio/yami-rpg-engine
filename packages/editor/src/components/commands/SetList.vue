@@ -294,24 +294,15 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style lang="scss">
+@use 'abstracts' as ym;
+
 #setList {
-	width: 324px;
-	height: calc(194px + 24px);
+	@include ym.dialog-window(324px, calc(194px + 24px));
 }
 
 #setList-string,
 #setList-separator {
 	height: 44px;
-}
-
-#setList-confirm {
-	right: 108px;
-	bottom: 10px;
-}
-
-#setList-cancel {
-	right: 10px;
-	bottom: 10px;
 }
 </style>
