@@ -31,11 +31,10 @@
 
 <script setup lang="ts">
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
-import { elementOf } from '@app/utils/element-utils';
 
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TextSuggestion, type TextSuggestionTarget } from '@app/commands/text-tip.ts';
+import { TextSuggestion } from '@app/commands/text-tip.ts';
 import { useJumpToCommandSchema } from '@app/composables/commands/useJumpToCommandSchema';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
@@ -64,8 +63,7 @@ const onConfirm = () => {
 };
 
 onMounted(() => {
-	// TextSuggestion 要的是 DOM（监听 focus/blur/keydown + 读 rect），所以这里取根元素而不是控件实例。
-	TextSuggestion.listen!(elementOf(controls['jumpTo-label']) as TextSuggestionTarget, loadLabels);
+	TextSuggestion.listen!(controls['jumpTo-label'], loadLabels);
 	useLocalizedOptions('jumpTo-operation', ['jump', 'save-jump', 'return'], (items) =>
 		controls['jumpTo-operation']?.loadItems?.(items)
 	);

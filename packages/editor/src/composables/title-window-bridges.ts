@@ -18,6 +18,7 @@ export interface ExportApkApi {
 	onBuildClick(handler: () => void): void;
 	/** 导出进行中禁用按钮、结束后恢复。 */
 	setButtonEnabled(enabled: boolean): void;
+	update(): void;
 }
 
 export interface WindowProgressApi {

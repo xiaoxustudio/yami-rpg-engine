@@ -12,7 +12,6 @@ import type { ControlApi } from './control-refs';
 
 export type ProjectSettingsControlTable = Partial<Record<string, ControlApi | null>>;
 
-import { elementOf } from '@app/utils/element-utils';
 const tables = new Set<ProjectSettingsControlTable>();
 
 /** section 挂载时登记自己那一半。 */
@@ -35,10 +34,6 @@ export const getProjectSettingsControl = (id: string): ControlApi | null => {
 	}
 	return null;
 };
-
-/** 按 id 取控件根元素（`on` / `write` / `enableHiddenMode().relate(...)` 仍是元素语义）。 */
-export const getProjectSettingsElement = (id: string): HTMLElement | null =>
-	elementOf(getProjectSettingsControl(id)) as HTMLElement | null;
 
 // ---- 窗口帧：单例要往帧上挂 close / closed / change 监听 ----
 

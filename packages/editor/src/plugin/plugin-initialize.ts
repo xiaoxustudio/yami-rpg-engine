@@ -6,15 +6,16 @@ import { clear, getFocus, hide, on, show } from '@app/utils/element-utils.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Window } from '@app/tools/window-object.ts';
-import { treeListOf } from '@app/components/tree-list.ts';
+import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 import type { YamiElement } from '@app/types/element-api';
 import { clone as deepClone } from '@app/utils/object';
 
 function ensureDomBound() {
 	if (PluginManager.list) return;
-	const list = pluginNodes.pickHandle('list')?.element() as YamiElement;
-	if (!list) return;
-	PluginManager.list = list;
+	const listElement = pluginNodes.pickHandle('list')?.element() as YamiElement;
+	const list = treeListOf(listElement) as TreeListElement | null;
+	if (!listElement || !list) return;
+	PluginManager.list = listElement;
 	PluginManager.overviewPane = pluginNodes.pickHandle('overviewDetail')?.element() as YamiElement;
 	hide(PluginManager.overviewPane);
 	PluginManager.overview = pluginNodes.pickHandle('overview')?.element() as YamiElement;

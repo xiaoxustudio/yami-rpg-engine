@@ -11,7 +11,8 @@ import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { createTreeList, treeListOf } from '@app/components/tree-list.ts';
 import { textSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { getWindowStore } from '@app/stores/window';
-import { hasClass, hide, on, rect, show } from '@app/utils/element-utils';
+import { elementOf, hasClass, hide, on, rect, show } from '@app/utils/element-utils';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Fragment, h, render, type VNode } from 'vue';
 import { ROW_HEIGHT, TIP_MAX_LINES, TIP_MIN_BELOW_LINES } from '@app/constants/editor.ts';
 
@@ -68,7 +69,7 @@ interface TextSuggestionShape {
 	target: TextSuggestionTarget | null;
 	data: TextSuggestionItem[] | null;
 	initialize: (() => void) | null;
-	listen: ((textBox: TextSuggestionTarget, generator: () => TextSuggestionItem[]) => void) | null;
+	listen: ((textBox: unknown, generator: () => TextSuggestionItem[]) => void) | null;
 	open: ((target: TextSuggestionTarget) => void) | null;
 	close: (() => void) | null;
 	select: ((item: TextSuggestionItem) => void) | null;
@@ -131,17 +132,42 @@ TextSuggestion.initialize = function (this: TextSuggestionShape): void {
 	on(list, 'open', this.listOpen!);
 };
 
+const suggestionTargetOf = (target: unknown): TextSuggestionTarget | null => {
+	if (target == null) return null;
+	const element = target instanceof HTMLElement ? target : elementOf(target);
+	if (!element) return null;
+	const api = target instanceof HTMLElement ? controlApiOfElement(target) : target;
+	if (!api) return target as TextSuggestionTarget;
+	return new Proxy(element, {
+		get(el, prop) {
+			const own = Reflect.get(el, prop, el);
+			if (own !== undefined) return typeof own === 'function' ? own.bind(el) : own;
+			const member = (api as Record<string, unknown>)[prop as string];
+			return typeof member === 'function' ? member.bind(api) : member;
+		},
+		set(el, prop, value) {
+			return Reflect.set(el, prop, value, el);
+		}
+	}) as unknown as TextSuggestionTarget;
+};
+
 TextSuggestion.listen = function (
 	this: TextSuggestionShape,
-	textBox: TextSuggestionTarget,
+	textBox: unknown,
 	generator: () => TextSuggestionItem[]
 ): void {
-	textBox.generator = generator;
-	textBox.addEventListener('focus', this.textBoxFocus!);
-	textBox.addEventListener('blur', this.textBoxBlur!);
-	textBox.addEventListener('keydown', this.textBoxKeydown!);
-	textBox.addEventListener('input', this.textBoxInput!);
-	textBox.addEventListener('compositionend', this.textBoxInput!);
+	const target = suggestionTargetOf(textBox);
+	if (!target) return;
+	target.generator = generator;
+	const listen = (type: string, handler: TextBoxMethod): void => {
+		if (!handler) return;
+		target.addEventListener(type, (event) => handler.call(target, event));
+	};
+	listen('focus', this.textBoxFocus);
+	listen('blur', this.textBoxBlur);
+	listen('keydown', this.textBoxKeydown);
+	listen('input', this.textBoxInput);
+	listen('compositionend', this.textBoxInput);
 };
 
 TextSuggestion.open = function (this: TextSuggestionShape, target: TextSuggestionTarget): void {

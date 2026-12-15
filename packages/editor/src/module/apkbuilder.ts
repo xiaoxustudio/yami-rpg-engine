@@ -1,5 +1,4 @@
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
-import { exportApkNodes } from '@app/composables/window-nodes';
 import { CHANNELS } from '@app/services/ipc/channels.ts';
 import { getExportApk } from '@app/composables/title-window-bridges';
 import { Path } from '@app/utils/config';
@@ -30,9 +29,7 @@ export const ApkBuilder = new (class {
 		void YamiIpc.invoke.buildApk(config);
 	}
 	notifyLogContent() {
-		(
-			exportApkNodes.pickHandle('content')?.element() as { update?: () => void } | null
-		)?.update?.();
+		getExportApk()?.update();
 	}
 	apkLog(log: ApkLogEntry) {
 		this.notifyLogContent();

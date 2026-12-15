@@ -1,5 +1,5 @@
 <template>
-	<WindowFrame id="if-condition" @confirm="onConfirm" scrollable>
+	<WindowFrame id="if-condition" :ref="fieldRef('if-condition')" @confirm="onConfirm" scrollable>
 		<template #title
 			><TitleBar
 				>{{ t('components.if-condition.title') }}

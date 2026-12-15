@@ -1,6 +1,9 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { getElementWriter } from '@app/utils/dom';
 import { sceneAnimationNodes } from '@app/composables/inspector-scene-nodes';
+import { sceneAnimationPageNodes } from '@app/composables/inspector-page-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { clear, read, write } from '@app/utils/element-utils';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
@@ -178,13 +181,15 @@ import { radians } from '@app/utils/math';
 		this: typeof SceneAnimation,
 		event: { value: string }
 	) {
-		const elMotion = sceneAnimationNodes.pickHandle('motion')?.element() as
-			| (HTMLElement & { loadItems?: (items: unknown[]) => void })
-			| null;
+		const motion =
+			(sceneAnimationPageNodes.getTarget('motion') as ControlApi | null) ??
+			(controlApiOfElement(
+				sceneAnimationNodes.pickHandle('motion')?.element()
+			) as ControlApi | null);
 		const items = Animation.getMotionListItems!(event.value);
-		elMotion?.loadItems?.(items);
-		if (elMotion) {
-			write(elMotion, read(elMotion) ?? items[0].value);
+		motion?.loadItems?.(items);
+		if (motion) {
+			write(motion, read(motion) ?? items[0].value);
 		}
 	};
 

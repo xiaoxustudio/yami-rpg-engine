@@ -24,13 +24,12 @@ import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Selection } from '@app/tools/text-capture.ts';
 import { useTextCaptureWindow } from '@app/composables/useTextCaptureWindow';
-import { TextSuggestion, type TextSuggestionTarget } from '@app/commands/text-tip.ts';
+import { TextSuggestion } from '@app/commands/text-tip.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import { useControlRefs } from '@app/composables/control-refs';
-import { elementOf } from '@app/utils/element-utils';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
 type Id = 'localVariable-key';
@@ -48,7 +47,7 @@ const onConfirm = () => {
 /** 变量名输入框的候选来源是窗口自己的配置（原在 `Selection.localVariable.initialize` 里按 id 取元素）。 */
 onMounted(() => {
 	TextSuggestion.listen!(
-		elementOf(controls['localVariable-key']) as TextSuggestionTarget,
+		controls['localVariable-key'],
 		VariableGetter.createVarListGenerator!({ filter: 'all' } as never)
 	);
 });

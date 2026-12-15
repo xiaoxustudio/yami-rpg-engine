@@ -7,7 +7,7 @@ import { getVariable } from '@app/utils/safe';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
-import { TextSuggestion, TextSuggestionTarget } from '@app/commands/text-tip.ts';
+import { TextSuggestion } from '@app/commands/text-tip.ts';
 import type { YamiElement } from '@app/types/element-api';
 
 type VarTypeItem = { name: string; value: string };
@@ -274,7 +274,6 @@ const initializeWindow = (prefix: string): void => {
 		return;
 	}
 
-	const commonKeyEl = el(prefix, 'common-key');
 	const commonKeyCtrl = ctrl(prefix, 'common-key');
 	const globalKeyCtrl = ctrl(prefix, 'global-key');
 	const presetKeyCtrl = ctrl(prefix, 'preset-key');
@@ -317,11 +316,8 @@ const initializeWindow = (prefix: string): void => {
 		}
 	]);
 
-	if (commonKeyEl) {
-		TextSuggestion.listen!(
-			commonKeyEl as TextSuggestionTarget,
-			createVarListGenerator(filterState)
-		);
+	if (commonKeyCtrl) {
+		TextSuggestion.listen!(commonKeyCtrl, createVarListGenerator(filterState));
 	}
 	on(typeEl, 'write', typeWrite);
 	on(typeEl, 'input', typeInput);

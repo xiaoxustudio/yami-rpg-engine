@@ -1,5 +1,7 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { particleLayerPageNodes } from '@app/composables/inspector-page-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Data } from '@app/data/data-object.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { Particle } from '@app/particle/particle-window.ts';
@@ -124,11 +126,12 @@ import type { ParticleForm } from '@app/composables/useParticleLayerPage';
 		if (this.target !== layer) {
 			this.target = layer;
 
-			(
-				particleLayerPageNodes.pickHandle('colorEasingId')?.element() as
-					| (HTMLElement & { loadItems?: (items: unknown[]) => unknown })
-					| null
-			)?.loadItems?.(Data.createEasingItems!());
+			const colorEasing =
+				(particleLayerPageNodes.getTarget('colorEasingId') as ControlApi | null) ??
+				(controlApiOfElement(
+					particleLayerPageNodes.pickHandle('colorEasingId')?.element()
+				) as ControlApi | null);
+			colorEasing?.loadItems?.(Data.createEasingItems!());
 			this.easingDefaultId = Data.easings[0].id;
 
 			inspectorPageSync.particleLayer.get()?.sync();

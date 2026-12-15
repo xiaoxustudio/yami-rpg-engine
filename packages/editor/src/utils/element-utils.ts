@@ -251,6 +251,16 @@ export function getFocus(el: unknown, mode: string | null = null): void {
 		| undefined;
 	setTimeout(() => {
 		if (!target) return;
+		const api = controlApiOfElement(el);
+		if (typeof api?.getFocus === 'function') {
+			(api.getFocus as (mode?: string) => void)(mode ?? undefined);
+			return;
+		}
+		const componentTarget = target as { getFocus?: (mode?: string) => void };
+		if (typeof componentTarget.getFocus === 'function') {
+			componentTarget.getFocus(mode ?? undefined);
+			return;
+		}
 		if (typeof target.focus === 'function') {
 			target.focus();
 			switch (mode) {
@@ -268,10 +278,6 @@ export function getFocus(el: unknown, mode: string | null = null): void {
 					}
 					break;
 			}
-			return;
-		}
-		if (typeof (target as { getFocus?: (mode?: string) => void }).getFocus === 'function') {
-			(target as { getFocus: (mode?: string) => void }).getFocus(mode ?? undefined);
 		}
 	});
 }

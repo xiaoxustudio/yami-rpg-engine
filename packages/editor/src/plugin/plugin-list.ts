@@ -15,15 +15,17 @@ import { Window } from '@app/tools/window-object.ts';
 import { Data } from '@app/data/data-object.ts';
 import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 
-PluginManager.listKeydown = function (this: TreeListElement, event: KeyboardEvent) {
-	const item = read(this);
+PluginManager.listKeydown = function (event: KeyboardEvent) {
+	const list = treeListOf(PluginManager.list);
+	if (!list) return;
+	const item = read(list);
 	if (event.ctrlKey || event.metaKey) {
 		switch (event.code) {
 			case 'KeyC':
-				this.copy(item);
+				list.copy(item);
 				break;
 			case 'KeyV':
-				this.paste();
+				list.paste();
 				break;
 		}
 	} else if (event.altKey) {
@@ -31,13 +33,13 @@ PluginManager.listKeydown = function (this: TreeListElement, event: KeyboardEven
 	} else {
 		switch (event.code) {
 			case 'Insert':
-				this.insert(item);
+				list.insert(item);
 				break;
 			case 'Slash':
-				this.toggle(item);
+				list.toggle(item);
 				break;
 			case 'Delete':
-				this.delete(item);
+				list.delete(item);
 				break;
 		}
 	}

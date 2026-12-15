@@ -11,14 +11,13 @@ import { GameLocal } from '@app/local/local-object.ts';
 
 import { IListInterface } from '@app/types/list-interface.ts';
 import { IUndoRedoHistory } from '@app/types/history.ts';
-import { getElementApi, type SelectBoxApi } from '@yami/ui-kit';
+import type { SelectBoxApi } from '@yami/ui-kit';
 
 /**
  * 类型选择框是命令式工厂件：能力在 ui-kit 旁表里（元素只作 key），
  * 不能直接 `typeBox.write()`。取用即触发 getter 的懒创建。
  */
-const typeBoxApi = (): SelectBoxApi | null =>
-	getElementApi<SelectBoxApi>(AttributeListInterface.typeBox);
+const typeBoxApi = (): SelectBoxApi | null => AttributeListInterface.typeBox?.api ?? null;
 
 interface AttributeItemShape {
 	key: string;

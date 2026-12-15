@@ -65,7 +65,7 @@
 				</div>
 			</div>
 			<div class="box" id="export-apk-container" ref="elContainer">
-				<div class="box" id="export-apk-content" ref="elContent">
+				<div class="box" id="export-apk-content">
 					<div v-for="(log, index) in items" :key="index" class="export-apk-major text">
 						{{ log.msg }}
 					</div>
@@ -78,7 +78,6 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { exportApkNodes } from '@app/composables/window-nodes';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TextBox from '@app/components/common/TextBox.vue';
@@ -97,7 +96,6 @@ const onHrefClick = (event: MouseEvent): void => {
 };
 
 const elContainer = ref<HTMLElement | null>(null);
-const elContent = ref<HTMLElement | null>(null);
 
 const update = (): void => {
 	items.value = ApkBuilder.logs.slice();
@@ -109,7 +107,6 @@ const update = (): void => {
 };
 
 onMounted(() => {
-	exportApkNodes.set('content', elContent.value);
 	update();
 });
 
@@ -141,7 +138,8 @@ const bridgeApi: ExportApkApi = {
 		if (!button) return;
 		if (enabled) button.removeAttribute('disabled');
 		else button.setAttribute('disabled', '');
-	}
+	},
+	update
 };
 
 onMounted(() => {

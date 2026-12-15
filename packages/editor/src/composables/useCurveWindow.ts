@@ -1,7 +1,6 @@
 import { animationNodes } from '@app/composables/animation-nodes';
 import { addClass, hide, on, rect, removeClass, show, write } from '@app/utils/element-utils.ts';
 import { controlApiOfElement } from '@app/utils/control-instance';
-import { elementDataValueOf } from '@yami/ui-kit';
 import { Timer } from '@app/utils/timer';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
@@ -28,14 +27,7 @@ export type CurveCanvas = HTMLCanvasElement & {
 	curveColor?: string;
 };
 
-export type CurveList = HTMLElement & {
-	defaultItem: { name: string; value: string };
-	setItemNames: ((options: Record<string, string>) => void) | null;
-	dataValue: string | null;
-	data: unknown;
-	loadItems(items: unknown[]): void;
-	update(): void;
-};
+export type CurveList = HTMLElement;
 
 type CurveMapInstance = Float64Array & {
 	count: number;
@@ -100,6 +92,9 @@ let head: HTMLElement | null = null;
 let list: CurveList | null = null;
 let canvas: CurveCanvas | null = null;
 let curveMap: CurveMapInstance | null = null;
+let defaultItem = { name: 'No Easing', value: '' };
+let loadedList: CurveList | null = null;
+let loadedEasings: unknown = null;
 
 const initialize = (): void => {
 	// 骨架节点来自缓动面板交出的表（`pick` 带 id 兜底：引擎初始化可能早于面板挂载）
@@ -112,27 +107,9 @@ const initialize = (): void => {
 	if (!page || !list || !canvas) return;
 
 	curveMap = new Easing.CurveMap!();
-
-	list.defaultItem = { name: 'No Easing', value: '' };
-
-	list.setItemNames = function (
-		this: HTMLElement & {
-			defaultItem?: { name: string; value: string };
-			dataValue?: unknown;
-			update?: () => void;
-		},
-		options: Record<string, string>
-	) {
-		const item = this.defaultItem!;
-		const key = item.value;
-		const name = options[key];
-		if (name !== undefined) {
-			item.name = name;
-		}
-		if (elementDataValueOf(this) !== null) {
-			this.update?.();
-		}
-	};
+	defaultItem = { name: 'No Easing', value: '' };
+	loadedList = null;
+	loadedEasings = null;
 
 	window.addEventListener('themechange', themechange as EventListener);
 	window.addEventListener('datachange', datachange as EventListener);
@@ -206,16 +183,14 @@ const updateHead = (): void => {
 const updateEasingOptions = (): void => {
 	const currentList = list!;
 	const { easings } = Data;
-	if (currentList.data !== easings) {
-		currentList.data = easings;
-		const headItem = currentList.defaultItem;
-		const items = Data.createEasingItems!();
-		// 缓动下拉是组件节点（元素上不再挂 loadItems）：按根元素反查组件实例
-		const api = controlApiOfElement(currentList) as {
-			loadItems?(items: unknown[]): void;
-		} | null;
-		api?.loadItems?.([headItem, ...items]);
-	}
+	if (loadedList === currentList && loadedEasings === easings) return;
+	loadedList = currentList;
+	loadedEasings = easings;
+	const items = Data.createEasingItems!();
+	const api = controlApiOfElement(currentList) as {
+		loadItems?(items: unknown[]): void;
+	} | null;
+	api?.loadItems?.([defaultItem, ...items]);
 };
 
 const updateTimeline = (frameTarget: CurveFrame): void => {

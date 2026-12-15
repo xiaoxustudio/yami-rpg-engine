@@ -6,6 +6,7 @@
  * 谁挂载谁登记自己那一半，单例按需读。
  */
 import { createFormBridge } from './form-bridge';
+import type { ControlApi } from './control-refs';
 import type { YamiElement } from '@app/types/element-api';
 
 /** `Easing.vue` 提供：窗口根、列表、两条画布、预览反向开关。 */
@@ -14,13 +15,13 @@ export interface EasingWindowHandles {
 	list: YamiElement;
 	curve: YamiElement;
 	preview: YamiElement;
-	previewReverse: YamiElement;
+	previewReverse: ControlApi;
 }
 
 /** `EasingPointsSection.vue` 提供：网格、模式下拉、16 个控制点输入。 */
 export interface EasingPointsHandles {
 	grid: YamiElement;
-	mode: YamiElement;
+	mode: ControlApi;
 	/** 键形如 `easing-points-0-x`。 */
 	points: Record<string, HTMLElement>;
 }

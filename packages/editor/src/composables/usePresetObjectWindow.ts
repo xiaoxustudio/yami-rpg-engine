@@ -133,7 +133,7 @@ function getDefaultPresetId(className = 'any'): string {
 function windowClosed(_event: Event): void {
 	target = null;
 	nodes = null;
-	searcher.write!('');
+	write(searcher, '');
 	list.clear();
 }
 

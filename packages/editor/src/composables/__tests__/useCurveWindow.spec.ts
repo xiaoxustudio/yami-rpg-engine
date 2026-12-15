@@ -8,7 +8,7 @@ import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Timer } from '@app/utils/timer';
-import { elementDataValueOf } from '@yami/ui-kit';
+import { elementDataValueOf, setElementApi } from '@yami/ui-kit';
 
 vi.mock('@app/utils/css', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@app/utils/css')>()),
@@ -82,10 +82,33 @@ vi.mock('@app/utils/timer', () => ({
 
 const getPage = (): HTMLElement => document.getElementById('animation-easing') as HTMLElement;
 
-const getList = (): HTMLElement & { loadItems: (items: unknown[]) => void } =>
-	document.getElementById('animation-easing-id') as unknown as HTMLElement & {
-		loadItems: (items: unknown[]) => void;
+const getList = (): HTMLElement => document.getElementById('animation-easing-id') as HTMLElement;
+
+type ListOption = { name?: string; tip?: string };
+let listItems: Array<{ name: string; value: string; tip?: string }> = [];
+let listControl: {
+	loadItems: Mock;
+	setItemNames: Mock;
+};
+
+const createListControl = () => {
+	listItems = [];
+	const control = {
+		loadItems: vi.fn((items: unknown[]) => {
+			listItems = items as typeof listItems;
+		}),
+		setItemNames: vi.fn((options: Record<string, string | ListOption>) => {
+			for (const item of listItems) {
+				const option = options[item.value];
+				if (typeof option === 'string') item.name = option;
+				else if (option?.name !== undefined) item.name = option.name;
+			}
+		})
 	};
+	setElementApi(getList(), control);
+	listControl = control;
+	return control;
+};
 
 const getCanvas = (): HTMLElement & {
 	width: number;
@@ -109,7 +132,7 @@ const mountAndInit = async (): Promise<{
 }> => {
 	const page = getPage();
 	Object.defineProperty(page, 'clientWidth', { value: 300 });
-	getList().loadItems = vi.fn();
+	createListControl();
 	const curve = useCurveWindow();
 	curve.initialize();
 	return { curve };
@@ -142,18 +165,23 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 
 	it('initialize 绑定 DOM、创建曲线图与默认项', async () => {
 		const { curve } = await mountAndInit();
-		expect(curve.list?.defaultItem).toEqual({ name: 'No Easing', value: '' });
 		expect(curve.curveMap).toBeTruthy();
 		expect(getPage().classList.contains('hidden')).toBe(true);
 		expect(getList().classList.contains('hidden')).toBe(true);
+		curve.open();
+		expect(listControl.loadItems).toHaveBeenCalled();
+		expect(listItems[0]).toEqual({ name: 'No Easing', value: '' });
+		curve.close();
 	});
 
-	it('list.setItemNames 按默认项映射显示名称', async () => {
+	it('list 组件本地化更新默认项名称', async () => {
 		const { curve } = await mountAndInit();
-		curve.list?.setItemNames?.({ '': 'No Easing' });
-		expect(curve.list?.defaultItem.name).toBe('No Easing');
-		curve.list?.setItemNames?.({ '': 'Linear' });
-		expect(curve.list?.defaultItem.name).toBe('Linear');
+		curve.open();
+		listControl.setItemNames({ '': 'No Easing' });
+		expect(listItems[0].name).toBe('No Easing');
+		listControl.setItemNames({ '': 'Linear' });
+		expect(listItems[0].name).toBe('Linear');
+		curve.close();
 	});
 
 	it('open 显示页面、填充 easing 选项并启动渲染', async () => {
@@ -269,7 +297,7 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 		const { Curve: CurveController } = await import('@app/animation/curve-window.ts');
 		const page = getPage();
 		Object.defineProperty(page, 'clientWidth', { value: 300 });
-		getList().loadItems = vi.fn();
+		createListControl();
 		CurveController.initialize!();
 		CurveController.open!();
 		expect(CurveController.state).toBe('open');

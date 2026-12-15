@@ -1,11 +1,12 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { animationPageNodes } from '@app/composables/inspector-page-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
 import { read, write } from '@app/utils/element-utils';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { getUIStore } from '@app/stores/ui';
 import { UIOwner } from './ui-owner.ts';
-import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent } from '@app/types/editor-event';
 
 {
@@ -121,9 +122,14 @@ import type { YamiEvent } from '@app/types/editor-event';
 	};
 
 	UIAnimation.animationIdWrite = function (this: typeof UIAnimation, event: YamiEvent) {
-		const elMotion = animationPageNodes.pickHandle('uiMotion')?.element() as YamiElement;
-		elMotion.loadItems(Animation.getMotionListItems!(event.value));
-		write(elMotion, read(elMotion));
+		const motion =
+			(animationPageNodes.getTarget('uiMotion') as ControlApi | null) ??
+			(controlApiOfElement(
+				animationPageNodes.pickHandle('uiMotion')?.element()
+			) as ControlApi | null);
+		if (!motion) return;
+		motion.loadItems?.(Animation.getMotionListItems!(event.value));
+		write(motion, read(motion));
 	};
 
 	Inspector.uiAnimation = UIAnimation;

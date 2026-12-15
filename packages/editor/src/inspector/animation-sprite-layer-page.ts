@@ -1,5 +1,7 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { animationPageNodes } from '@app/composables/inspector-page-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 
@@ -41,11 +43,12 @@ import { Inspector } from '@app/inspector/inspector.ts';
 
 			const id = Animation.meta.guid;
 			const items = Animation.getSpriteListItems!(id) as unknown[];
-			(
-				animationPageNodes.pickHandle('sprite')?.element() as
-					| (HTMLElement & { loadItems?: (items: unknown[]) => void })
-					| null
-			)?.loadItems?.(items);
+			const sprite =
+				(animationPageNodes.getTarget('sprite') as ControlApi | null) ??
+				(controlApiOfElement(
+					animationPageNodes.pickHandle('sprite')?.element()
+				) as ControlApi | null);
+			sprite?.loadItems?.(items);
 
 			inspectorPageSync.animSpriteLayer.get()?.sync();
 		}

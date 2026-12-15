@@ -1,13 +1,12 @@
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
 import { Data } from '@app/data/data-object.ts';
-import type { YamiElement } from '@app/types/element-api';
 
 export interface FieldControl {
 	read?: () => unknown;
 	write?: (value: unknown) => void;
 	loadItems?: (items: unknown[]) => unknown;
 	enableHiddenMode?: () => { relate?: (entries: unknown) => unknown } | undefined;
-	root?: HTMLElement | null;
+	on?: (type: string, listener: (event: Event) => void) => void;
 }
 
 /**
@@ -349,7 +348,7 @@ export function setupIfConditionFields(fields: IfConditionFieldMap): void {
 		(items) => fields['if-condition-other-key']?.loadItems?.(items)
 	);
 
-	(fields['if-condition'] as { root?: YamiElement } | null)?.root?.on?.('open', () => {
+	fields['if-condition']?.on?.('open', () => {
 		fields['if-condition-actor-teamId']?.loadItems?.(Data.createTeamItems!());
 	});
 }

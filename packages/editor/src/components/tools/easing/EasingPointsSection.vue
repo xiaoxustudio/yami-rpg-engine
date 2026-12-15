@@ -240,7 +240,7 @@ const { form } = useEasingWindow();
 
 /** 网格 / 模式下拉 / 16 个控制点一次交给单例。 */
 const gridRef = ref<unknown>(null);
-const modeRef = ref<unknown>(null);
+const modeRef = ref<InstanceType<typeof SelectBox> | null>(null);
 const pointEls: Record<string, HTMLElement> = {};
 
 const rootOf = (target: unknown): YamiElement | null => {
@@ -260,7 +260,7 @@ let pointsHandles: EasingPointsHandles | null = null;
 
 onMounted(() => {
 	const grid = rootOf(gridRef.value);
-	const mode = rootOf(modeRef.value);
+	const mode = modeRef.value;
 	if (!grid || !mode || Object.keys(pointEls).length === 0) return;
 	pointsHandles = { grid, mode, points: pointEls };
 	provideEasingPointsHandles(pointsHandles);

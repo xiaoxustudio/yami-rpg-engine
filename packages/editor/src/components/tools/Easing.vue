@@ -135,7 +135,7 @@ const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
 const listRef = ref<unknown>(null);
 const curveRef = ref<unknown>(null);
 const previewRef = ref<unknown>(null);
-const previewReverseRef = ref<unknown>(null);
+const previewReverseRef = ref<InstanceType<typeof SelectBox> | null>(null);
 
 const rootOf = (target: unknown): YamiElement | null => {
 	const instance = target as { root?: unknown; $el?: unknown } | null;
@@ -150,7 +150,7 @@ onMounted(() => {
 	const list = rootOf(listRef.value);
 	const curve = rootOf(curveRef.value);
 	const preview = rootOf(previewRef.value);
-	const previewReverse = rootOf(previewReverseRef.value);
+	const previewReverse = previewReverseRef.value;
 	if (!root || !list || !curve || !preview || !previewReverse) return;
 	handles = { root, list, curve, preview, previewReverse };
 	provideEasingWindowHandles(handles);
