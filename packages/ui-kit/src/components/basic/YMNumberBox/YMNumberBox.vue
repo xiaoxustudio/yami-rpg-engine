@@ -50,7 +50,7 @@ const core = createNumberBoxCore(
 	},
 	state
 );
-const { inputKeydown, readValue, enable, disable, getFocus, on } = core;
+const { inputKeydown, inputWheel, readValue, enable, disable, getFocus, on } = core;
 
 const read = (): number => readValue(decimalPlaces);
 
@@ -125,6 +125,9 @@ onMounted(() => {
 	if (unitElement) {
 		input.style.paddingRight = `${unitElement.offsetWidth}px`;
 	}
+	input.addEventListener('wheel', (event) => inputWheel(event, decimalPlaces), {
+		passive: false
+	});
 	(el as NumberBoxHost).input = input;
 	Object.defineProperty(el, 'decimals', {
 		get: (): number => decimalPlaces,

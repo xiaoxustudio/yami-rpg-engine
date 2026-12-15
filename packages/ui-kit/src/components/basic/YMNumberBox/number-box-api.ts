@@ -63,9 +63,12 @@ export function attachNumberBoxApi(
 		},
 		api
 	);
-	const { inputKeydown, readValue, enable, disable, getFocus, on } = core;
+	const { inputKeydown, inputWheel, readValue, enable, disable, getFocus, on } = core;
 
 	input.addEventListener('keydown', inputKeydown);
+	input.addEventListener('wheel', (event) => inputWheel(event, data.decimals), {
+		passive: false
+	});
 	input.addEventListener('change', () => {
 		input.value = String(readValue(data.decimals));
 	});

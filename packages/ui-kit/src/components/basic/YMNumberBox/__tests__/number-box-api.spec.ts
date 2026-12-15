@@ -22,6 +22,22 @@ describe('createNumberBoxElement', () => {
 		expect(api.read()).toBe(0);
 	});
 
+	it('wheel on focused input steps value and prevents default', () => {
+		const { root, api } = createNumberBoxElement({ min: '0', max: '10', modelValue: 5 });
+		document.body.appendChild(root);
+		const input = api.input!;
+		input.focus();
+		let changes = 0;
+		root.addEventListener('change', () => changes++);
+		const event = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+		const notCanceled = input.dispatchEvent(event);
+		expect(notCanceled).toBe(false);
+		expect(event.defaultPrevented).toBe(true);
+		expect(input.value).toBe('4');
+		expect(changes).toBe(1);
+		root.remove();
+	});
+
 	it('write/read roundtrip with decimals', () => {
 		const { api } = createNumberBoxElement({
 			min: '0',

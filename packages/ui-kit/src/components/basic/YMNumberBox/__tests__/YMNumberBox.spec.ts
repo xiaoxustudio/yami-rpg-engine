@@ -52,6 +52,39 @@ describe('YMNumberBox', () => {
 		expect(el.decimals).toBe(3);
 	});
 
+	it('wheel on focused input steps value without bubbling to parent', () => {
+		const wrapper = mount(YMNumberBox, {
+			props: { min: 0, max: 10, modelValue: 5 },
+			attachTo: document.body
+		});
+		const input = wrapper.find('input').element as HTMLInputElement;
+		input.focus();
+		let parentWheels = 0;
+		wrapper.element.addEventListener('wheel', () => parentWheels++);
+		const event = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+		const notCanceled = input.dispatchEvent(event);
+		expect(notCanceled).toBe(false);
+		expect(event.defaultPrevented).toBe(true);
+		expect(input.value).toBe('6');
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([6]);
+		expect(parentWheels).toBe(0);
+		wrapper.unmount();
+	});
+
+	it('wheel on unfocused input does not change value or block scrolling', () => {
+		const wrapper = mount(YMNumberBox, {
+			props: { min: 0, max: 10, modelValue: 5 },
+			attachTo: document.body
+		});
+		const input = wrapper.find('input').element as HTMLInputElement;
+		const event = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
+		const notCanceled = input.dispatchEvent(event);
+		expect(notCanceled).toBe(true);
+		expect(event.defaultPrevented).toBe(false);
+		expect(input.value).toBe('5');
+		wrapper.unmount();
+	});
+
 	it('disable adds disabled class', () => {
 		const wrapper = mount(YMNumberBox);
 		const vm = wrapper.vm as unknown as NumberBoxApi;

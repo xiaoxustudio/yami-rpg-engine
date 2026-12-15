@@ -12,6 +12,7 @@ export interface NumberBoxBridgeState {
 
 export interface NumberBoxCore {
 	inputKeydown: (event: KeyboardEvent & { cmdOrCtrlKey?: boolean }) => void;
+	inputWheel: (event: WheelEvent, decimals: number) => void;
 	readValue: (decimals: number) => number;
 	write: (value: string | number, decimals: number) => void;
 	enable: () => void;
@@ -73,6 +74,24 @@ export function createNumberBoxCore(
 		const cmdOrCtrlKey = event.cmdOrCtrlKey ?? (event.ctrlKey || event.metaKey);
 		if (!whiteList.has(event.code) && !cmdOrCtrlKey) {
 			event.preventDefault();
+		}
+	};
+
+	const inputWheel = (event: WheelEvent, decimals: number): void => {
+		const el = getInput();
+		if (!el || event.deltaY === 0 || document.activeElement !== el) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const step = parseFloat(el.step);
+		const increment = Number.isFinite(step) && step > 0 ? step : 1;
+		const current = readValue(decimals);
+		const next = current + (event.deltaY < 0 ? increment : -increment);
+		const last = el.value;
+		el.value = String(roundTo(next, decimals));
+		el.value = String(readValue(decimals));
+		if (el.value !== last) {
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+			el.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 	};
 
@@ -160,5 +179,5 @@ export function createNumberBoxCore(
 		}
 	};
 
-	return { inputKeydown, readValue, write, enable, disable, getFocus, on };
+	return { inputKeydown, inputWheel, readValue, write, enable, disable, getFocus, on };
 }
