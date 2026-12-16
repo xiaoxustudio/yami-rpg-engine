@@ -23,12 +23,7 @@
 		<div class="box" id="plugin-inspector">
 			<DetailBox id="plugin-overview-detail" :ref="bind('overviewDetail')" open>
 				<DetailSummary>{{ t('components.plugin-overview.label') }}</DetailSummary>
-				<div
-					class="box"
-					id="plugin-overview"
-					:ref="bind('overview')"
-					@update="syncOverview"
-				>
+				<div class="box" id="plugin-overview" :ref="bind('overview')">
 					<PluginOverview :meta="overviewMeta" :detailed="overviewDetailed" />
 				</div>
 			</DetailBox>
@@ -76,6 +71,7 @@ onUnmounted(() => {
 	if (PluginManager.parameterPaneApi === (parameterPaneRef.value as unknown)) {
 		PluginManager.parameterPaneApi = null;
 	}
+	if (PluginManager.refreshOverview === syncOverview) PluginManager.refreshOverview = null;
 	dispose();
 });
 
@@ -145,6 +141,7 @@ const onConfirm = () => {
 
 onMounted(() => {
 	registerParameterPane();
+	PluginManager.refreshOverview = syncOverview;
 });
 </script>
 

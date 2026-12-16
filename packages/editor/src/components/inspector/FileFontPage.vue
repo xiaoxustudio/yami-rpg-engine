@@ -16,21 +16,63 @@
 		<DetailSummary>{{
 			t('components.fileFont-font-grid.label') || 'Font Preview'
 		}}</DetailSummary>
-		<div class="detail-grid" id="fileFont-font-grid" ref="gridEl">
+		<div class="detail-grid" id="fileFont-font-grid" :style="previewStyle">
 			<TextBox id="fileFont-content" v-model="form.text" />
-			<div class="text fileFont-preview" id="fileFont-12px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-18px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-24px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-36px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-48px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-60px">{{ form.text }}</div>
-			<div class="text fileFont-preview" id="fileFont-72px">{{ form.text }}</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-12px"
+				:ref="previewRef('fileFont-12px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-18px"
+				:ref="previewRef('fileFont-18px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-24px"
+				:ref="previewRef('fileFont-24px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-36px"
+				:ref="previewRef('fileFont-36px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-48px"
+				:ref="previewRef('fileFont-48px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-60px"
+				:ref="previewRef('fileFont-60px')"
+			>
+				{{ form.text }}
+			</div>
+			<div
+				class="text fileFont-preview"
+				id="fileFont-72px"
+				:ref="previewRef('fileFont-72px')"
+			>
+				{{ form.text }}
+			</div>
 		</div>
 	</DetailBox>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFileFontPage } from '@app/composables/useFileFontPage';
 import { inspectorPageRoots } from '@app/composables/inspector-page-nodes';
@@ -49,29 +91,46 @@ const { t } = useI18n();
 
 const { form, sync } = useFileFontPage();
 
-/** 预览区网格：字号由 `windowResize` 经桥写，预览节点也在这里取（不再登记进 inspectorEls）。 */
-const gridEl = ref<HTMLElement | null>(null);
+const previewFontSize = ref<number | null>(null);
+const previewStyle = computed(() =>
+	previewFontSize.value == null ? undefined : { fontSize: `${previewFontSize.value}px` }
+);
+const previewIds = [
+	'fileFont-12px',
+	'fileFont-18px',
+	'fileFont-24px',
+	'fileFont-36px',
+	'fileFont-48px',
+	'fileFont-60px',
+	'fileFont-72px'
+] as const;
+const previews = new Map<string, HTMLElement>();
+const previewRef =
+	(id: string) =>
+	(target: unknown): void => {
+		if (target instanceof HTMLElement) {
+			previews.set(id, target);
+		} else {
+			previews.delete(id);
+		}
+	};
 
 const bridgeApi: FileFontPageBridge = {
 	update: () => {
 		sync();
 	},
 	setPreviewFontSize: (size) => {
-		if (gridEl.value) gridEl.value.style.fontSize = `${size}px`;
+		previewFontSize.value = size;
 	}
 };
 
 onMounted(() => {
 	const fileFont = Inspector.fileFont;
 	if (!fileFont) return;
-	// 预览节点以前用 `registryElements(inspectorEls, [])` 取 —— 空数组，永远是空的，
-	// 于是 `FontFace` 加载完成后 hide/show 的那一套从来没生效过。这里按 DOM 取回来。
-	fileFont.previews = [
-		...(gridEl.value?.querySelectorAll<HTMLElement>('.fileFont-preview') ?? [])
-	] as NonNullable<typeof fileFont.previews>;
-	// 页面根由 PageManager 渲染：按 DOM id 取（不再按 id 摸 inspectorEls）
+	fileFont.previews = previewIds
+		.map((id) => previews.get(id))
+		.filter((el): el is HTMLElement => el != null) as NonNullable<typeof fileFont.previews>;
 	const el = inspectorPageRoots.pickHandle('fileFont');
-	// 页面根元素由页面管理器登记，`resize` 事件也由它派发；这里只挂监听，不再往元素上挂方法。
 	if (el) on(el, 'resize', fileFont.windowResize);
 	provideFileFontPageBridge(bridgeApi);
 	onUnmounted(() => resetFileFontPageBridge(bridgeApi));

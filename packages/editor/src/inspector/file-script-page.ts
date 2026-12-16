@@ -11,7 +11,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 		target: FileItem | null;
 		meta: FileMeta | null;
 		info: { name: string; size: string } | null;
-		overview: HTMLElement | null;
+		refreshOverview: (() => void) | null;
 		initialize: (() => void) | null;
 		create: (() => string) | null;
 		open: ((file: FileItem, meta: FileMeta | null) => Promise<void>) | null;
@@ -23,7 +23,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 		target: null,
 		meta: null,
 		info: null,
-		overview: null,
+		refreshOverview: null,
 		initialize: null,
 		create: null,
 		open: null,
@@ -60,7 +60,7 @@ export default class Plugin {
 
 			await Data.scripts[meta!.guid];
 			this.meta = meta;
-			this.overview?.dispatchEvent(new Event('update'));
+			this.refreshOverview?.();
 		}
 	};
 
@@ -69,7 +69,7 @@ export default class Plugin {
 			getBrowserInstance()?.unselect?.(this.meta);
 			this.target = null;
 			this.meta = null;
-			this.overview?.dispatchEvent(new Event('update'));
+			this.refreshOverview?.();
 		}
 	};
 

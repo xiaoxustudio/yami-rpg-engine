@@ -16,7 +16,7 @@
 	</DetailBox>
 	<DetailBox open>
 		<DetailSummary>{{ t('components.fileScript-overview.label') || 'Overview' }}</DetailSummary>
-		<div class="box" id="fileScript-overview" ref="overviewEl" @update="syncOverview">
+		<div class="box" id="fileScript-overview">
 			<PluginOverview :meta="overviewMeta" detailed />
 		</div>
 	</DetailBox>
@@ -38,7 +38,6 @@ const { t } = useI18n();
 
 const { form, sync } = useFileScriptPage();
 
-const overviewEl = ref<HTMLElement | null>(null);
 const overviewMeta = ref<PluginMetaShape | null>(null);
 
 const syncOverview = (): void => {
@@ -55,14 +54,17 @@ useEventListener(window, 'localize', (event) => localizeHandler.value?.(event), 
 onMounted(() => {
 	const fileScript = Inspector.fileScript;
 	if (fileScript) {
-		fileScript.overview = overviewEl.value;
+		fileScript.refreshOverview = syncOverview;
 		const onLocalize = fileScript.windowLocalize;
 		localizeHandler.value = onLocalize;
 		localizeEnabled.value = true;
 	}
 	const bridgeApi: PageSyncApi = { sync };
 	inspectorPageSync.fileScript.provide(bridgeApi);
-	onUnmounted(() => inspectorPageSync.fileScript.reset(bridgeApi));
+	onUnmounted(() => {
+		if (fileScript?.refreshOverview === syncOverview) fileScript.refreshOverview = null;
+		inspectorPageSync.fileScript.reset(bridgeApi);
+	});
 	sync();
 });
 </script>

@@ -58,13 +58,10 @@ interface CustomCommandShape {
 
 	list: CustomCommandList;
 	overviewPane: HTMLElement & {
-		hide(): HTMLElement & { hide(): HTMLElement };
+		hide(): HTMLElement;
 		show(): HTMLElement;
 	};
-	overview: HTMLElement & {
-		clear(): HTMLElement;
-		appendChild<T extends Node>(node: T): T;
-	};
+	refreshOverview: (() => void) | null;
 	settingsPane: HTMLElement & { hide(): HTMLElement; show(): HTMLElement };
 	data: CustomCommandData[] | null;
 	meta: unknown;
@@ -124,6 +121,7 @@ export const CustomCommand = {
 	meta: null,
 	symbol: null,
 	changed: false,
+	refreshOverview: null,
 	initialize: null,
 	open: null,
 	load: null,
@@ -166,9 +164,6 @@ function ensureDomBound() {
 		.pickHandle('overviewPane')
 		?.element() as CustomCommandShape['overviewPane'];
 	hide(CustomCommand.overviewPane);
-	CustomCommand.overview = customCommandNodes
-		.pickHandle('overview')
-		?.element() as CustomCommandShape['overview'];
 	CustomCommand.settingsPane = customCommandNodes
 		.pickHandle('settingsPane')
 		?.element() as CustomCommandShape['settingsPane'];
@@ -235,7 +230,7 @@ CustomCommand.load = async function (
 CustomCommand.unload = function (this: CustomCommandShape): void {
 	this.meta = null;
 	this.symbol = null;
-	this.overview?.dispatchEvent(new Event('update'));
+	this.refreshOverview?.();
 	hide(this.overviewPane);
 	hide(this.settingsPane);
 };
@@ -243,7 +238,7 @@ CustomCommand.unload = function (this: CustomCommandShape): void {
 CustomCommand.loadOverview = function (this: CustomCommandShape): void {
 	if (!this.meta) return;
 	show(this.overviewPane);
-	this.overview?.dispatchEvent(new Event('update'));
+	this.refreshOverview?.();
 };
 
 CustomCommand.createData = function (this: CustomCommandShape, id: string): CustomCommandData {

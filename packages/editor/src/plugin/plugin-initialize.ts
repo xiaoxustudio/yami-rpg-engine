@@ -105,13 +105,13 @@ PluginManager.unload = function (this: typeof PluginManager) {
 	hide(this.overviewPane);
 	hide(this.parameterPane);
 	clear(this.parameterPane);
-	this.overview?.dispatchEvent(new Event('update'));
+	this.refreshOverview?.();
 };
 
 PluginManager.loadOverview = function (this: typeof PluginManager) {
 	if (!this.meta) return;
 	show(this.overviewPane);
-	this.overview?.dispatchEvent(new Event('update'));
+	this.refreshOverview?.();
 };
 
 PluginManager.createData = function (this: typeof PluginManager, id?: string) {

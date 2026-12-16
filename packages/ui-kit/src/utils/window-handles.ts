@@ -9,6 +9,8 @@ export interface WindowHandle {
 	root: HTMLElement | null;
 	open?(): void;
 	close?(): boolean;
+	triggerConfirm?(): boolean;
+	triggerApply?(): boolean;
 	setSize?(width: number, height: number): void;
 	setHeight?(height: number): void;
 	maximize?(): void;

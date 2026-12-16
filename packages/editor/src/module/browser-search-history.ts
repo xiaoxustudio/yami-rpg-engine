@@ -13,7 +13,6 @@ export function registerSearchHistoryDropdown(api: SearchHistoryDropdownApi | nu
 }
 
 interface BrowserSearcher {
-	root?: HTMLElement | null;
 	input?: HTMLInputElement | null;
 }
 
@@ -62,12 +61,7 @@ BrowserSearchHistory.getInput = function (
 	this: BrowserSearchHistoryShape,
 	searcher: BrowserSearcher
 ) {
-	if (!searcher) return null;
-	if (searcher.input) return searcher.input;
-	const root = searcher.root;
-	return (
-		root?.querySelector?.('.text-box-input') ?? root?.querySelector?.('input') ?? root ?? null
-	);
+	return searcher?.input ?? null;
 };
 
 BrowserSearchHistory.getLimit = function (this: BrowserSearchHistoryShape) {

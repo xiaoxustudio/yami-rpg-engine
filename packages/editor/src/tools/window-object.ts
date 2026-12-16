@@ -370,6 +370,19 @@ Window.confirm = function (
 	getConfirmationStore().confirm(options, items);
 };
 
+const triggerWindowButton = (frame: HTMLElement, name: 'confirm' | 'apply'): boolean => {
+	const handle = getWindowHandle(frame.id);
+	if (name === 'confirm') {
+		if (handle?.triggerConfirm) return handle.triggerConfirm();
+	} else if (handle?.triggerApply) {
+		return handle.triggerApply();
+	}
+	const button = frame.querySelector(`content-frame > button[name=${name}]`);
+	if (!(button instanceof HTMLButtonElement)) return false;
+	button.click();
+	return true;
+};
+
 Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 	if (event.altKey) {
 		switch (event.code) {
@@ -389,13 +402,11 @@ Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 				}
 				const frames = Window.frames;
 				const frame = frames[frames.length - 1];
-				const button = frame?.querySelector('content-frame > button[name=confirm]');
-				if (button instanceof HTMLButtonElement) {
+				if (frame && triggerWindowButton(frame, 'confirm')) {
 					event.preventDefault();
 					if (active !== document.body) {
 						(active as HTMLElement | null)?.blur();
 					}
-					button.click();
 				}
 				break;
 			}
@@ -403,14 +414,12 @@ Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 				if (!(event.ctrlKey || event.metaKey)) return;
 				const frames = Window.frames;
 				const frame = frames[frames.length - 1];
-				const button = frame?.querySelector('content-frame > button[name=apply]');
-				if (button instanceof HTMLButtonElement) {
+				if (frame && triggerWindowButton(frame, 'apply')) {
 					const active = document.activeElement;
 					if (active !== document.body) {
 						(active as HTMLElement | null)?.blur();
 						(active as HTMLElement | null)?.focus();
 					}
-					button.click();
 				}
 				break;
 			}

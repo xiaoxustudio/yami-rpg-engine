@@ -285,6 +285,24 @@ const close = (): boolean => {
 	return false;
 };
 
+const triggerConfirm = (): boolean => {
+	const button = root.value?.querySelector('content-frame > button[name=confirm]');
+	if (!(button instanceof HTMLButtonElement)) {
+		return false;
+	}
+	button.click();
+	return true;
+};
+
+const triggerApply = (): boolean => {
+	const button = root.value?.querySelector('content-frame > button[name=apply]');
+	if (!(button instanceof HTMLButtonElement)) {
+		return false;
+	}
+	button.click();
+	return true;
+};
+
 const maximize = (): void => {
 	const element = root.value;
 	if (!element) {
@@ -385,6 +403,8 @@ const setTitle = (text: string): void => {
 defineExpose({
 	open,
 	close,
+	triggerConfirm,
+	triggerApply,
 	maximize,
 	unmaximize,
 	focus,
@@ -402,6 +422,8 @@ const windowHandle = {
 	root: null as HTMLElement | null,
 	open,
 	close,
+	triggerConfirm,
+	triggerApply,
 	maximize,
 	unmaximize,
 	focus,

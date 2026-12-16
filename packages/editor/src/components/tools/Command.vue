@@ -23,12 +23,7 @@
 		<div class="box" id="command-inspector">
 			<DetailBox id="command-overview-detail" :ref="bind('overviewPane')" open>
 				<DetailSummary>{{ t('components.command-overview.label') }}</DetailSummary>
-				<div
-					class="box"
-					id="command-overview"
-					:ref="bind('overview')"
-					@update="syncOverview"
-				>
+				<div class="box" id="command-overview">
 					<PluginOverview :meta="overviewMeta" detailed />
 				</div>
 			</DetailBox>
@@ -80,7 +75,10 @@ const { t } = useI18n();
 
 // 面板节点交给模块（`custom-command-window.ts` 读表，不再按 id 摸注册表）
 const { bind, dispose } = customCommandNodes.scoped();
-onUnmounted(dispose);
+onUnmounted(() => {
+	if (CustomCommand.refreshOverview === syncOverview) CustomCommand.refreshOverview = null;
+	dispose();
+});
 
 const overviewMeta = ref<PluginMetaShape | null>(null);
 
@@ -153,7 +151,9 @@ const onConfirm = () => {
 	CustomCommand?.confirm?.();
 };
 
-onMounted(() => {});
+onMounted(() => {
+	CustomCommand.refreshOverview = syncOverview;
+});
 </script>
 
 <style lang="scss">

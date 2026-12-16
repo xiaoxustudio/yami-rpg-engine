@@ -11,7 +11,7 @@ import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { createTreeList, treeListOf } from '@app/components/tree-list.ts';
 import { textSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { getWindowStore } from '@app/stores/window';
-import { elementOf, hasClass, hide, on, show } from '@app/utils/element-utils';
+import { hasClass, hide, on, show } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Fragment, h, render, type VNode } from 'vue';
 import { ROW_HEIGHT, TIP_MAX_LINES, TIP_MIN_BELOW_LINES } from '@app/constants/editor.ts';
@@ -278,7 +278,7 @@ TextSuggestion.listPointerdown = function (this: TextSuggestionList, event: Even
 
 TextSuggestion.listUpdate = function (this: TextSuggestionList, _event: Event): void {
 	const target = TextSuggestion.target!;
-	const element = target.root ?? elementOf(target);
+	const element = target.root ?? (target as unknown as HTMLElement | null);
 	if (!element) return;
 	const r = element.getBoundingClientRect();
 	const rl = r.left;

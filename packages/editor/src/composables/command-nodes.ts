@@ -7,13 +7,12 @@
  */
 import { createSkeletonTable } from './skeleton-table';
 
-export type CustomCommandNodeKey = 'frame' | 'list' | 'overviewPane' | 'overview' | 'settingsPane';
+export type CustomCommandNodeKey = 'frame' | 'list' | 'overviewPane' | 'settingsPane';
 
 export const customCommandNodes = createSkeletonTable<CustomCommandNodeKey>({
 	frame: 'command',
 	list: 'command-list',
 	overviewPane: 'command-overview-detail',
-	overview: 'command-overview',
 	settingsPane: 'command-settings-detail'
 });
 

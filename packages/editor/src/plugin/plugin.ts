@@ -94,6 +94,7 @@ export interface PluginManagerShape {
 	list: TreeListElement | null;
 	overviewPane: HTMLElement | null;
 	overview: HTMLElement | null;
+	refreshOverview: (() => void) | null;
 	/** 参数面板宿主：`bind`/`update` 由 YMParameterPane 挂在根元素上（拆工厂前） */
 	parameterPane: ParameterPaneHost | null;
 	parameterPaneApi: ParameterPaneApiHost | null;
@@ -147,6 +148,7 @@ const pluginManager = {
 	list: null,
 	overviewPane: null,
 	overview: null,
+	refreshOverview: null,
 	parameterPane: null,
 	parameterPaneApi: null,
 	data: null,

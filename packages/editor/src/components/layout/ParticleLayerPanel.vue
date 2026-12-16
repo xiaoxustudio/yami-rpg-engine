@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { h, type VNode, onUnmounted } from 'vue';
+import { defineComponent, h, onMounted, onUnmounted, ref, type VNode } from 'vue';
 import TreeList from '@app/components/common/TreeList.vue';
 import { extrasListOf } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
@@ -63,24 +63,35 @@ const particleNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 	];
 };
 
-const particleNodeIcon = (item: unknown, container: HTMLElement): VNode[] => {
+const ParticleImageIcon = defineComponent({
+	name: 'ParticleImageIcon',
+	props: {
+		path: { type: String, required: true },
+		hframes: { type: Number, default: 1 },
+		vframes: { type: Number, default: 1 }
+	},
+	setup(props) {
+		const icon = ref<HTMLElement | null>(null);
+		onMounted(() => {
+			if (icon.value) {
+				setIconClip(icon.value, props.path, 0, 0, -props.hframes, -props.vframes);
+			}
+		});
+		return () => h('span', { ref: icon, class: ['node-icon', 'icon-particle-image'] });
+	}
+});
+
+const particleNodeIcon = (item: unknown, _container: HTMLElement): VNode[] => {
 	const node = item as { image?: string; sprite?: { hframes: number; vframes: number } };
 	const path = File.getPath?.(node.image ?? '');
 	if (path) {
-		queueMicrotask(() => {
-			const icon = container.querySelector('.node-icon') as HTMLElement | null;
-			if (icon) {
-				setIconClip(
-					icon,
-					path,
-					0,
-					0,
-					-(node.sprite?.hframes ?? 1),
-					-(node.sprite?.vframes ?? 1)
-				);
-			}
-		});
-		return [h('span', { class: ['node-icon', 'icon-particle-image'] })];
+		return [
+			h(ParticleImageIcon, {
+				path,
+				hframes: node.sprite?.hframes ?? 1,
+				vframes: node.sprite?.vframes ?? 1
+			})
+		];
 	}
 	return [h('span', { class: 'node-icon' }, '\uf2dc')];
 };
