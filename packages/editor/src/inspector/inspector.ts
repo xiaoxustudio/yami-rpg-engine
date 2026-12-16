@@ -474,8 +474,8 @@ Inspector.scrollPointerdown = function (this: YamiElement, event: YamiMouseEvent
 };
 
 Inspector.inputFocus = function (this: YamiElement, _event: Event) {
-	if (Window.activeElement === null) {
-		const { manager } = Inspector;
+	const { manager } = Inspector;
+	if (Window.activeElement === null && manager !== null) {
 		const managerView = managerData(manager);
 		if (managerView.focusing !== null) {
 			const id1 = managerView.focusing.id;
@@ -493,8 +493,8 @@ Inspector.inputBlur = function (
 	callback: ((data: InspectorChangeData) => void) | null = null
 ) {
 	return function (this: YamiElement & { changes?: InspectorChange[] }, _event: Event) {
-		if (Window.activeElement === null) {
-			const { manager } = Inspector;
+		const { manager } = Inspector;
+		if (Window.activeElement === null && manager !== null) {
 			const managerView = managerData(manager);
 			if (managerView.focusing === null) {
 				return;
