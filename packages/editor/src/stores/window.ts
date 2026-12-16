@@ -8,7 +8,8 @@ export const windowStateKeys = [
 	'absolutePos',
 	'overlapRoot',
 	'activeElement',
-	'stack'
+	'stack',
+	'modal'
 ] as const;
 
 export const useWindowStore = defineStore('window', () => {
@@ -17,6 +18,7 @@ export const useWindowStore = defineStore('window', () => {
 	const overlapRoot = shallowRef<HTMLElement | null>(null);
 	const activeElement = shallowRef<Element | null>(null);
 	const stack = shallowReactive<string[]>([]);
+	const modal = shallowRef(false);
 
 	function syncStack(ids: string[]) {
 		stack.splice(0, stack.length, ...ids);
@@ -99,6 +101,7 @@ export const useWindowStore = defineStore('window', () => {
 		overlapRoot,
 		activeElement,
 		stack,
+		modal,
 		syncStack,
 		confirm,
 		initialize,

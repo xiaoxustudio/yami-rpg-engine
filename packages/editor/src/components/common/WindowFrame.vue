@@ -32,7 +32,6 @@ import { setLocalElement, type LocalComponentItem } from '@app/localize/dom-loca
 import { templateLocalizedKeys } from '@app/localize/template-localized';
 import { onLocalize as onLocalizeRequest } from '@app/localize/localize-event';
 import { registerWindowElement, unregisterWindowElement } from '@app/tools/tool-window-host';
-import { Window } from '@app/tools/window-object.ts';
 import { useEventListener } from '@app/composables/useEventListener';
 
 interface Props {
@@ -166,11 +165,6 @@ onMounted(() => {
 	onLocalizeRequest(el, (detail) => {
 		if (detail.kind === 'title' && detail.text !== undefined) setTitle(detail.text);
 	});
-	for (const button of el.querySelectorAll<HTMLElement>('[name="cancel"]')) {
-		button.addEventListener('click', () => {
-			if (el.id !== '') Window.close!(el.id);
-		});
-	}
 	onLocalize();
 });
 

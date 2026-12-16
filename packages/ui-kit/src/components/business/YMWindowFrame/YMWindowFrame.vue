@@ -26,10 +26,34 @@ interface WindowFrameHost {
 	};
 	ambient?: { update(): void };
 	close?(id?: string): void;
+	appendFrame?(element: HTMLElement): boolean;
+	removeFrame?(element: HTMLElement): boolean;
+	frameCount?(): number;
+	frameElement?(index: number): HTMLElement | null;
 }
 
 function getWindow(): WindowFrameHost | undefined {
 	return (window as Window & { Window?: WindowFrameHost }).Window;
+}
+
+function appendFrame(W: WindowFrameHost | undefined, element: HTMLElement): boolean {
+	if (W?.appendFrame) return W.appendFrame(element);
+	return W?.frames?.append(element) ?? false;
+}
+
+function removeFrame(W: WindowFrameHost | undefined, element: HTMLElement): boolean {
+	if (W?.removeFrame) return W.removeFrame(element);
+	return W?.frames?.remove(element) ?? false;
+}
+
+function frameCount(W: WindowFrameHost | undefined): number {
+	if (W?.frameCount) return W.frameCount();
+	return W?.frames?.length ?? 0;
+}
+
+function frameAt(W: WindowFrameHost | undefined, index: number): HTMLElement | null {
+	if (W?.frameElement) return W.frameElement(index);
+	return W?.frames?.[index] ?? null;
 }
 
 interface LocalizeAdapter {
@@ -140,8 +164,8 @@ const computePosition = (): void => {
 			break;
 		}
 		case 'overlap': {
-			const frames = getWindow()?.frames ?? [];
-			const parent = frames[frames.length - 2];
+			const W = getWindow();
+			const parent = frameAt(W, frameCount(W) - 2);
 			if (parent && parent instanceof HTMLElement) {
 				overlap(parent);
 			} else {
@@ -225,11 +249,11 @@ const open = (): void => {
 		return;
 	}
 	const W = getWindow();
-	if (W?.frames!.append(element)) {
-		W.ambient?.update();
+	if (appendFrame(W, element)) {
+		W?.ambient?.update();
 		addClass(element, 'open');
 		computePosition();
-		element.style.zIndex = String(W.frames?.length ?? 0);
+		element.style.zIndex = String(frameCount(W));
 		element.dispatchEvent(new Event('open'));
 		if (state.resizeEventEnabled && hasClass(element, 'maximized')) {
 			element.dispatchEvent(new Event('resize'));
@@ -238,7 +262,7 @@ const open = (): void => {
 	} else if (!hasClass(element, 'open')) {
 		addClass(element, 'open');
 		W?.ambient?.update();
-		element.style.zIndex = String(W?.frames?.length ?? 0);
+		element.style.zIndex = String(frameCount(W));
 		element.dispatchEvent(new Event('open'));
 	}
 };
@@ -264,8 +288,8 @@ const close = (): boolean => {
 		}
 	}
 	const W = getWindow();
-	if (W?.frames!.remove(element)) {
-		W.ambient?.update();
+	if (removeFrame(W, element)) {
+		W?.ambient?.update();
 		removeClass(element, 'open');
 		if (state.closedEventEnabled) {
 			try {
@@ -420,6 +444,18 @@ defineExpose({
 
 const windowHandle = {
 	root: null as HTMLElement | null,
+	get closeEventEnabled() {
+		return state.closeEventEnabled;
+	},
+	set closeEventEnabled(value: boolean) {
+		state.closeEventEnabled = value;
+	},
+	get enableAmbient() {
+		return state.enableAmbient;
+	},
+	set enableAmbient(value: boolean) {
+		state.enableAmbient = value;
+	},
 	open,
 	close,
 	triggerConfirm,
@@ -475,41 +511,6 @@ onMounted(() => {
 	applyLocalization();
 	windowHandle.root = element;
 	setWindowHandle(props.id ?? '', windowHandle);
-	Object.defineProperty(element, 'closeEventEnabled', {
-		get: () => state.closeEventEnabled,
-		set: (value: boolean) => {
-			state.closeEventEnabled = value;
-		},
-		configurable: true
-	});
-	Object.defineProperty(element, 'enableAmbient', {
-		get: () => state.enableAmbient,
-		set: (value: boolean) => {
-			state.enableAmbient = value;
-		},
-		configurable: true
-	});
-	Object.defineProperty(element, 'activeElement', {
-		get: () => state.activeElement,
-		set: (value: HTMLElement | null) => {
-			state.activeElement = value;
-		},
-		configurable: true
-	});
-	Object.defineProperty(element, 'focusableElements', {
-		get: () => state.focusableElements,
-		set: (value: HTMLElement[] | null) => {
-			state.focusableElements = value;
-		},
-		configurable: true
-	});
-	Object.defineProperty(element, 'windowResize', {
-		get: () => state.windowResize,
-		set: (value: ((event: Event) => void) | null) => {
-			state.windowResize = value;
-		},
-		configurable: true
-	});
 	on('open', () => emit('open'));
 	on('close', (event) => emit('close', event));
 	on('closed', () => emit('closed'));

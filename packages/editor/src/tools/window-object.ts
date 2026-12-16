@@ -5,6 +5,10 @@ import { getWindowKeydowns } from '@app/tools/window-keydown-registry';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { DynamicShape } from '@app/types/shapes.ts';
 import { getConfirmationStore } from '@app/stores/confirmation';
+import { getWindowStore } from '@app/stores/window';
+import { getWindowHandle } from '@app/composables/window-handles';
+import type { YamiElement } from '@app/types/element-api';
+import { setWindowFramesLengthProvider } from '@yami/ui-kit';
 import { nextTick } from 'vue';
 import {
 	ensureToolWindow,
@@ -26,16 +30,15 @@ const Title = getLazyWindow('title', () =>
 type WindowFrame = HTMLElement & {
 	open(): unknown;
 	close(): boolean;
-	closeEventEnabled: boolean;
-	enableAmbient: boolean;
 };
 
 interface WindowShape extends DynamicShape {
 	readonly ambient: YamiElement;
-	frames: HTMLElement[] & {
-		append(element: HTMLElement): boolean;
-		remove(element: HTMLElement): boolean;
-	};
+	readonly frames: HTMLElement[];
+	appendFrame: ((element: HTMLElement) => boolean) | null;
+	removeFrame: ((element: HTMLElement) => boolean) | null;
+	frameCount: (() => number) | null;
+	frameElement: ((index: number) => HTMLElement | null) | null;
 	initialize: (() => void) | null;
 	open: ((id: string) => void) | null;
 	openWith: ((id: string, prepare?: (() => void) | null) => void) | null;
@@ -62,10 +65,15 @@ export const Window: WindowShape = {
 	get ambient() {
 		return $('#window-ambient');
 	},
-	frames: [] as HTMLElement[] as HTMLElement[] & {
-		append(element: HTMLElement): boolean;
-		remove(element: HTMLElement): boolean;
+	get frames() {
+		return frameIds()
+			.map((id) => resolveFrame(id))
+			.filter((frame): frame is HTMLElement & WindowFrame => frame !== undefined);
 	},
+	appendFrame: null,
+	removeFrame: null,
+	frameCount: null,
+	frameElement: null,
 	initialize: null,
 	open: null,
 	openWith: null,
@@ -132,9 +140,25 @@ function findWindowElement(id: string): (HTMLElement & WindowFrame) | undefined 
 	return dom as HTMLElement & WindowFrame;
 }
 
+function resolveFrame(id: string): (HTMLElement & WindowFrame) | undefined {
+	const handleRoot = getWindowHandle(id)?.root;
+	if (handleRoot) return handleRoot as HTMLElement & WindowFrame;
+	const dom = queryElementsByIds([id])[0];
+	return dom instanceof HTMLElement ? (dom as HTMLElement & WindowFrame) : undefined;
+}
+
+function frameIds(): string[] {
+	return getWindowStore().stack;
+}
+
+function getTopFrame(): (HTMLElement & WindowFrame) | undefined {
+	const ids = frameIds();
+	return ids.length > 0 ? resolveFrame(ids[ids.length - 1]) : undefined;
+}
+
 Window.open = function (this: typeof Window, id: string) {
-	const frames = this.frames;
 	purgeStaleFrames();
+	const stack = getWindowStore().stack;
 	let element = findWindowElement(id);
 	if (!element && mountToolWindow(id)) {
 		element = findWindowElement(id);
@@ -175,38 +199,38 @@ Window.open = function (this: typeof Window, id: string) {
 			return;
 		}
 		console.warn('[window] open: element not found:', id);
-		if (modalActive() && frames.length === 0) {
+		if (modalActive() && stack.length === 0) {
 			deactivateModalMode();
 		}
 		return;
 	}
 
-	if (frames.includes(element) && !element.classList.contains('open')) {
-		const hiddenIndex = frames.indexOf(element);
-		frames.splice(hiddenIndex, 1);
-		getWindowStore().syncStack(frames.map((f) => f.id));
+	if (stack.includes(element.id) && !element.classList.contains('open')) {
+		const hiddenIndex = stack.indexOf(element.id);
+		stack.splice(hiddenIndex, 1);
 		console.warn('[window] reopen hidden stacked frame:', element.id);
-		if (frames.length === 0 && modalActive()) {
+		if (stack.length === 0 && modalActive()) {
 			deactivateModalMode();
 		}
 	}
 
+	const topId = stack[stack.length - 1];
+	const topFrame = topId ? resolveFrame(topId) : undefined;
 	if (
-		!frames.includes(element) &&
-		frames.length > 0 &&
-		frames[frames.length - 1] instanceof HTMLElement &&
-		!frames[frames.length - 1].classList.contains('open')
+		!stack.includes(element.id) &&
+		stack.length > 0 &&
+		topFrame &&
+		!topFrame.classList.contains('open')
 	) {
-		const ghost = frames.pop();
-		getWindowStore().syncStack(frames.map((f) => f.id));
-		console.warn('[window] purged hidden top frame:', ghost?.id);
-		if (frames.length === 0 && modalActive()) {
+		stack.pop();
+		console.warn('[window] purged hidden top frame:', topFrame.id);
+		if (stack.length === 0 && modalActive()) {
 			deactivateModalMode();
 		}
 	}
 
 	const { activeElement } = document;
-	if (!frames.includes(element)) {
+	if (!stack.includes(element.id)) {
 		getWindowHandle(element.id)?.open?.();
 		if (!Title.target) {
 			Title.target = shellNodes.pickHandle('title')?.element() as typeof Title.target;
@@ -218,7 +242,8 @@ Window.open = function (this: typeof Window, id: string) {
 			});
 			setTimeout(() => {
 				const active = document.activeElement;
-				if (active === activeElement && frames[frames.length - 1] === element) {
+				const ids = frameIds();
+				if (active === activeElement && ids[ids.length - 1] === element.id) {
 					(Title.target as HTMLElement & { focus(options?: FocusOptions): void }).focus({
 						preventScroll: true
 					});
@@ -226,29 +251,32 @@ Window.open = function (this: typeof Window, id: string) {
 			});
 		}
 	} else if (element.classList.contains('open')) {
-		const index = frames.indexOf(element);
-		if (index !== frames.length - 1) {
-			frames.splice(index, 1);
-			frames.push(element);
-			getWindowStore().syncStack(frames.map((f) => f.id));
+		const index = stack.indexOf(element.id);
+		if (index !== stack.length - 1) {
+			stack.splice(index, 1);
+			stack.push(element.id);
 		}
-		element.style.zIndex = String(frames.length);
+		element.style.zIndex = String(stack.length);
 		Window.ambient.update();
 		getWindowHandle(element.id)?.focus?.();
 	}
 };
 
 Window.close = function (this: typeof Window, id: string | null = null) {
-	const frames = this.frames;
 	purgeStaleFrames();
-	if (frames.length === 0) {
+	const stack = getWindowStore().stack;
+	if (stack.length === 0) {
 		if (modalActive()) {
 			deactivateModalMode();
 		}
 		return;
 	}
 
-	const element = frames[frames.length - 1];
+	const topId = stack[stack.length - 1];
+	const element = resolveFrame(topId);
+	if (!element) {
+		return;
+	}
 	if (id && id !== element.id) {
 		return;
 	}
@@ -262,16 +290,17 @@ Window.close = function (this: typeof Window, id: string | null = null) {
 		if (getWindowStore().overlapRoot === element) {
 			this.setPositionMode!('center');
 		}
-		if (modalActive() && frames.length === 0) {
+		if (modalActive() && stack.length === 0) {
 			deactivateModalMode();
 		}
 	}
 };
 
 Window.closeById = function (this: typeof Window, id: string) {
-	const frames = this.frames;
 	purgeStaleFrames();
-	const element = frames.find((frame) => frame.id === id) as WindowFrame | undefined;
+	const stack = getWindowStore().stack;
+	if (!stack.includes(id)) return;
+	const element = resolveFrame(id);
 	if (!element) return;
 	if (getWindowHandle(element.id)?.close?.()) {
 		if (element.id === 'confirmation') {
@@ -280,37 +309,30 @@ Window.closeById = function (this: typeof Window, id: string) {
 		if (getWindowStore().overlapRoot === element) {
 			this.setPositionMode!('center');
 		}
-		if (modalActive() && frames.length === 0) {
+		if (modalActive() && stack.length === 0) {
 			deactivateModalMode();
 		}
 	}
 };
 
 Window.closeAll = function (this: typeof Window) {
-	const frames = this.frames;
-	let i = frames.length;
-	while (--i >= 0) {
-		const frame = frames[i];
-		const enabled = (frame as WindowFrame).closeEventEnabled;
-		(frame as WindowFrame).closeEventEnabled = false;
-		this.close!(frame.id);
-		(frame as WindowFrame).closeEventEnabled = enabled;
+	const ids = [...frameIds()].reverse();
+	for (const id of ids) {
+		if (!frameIds().includes(id)) continue;
+		const handle = getWindowHandle(id);
+		const enabled = handle?.closeEventEnabled ?? true;
+		if (handle) handle.closeEventEnabled = false;
+		this.close!(id);
+		if (handle) handle.closeEventEnabled = enabled;
 	}
 };
 
 Window.isWindowOpen = function (this: typeof Window, id: string) {
-	for (const frame of this.frames) {
-		if (frame.id === id) return true;
-	}
-	return false;
+	return frameIds().includes(id);
 };
 
 Window.getTopWindow = function (this: typeof Window) {
-	const { frames } = this;
-	if (frames.length !== 0) {
-		return frames[frames.length - 1];
-	}
-	return undefined;
+	return getTopFrame();
 };
 
 Window.setPositionMode = function (this: typeof Window, mode: string) {
@@ -325,10 +347,10 @@ Window.setPositionMode = function (this: typeof Window, mode: string) {
 			case 'absolute':
 				break;
 			case 'overlap': {
-				const { frames } = this;
-				const { length } = frames;
+				const ids = frameIds();
+				const length = ids.length;
 				if (length === 0) return;
-				store.overlapRoot = frames[length - 1];
+				store.overlapRoot = resolveFrame(ids[length - 1]) ?? null;
 				break;
 			}
 		}
@@ -373,14 +395,9 @@ Window.confirm = function (
 const triggerWindowButton = (frame: HTMLElement, name: 'confirm' | 'apply'): boolean => {
 	const handle = getWindowHandle(frame.id);
 	if (name === 'confirm') {
-		if (handle?.triggerConfirm) return handle.triggerConfirm();
-	} else if (handle?.triggerApply) {
-		return handle.triggerApply();
+		return handle?.triggerConfirm?.() ?? false;
 	}
-	const button = frame.querySelector(`content-frame > button[name=${name}]`);
-	if (!(button instanceof HTMLButtonElement)) return false;
-	button.click();
-	return true;
+	return handle?.triggerApply?.() ?? false;
 };
 
 Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
@@ -400,8 +417,7 @@ Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 				if (active instanceof HTMLButtonElement && !(event.ctrlKey || event.metaKey)) {
 					return;
 				}
-				const frames = Window.frames;
-				const frame = frames[frames.length - 1];
+				const frame = Window.getTopWindow!();
 				if (frame && triggerWindowButton(frame, 'confirm')) {
 					event.preventDefault();
 					if (active !== document.body) {
@@ -412,8 +428,7 @@ Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 			}
 			case 'KeyS': {
 				if (!(event.ctrlKey || event.metaKey)) return;
-				const frames = Window.frames;
-				const frame = frames[frames.length - 1];
+				const frame = Window.getTopWindow!();
 				if (frame && triggerWindowButton(frame, 'apply')) {
 					const active = document.activeElement;
 					if (active !== document.body) {
@@ -443,12 +458,12 @@ Window.cancel = function (this: typeof Window, event: Event) {
 };
 
 Window.ambient.update = function (this: typeof Window) {
-	const { frames } = Window;
+	const ids = frameIds();
 	const { ambient } = Window;
-	let i = frames.length;
+	let i = ids.length;
 	while (--i >= 0) {
-		const frame = frames[i];
-		if ((frame as WindowFrame).enableAmbient) {
+		const handle = getWindowHandle(ids[i]);
+		if (handle?.enableAmbient) {
 			addClass(ambient, 'open');
 			ambient.style.zIndex = (i + 1).toString();
 			return;
@@ -458,9 +473,6 @@ Window.ambient.update = function (this: typeof Window) {
 };
 
 const windowBridgeKeys = ['positionMode', 'absolutePos', 'overlapRoot', 'activeElement'] as const;
-import { getWindowStore } from '@app/stores/window';
-import type { YamiElement } from '@app/types/element-api';
-import { getWindowHandle } from '@app/composables/window-handles';
 
 for (const key of windowBridgeKeys) {
 	Object.defineProperty(Window, key, {
@@ -474,6 +486,7 @@ for (const key of windowBridgeKeys) {
 
 const activateModalMode = (): void => {
 	document.body.style.pointerEvents = 'none';
+	getWindowStore().modal = true;
 	try {
 		Title.pointermove?.({ target: null });
 	} catch (e: unknown) {
@@ -503,6 +516,7 @@ const activateModalMode = (): void => {
 
 const deactivateModalMode = (): void => {
 	document.body.style.pointerEvents = 'inherit';
+	getWindowStore().modal = false;
 	try {
 		Title.pointerenter?.();
 	} catch (e: unknown) {
@@ -524,105 +538,97 @@ const deactivateModalMode = (): void => {
 	window.removeEventListener('keydown', Window.keydown!);
 };
 
-const frames = Window.frames;
-
-const modalActive = (): boolean => document.body.style.pointerEvents === 'none';
+const modalActive = (): boolean => getWindowStore().modal;
 
 const purgeStaleFrames = (allowHidden = false): void => {
+	const stack = getWindowStore().stack;
 	const stale: string[] = [];
-	for (let i = frames.length - 1; i >= 0; i--) {
-		const frame = frames[i];
-		const detached = !(frame instanceof HTMLElement) || !document.contains(frame);
-		const hidden =
-			allowHidden && frame instanceof HTMLElement && !frame.classList.contains('open');
+	for (let i = stack.length - 1; i >= 0; i--) {
+		const id = stack[i];
+		const frame = resolveFrame(id);
+		const detached = !frame || !document.contains(frame);
+		const hidden = allowHidden && !!frame && !frame.classList.contains('open');
 		if (detached || hidden) {
-			stale.push(frame?.id ?? '?');
-			frames.splice(i, 1);
+			stale.push(id);
+			stack.splice(i, 1);
 		}
 	}
 	if (stale.length === 0) return;
 	console.warn('[window] purged stale frames:', stale.join(', '));
-	try {
-		getWindowStore().syncStack(frames.map((f) => f.id));
-	} catch (error) {
-		console.error('[window] frames.syncStack error:', error);
-	}
-	if (frames.length === 0 && modalActive()) {
+	if (stack.length === 0 && modalActive()) {
 		deactivateModalMode();
-	} else if (frames.length > 0) {
-		getWindowHandle(frames[frames.length - 1].id)?.focus?.();
+	} else if (stack.length > 0) {
+		getWindowHandle(stack[stack.length - 1])?.focus?.();
 	}
 };
 
-Object.defineProperty(frames, 'append', {
-	configurable: true,
-	value: (element: HTMLElement) => {
-		if (frames.includes(element)) {
-			console.warn('[window] append duplicate:', element.id);
-			return false;
-		}
-		purgeStaleFrames();
-		try {
-			if (frames.length === 0) {
-				activateModalMode();
-			} else {
-				getWindowHandle(frames[frames.length - 1].id)?.blur?.();
-			}
-		} catch (error) {
-			console.error('[window] frames.append error:', error);
-		}
-		frames.push(element);
-		try {
-			getWindowStore().syncStack(frames.map((f) => f.id));
-		} catch (error) {
-			console.error('[window] frames.syncStack error:', error);
-		}
-		return true;
+Window.appendFrame = (element: HTMLElement) => {
+	const stack = getWindowStore().stack;
+	if (stack.includes(element.id)) {
+		console.warn('[window] append duplicate:', element.id);
+		return false;
 	}
-});
-Object.defineProperty(frames, 'remove', {
-	configurable: true,
-	value: (element: HTMLElement) => {
-		const index = frames.indexOf(element);
-		if (index === -1) {
-			// HMR 会替换窗口根元素：栈里留下的还是被替换掉的旧节点（已 detached）。
-			// 对新根元素调用 remove 不能直接失败，否则 `open` 类不会被移除、也拿不到 closed 事件，
-			// 窗口看起来就「关不掉」。这里先清掉陈旧节点，再按已移除处理。
-			const isWindowFrame =
-				element instanceof HTMLElement && element.classList.contains('window-frame');
-			if (isWindowFrame && document.contains(element)) {
-				purgeStaleFrames();
-				if (frames.length === 0) {
-					deactivateModalMode();
-				}
-				return true;
-			}
-			console.warn('[window] frames.remove: element not in stack', element.id);
-			return false;
+	purgeStaleFrames();
+	try {
+		if (stack.length === 0) {
+			activateModalMode();
+		} else {
+			const top = resolveFrame(stack[stack.length - 1]);
+			if (top) getWindowHandle(top.id)?.blur?.();
 		}
-		try {
-			const closingOpen = element.classList.contains('open');
-			frames.splice(index, 1);
-			purgeStaleFrames(closingOpen);
-			getWindowStore().syncStack(frames.map((f) => f.id));
-			if (frames.length === 0) {
+	} catch (error) {
+		console.error('[window] frames.append error:', error);
+	}
+	stack.push(element.id);
+	return true;
+};
+
+Window.removeFrame = (element: HTMLElement) => {
+	const stack = getWindowStore().stack;
+	const index = stack.indexOf(element.id);
+	if (index === -1) {
+		const isWindowFrame =
+			element instanceof HTMLElement && element.classList.contains('window-frame');
+		if (isWindowFrame && document.contains(element)) {
+			purgeStaleFrames();
+			if (stack.length === 0) {
 				deactivateModalMode();
-			} else {
-				// 恢复焦点是 DOM 语义：让浏览器把焦点还给下层窗口元素
-				getWindowHandle(frames[frames.length - 1].id)?.focus?.();
-				frames[frames.length - 1].focus();
 			}
-		} catch (error) {
-			console.error('[window] frames.remove restore error:', error);
-			if (frames.length === 0) {
-				document.body.style.pointerEvents = 'inherit';
-			}
+			return true;
 		}
-		return true;
+		console.warn('[window] frames.remove: element not in stack', element.id);
+		return false;
 	}
-});
+	try {
+		const closingOpen = element.classList.contains('open');
+		stack.splice(index, 1);
+		purgeStaleFrames(closingOpen);
+		if (stack.length === 0) {
+			deactivateModalMode();
+		} else {
+			const topId = stack[stack.length - 1];
+			const top = resolveFrame(topId);
+			getWindowHandle(topId)?.focus?.();
+			top?.focus();
+		}
+	} catch (error) {
+		console.error('[window] frames.remove restore error:', error);
+		if (stack.length === 0) {
+			document.body.style.pointerEvents = 'inherit';
+			getWindowStore().modal = false;
+		}
+	}
+	return true;
+};
+
+Window.frameCount = () => getWindowStore().stack.length;
+
+Window.frameElement = (index: number) => {
+	const stack = getWindowStore().stack;
+	const id = stack[index];
+	return id ? (resolveFrame(id) ?? null) : null;
+};
 
 Reflect.set(window, 'Window', Window);
 
-import { setWindowFramesLengthProvider } from '@yami/ui-kit';
-setWindowFramesLengthProvider(() => Window.frames.length + 1);
+setWindowFramesLengthProvider(() => getWindowStore().stack.length + 1);

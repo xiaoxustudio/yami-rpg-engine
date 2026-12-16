@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import { Window } from '@app/tools/window-object';
+import { getWindowStore } from '@app/stores/window';
 import { primeWindows } from '@app/tools/window-registry';
 
 const { layoutMock, titleMock } = vi.hoisted(() => ({
@@ -36,11 +37,12 @@ describe('指令窗口关闭后模态恢复（事件编辑器回归保护）', (
 	});
 
 	afterEach(() => {
-		Window.frames.length = 0;
+		getWindowStore().syncStack([]);
 		Window.activeElement = null;
 		Window.overlapRoot = null;
 		Window.positionMode = 'center';
 		document.body.style.pointerEvents = '';
+		getWindowStore().modal = false;
 		window.removeEventListener('keydown', Window.keydown!);
 		vi.unstubAllGlobals();
 	});

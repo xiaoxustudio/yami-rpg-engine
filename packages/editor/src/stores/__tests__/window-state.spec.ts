@@ -167,11 +167,12 @@ describe('useWindowStore（Window 状态反转：store 为源）', () => {
 		expect(store.absolutePos).toEqual({ x: 0, y: 0 });
 		expect(store.overlapRoot).toBe(null);
 		expect(store.activeElement).toBe(null);
+		expect(store.modal).toBe(false);
 	});
 
-	it('状态键完整（5 项）', () => {
+	it('状态键完整（6 项）', () => {
 		const store = getWindowStore();
-		expect(windowStateKeys).toHaveLength(5);
+		expect(windowStateKeys).toHaveLength(6);
 		for (const key of windowStateKeys) {
 			expect(key in store, String(key)).toBe(true);
 		}
@@ -211,7 +212,7 @@ describe('useWindowStore（Window 状态反转：store 为源）', () => {
 		const frame = document.createElement('div');
 		frame.id = 'overlap-window';
 		document.body.appendChild(frame);
-		Window.frames.push(frame);
+		getWindowStore().syncStack([frame.id]);
 		Window.setPositionMode!('absolute');
 		expect(store.positionMode).toBe('absolute');
 		Window.setPositionMode!('overlap');
@@ -220,7 +221,7 @@ describe('useWindowStore（Window 状态反转：store 为源）', () => {
 		Window.setPositionMode!('center');
 		expect(store.positionMode).toBe('center');
 		expect(store.overlapRoot).toBe(null);
-		Window.frames.length = 0;
+		getWindowStore().syncStack([]);
 		frame.remove();
 	});
 
@@ -252,14 +253,14 @@ function makeStackFrame(id: string): StackTestFrame {
 	el.tabIndex = -1;
 	const frame = el as unknown as StackTestFrame;
 	frame.open = () => {
-		if (Window.frames.append(frame)) {
+		if (Window.appendFrame!(frame)) {
 			frame.classList.add('open');
 			return true;
 		}
 		return false;
 	};
 	frame.close = () => {
-		if (Window.frames.remove(frame)) {
+		if (Window.removeFrame!(frame)) {
 			frame.classList.remove('open');
 			return true;
 		}
@@ -267,7 +268,13 @@ function makeStackFrame(id: string): StackTestFrame {
 	};
 	frame.closeEventEnabled = true;
 	frame.enableAmbient = false;
-	setWindowHandle(id, { root: el, open: frame.open, close: frame.close });
+	setWindowHandle(id, {
+		root: el,
+		open: frame.open,
+		close: frame.close,
+		closeEventEnabled: true,
+		enableAmbient: false
+	});
 	document.body.appendChild(el);
 	testRegisterElement(windowShellEls, id, frame);
 	stackFrames.push(frame);
@@ -287,8 +294,8 @@ describe('useWindowStore（窗口栈 stack 同步）', () => {
 
 	afterEach(() => {
 		window.removeEventListener('keydown', Window.keydown!);
-		Window.frames.length = 0;
 		getWindowStore().syncStack([]);
+		getWindowStore().modal = false;
 		document.body.style.pointerEvents = '';
 		for (const frame of stackFrames) {
 			frame.remove();
@@ -305,13 +312,13 @@ describe('useWindowStore（窗口栈 stack 同步）', () => {
 		const store = getWindowStore();
 		const a = makeStackFrame('stack-a');
 		const b = makeStackFrame('stack-b');
-		Window.frames.append(a);
+		Window.appendFrame!(a);
 		expect(store.stack).toEqual(['stack-a']);
-		Window.frames.append(b);
+		Window.appendFrame!(b);
 		expect(store.stack).toEqual(['stack-a', 'stack-b']);
-		Window.frames.remove(a);
+		Window.removeFrame!(a);
 		expect(store.stack).toEqual(['stack-b']);
-		Window.frames.remove(b);
+		Window.removeFrame!(b);
 		expect(store.stack).toEqual([]);
 	});
 
@@ -332,7 +339,7 @@ describe('useWindowStore（窗口栈 stack 同步）', () => {
 		const store = getWindowStore();
 		const a = makeStackFrame('open-a');
 		expect(store.isWindowOpen('open-a')).toBe(false);
-		Window.frames.append(a);
+		Window.appendFrame!(a);
 		expect(store.isWindowOpen('open-a')).toBe(true);
 		expect(store.isWindowOpen('no-such')).toBe(false);
 	});
@@ -342,11 +349,11 @@ describe('useWindowStore（窗口栈 stack 同步）', () => {
 		expect(store.getTopWindowId()).toBe(undefined);
 		const a = makeStackFrame('top-a');
 		const b = makeStackFrame('top-b');
-		Window.frames.append(a);
+		Window.appendFrame!(a);
 		expect(store.getTopWindowId()).toBe('top-a');
-		Window.frames.append(b);
+		Window.appendFrame!(b);
 		expect(store.getTopWindowId()).toBe('top-b');
-		Window.frames.remove(b);
+		Window.removeFrame!(b);
 		expect(store.getTopWindowId()).toBe('top-a');
 	});
 });

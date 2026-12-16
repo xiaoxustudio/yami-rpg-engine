@@ -7,6 +7,8 @@
  */
 export interface WindowHandle {
 	root: HTMLElement | null;
+	closeEventEnabled?: boolean;
+	enableAmbient?: boolean;
 	open?(): void;
 	close?(): boolean;
 	triggerConfirm?(): boolean;

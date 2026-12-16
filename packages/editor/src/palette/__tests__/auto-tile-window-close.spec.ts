@@ -23,6 +23,7 @@ import AutoTileWindow from '@app/components/tools/AutoTile.vue';
 import Confirmation from '@app/components/tools/Confirmation.vue';
 import { AutoTile } from '@app/palette/auto-tile.ts';
 import { Window } from '@app/tools/window-object.ts';
+import { getWindowStore } from '@app/stores/window';
 import { primeWindows } from '@app/tools/window-registry';
 import { getAutoTileStore } from '@app/stores/auto-tile';
 import { getPaletteStore } from '@app/stores/palette';
@@ -193,7 +194,8 @@ describe('AutoTile 窗口关闭链（用户反馈：关闭后锁死 / ESC 复现
 	afterEach(() => {
 		for (const wrapper of wrappers) wrapper.unmount();
 		wrappers = [];
-		Window.frames.length = 0;
+		getWindowStore().syncStack([]);
+		getWindowStore().modal = false;
 		Window.activeElement = null;
 		Window.overlapRoot = null;
 		Window.positionMode = 'center';

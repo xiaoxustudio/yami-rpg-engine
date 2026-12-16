@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import '@app/utils/array';
 import { getConfirmationStore } from '@app/stores/confirmation';
 import { Window } from '@app/tools/window-object';
+import { getWindowStore } from '@app/stores/window';
 import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { testRegisterElement } from '@app/__tests__/test-registry';
 import { primeWindows } from '@app/tools/window-registry';
@@ -39,7 +40,7 @@ function makeFrame(id: string, closeResult = true): TestFrame {
 	el.tabIndex = -1;
 	const frame = el as unknown as TestFrame;
 	frame.open = vi.fn(() => {
-		if (Window.frames.append(frame)) {
+		if (Window.appendFrame!(frame)) {
 			frame.classList.add('open');
 			return true;
 		}
@@ -49,7 +50,7 @@ function makeFrame(id: string, closeResult = true): TestFrame {
 		if (!closeResult) {
 			return false;
 		}
-		if (Window.frames.remove(frame)) {
+		if (Window.removeFrame!(frame)) {
 			frame.classList.remove('open');
 			return true;
 		}
@@ -57,7 +58,13 @@ function makeFrame(id: string, closeResult = true): TestFrame {
 	});
 	frame.closeEventEnabled = true;
 	frame.enableAmbient = false;
-	setWindowHandle(id, { root: el, open: frame.open, close: frame.close });
+	setWindowHandle(id, {
+		root: el,
+		open: frame.open,
+		close: frame.close,
+		closeEventEnabled: true,
+		enableAmbient: false
+	});
 	document.body.appendChild(el);
 	testRegisterElement(windowShellEls, id, frame);
 	createdFrames.push(frame);
@@ -80,7 +87,7 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		fresh.className = 'window-frame';
 		document.body.appendChild(fresh);
 
-		expect(Window.frames.remove(fresh as never)).toBe(true);
+		expect(Window.removeFrame!(fresh)).toBe(true);
 		expect(Window.frames.length).toBe(0);
 		fresh.remove();
 	});
@@ -104,11 +111,12 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 
 	afterEach(() => {
 		window.removeEventListener('keydown', Window.keydown!);
-		Window.frames.length = 0;
+		getWindowStore().syncStack([]);
 		Window.activeElement = null;
 		Window.overlapRoot = null;
 		Window.positionMode = 'center';
 		document.body.style.pointerEvents = '';
+		getWindowStore().modal = false;
 		for (const frame of createdFrames) {
 			frame.remove();
 		}
@@ -127,14 +135,20 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		el.id = 'dom-only-window';
 		const frame = el as unknown as TestFrame;
 		frame.open = vi.fn(() => {
-			Window.frames.append(frame);
+			Window.appendFrame!(frame);
 			frame.classList.add('open');
 			return true;
 		});
 		frame.close = vi.fn(() => true);
 		frame.closeEventEnabled = true;
 		frame.enableAmbient = false;
-		setWindowHandle('dom-only-window', { root: el, open: frame.open, close: frame.close });
+		setWindowHandle('dom-only-window', {
+			root: el,
+			open: frame.open,
+			close: frame.close,
+			closeEventEnabled: true,
+			enableAmbient: false
+		});
 		document.body.appendChild(el);
 		createdFrames.push(frame);
 		// 窗口根只按 DOM id 找：注册表里不该有它
@@ -301,25 +315,25 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		Window.refocus = originalRefocus;
 	});
 
-	it('Enter 触发栈顶 confirm 按钮；关闭后 keydown 监听还原', () => {
+	it('Enter 经窗口句柄触发栈顶 confirm；关闭后 keydown 监听还原', () => {
 		const frame = makeFrame('enter-frame');
-		const content = document.createElement('content-frame');
-		const button = document.createElement('button');
-		button.name = 'confirm';
-		content.appendChild(button);
-		frame.appendChild(content);
-		const click = vi.fn();
-		button.addEventListener('click', click);
+		const triggerConfirm = vi.fn(() => true);
+		setWindowHandle('enter-frame', {
+			root: frame,
+			open: frame.open,
+			close: frame.close,
+			triggerConfirm
+		});
 		Window.open!('enter-frame');
 		const openEvent = new KeyboardEvent('keydown', { code: 'Enter', cancelable: true });
 		window.dispatchEvent(openEvent);
 		expect(openEvent.defaultPrevented).toBe(true);
-		expect(click).toHaveBeenCalledTimes(1);
+		expect(triggerConfirm).toHaveBeenCalledTimes(1);
 		Window.close!('enter-frame');
 		const afterCloseEvent = new KeyboardEvent('keydown', { code: 'Enter', cancelable: true });
 		window.dispatchEvent(afterCloseEvent);
 		expect(afterCloseEvent.defaultPrevented).toBe(false);
-		expect(click).toHaveBeenCalledTimes(1);
+		expect(triggerConfirm).toHaveBeenCalledTimes(1);
 	});
 
 	it('confirm 转发到 confirmation store（含 close 回调）', async () => {
@@ -409,8 +423,9 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 	it('隐藏残留帧压在栈底：关闭可见顶层后应清空帧栈并恢复模态', () => {
 		const ghost = makeFrame('ghost-hidden');
 		const live = makeFrame('ghost-live');
-		Window.frames.push(ghost);
+		getWindowStore().syncStack([ghost.id]);
 		document.body.style.pointerEvents = 'none';
+		getWindowStore().modal = true;
 		live.open();
 		expect(Window.frames).toEqual([ghost, live]);
 		expect(document.body.style.pointerEvents).toBe('none');
@@ -424,8 +439,9 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 	it('再次打开窗口时驱逐栈顶隐藏残留帧', () => {
 		const ghost = makeFrame('hidden-top');
 		const live = makeFrame('hidden-top-live');
-		Window.frames.push(ghost);
+		getWindowStore().syncStack([ghost.id]);
 		document.body.style.pointerEvents = 'none';
+		getWindowStore().modal = true;
 
 		Window.open!('hidden-top-live');
 		expect(Window.frames).toEqual([live]);
@@ -439,7 +455,7 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		b.open();
 		b.classList.remove('open');
 		b.close = vi.fn(() => {
-			if (Window.frames.remove(b)) {
+			if (Window.removeFrame!(b)) {
 				b.classList.remove('open');
 				return true;
 			}
@@ -459,6 +475,7 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		ghost.remove();
 		expect(document.body.contains(ghost)).toBe(false);
 		document.body.style.pointerEvents = 'none';
+		getWindowStore().modal = true;
 
 		Window.open!('detached-live');
 		expect(Window.frames).toEqual([live]);
