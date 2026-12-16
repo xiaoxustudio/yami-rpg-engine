@@ -14,30 +14,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useAttrs, watch } from 'vue';
-import type { YamiEvent } from '@app/types/editor-event';
 import { YMCheckBox, setElementCapabilities } from '@yami/ui-kit';
-import {
-	on as onElement,
-	enable as enableElement,
-	disable as disableElement,
-	dispatchChangeEvent
-} from '@app/utils/element-utils';
-
-interface CheckBoxElement extends HTMLElement {
-	read(): boolean;
-	write(value: boolean): void;
-	input(value: boolean): void;
-	enable(): void;
-	disable(): void;
-	relate(elements: unknown[]): void;
-	on(
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	): void;
-	dataValue: boolean;
-	relations: unknown[];
-}
+import { enable as enableElement, disable as disableElement } from '@app/utils/element-utils';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
@@ -64,9 +42,7 @@ const emit = defineEmits<{
 
 const state = reactive({
 	dataValue: false,
-	relations: [] as unknown[],
-	writeEventEnabled: false,
-	inputEventEnabled: false
+	relations: [] as unknown[]
 });
 
 const isDisabled = ref(props.disabled);
@@ -82,35 +58,18 @@ const isStandard = computed(
 const read = (): boolean => state.dataValue;
 
 const write = (value: boolean): void => {
-	const el = root.value;
-	if (!el) return;
 	state.dataValue = !!value;
 	if (!isDisabled.value) {
 		toggleRelatedElements();
 	}
-	if (state.writeEventEnabled) {
-		const writeEvent = new Event('write') as YamiEvent;
-		writeEvent.value = state.dataValue;
-		el.dispatchEvent(writeEvent);
-	}
 };
 
 const input = (value: boolean): void => {
-	const el = root.value;
-	if (!el) return;
-	if (state.dataValue !== value) {
-		write(value);
-		emit('update:modelValue', value);
-		emit('input', value);
-		if (state.inputEventEnabled) {
-			const inputEvent = new Event('input', {
-				bubbles: true
-			});
-			(inputEvent as YamiEvent).value = state.dataValue;
-			el.dispatchEvent(inputEvent);
-		}
-		dispatchChangeEvent(el);
-	}
+	if (state.dataValue === value) return;
+	write(value);
+	emit('update:modelValue', value);
+	emit('input', value);
+	emit('change', value);
 };
 
 const enable = (): void => {
@@ -159,25 +118,7 @@ const toggleRelatedElements = (): void => {
 	}
 };
 
-const on = (
-	type: string,
-	listener: (event: Event) => void,
-	options?: boolean | AddEventListenerOptions
-): void => {
-	const el = root.value;
-	if (!el) return;
-	el.addEventListener(type, listener as EventListener, options);
-	switch (type) {
-		case 'write':
-			state.writeEventEnabled = true;
-			break;
-		case 'input':
-			state.inputEventEnabled = true;
-			break;
-	}
-};
-
-defineExpose({ read, write, input, enable, disable, relate, on, setRelatedVisible, root });
+defineExpose({ read, write, input, enable, disable, relate, setRelatedVisible, root });
 
 watch(
 	() => props.modelValue,
@@ -189,7 +130,7 @@ watch(
 );
 
 onMounted(() => {
-	const el = root.value as CheckBoxElement | null;
+	const el = root.value;
 	if (!el) return;
 	setElementCapabilities(el, { enable, disable });
 	Object.defineProperty(el, 'dataValue', {
@@ -205,12 +146,6 @@ onMounted(() => {
 			state.relations = value;
 		}
 	});
-	onElement(el, 'input', (e: YamiEvent) => {
-		emit('input', e.value);
-		emit('update:modelValue', e.value);
-	});
-	onElement(el, 'write', (e: YamiEvent) => emit('write', e.value));
-	onElement(el, 'change', () => emit('change', read()));
 	if (props.modelValue) write(true);
 	if (props.disabled) disable();
 });

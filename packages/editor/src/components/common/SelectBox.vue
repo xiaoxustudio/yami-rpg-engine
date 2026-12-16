@@ -18,7 +18,7 @@
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { YMSelectBox, elementDataOf, setElementCapabilities } from '@yami/ui-kit';
-import { setTooltip as setTooltipElement, dispatchChangeEvent } from '@app/utils/element-utils';
+import { setTooltip as setTooltipElement } from '@app/utils/element-utils';
 import { Select } from '@app/components/select-list.ts';
 import { parseLocalTip } from '@app/localize/dom-localizer';
 import { onLocalize } from '@app/localize/localize-event';
@@ -47,11 +47,6 @@ interface SelectBoxElement extends HTMLElement {
 	toggleRelatedElements(): void;
 	enableElement(element: unknown): void;
 	disableElement(element: unknown): void;
-	on(
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	): void;
 }
 
 interface Props {
@@ -99,11 +94,6 @@ const ym = ref<{
 	toggleRelatedElements(): void;
 	enableElement(element: unknown): void;
 	disableElement(element: unknown): void;
-	on(
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const focus = (): void => root.value?.focus();
@@ -171,11 +161,6 @@ const relate = (entries: unknown): void => ym.value?.relate(entries);
 const toggleRelatedElements = (): void => ym.value?.toggleRelatedElements();
 const enableElement = (element: unknown): void => ym.value?.enableElement(element);
 const disableElement = (element: unknown): void => ym.value?.disableElement(element);
-const on = (
-	type: string,
-	listener: (event: Event) => void,
-	options?: boolean | AddEventListenerOptions
-): void => ym.value?.on(type, listener, options);
 
 const setTooltip = (tip: string | (() => string)): void => {
 	const el = root.value;
@@ -221,8 +206,8 @@ const onOpen = (): void => {
 };
 
 const onInput = (value: unknown): void => {
-	emit('input', value);
 	emit('update:modelValue', value);
+	emit('input', value);
 };
 
 const onWrite = (value: unknown): void => emit('write', value);
@@ -251,7 +236,6 @@ defineExpose({
 	toggleRelatedElements,
 	enableElement,
 	disableElement,
-	on,
 	focus,
 	setRelatedVisible,
 	root
@@ -271,7 +255,6 @@ onMounted(() => {
 			ym.value?.setItemNames(detail.options as Record<string, string>);
 		}
 	});
-	dispatchChangeEvent(el);
 	if (props.disabled) disable();
 });
 </script>

@@ -155,6 +155,7 @@
 					min="-255"
 					max="255"
 					step="15"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.animSpriteFrame-tint-0-box.label') || 'Tint - Red'"
@@ -181,6 +182,7 @@
 					min="-255"
 					max="255"
 					step="15"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.animSpriteFrame-tint-1-box.label') || 'Tint - Green'"
@@ -207,6 +209,7 @@
 					min="-255"
 					max="255"
 					step="15"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.animSpriteFrame-tint-2-box.label') || 'Tint - Blue'"
@@ -233,6 +236,7 @@
 					min="0"
 					max="255"
 					step="15"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.animSpriteFrame-tint-3-box.label') || 'Tint - Grayscale'"

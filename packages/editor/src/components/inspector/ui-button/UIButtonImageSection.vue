@@ -112,6 +112,7 @@
 					v-model="form.imagePadding"
 					min="0"
 					max="20"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.uiButton-imagePadding-box.label') || 'Padding'"
@@ -139,6 +140,7 @@
 					min="0"
 					max="1"
 					step="0.05"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.uiButton-imageOpacity-box.label') || 'Opacity'"

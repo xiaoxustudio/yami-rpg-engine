@@ -71,6 +71,7 @@
 					min="1"
 					max="40"
 					step="1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-range-box.label') || 'Range'"
@@ -99,6 +100,7 @@
 					min="0"
 					max="1"
 					step="0.05"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-intensity-box.label') || 'Intensity'"
@@ -136,6 +138,7 @@
 					min="0"
 					max="1"
 					step="0.1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-anchorX-box.label') || 'Anchor X'"
@@ -163,6 +166,7 @@
 					min="0"
 					max="1"
 					step="0.1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-anchorY-box.label') || 'Anchor Y'"
@@ -190,6 +194,7 @@
 					min="1"
 					max="40"
 					step="1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-width-box.label') || 'Width'"
@@ -217,6 +222,7 @@
 					min="1"
 					max="40"
 					step="1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-height-box.label') || 'Height'"
@@ -244,6 +250,7 @@
 					min="0"
 					max="360"
 					step="5"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-angle-box.label') || 'Angle'"
@@ -271,6 +278,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-red-box.label') || 'Red'"
@@ -297,6 +305,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-green-box.label') || 'Green'"
@@ -323,6 +332,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-blue-box.label') || 'Blue'"
@@ -351,6 +361,7 @@
 					min="0"
 					max="1"
 					step="0.05"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneLight-direct-box.label') || 'Direct Light Ratio'"

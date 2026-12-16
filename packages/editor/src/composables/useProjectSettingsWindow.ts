@@ -32,6 +32,7 @@ import { on, read, write } from '@app/utils/element-utils.ts';
 import { requestFocus } from '@app/directives/focus';
 import '@app/utils/object';
 import { getProjectStore } from '@app/stores/project';
+import { watch } from 'vue';
 import { createPayloadEvent } from '@yami/ui-kit';
 import { clone as deepClone } from '@app/utils/object';
 
@@ -280,56 +281,22 @@ const form: ProjectSettingsForm = {
 let changed = false;
 let tscStarted = false;
 let languageList: { inserting?: boolean } = {};
+let formWatchReady = false;
+let suppressChanges = false;
+
+const ensureFormWatch = (): void => {
+	if (formWatchReady) return;
+	formWatchReady = true;
+	watch(
+		() => getWindowFormsStore().projectSettingsForm,
+		() => {
+			if (!suppressChanges) changed = true;
+		},
+		{ deep: true, flush: 'sync' }
+	);
+};
 
 const control = (id: string): ControlApi | null => getProjectSettingsControl(id);
-
-const PARAM_IDS = [
-	'config-window-title',
-	'config-window-width',
-	'config-window-height',
-	'config-window-display',
-	'config-resolution-width',
-	'config-resolution-height',
-	'config-resolution-sceneScale',
-	'config-resolution-uiScale',
-	'config-scene-padding',
-	'config-scene-animationInterval',
-	'config-tileArea-expansionTop',
-	'config-tileArea-expansionLeft',
-	'config-tileArea-expansionRight',
-	'config-tileArea-expansionBottom',
-	'config-animationArea-expansionTop',
-	'config-animationArea-expansionLeft',
-	'config-animationArea-expansionRight',
-	'config-animationArea-expansionBottom',
-	'config-lightArea-expansionTop',
-	'config-lightArea-expansionLeft',
-	'config-lightArea-expansionRight',
-	'config-lightArea-expansionBottom',
-	'config-virtualAxis-up',
-	'config-virtualAxis-down',
-	'config-virtualAxis-left',
-	'config-virtualAxis-right',
-	'config-collision-actor-enabled',
-	'config-collision-scene-enabled',
-	'config-collision-scene-actorSize',
-	'config-collision-trigger-collideWithActorShape',
-	'config-text-fontFamily',
-	'config-text-highDefinition',
-	'config-animation-frameRate',
-	'config-soundAttenuation-distance',
-	'config-soundAttenuation-easingId',
-	'config-webgl-desynchronized',
-	'config-webgl-textureMagFilter',
-	'config-webgl-textureMinFilter',
-	'config-script-autoCompile',
-	'config-save-location',
-	'config-save-subdir',
-	'config-localization-languages',
-	'config-localization-default',
-	'config-preload',
-	'config-deadzone'
-];
 
 function initialize(): void {
 	if (!control('config-window-display')) {
@@ -416,14 +383,11 @@ function initialize(): void {
 	const frame = getProjectSettingsFrame();
 	on(frame, 'close', windowClose);
 	on(frame, 'closed', windowClosed);
-	on(frame, 'change', dataChange);
-	for (const id of PARAM_IDS) {
-		const item = control(id);
-		if (item) on(item, 'input', paramInput);
-	}
 }
 
 function open(): void {
+	ensureFormWatch();
+	suppressChanges = true;
 	getProjectStore().data = deepClone(Data.config);
 	getProjectStore().target = getProjectStore().data;
 
@@ -442,6 +406,7 @@ function open(): void {
 		write(control('config-virtualAxis-left'), current.virtualAxis.left);
 		write(control('config-virtualAxis-right'), current.virtualAxis.right);
 	});
+	suppressChanges = false;
 }
 
 function startTSC(): void {
@@ -539,6 +504,7 @@ function filterDuplicateLanguages(): void {
 
 function confirm(_event?: Event): void {
 	if (changed) {
+		suppressChanges = true;
 		changed = false;
 		filterDuplicateLanguages();
 		const last = Data.config;
@@ -553,6 +519,7 @@ function confirm(_event?: Event): void {
 		datachange.key = 'config';
 		datachange.last = last;
 		window.dispatchEvent(datachange);
+		suppressChanges = false;
 	}
 	getWindowStore().close('project-settings');
 }

@@ -39,7 +39,7 @@ const sceneLight = vi.hoisted(() => ({
 vi.mock('@app/inspector/inspector.ts', () => ({
 	Inspector: {
 		sceneLight,
-		getKey: (el: HTMLElement) => el.id.slice(el.id.indexOf('-') + 1)
+		getKey: (el: HTMLElement) => el.id.slice(el.id.indexOf('-') + 1).replace(/-slider$/, '')
 	}
 }));
 
@@ -163,6 +163,27 @@ describe('SceneLightPage（sceneLight inspector 响应式双向绑定桥接）',
 		expect(sceneLight.update).toHaveBeenCalledWith(light, 'name', 'Light 3');
 		await wrapper.vm.$nextTick();
 		expect(read('sceneLight-name')).toBe('Light 3');
+		wrapper.unmount();
+	});
+
+	it('滑块 input 经 composable paramInput 调用 update 并保持 form 与 target 同步', async () => {
+		const wrapper = await mountPage();
+		const light = makeLight();
+		sceneLight.update.mockImplementation((target: LightData, key: string, value: unknown) => {
+			(target as unknown as Record<string, unknown>)[key] = value;
+		});
+		sceneLight.target = light;
+		inspectorPageSync.sceneLight.get()?.sync();
+		await wrapper.vm.$nextTick();
+		await wrapper.vm.$nextTick();
+		const slider = document.getElementById('sceneLight-range-slider')!;
+		const input = slider.querySelector('input')!;
+		input.focus();
+		input.value = '12';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		expect(sceneLight.update).toHaveBeenCalledWith(light, 'range', 12);
+		await wrapper.vm.$nextTick();
+		expect(read('sceneLight-range')).toBe(12);
 		wrapper.unmount();
 	});
 });

@@ -24,6 +24,7 @@
 			min="0"
 			max="255"
 			step="5"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiProgressBar-color-0-box.label') || 'Red'"
@@ -50,6 +51,7 @@
 			min="0"
 			max="255"
 			step="5"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiProgressBar-color-1-box.label') || 'Green'"
@@ -76,6 +78,7 @@
 			min="0"
 			max="255"
 			step="5"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiProgressBar-color-2-box.label') || 'Blue'"
@@ -102,6 +105,7 @@
 			min="0"
 			max="255"
 			step="5"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiProgressBar-color-3-box.label') || 'Alpha'"

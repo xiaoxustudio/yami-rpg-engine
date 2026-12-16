@@ -93,6 +93,7 @@
 					min="12"
 					max="52"
 					step="2"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.uiButton-size-box.label') || 'Size'"
@@ -121,6 +122,7 @@
 					min="0"
 					max="20"
 					step="1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.uiButton-letterSpacing-box.label') || 'Letter Spacing'"
@@ -149,6 +151,7 @@
 					min="0"
 					max="40"
 					step="2"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.uiButton-textPadding-box.label') || 'Padding'"

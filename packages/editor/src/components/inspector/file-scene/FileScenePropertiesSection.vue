@@ -70,6 +70,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				/>
 				<NumberBox
 					:label="t('components.fileScene-ambient-red-box.label') || 'Red'"
@@ -97,6 +98,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				/>
 				<NumberBox
 					:label="t('components.fileScene-ambient-green-box.label') || 'Green'"
@@ -122,6 +124,7 @@
 					min="0"
 					max="255"
 					step="5"
+					@input="onParamInput"
 				/>
 				<NumberBox
 					:label="t('components.fileScene-ambient-blue-box.label') || 'Blue'"
@@ -149,6 +152,7 @@
 					min="0"
 					max="1"
 					step="0.05"
+					@input="onParamInput"
 				/>
 				<NumberBox
 					:label="

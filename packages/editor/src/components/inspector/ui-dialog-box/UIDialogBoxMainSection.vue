@@ -34,6 +34,7 @@
 			min="12"
 			max="52"
 			step="2"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiDialogBox-size-box.label') || 'Size'"
@@ -61,6 +62,7 @@
 			min="0"
 			max="20"
 			step="1"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiDialogBox-lineSpacing-box.label') || 'Line Spacing'"
@@ -88,6 +90,7 @@
 			min="0"
 			max="20"
 			step="1"
+			@input="onParamInput"
 		></SliderBox>
 		<NumberBox
 			:label="t('components.uiDialogBox-letterSpacing-box.label') || 'Letter Spacing'"

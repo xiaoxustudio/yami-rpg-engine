@@ -71,6 +71,12 @@ const createEditor = (target: unknown) => ({
 describe('inspector-change History 处理器（form 桥优先 + write/dispatch 降级）', () => {
 	let processor: (operation: string, data: unknown) => void;
 
+	it('getKey 对滑块根元素去掉 -slider 后缀', () => {
+		const slider = document.createElement('div');
+		slider.id = 'sceneLight-range-slider';
+		expect(Inspector.getKey!(slider)).toBe('range');
+	});
+
 	beforeAll(() => {
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const manager = document.createElement('div');

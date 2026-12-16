@@ -232,9 +232,7 @@ describe('useProjectSettingsWindow（项目设置窗口 composable：表单填�
 		const { wrapper, settings } = await mountAndInit();
 		vi.mocked(Data).config = makeConfig() as never;
 		settings.open();
-		document
-			.getElementById('project-settings')!
-			.dispatchEvent(new Event('change', { bubbles: true }));
+		settings.form.window.title = 'Edited';
 		const event = new Event('close', { cancelable: true });
 		settings.windowClose(event);
 		expect(event.defaultPrevented).toBe(true);

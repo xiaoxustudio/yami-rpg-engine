@@ -81,6 +81,7 @@
 					min="0"
 					max="360"
 					step="45"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneActor-angle-box.label') || 'Angle'"
@@ -108,6 +109,7 @@
 					min="0"
 					max="2"
 					step="0.1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneActor-scale-box.label') || 'Scale'"

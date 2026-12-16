@@ -386,7 +386,7 @@ Inspector.getKey = function (
 	if (key === undefined) {
 		const id = element.id;
 		const index = id.indexOf('-') + 1;
-		key = data.key = id.slice(index);
+		key = data.key = id.slice(index).replace(/-slider$/, '');
 	}
 	return key as string;
 };
@@ -536,15 +536,19 @@ Inspector.inputBlur = function (
 
 Inspector.sliderFocus = (function IIFE() {
 	const focus = new FocusEvent('focus');
-	return function (this: HTMLElement & { synchronizer: HTMLElement }, _event: Event) {
-		elementDataOf<{ synchronizer: HTMLElement }>(this).synchronizer.dispatchEvent(focus);
+	return function (this: HTMLElement & { synchronizer?: HTMLElement | null }, _event: Event) {
+		elementDataOf<{ synchronizer?: HTMLElement | null }>(this).synchronizer?.dispatchEvent(
+			focus
+		);
 	};
 })();
 
 Inspector.sliderBlur = (function IIFE() {
 	const blur = new FocusEvent('blur');
-	return function (this: HTMLElement & { synchronizer: HTMLElement }, _event: Event) {
-		elementDataOf<{ synchronizer: HTMLElement }>(this).synchronizer.dispatchEvent(blur);
+	return function (this: HTMLElement & { synchronizer?: HTMLElement | null }, _event: Event) {
+		elementDataOf<{ synchronizer?: HTMLElement | null }>(this).synchronizer?.dispatchEvent(
+			blur
+		);
 	};
 })();
 

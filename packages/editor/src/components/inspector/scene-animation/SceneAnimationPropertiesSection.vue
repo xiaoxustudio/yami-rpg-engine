@@ -87,6 +87,7 @@
 					min="0"
 					max="360"
 					step="45"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneAnimation-angle-box.label') || 'Angle'"
@@ -114,6 +115,7 @@
 					min="0"
 					max="2"
 					step="0.1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneAnimation-scale-box.label') || 'Scale'"
@@ -140,6 +142,7 @@
 					min="0"
 					max="2"
 					step="0.1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneAnimation-speed-box.label') || 'Speed'"
@@ -168,6 +171,7 @@
 					min="0"
 					max="1"
 					step="0.05"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneAnimation-opacity-box.label') || 'Opacity'"
@@ -196,6 +200,7 @@
 					min="-4"
 					max="4"
 					step="1"
+					@input="onParamInput"
 				></SliderBox>
 				<NumberBox
 					:label="t('components.sceneAnimation-priority-box.label') || 'Priority'"

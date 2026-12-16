@@ -49,7 +49,7 @@ const managerData = (el: unknown): InspectorManagerData => elementDataOf<Inspect
 		target: Record<string, unknown> | null;
 		update: ((tilemap: Record<string, unknown>, key: string, value: unknown) => void) | null;
 		layerWrite: ((event: Event & { value: unknown }) => void) | null;
-		layerInput: ((event: Event) => void) | null;
+		layerInput: ((event?: Event) => void) | null;
 		[k: string]: unknown;
 	}
 	const SceneTilemap: SceneTilemapShape = {
@@ -199,7 +199,7 @@ const managerData = (el: unknown): InspectorManagerData => elementDataOf<Inspect
 
 	SceneTilemap.layerInput = function (
 		this: YamiElement & { changes?: InspectorChange[] },
-		_event: Event
+		_event?: Event
 	) {
 		if (managerData(Inspector.manager).focusing === this) {
 			const lightBox = SceneTilemap.lightBox!;

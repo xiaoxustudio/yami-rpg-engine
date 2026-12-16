@@ -20,7 +20,7 @@
 				id="sceneTilemap-layer"
 				v-tip="t('components.sceneTilemap-layer.tip')"
 				v-model="form.layer"
-				@input="onParamInput"
+				@input="onLayerInput"
 				@write="onLayerWrite"
 			></SelectBox>
 			<div class="text">{{ t('components.sceneTilemap-order.label') || 'Order' }}</div>
@@ -206,6 +206,7 @@ import { sceneTilemapPageNodes } from '@app/composables/inspector-page-nodes';
 import { useEventListener } from '@app/composables/useEventListener';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { getLocalStore } from '@app/stores/local';
+import { elementOf } from '@app/utils/element-utils';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
@@ -222,6 +223,12 @@ const { form, onParamInput } = inject(sceneTilemapContextKey)!;
 
 const onLayerWrite = (value: unknown) => {
 	Inspector?.sceneTilemap?.layerWrite?.({ value });
+};
+
+const onLayerInput = (value: unknown): void => {
+	const root = elementOf(elLayer.value) as HTMLElement | null;
+	if (root) Inspector.sceneTilemap?.layerInput?.call(root as never);
+	onParamInput(value);
 };
 
 const elLayer = ref<InstanceType<typeof SelectBox> | null>(null);
@@ -300,7 +307,6 @@ onMounted(() => {
 	if (elBlend.value) {
 		refreshLocalizedItems();
 	}
-	elLayer.value?.on('input', editor.layerInput!);
 	watch(
 		() => local.components,
 		() => refreshLocalizedItems()
