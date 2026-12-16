@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { elementDataOf } from '@yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout.ts';
 import { write } from '@app/utils/element-utils';
+import { getLayoutStore } from '@app/stores/layout';
 import type { PageManagerApi } from '@yami/ui-kit';
 import {
 	buildLayoutFixture,
@@ -224,5 +225,58 @@ describe('两条入口等价：Vue 叶子宿主 vs Layout.loadLayoutScheme 装�
 		} finally {
 			second.unmount();
 		}
+	});
+
+	it('垂直分割的 split 子组边框可拖拽调整上下组高度', async () => {
+		const scheme: LayoutSchemeData = {
+			end: 1,
+			split: 'vertical',
+			children: [
+				{
+					end: 0.74,
+					split: 'horizontal',
+					children: [
+						{ end: 0.18, tabs: ['inspector'] },
+						{ end: 1, tabs: ['scene'] }
+					]
+				},
+				{ end: 1, tabs: ['project'] }
+			]
+		};
+		const fixture = buildLayoutFixture();
+		registerLayout(fixture);
+		fixture.workspace.switch('directory');
+		await mountScheme('directory', scheme);
+		const vertical = fixture.directory.querySelector('.group.vertical') as HTMLElement;
+		Object.defineProperty(vertical, 'clientHeight', { value: 500, configurable: true });
+		const top = vertical.querySelector(':scope > .group') as HTMLElement;
+		expect(top.classList.contains('horizontal')).toBe(true);
+		const border = top.querySelector(':scope > .group-border') as HTMLElement;
+		expect(border).toBeTruthy();
+		border.dispatchEvent(
+			new PointerEvent('pointerdown', {
+				bubbles: true,
+				button: 0,
+				clientX: 10,
+				clientY: 370
+			})
+		);
+		expect(getLayoutStore().resizing).toBeTruthy();
+		window.dispatchEvent(
+			new PointerEvent('pointermove', {
+				bubbles: true,
+				clientX: 10,
+				clientY: 320
+			})
+		);
+		expect(groupEndOf(top)).toBeCloseTo(0.64, 5);
+		window.dispatchEvent(
+			new PointerEvent('pointerup', {
+				bubbles: true,
+				clientX: 10,
+				clientY: 320
+			})
+		);
+		expect(getLayoutStore().resizing).toBeNull();
 	});
 });

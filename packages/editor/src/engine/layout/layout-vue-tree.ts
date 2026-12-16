@@ -115,6 +115,13 @@ export async function mountVueGroupTree(
 			}
 			groupData(el).end = node.end;
 			el.split = node.split;
+			const border = el.querySelector(`:scope > .${BORDER_CLASS}`) as HTMLElement | null;
+			if (border !== null) {
+				el.border = border;
+				if (handlers.borderPointerdown !== undefined) {
+					on(border, 'pointerdown', handlers.borderPointerdown);
+				}
+			}
 			continue;
 		}
 		if (node.kind !== 'group') {
