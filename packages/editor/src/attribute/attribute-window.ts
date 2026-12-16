@@ -25,6 +25,7 @@ import { GlobalClipboard } from '@app/utils/clipboard';
 import { getAttributeStore, attributeStateKeys } from '@app/stores/attribute';
 import type { AttributeItemShape } from '@app/stores/attribute';
 import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from '@app/composables/control-refs';
 import type { YamiEvent } from '@app/types/editor-event';
 import { clone as deepClone } from '@app/utils/object';
 
@@ -56,7 +57,7 @@ interface AttributeHistoryData {
 interface AttributeWindowShape {
 	list: TreeListElement;
 	panel: YamiElement;
-	searcher: YamiElement;
+	searcher: ControlApi;
 	inputs: {
 		name: YamiElement | null;
 		key: YamiElement | null;

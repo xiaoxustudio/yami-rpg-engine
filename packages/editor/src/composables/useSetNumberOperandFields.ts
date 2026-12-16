@@ -1,6 +1,7 @@
 import { useLocalizedOptions } from '@app/composables/useLocalizedOptions';
 import { Data } from '@app/data/data-object.ts';
 import { on } from '@app/utils/element-utils.ts';
+import type { ControlApi } from '@app/composables/control-refs';
 
 export interface FieldControl {
 	read?: () => unknown;
@@ -25,7 +26,7 @@ export type SetNumberOperandFieldMap = Record<string, FieldControl | null | unde
  */
 export function setupSetNumberOperandFields(
 	fields: SetNumberOperandFieldMap,
-	frameEl: HTMLElement | null | undefined
+	frameEl: ControlApi | HTMLElement | null | undefined
 ): void {
 	const opEl = fields['setNumber-operation'];
 	if (!opEl) return;

@@ -152,8 +152,7 @@ const open = (
 
 	contentWidth = clamp(contentWidth, MIN_CONTENT_WIDTH, MAX_CONTENT_WIDTH);
 	contentHeight = clamp(contentHeight, MIN_CONTENT_HEIGHT, MAX_CONTENT_HEIGHT);
-	windowFrame.style.width = `${contentWidth}px`;
-	windowFrame.style.height = `${contentHeight + 28}px`;
+	windowFrame.setSize?.(contentWidth, contentHeight + 28);
 	window.addEventListener('keydown', keydown);
 	getWindowStore().open('autoTile-selectNode');
 

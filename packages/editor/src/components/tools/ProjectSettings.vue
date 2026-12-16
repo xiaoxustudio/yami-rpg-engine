@@ -34,7 +34,7 @@ import ProjectSettingsTextSection from './project-settings/ProjectSettingsTextSe
 import ProjectSettingsEngineSection from './project-settings/ProjectSettingsEngineSection.vue';
 import ProjectSettingsOtherSection from './project-settings/ProjectSettingsOtherSection.vue';
 
-import { elementOf } from '@app/utils/element-utils';
+import type { ControlApi } from '@app/composables/control-refs';
 const { t } = useI18n();
 
 const settings = useProjectSettingsWindow();
@@ -46,11 +46,10 @@ const onConfirm = () => {
 };
 
 onMounted(() => {
-	// 单例要往帧上挂 close / closed / change 监听；各 section 自己交出控件
-	const el = elementOf(frame.value) as HTMLElement | null;
-	setProjectSettingsFrame(el);
+	const api = (frame.value as unknown as ControlApi | null) ?? null;
+	setProjectSettingsFrame(api);
 	onUnmounted(() => {
-		if (getProjectSettingsFrame() === el) setProjectSettingsFrame(null);
+		if (getProjectSettingsFrame() === api) setProjectSettingsFrame(null);
 	});
 });
 </script>

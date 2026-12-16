@@ -43,6 +43,7 @@ const state = reactive<{ varValue: unknown }>({
 
 const ym = ref<{
 	root: HTMLElement | null;
+	strBoxRoot?: HTMLElement | null;
 	read(): unknown;
 	write(value: unknown): void;
 	switch(mode?: string): void;
@@ -149,8 +150,7 @@ onMounted(() => {
 		() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
-			elementDataOf<{ strBox: HTMLElement | null }>(el).strBox =
-				(ym.value?.root?.querySelector('.text-box') as HTMLElement) ?? null;
+			elementDataOf<{ strBox: HTMLElement | null }>(el).strBox = ym.value?.strBoxRoot ?? null;
 			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
 				varBoxRef.value
 			);

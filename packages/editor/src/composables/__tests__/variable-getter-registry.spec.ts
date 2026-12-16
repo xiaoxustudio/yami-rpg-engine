@@ -12,6 +12,7 @@ const composableEls = createTestElementRegistry();
 import { Window } from '@app/tools/window-object.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
+import { TextSuggestion } from '@app/commands/text-tip.ts';
 import { elementDataOf } from '@app/utils/element-data';
 import { controlApi } from '@app/__tests__/control-api';
 
@@ -167,10 +168,9 @@ describe('变量访问器窗口的控件交接', () => {
 		window.initialize();
 		window.open(makeTarget(() => ({ type: 'local', key: '' })) as never);
 
-		const commonKey = byId('variableGetter-common-key') as unknown as {
-			generator?: () => { name: string }[];
-		};
-		const items = commonKey.generator?.() ?? [];
+		const commonKey = byId('variableGetter-common-key') as HTMLElement;
+		commonKey.dispatchEvent(new Event('focus'));
+		const items = TextSuggestion.data ?? [];
 
 		expect(items.map((item) => item.name)).toEqual(['n1']);
 

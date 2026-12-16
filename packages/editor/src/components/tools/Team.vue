@@ -34,7 +34,6 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import TreeList from '@app/components/common/TreeList.vue';
 
-import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
@@ -101,15 +100,14 @@ const listRef = ref<InstanceType<typeof TreeList> | null>(null);
 let handles: TeamHandles | null = null;
 
 onMounted(() => {
-	const root = elementOf(frame.value) as HTMLElement | null;
-	const list = listRef.value?.root ?? null;
+	const root = frame.value;
+	const list = listRef.value?.list ?? null;
 	if (!root || !list) return;
 	handles = { root, list };
 	provideTeamHandles(handles);
 	onUnmounted(() => {
 		if (handles) resetTeamHandles(handles);
 	});
-	// 句柄就位后再 initialize（窗口系统的首次调用可能早于挂载，早调会 no-op）
 	Team?.initialize?.();
 });
 </script>

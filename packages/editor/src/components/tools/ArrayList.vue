@@ -1,9 +1,9 @@
 <template>
 	<WindowFrame
-		ref="frame"
 		id="arrayList"
 		mode="center"
 		@confirm="onConfirm"
+		@close="arrayWindow.onWindowClose"
 		@closed="arrayWindow.onWindowClosed"
 	>
 		<template #title
@@ -24,7 +24,6 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import ParamList from '@app/components/common/ParamList.vue';
 
-import { elementOf } from '@app/utils/element-utils';
 const arrayWindow = useArrayWindow();
 
 const onConfirm = () => {
@@ -32,7 +31,6 @@ const onConfirm = () => {
 };
 const form = arrayWindow.form;
 
-const frame = ref<InstanceType<typeof WindowFrame> | null>(null);
 const elList = ref<InstanceType<typeof ParamList> | null>(null);
 
 const onListChange = () => {
@@ -51,8 +49,7 @@ watch(
 );
 
 onMounted(() => {
-	arrayListNodes.set('list', elList.value?.root ?? null);
-	arrayListNodes.set('frame', elementOf(frame.value) as HTMLElement | null);
+	arrayListNodes.set('list', elList.value);
 });
 </script>
 

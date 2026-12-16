@@ -28,6 +28,8 @@ import { UndoManager } from '@app/tools/undo-manager.ts';
 import { Matrix } from '@app/engine/webgl/matrix2.ts';
 import { GL } from '@app/engine/webgl/webgl-init.ts';
 import type { EditorConfigShape, EditorProjectShape } from '@app/stores/editor';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 interface SceneListItem {
 	class: string;
@@ -153,7 +155,7 @@ export interface SceneShape {
 	screen: YamiElement;
 	// oxlint-disable-next-line no-explicit-any
 	marquee: HTMLElement & SceneMarqueeExtensions;
-	searcher: HTMLElement & SceneSearcherExtensions;
+	searcher: ControlApi & SceneSearcherExtensions;
 	list: TreeListHost & SceneListExtensions;
 	initialize: (() => void) | null;
 	open: ((context: SceneContextShape) => void) | null;
@@ -245,7 +247,12 @@ export const Scene = {
 		(sceneNodes.pickHandle('marquee')?.element() as
 			| (HTMLElement & SceneMarqueeExtensions)
 			| null) ?? ({} as SceneShape['marquee']),
-	searcher: sceneNodes.pickHandle('searcher')?.element() as YamiElement,
+	searcher:
+		(sceneNodes.getTarget('searcher') as SceneShape['searcher'] | null) ??
+		(controlApiOfElement(sceneNodes.pickHandle('searcher')?.element()) as
+			| SceneShape['searcher']
+			| null) ??
+		({} as SceneShape['searcher']),
 	list: (sceneNodes.pickHandle('list')?.element() as never as never) || ({} as never),
 	dragging: null,
 	brush: null,
@@ -526,7 +533,12 @@ Scene.initialize = function (this: SceneShape) {
 	if (oldMarquee && this.marquee && oldMarquee !== this.marquee) {
 		Object.assign(this.marquee, oldMarquee);
 	}
-	this.searcher = sceneNodes.pickHandle('searcher')?.element() as YamiElement;
+	this.searcher =
+		(sceneNodes.getTarget('searcher') as SceneShape['searcher'] | null) ??
+		(controlApiOfElement(sceneNodes.pickHandle('searcher')?.element()) as
+			| SceneShape['searcher']
+			| null) ??
+		({} as SceneShape['searcher']);
 	const oldList = this.list;
 	this.list = treeListOf(sceneNodes.pickHandle('list')?.element()) as never;
 	if (oldList && this.list && oldList !== this.list) {

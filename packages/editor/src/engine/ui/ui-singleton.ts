@@ -1,4 +1,4 @@
-import { getUiNode, UI_NODE_IDS } from '@app/composables/ui-nodes';
+import { getUiNode, uiNodes, UI_NODE_IDS } from '@app/composables/ui-nodes';
 import { queryElementsByIds } from '@app/utils/dom';
 import { elementDataOf, treeListHandleOf } from '@yami/ui-kit';
 import { hide } from '@app/utils/element-utils.ts';
@@ -6,6 +6,8 @@ import { EventBus } from '@app/utils/event-bus.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 import '@app/engine/ui/ui-engine.ts';
 import { getUIStore } from '@app/stores/ui';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 import type { UIElementInstance, UINodeShape } from '@app/engine/ui/element-classes.ts';
 import type { TreeListElement } from '@app/components/tree-list.ts';
@@ -71,7 +73,7 @@ export interface UIShape {
 	controlPointTexture: ImageTexture | null;
 
 	list: UIListNodeShape;
-	searcher: Omit<YamiElement, 'input'> & {
+	searcher: ControlApi & {
 		addKeydownFilter?(): void;
 		input?: HTMLInputElement | null;
 	};
@@ -156,7 +158,10 @@ export const UI = {
 	),
 	screen: getUiNode('screen') as YamiElement,
 	marquee: ((getUiNode('marquee') as YamiElement) || ({} as YamiElement)) as UIShape['marquee'],
-	searcher: getUiNode('searcher') as UIShape['searcher'],
+	searcher:
+		(uiNodes.getTarget('searcher') as UIShape['searcher'] | null) ??
+		(controlApiOfElement(getUiNode('searcher')) as UIShape['searcher'] | null) ??
+		({} as UIShape['searcher']),
 	list:
 		(treeListHandleOf(getUiNode('list')) as UIListNodeShape | null) ?? ({} as UIListNodeShape),
 	dragging: null as UIDragEvent | null,

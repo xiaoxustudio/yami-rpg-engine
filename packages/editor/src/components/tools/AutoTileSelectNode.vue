@@ -27,7 +27,6 @@ import { on } from '@app/utils/element-utils';
 import { useTileNodeWindow } from '@app/composables/useTileNodeWindow';
 import MarqueeArea from '@app/components/common/MarqueeArea.vue';
 
-import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const tileNode = useTileNodeWindow();
@@ -41,7 +40,7 @@ const marqueeRef = ref<unknown>(null);
 let handles: TileNodeHandles | null = null;
 
 onMounted(() => {
-	const root = elementOf(frame.value) as HTMLElement | null;
+	const root = frame.value;
 	const canvas = canvasRef.value as HTMLCanvasElement | null;
 	const screen = screenRef.value as HTMLElement | null;
 	const marquee = (marqueeRef.value as { root?: unknown } | null)?.root ?? null;

@@ -374,6 +374,7 @@ import {
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 
 import { elementOf } from '@app/utils/element-utils';
+import type { ControlApi } from '@app/composables/control-refs';
 const onConfirm = () => {
 	Window.close?.('setting');
 };
@@ -456,9 +457,9 @@ const navGroups = computed<SettingsNavGroup[]>(() => [
 ]);
 
 onMounted(() => {
-	// 服务层只认「帧根元素」：设置项由 schema 渲染，没有固定控件可交
 	const api = {
 		frame: () => elementOf(frame.value) as HTMLElement | null,
+		windowFrame: () => (frame.value as unknown as ControlApi | null) ?? null,
 		openSection: (id: string) => {
 			activeSection.value = id;
 		}

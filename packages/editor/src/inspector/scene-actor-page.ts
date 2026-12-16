@@ -47,6 +47,7 @@ import { controlApiOfElement } from '@app/utils/control-instance';
 			controlApiOfElement(sceneActorNodes.pickHandle('teamId')?.element())) as {
 			loadItems?: (items: unknown[]) => void;
 			update?: () => void;
+			input?: (value: unknown) => void;
 		} | null;
 
 	SceneActor.create = function (this: typeof SceneActor) {
@@ -160,12 +161,10 @@ import { controlApiOfElement } from '@app/utils/control-instance';
 
 	SceneActor.datachange = function (this: typeof SceneActor, event: Event & { key: string }) {
 		if (this.target && event.key === 'teams') {
-			const elTeamId = sceneActorNodes.pickHandle('teamId')?.element();
 			const teamApi = teamSelectApi();
 			teamApi?.loadItems?.(Data.createTeamItems!());
 			this.target.teamId = '';
-			teamApi?.update?.();
-			elTeamId?.dispatchEvent(new Event('input'));
+			teamApi?.input?.('');
 		}
 	}.bind(SceneActor);
 

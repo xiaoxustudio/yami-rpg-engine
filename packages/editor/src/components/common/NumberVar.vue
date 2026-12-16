@@ -58,6 +58,7 @@ const state = reactive<{ varValue: unknown }>({
 
 const ym = ref<{
 	root: HTMLElement | null;
+	numBoxRoot?: HTMLElement | null;
 	read(): unknown;
 	write(value: unknown): void;
 	switch(mode?: string): void;
@@ -165,8 +166,7 @@ onMounted(() => {
 		() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
-			elementDataOf<{ numBox: HTMLElement | null }>(el).numBox =
-				(ym.value?.root?.querySelector('.number-box') as HTMLElement) ?? null;
+			elementDataOf<{ numBox: HTMLElement | null }>(el).numBox = ym.value?.numBoxRoot ?? null;
 			const varBoxData = elementDataOf<{
 				varBox: (HTMLElement & { isPluginInput?: boolean }) | null;
 			}>(el);

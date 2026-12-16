@@ -11,6 +11,8 @@ import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { treeListOf } from '@app/components/tree-list.ts';
 import { commandSuggestionNodes } from '@app/composables/suggestion-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { Window } from '@app/tools/window-object.ts';
 import { getWindowStore } from '@app/stores/window';
 import {
@@ -73,9 +75,9 @@ interface CommandSuggestionWidget extends HTMLElement {
 	y: number;
 }
 
-interface CommandSuggestionSearcher extends HTMLElement {
+type CommandSuggestionSearcher = Omit<ControlApi, 'input'> & {
 	input: HTMLInputElement & { id: string };
-}
+};
 
 interface CommandSuggestionShape {
 	widget: CommandSuggestionWidget;
@@ -126,9 +128,12 @@ function ensureDomBound() {
 		?.element() as CommandSuggestionWidget | null;
 	if (!widget) return;
 	CommandSuggestion.widget = widget;
-	CommandSuggestion.searcher = commandSuggestionNodes
-		.pickHandle('searcher')
-		?.element() as CommandSuggestionSearcher;
+	CommandSuggestion.searcher =
+		(commandSuggestionNodes.getTarget('searcher') as CommandSuggestionSearcher | null) ??
+		(controlApiOfElement(
+			commandSuggestionNodes.pickHandle('searcher')?.element()
+		) as CommandSuggestionSearcher | null) ??
+		({} as CommandSuggestionSearcher);
 	CommandSuggestion.list = treeListOf(
 		commandSuggestionNodes.pickHandle('suggestions')?.element()
 	) as CommandSuggestionList;

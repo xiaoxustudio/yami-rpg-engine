@@ -9,6 +9,7 @@
  * 换成组件实例能力，届时只改本文件与窗口。
  */
 import { createFormBridge } from './form-bridge';
+import type { ControlApi } from './control-refs';
 
 /** 裁剪框（`MarqueeArea` 挂在元素上的那套 api）。 */
 export interface CropMarquee extends HTMLElement {
@@ -23,7 +24,7 @@ export interface CropMarquee extends HTMLElement {
 
 export interface ImageCropHandles {
 	/** 窗口根元素（`resize` / `closed` 事件的来源）。 */
-	win: HTMLElement;
+	win: ControlApi;
 	/** 图像容器（键盘事件、尺寸计算）。 */
 	screen: HTMLElement;
 	image: HTMLImageElement;

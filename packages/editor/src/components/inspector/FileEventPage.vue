@@ -85,7 +85,7 @@ import {
 	resetFileEventPageBridge,
 	type FileEventPageBridge
 } from '@app/composables/file-event-page-bridge';
-import { elementOf, hide, show } from '@app/utils/element-utils';
+
 import { useI18n } from 'vue-i18n';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
@@ -137,16 +137,6 @@ const setRowVisible = (target: unknown, visible: boolean): void => {
 		typeof (target as { setRelatedVisible?: unknown }).setRelatedVisible === 'function'
 	) {
 		(target as { setRelatedVisible: (value: boolean) => void }).setRelatedVisible(visible);
-		return;
-	}
-	const control = elementOf(target);
-	const label = control?.previousElementSibling as HTMLElement | null;
-	if (visible) {
-		show(label as HTMLElement);
-		show(control as HTMLElement);
-	} else {
-		hide(label as HTMLElement);
-		hide(control as HTMLElement);
 	}
 };
 

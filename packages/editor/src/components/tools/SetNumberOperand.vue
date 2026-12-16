@@ -309,7 +309,6 @@ import {
 	type SetNumberOperandFieldMap
 } from '@app/composables/useSetNumberOperandFields';
 
-import { elementOf } from '@app/utils/element-utils';
 const NumberOperand = useNumberOperandSchema();
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
@@ -428,13 +427,12 @@ const onConfirm = () => {
 onMounted(() => {
 	provideNumberOperand(bridgeApi);
 	onUnmounted(() => resetNumberOperand(bridgeApi));
-	const el = elementOf(frame.value) as HTMLElement | null;
 	// 表单桥走模块而不是元素属性：元素契约收尾后 el 上不该再挂业务方法。
 	// 真机 E2E 在 debug 模式下由桥模块另开一条只读通道（utils/debug-bridges.ts）。
 	const api = { setForm, getForm };
 	provideSetNumberOperandBridge(api);
 	onUnmounted(() => resetSetNumberOperandBridge(api));
-	setupSetNumberOperandFields(fieldEls, el);
+	setupSetNumberOperandFields(fieldEls, frame.value);
 });
 
 /** 交给 schema 的桥：按逻辑名取控件（fieldEls 由 fieldRef 填好）。 */

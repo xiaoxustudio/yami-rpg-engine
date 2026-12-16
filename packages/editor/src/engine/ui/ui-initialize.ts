@@ -1,4 +1,5 @@
 import { getUiNode, uiNodes, UI_NODE_IDS } from '@app/composables/ui-nodes';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { queryElementsByIds } from '@app/utils/dom';
 import { elementDataOf, treeListHandleOf } from '@yami/ui-kit';
@@ -40,7 +41,10 @@ const initialize = function (this: UIShape) {
 	if (oldMarquee && this.marquee && oldMarquee !== this.marquee) {
 		Object.assign(this.marquee, oldMarquee);
 	}
-	this.searcher = getUiNode('searcher') as UIShape['searcher'];
+	this.searcher =
+		(uiNodes.getTarget('searcher') as UIShape['searcher'] | null) ??
+		(controlApiOfElement(getUiNode('searcher')) as UIShape['searcher'] | null) ??
+		({} as UIShape['searcher']);
 	const oldList = this.list;
 	const listElement = getUiNode('list');
 	this.list =
@@ -381,9 +385,11 @@ export const rebindUiNodes = function (this: UIShape): void {
 	}
 	const marquee = getUiNode('marquee');
 	if (marquee) this.marquee = marquee as UIShape['marquee'];
-	const searcher = getUiNode('searcher');
+	const searcher =
+		(uiNodes.getTarget('searcher') as UIShape['searcher'] | null) ??
+		(controlApiOfElement(getUiNode('searcher')) as UIShape['searcher'] | null);
 	if (searcher && searcher !== this.searcher) {
-		this.searcher = searcher as UIShape['searcher'];
+		this.searcher = searcher;
 		textBoxApiOf(this.searcher)?.addCloseButton();
 	}
 	rebindUiList.call(this);

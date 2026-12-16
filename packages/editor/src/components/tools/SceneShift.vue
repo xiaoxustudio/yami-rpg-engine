@@ -46,7 +46,6 @@ import {
 } from '@app/composables/scene-shift-bridge';
 import NumberBox from '@app/components/common/NumberBox.vue';
 
-import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const form = reactive<SceneShiftForm>({ x: 0, y: 0 });
@@ -78,8 +77,7 @@ const onConfirm = () => {
 };
 
 onMounted(() => {
-	sceneShiftNodes.set('frame', elementOf(frame.value) as HTMLElement | null);
-	// 表单桥走模块而不是元素属性：元素契约收尾后 el 上不该再挂业务方法。
+	sceneShiftNodes.set('frame', frame.value);
 	const api = { setForm, getForm };
 	provideSceneShiftBridge(api);
 	onUnmounted(() => resetSceneShiftBridge(api));

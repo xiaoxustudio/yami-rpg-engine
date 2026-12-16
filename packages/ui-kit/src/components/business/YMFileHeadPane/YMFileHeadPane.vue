@@ -22,6 +22,7 @@
 			class="file-head-view"
 			name="view"
 			hotkey="Ctrl+Wheel"
+			max="4"
 			:data-v-ref="''"
 			@input="viewInput"
 		></YMSliderBox>
@@ -78,14 +79,6 @@ interface FileBrowserLinks {
 	[key: string]: unknown;
 }
 
-/** 视图滑块根元素被接管的能力（`onMounted` 里从 YMSliderBox 实例复制过去） */
-type SliderRoot = HTMLElement & {
-	input?: HTMLInputElement;
-	activeWheel?: boolean;
-	read?(): number;
-	write?(index: number): void;
-};
-
 interface Props {
 	links: FileBrowserLinks;
 	menuPopup?: (options: MenuOptions, items: MenuItem[]) => void;
@@ -113,9 +106,10 @@ const el = ref<HTMLElement>();
 const addressEl = ref<HTMLElement>();
 const searcherEl = ref<SearcherApi | null>(null);
 const viewEl = ref<{
-	root: HTMLElement & { input: HTMLInputElement; activeWheel: boolean; read(): number };
-	input: HTMLInputElement;
+	root: HTMLElement | null;
+	input: HTMLInputElement | null;
 	read(): number;
+	write(value: number | string): void;
 } | null>(null);
 
 const core = createFileHeadPaneCore();
@@ -274,7 +268,7 @@ function backButtonClick(_event: Event) {
 
 function searcherInput(event: Event) {
 	if ((event as InputEvent).inputType !== 'insertCompositionText') {
-		const text = searcherEl.value?.input?.value ?? '';
+		const text = searcherEl.value?.read?.() ?? '';
 		props.links.browser?.searchFiles(text);
 	}
 }
@@ -288,44 +282,16 @@ function viewInput(_value?: unknown) {
 }
 
 onMounted(() => {
-	// 方法只经实例调用：元素上不再挂 addCloseButton
 	searcherEl.value?.addCloseButton?.();
-	searcherEl.value?.root?.addEventListener?.('input', searcherInput);
-	searcherEl.value?.root?.addEventListener?.('compositionend', searcherInput);
-	const viewRoot = viewEl.value?.root;
-	const viewInputEl = (viewEl.value?.input ?? viewRoot?.querySelector('input')) as
-		| HTMLInputElement
-		| null
-		| undefined;
-	if (viewRoot) {
-		const sliderMemberKeys = ['read', 'write', 'updateFiller', 'bar', 'filler'] as const;
-		type SliderViewMember = (typeof sliderMemberKeys)[number];
-		const viewApi = viewEl.value as Partial<Record<SliderViewMember, unknown>>;
-		for (const key of sliderMemberKeys) {
-			if (viewApi?.[key] !== undefined) {
-				(viewRoot as Partial<Record<SliderViewMember, unknown>>)[key] = viewApi[key];
-			}
-		}
-		if (viewInputEl) {
-			viewRoot.input = viewInputEl;
-			viewInputEl.max = '4';
-		}
-	}
+	searcherEl.value?.on?.('input', searcherInput);
+	searcherEl.value?.on?.('compositionend', searcherInput);
 });
 
-/**
- * head 的对外契约。
- *
- * `view` / `searcher` / `address` 是**DOM 句柄**（视图滑块、搜索框、地址栏容器），
- * 没有别处可复用的控件实例语义：滑块的能力是 `onMounted` 从 YMSliderBox 复制到根元素上的，
- * 搜索框要挂原生 `input` / `compositionend` 监听。所以按元素暴露，但只经组件实例取，
- * 元素上不再挂 `updateAddress` / `links`。
- */
 defineExpose({
 	updateAddress,
 	el,
 	get view() {
-		return viewEl.value?.root as SliderRoot | undefined;
+		return viewEl.value ?? undefined;
 	},
 	get searcher() {
 		return searcherEl.value ?? undefined;

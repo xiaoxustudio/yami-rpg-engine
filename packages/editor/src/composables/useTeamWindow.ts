@@ -5,7 +5,6 @@ import {
 	treeItemOf,
 	type TreeListHost
 } from '@yami/ui-kit';
-import { treeListOf } from '@app/components/tree-list.ts';
 import { getWindowStore } from '@app/stores/window';
 import { getTeamHandles } from '@app/composables/team-handles';
 import { getFocus, hasClass, on } from '@app/utils/element-utils.ts';
@@ -99,7 +98,7 @@ function mountListMethods(listElement: TeamListElement): void {
 function initialize(): void {
 	const handles = getTeamHandles();
 	if (!handles) return;
-	const current = treeListOf(handles.list) as TeamListElement | null;
+	const current = handles.list as TeamListElement | null;
 	if (!current) return;
 	if (initializedElement === current) return;
 	initializedElement = current;

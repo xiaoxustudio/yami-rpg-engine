@@ -56,8 +56,9 @@ describe('窗口 composable 读注册表', () => {
 		const wrapper = await mountSettle(Team);
 		// 迁移后控件不再进注册表：窗口交出 { root, list } 句柄表
 		const handles = getTeamHandles();
-		expect(handles?.root.id).toBe('team');
-		expect(handles?.list.id).toBe('team-list');
+		expect(handles).toBeTruthy();
+		expect((handles!.root as unknown as { $el?: HTMLElement }).$el?.id).toBe('team');
+		expect(handles!.list.element.id).toBe('team-list');
 		expect(composableEls.get('team-list')).toBeUndefined();
 
 		const { Team: TeamController } = await import('@app/data/team-window.ts');

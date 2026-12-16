@@ -11,7 +11,7 @@ import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { createTreeList, treeListOf } from '@app/components/tree-list.ts';
 import { textSuggestionNodes } from '@app/composables/suggestion-nodes';
 import { getWindowStore } from '@app/stores/window';
-import { elementOf, hasClass, hide, on, rect, show } from '@app/utils/element-utils';
+import { elementOf, hasClass, hide, on, show } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { Fragment, h, render, type VNode } from 'vue';
 import { ROW_HEIGHT, TIP_MAX_LINES, TIP_MIN_BELOW_LINES } from '@app/constants/editor.ts';
@@ -43,18 +43,18 @@ type TextSuggestionList = Omit<
 };
 
 export interface TextSuggestionTarget {
-	generator?: () => TextSuggestionItem[];
-	input?: { select(): void };
+	input?: { select(): void } | null;
 	insert?(name: string): void;
-	rect?(): { left: number; top: number; bottom: number; width: number };
 	read?(): string;
-	contains(node: Node | null): boolean;
-	addEventListener(
+	root?: HTMLElement | null;
+	contains?(node: Node | null): boolean;
+	on?(type: string, listener: (event: Event) => void): void;
+	addEventListener?(
 		type: string,
 		listener: (event: Event) => void,
 		options?: Record<string, unknown>
 	): void;
-	removeEventListener(
+	removeEventListener?(
 		type: string,
 		listener: (event: Event) => void,
 		options?: Record<string, unknown>
@@ -132,23 +132,17 @@ TextSuggestion.initialize = function (this: TextSuggestionShape): void {
 	on(list, 'open', this.listOpen!);
 };
 
+const suggestionGenerators = new WeakMap<object, () => TextSuggestionItem[]>();
+
 const suggestionTargetOf = (target: unknown): TextSuggestionTarget | null => {
 	if (target == null) return null;
-	const element = target instanceof HTMLElement ? target : elementOf(target);
-	if (!element) return null;
-	const api = target instanceof HTMLElement ? controlApiOfElement(target) : target;
-	if (!api) return target as TextSuggestionTarget;
-	return new Proxy(element, {
-		get(el, prop) {
-			const own = Reflect.get(el, prop, el);
-			if (own !== undefined) return typeof own === 'function' ? own.bind(el) : own;
-			const member = (api as Record<string, unknown>)[prop as string];
-			return typeof member === 'function' ? member.bind(api) : member;
-		},
-		set(el, prop, value) {
-			return Reflect.set(el, prop, value, el);
-		}
-	}) as unknown as TextSuggestionTarget;
+	if (target instanceof HTMLElement) {
+		return (
+			(controlApiOfElement(target) as TextSuggestionTarget | null) ??
+			(target as unknown as TextSuggestionTarget)
+		);
+	}
+	return target as TextSuggestionTarget;
 };
 
 TextSuggestion.listen = function (
@@ -158,10 +152,15 @@ TextSuggestion.listen = function (
 ): void {
 	const target = suggestionTargetOf(textBox);
 	if (!target) return;
-	target.generator = generator;
+	suggestionGenerators.set(target, generator);
 	const listen = (type: string, handler: TextBoxMethod): void => {
 		if (!handler) return;
-		target.addEventListener(type, (event) => handler.call(target, event));
+		const listener = (event: Event) => handler.call(target, event);
+		if (typeof target.on === 'function') {
+			target.on(type, listener);
+			return;
+		}
+		target.addEventListener?.(type, listener);
 	};
 	listen('focus', this.textBoxFocus);
 	listen('blur', this.textBoxBlur);
@@ -188,21 +187,16 @@ TextSuggestion.close = function (this: TextSuggestionShape): void {
 
 TextSuggestion.select = function (this: TextSuggestionShape, item: TextSuggestionItem): void {
 	this.inserting = true;
-	let target: TextSuggestionTarget | { input: { select(): void }; insert(name: string): void } =
-		this.target!;
-	const strBox = elementDataOf<{ strBox?: TextSuggestionTarget }>(target).strBox;
-	if (strBox) {
-		target = strBox;
-	}
-	target.input!.select();
-	target?.insert?.(item.name);
+	const target = this.target!;
+	target.input?.select();
+	target.insert?.(item.name);
 	this.inserting = false;
 	this.close!();
 };
 
 TextSuggestion.createData = function (this: TextSuggestionShape): void {
 	if (!this.data) {
-		this.data = this.target!.generator?.() ?? null;
+		this.data = this.target ? (suggestionGenerators.get(this.target)?.() ?? null) : null;
 	}
 };
 
@@ -249,8 +243,10 @@ TextSuggestion.textBoxKeydown = function (this: TextSuggestionTarget, event: Key
 } as TextBoxMethod;
 
 TextSuggestion.textBoxInput = function (this: TextSuggestionTarget, event: InputEvent): void {
+	const active = document.activeElement as Node | null;
+	const contains = this.root?.contains(active) ?? this.contains?.(active) ?? false;
 	if (
-		this.contains(document.activeElement as Node | null) &&
+		contains &&
 		TextSuggestion.inserting === false &&
 		event.inputType !== 'insertCompositionText'
 	) {
@@ -281,7 +277,10 @@ TextSuggestion.listPointerdown = function (this: TextSuggestionList, event: Even
 };
 
 TextSuggestion.listUpdate = function (this: TextSuggestionList, _event: Event): void {
-	const r = rect(TextSuggestion.target!);
+	const target = TextSuggestion.target!;
+	const element = target.root ?? elementOf(target);
+	if (!element) return;
+	const r = element.getBoundingClientRect();
 	const rl = r.left;
 	const rt = r.top;
 	const rb = r.bottom;

@@ -37,10 +37,10 @@ export const getProjectSettingsControl = (id: string): ControlApi | null => {
 
 // ---- 窗口帧：单例要往帧上挂 close / closed / change 监听 ----
 
-let frame: HTMLElement | null = null;
+let frame: ControlApi | null = null;
 
-export const setProjectSettingsFrame = (el: HTMLElement | null): void => {
+export const setProjectSettingsFrame = (el: ControlApi | null): void => {
 	frame = el;
 };
 
-export const getProjectSettingsFrame = (): HTMLElement | null => frame;
+export const getProjectSettingsFrame = (): ControlApi | null => frame;

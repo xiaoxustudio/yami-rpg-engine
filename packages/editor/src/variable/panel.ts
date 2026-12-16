@@ -1,9 +1,10 @@
 import { variableNodes } from '@app/composables/variable-nodes';
-import { disable, enable, hide, read, show, write } from '@app/utils/element-utils.ts';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
+import { hide, read, show, write } from '@app/utils/element-utils.ts';
 import { getVariableStore } from '@app/stores/variable';
 import type { VariableItemShape } from '@app/stores/variable';
 import { Variable } from '@app/variable/variable.ts';
-import type { YamiElement } from '@app/types/element-api';
 
 Variable.openPropertyPanel = function (this: typeof Variable, variable: unknown) {
 	const panel = this.panel;
@@ -47,13 +48,18 @@ Variable.nameInput = function (event: Event) {
 };
 
 Variable.sortWrite = function (event: Event & { value?: number }) {
+	const typeObject =
+		(variableNodes.getTarget('typeObject') as ControlApi | null) ??
+		(controlApiOfElement(
+			variableNodes.pickHandle('typeObject')?.element()
+		) as ControlApi | null);
 	switch (event.value) {
 		case 0:
 		case 1:
-			disable(variableNodes.pickHandle('typeObject')?.element() as YamiElement);
+			typeObject?.disable?.();
 			break;
 		case 2:
-			enable(variableNodes.pickHandle('typeObject')?.element() as YamiElement);
+			typeObject?.enable?.();
 			break;
 	}
 };

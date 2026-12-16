@@ -163,6 +163,23 @@ const center = (): void => {
 	setPosition(x, y, r);
 };
 
+const setHeight = (height: number): void => {
+	const element = root.value;
+	if (!element) {
+		return;
+	}
+	element.style.height = `${height}px`;
+};
+
+const setSize = (width: number, height: number): void => {
+	const element = root.value;
+	if (!element) {
+		return;
+	}
+	element.style.width = `${width}px`;
+	element.style.height = `${height}px`;
+};
+
 const absolute = (left: number, top: number): void => {
 	const element = root.value;
 	if (!element) {
@@ -373,6 +390,8 @@ defineExpose({
 	focus,
 	blur,
 	setTitle,
+	setSize,
+	setHeight,
 	absolute,
 	setPosition,
 	on,
@@ -388,6 +407,8 @@ const windowHandle = {
 	focus,
 	blur,
 	setTitle,
+	setSize,
+	setHeight,
 	absolute,
 	setPosition,
 	on

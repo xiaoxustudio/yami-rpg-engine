@@ -32,6 +32,8 @@ import { ImportLanguage } from './import-language-window.ts';
 import { Reference } from '@app/log/related-references.ts';
 import { History } from '@app/tools/history.ts';
 import { getYamiI18n } from '@app/i18n';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
@@ -79,7 +81,7 @@ interface UndoableEditor {
 interface LocalizationShape {
 	list: TreeListElement | null;
 	panel: (HTMLElement & { item: LocalizationItem | null }) | null;
-	searcher: HTMLElement | null;
+	searcher: ControlApi | null;
 	inputs: Record<string, HTMLElement> | null;
 	target: LocalizationTarget | null;
 	data: LocalizationItem[] | null;
@@ -161,7 +163,11 @@ function ensureDomBound() {
 		item: LocalizationItem | null;
 	};
 	hide(Localization.panel);
-	Localization.searcher = localizationNodes.pickHandle('searcher')?.element() as HTMLElement;
+	Localization.searcher =
+		(localizationNodes.getTarget('searcher') as ControlApi | null) ??
+		(controlApiOfElement(
+			localizationNodes.pickHandle('searcher')?.element()
+		) as ControlApi | null);
 	api.saveScroll = Localization.list_saveScroll;
 	api.restoreScroll = Localization.list_restoreScroll;
 	api.cancelSearch = Localization.list_cancelSearch;

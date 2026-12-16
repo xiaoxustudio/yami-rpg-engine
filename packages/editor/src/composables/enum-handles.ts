@@ -8,6 +8,7 @@
  * 与 `image-crop-handles.ts` 同一个模式（长期持有元素类单例的样板）。
  */
 import { createFormBridge } from './form-bridge';
+import type { ControlApi } from './control-refs';
 import type { YamiElement } from '@app/types/element-api';
 
 export interface EnumWindowHandles {
@@ -18,7 +19,7 @@ export interface EnumWindowHandles {
 	/** 右侧属性面板容器。 */
 	panel: YamiElement;
 	/** 搜索框。 */
-	searcher: YamiElement;
+	searcher: ControlApi;
 	/** 三张输入框（名称 / 值 / 备注）。 */
 	name: YamiElement;
 	value: YamiElement;

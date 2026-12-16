@@ -171,7 +171,20 @@ const loadItems = (items: unknown[]): void => {
 	selectRef.value?.loadItems(items);
 };
 
-defineExpose({ read, write, switch: switchMode, enable, disable, getFocus, on, loadItems, root });
+defineExpose({
+	read,
+	write,
+	switch: switchMode,
+	enable,
+	disable,
+	getFocus,
+	on,
+	loadItems,
+	root,
+	get selectBoxRoot() {
+		return selectRef.value?.root ?? null;
+	}
+});
 
 watch(
 	() => props.modelValue,

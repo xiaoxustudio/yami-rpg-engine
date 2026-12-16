@@ -4,7 +4,7 @@ import { arrayListNodes } from '@app/composables/window-nodes';
 import { getWindowHandle } from '@app/composables/window-handles';
 import { h } from 'vue';
 import { getWindowStore } from '@app/stores/window';
-import { on, read } from '@app/utils/element-utils';
+import { read } from '@app/utils/element-utils';
 import { renderDetached } from '@app/utils/dom';
 import { requestFocus } from '@app/directives/focus';
 import { getYamiI18n } from '@app/i18n';
@@ -238,24 +238,21 @@ const listInterface: ArrayListInterface = {
 	}
 };
 
-const getList = (): YamiElement => arrayListNodes.pickHandle('list')?.element() as YamiElement;
-
-/** 列表方法在组件实例上（节点表存的是宿主元素）：按元素反查能力对象。 */
 interface ArrayListListApi {
 	bind?: (object: unknown) => void;
 	clear?: () => unknown;
 }
 
 const getListApi = (): ArrayListListApi | null =>
-	controlApiOfElement(getList()) as ArrayListListApi | null;
+	(arrayListNodes.getTarget('list') as ArrayListListApi | null) ??
+	(controlApiOfElement(arrayListNodes.pickHandle('list')?.element()) as ArrayListListApi | null);
+
+const getList = (): YamiElement => arrayListNodes.pickHandle('list')?.element() as YamiElement;
 
 const initialize = (): void => {
 	const list = getListApi();
 	if (!list) return;
 	list.bind?.(listInterface);
-
-	on(arrayListNodes.pickHandle('frame'), 'close', windowClose);
-	on(arrayListNodes.pickHandle('frame'), 'closed', windowClosed);
 };
 
 const open = (target: ArrayListTarget): void => {

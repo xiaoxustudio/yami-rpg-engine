@@ -1,4 +1,6 @@
 import { colorNodes } from '@app/composables/color-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { useColorWindow, type ColorForm } from '@app/composables/useColorWindow';
 import { radioProxyMap, type RadioProxyElement } from '@yami/ui-kit';
@@ -78,16 +80,17 @@ interface ColorSlots {
 }
 
 Color.initialize = function (this: typeof Color) {
-	if (!colorNodes.pickHandle('hex')?.element()) return;
-	textBoxApiOf(colorNodes.pickHandle('hex')?.element())?.setMaxLength?.(8);
+	const hex =
+		(colorNodes.getTarget('hex') as ControlApi | null) ??
+		(controlApiOfElement(colorNodes.pickHandle('hex')?.element()) as ControlApi | null);
+	if (!hex) return;
+	textBoxApiOf(hex)?.setMaxLength?.(8);
 
 	const colorIndex = radioProxyMap['color-index'] as RadioProxyElement | undefined;
 	if (colorIndex) colorIndex.cancelable = true;
 
-	(colorNodes.pickHandle('root')?.element() as YamiElement)?.addEventListener(
-		'closed',
-		this.windowClosed
-	);
+	const root = colorNodes.getTarget('root') ?? colorNodes.pickHandle('root');
+	on(root, 'closed', this.windowClosed);
 	on(colorNodes.pickHandle('paletteFrame'), 'pointerdown', this.palettePointerdown);
 	on(colorNodes.pickHandle('pillarFrame'), 'pointerdown', this.pillarPointerdown);
 	$('[name="color-index"]').forEach((el) =>

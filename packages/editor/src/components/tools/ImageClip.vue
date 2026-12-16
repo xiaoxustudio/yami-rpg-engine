@@ -51,8 +51,6 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import MarqueeArea from '@app/components/common/MarqueeArea.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
-
-import { elementOf } from '@app/utils/element-utils';
 const imageClip = useImageClipWindow();
 const form = imageClip.form;
 
@@ -72,7 +70,7 @@ const onConfirm = () => {
 let handles: Parameters<typeof provideImageCropHandles>[0] | null = null;
 
 onMounted(() => {
-	const win = elementOf(frame.value) as HTMLElement | null;
+	const win = frame.value;
 	const marquee = (marqueeRef.value?.root ?? null) as CropMarquee | null;
 	if (!win || !screenEl.value || !imageEl.value || !marquee) return;
 	handles = {

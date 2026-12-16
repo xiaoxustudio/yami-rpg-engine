@@ -59,7 +59,7 @@ describe('裁剪窗口：句柄表接缝', () => {
 
 		const handles = getImageCropHandles();
 		expect(handles).toBeTruthy();
-		expect(handles?.win.id).toBe('imageClip');
+		expect((handles!.win as unknown as { $el?: HTMLElement }).$el?.id).toBe('imageClip');
 		expect(handles?.screen.id).toBe('imageClip-screen');
 		expect(handles?.image.id).toBe('imageClip-image');
 		expect(handles?.marquee.id).toBe('imageClip-marquee');

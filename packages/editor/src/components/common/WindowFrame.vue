@@ -72,6 +72,8 @@ const ym = ref<{
 	focus(): void;
 	blur(): void;
 	setTitle(text: string): void;
+	setSize(width: number, height: number): void;
+	setHeight(height: number): void;
 	absolute(left: number, top: number): void;
 	setPosition(x: number, y: number, r: DOMRect): void;
 	on(
@@ -90,6 +92,8 @@ const unmaximize = (): void => ym.value?.unmaximize();
 const focus = (): void => ym.value?.focus();
 const blur = (): void => ym.value?.blur();
 const setTitle = (text: string): void => ym.value?.setTitle(text);
+const setSize = (width: number, height: number): void => ym.value?.setSize(width, height);
+const setHeight = (height: number): void => ym.value?.setHeight(height);
 const absolute = (left: number, top: number): void => ym.value?.absolute(left, top);
 const setPosition = (x: number, y: number, r: DOMRect): void => ym.value?.setPosition(x, y, r);
 const on = (
@@ -116,6 +120,8 @@ defineExpose({
 	focus,
 	blur,
 	setTitle,
+	setSize,
+	setHeight,
 	absolute,
 	setPosition,
 	on

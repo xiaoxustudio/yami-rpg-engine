@@ -50,6 +50,7 @@ const state = reactive<{ varValue: unknown }>({
 
 const ym = ref<{
 	root: HTMLElement | null;
+	selectBoxRoot?: HTMLElement | null;
 	read(): unknown;
 	write(value: unknown): void;
 	switch(mode?: string): void;
@@ -98,8 +99,10 @@ const on = (
 ): void => ym.value?.on(type, listener, options);
 const loadItems = (items: unknown[]): void => ym.value?.loadItems(items);
 
+const selectBoxOf = (): HTMLElement | null => ym.value?.selectBoxRoot ?? null;
+
 const getSelectionState = (): { text: string; items: unknown[]; invalid: boolean } | null => {
-	const selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+	const selectBox = selectBoxOf();
 	if (!selectBox) return null;
 	const data = elementDataOf<{ dataItems?: unknown[]; invalid?: boolean }>(selectBox);
 	return {
@@ -113,7 +116,7 @@ const onPointerdown = (event: PointerEvent): void => {
 	const el = root.value;
 	if (!el) return;
 	if (event.button !== 0 || event.target === el) return;
-	const selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+	const selectBox = selectBoxOf();
 	if (selectBox) Select.open(selectBox);
 };
 
@@ -123,7 +126,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 		!(event.ctrlKey || event.metaKey)
 	) {
 		event.stopPropagation();
-		const selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+		const selectBox = selectBoxOf();
 		if (selectBox) Select.open(selectBox);
 	}
 };
@@ -188,7 +191,7 @@ onMounted(() => {
 		mode: string;
 	};
 	if (!el) return;
-	api.selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+	api.selectBox = selectBoxOf();
 	elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(varBoxRef.value);
 	api.mode = el.classList.contains('variable') ? 'variable' : 'constant';
 	setElementCapabilities(el, { enable, disable, getFocus });
@@ -197,7 +200,7 @@ onMounted(() => {
 		() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
-			api.selectBox = (ym.value?.root?.querySelector('.select-box') as HTMLElement) ?? null;
+			api.selectBox = selectBoxOf();
 			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
 				varBoxRef.value
 			);

@@ -11,6 +11,7 @@
  */
 import { createFormBridge } from './form-bridge';
 import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from './control-refs';
 
 /**
  * autoTile 里两张 `YMCommonList` 列表（节点 / 帧）的句柄 = **组件实例**。
@@ -49,7 +50,7 @@ export interface AutoTileHandles {
 
 /** `autoTile-selectNode` 窗口（画布 + 容器 + 选框）。 */
 export interface TileNodeHandles {
-	root: HTMLElement;
+	root: ControlApi & { setSize?(width: number, height: number): void };
 	canvas: HTMLCanvasElement;
 	screen: HTMLElement;
 	marquee: YamiElement;

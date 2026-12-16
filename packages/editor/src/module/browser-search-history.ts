@@ -12,13 +12,18 @@ export function registerSearchHistoryDropdown(api: SearchHistoryDropdownApi | nu
 	dropdown = api;
 }
 
+interface BrowserSearcher {
+	root?: HTMLElement | null;
+	input?: HTMLInputElement | null;
+}
+
 interface BrowserSearchHistoryShape {
 	histories: string[];
 	input: Element | null;
 	outsideHandler: ((event: Event) => void) | null;
 	initialize?: (this: BrowserSearchHistoryShape) => void;
-	bind?: (this: BrowserSearchHistoryShape, searcher: HTMLElement) => void;
-	getInput?: (this: BrowserSearchHistoryShape, searcher: HTMLElement) => Element | null;
+	bind?: (this: BrowserSearchHistoryShape, searcher: BrowserSearcher) => void;
+	getInput?: (this: BrowserSearchHistoryShape, searcher: BrowserSearcher) => Element | null;
 	getLimit?: (this: BrowserSearchHistoryShape) => number;
 	add?: (this: BrowserSearchHistoryShape, keyword: string) => void;
 	remove?: (this: BrowserSearchHistoryShape, keyword: string) => void;
@@ -41,11 +46,11 @@ BrowserSearchHistory.initialize = function (this: BrowserSearchHistoryShape) {
 	const initialize = browser.initialize;
 	browser.initialize = function () {
 		initialize?.call(this);
-		BrowserSearchHistory.bind!(this.searcher!.root);
+		BrowserSearchHistory.bind!(this.searcher!);
 	};
 };
 
-BrowserSearchHistory.bind = function (this: BrowserSearchHistoryShape, searcher: HTMLElement) {
+BrowserSearchHistory.bind = function (this: BrowserSearchHistoryShape, searcher: BrowserSearcher) {
 	const input = this.getInput!(searcher);
 	if (!input || input === this.input) return;
 	this.input = input;
@@ -53,10 +58,15 @@ BrowserSearchHistory.bind = function (this: BrowserSearchHistoryShape, searcher:
 	input.addEventListener('blur', this.blur!);
 };
 
-BrowserSearchHistory.getInput = function (this: BrowserSearchHistoryShape, searcher: HTMLElement) {
+BrowserSearchHistory.getInput = function (
+	this: BrowserSearchHistoryShape,
+	searcher: BrowserSearcher
+) {
 	if (!searcher) return null;
+	if (searcher.input) return searcher.input;
+	const root = searcher.root;
 	return (
-		searcher.querySelector?.('.text-box-input') ?? searcher.querySelector?.('input') ?? searcher
+		root?.querySelector?.('.text-box-input') ?? root?.querySelector?.('input') ?? root ?? null
 	);
 };
 

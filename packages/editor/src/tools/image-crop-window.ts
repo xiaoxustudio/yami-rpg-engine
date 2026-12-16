@@ -13,6 +13,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 import { Cursor } from '@app/composables/usePointerObjectWindow';
 import { Path } from '@app/utils/config';
 import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from '@app/composables/control-refs';
 import { clamp } from '@app/utils/math';
 
 type CropTarget = {
@@ -39,7 +40,7 @@ interface CropMarquee extends HTMLElement {
 export const ImageClip = {} as ImageClipSlots;
 
 interface ImageClipSlots {
-	window: YamiElement;
+	window: ControlApi;
 	screen: YamiElement;
 	image: HTMLImageElement;
 	marquee: CropMarquee;
@@ -72,7 +73,7 @@ interface ImageClipSlots {
 function ensureDomBound(): boolean {
 	const handles = getImageCropHandles();
 	if (!handles) return false;
-	ImageClip.window = handles.win as YamiElement;
+	ImageClip.window = handles.win;
 	ImageClip.screen = handles.screen as YamiElement;
 	ImageClip.image = handles.image;
 	hide(ImageClip.image!);
@@ -86,8 +87,8 @@ ImageClip.initialize = function (this: typeof ImageClip) {
 	if (!ensureDomBound()) return;
 	this.bound = true;
 	window.addEventListener('dprchange', this.dprchange);
-	this.window.addEventListener('closed', this.windowClosed);
-	this.window.addEventListener('resize', this.windowResize);
+	on(this.window, 'closed', this.windowClosed);
+	on(this.window, 'resize', this.windowResize);
 	on(this.screen, 'keydown', this.screenKeydown);
 	this.marquee.addEventListener('pointerdown', this.marqueePointerdown);
 	attachDoubleclick(this.marquee, this.marqueeDoubleclick);

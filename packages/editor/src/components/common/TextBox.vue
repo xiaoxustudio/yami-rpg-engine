@@ -87,6 +87,7 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const input = computed<HTMLInputElement | null>(() => ym.value?.input ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
 
 const read = (): string => ym.value?.read() ?? '';
@@ -147,6 +148,7 @@ defineExpose({
 	addKeydownFilter,
 	on,
 	setRelatedVisible,
+	input,
 	root
 });
 

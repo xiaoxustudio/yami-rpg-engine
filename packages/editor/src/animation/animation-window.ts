@@ -6,6 +6,8 @@ import {
 import { elementDataOf, type TreeListHost } from '@yami/ui-kit';
 import { treeListOf } from '@app/components/tree-list.ts';
 import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 import type { Matrix } from '@app/engine/webgl/matrix2.ts';
 import type { ParticleEmitterShape } from '@app/particle/particle-window.ts';
 import type { History } from '@app/tools/history.ts';
@@ -252,7 +254,7 @@ export interface AnimationShape {
 	screen: AnimationElement;
 	marquee: AnimationElement & AnimationMarqueeExtensions & AnimationTimelineCursorExtensions;
 	dirList: AnimationDirListHandle & AnimationDirListExtensions;
-	searcher: AnimationElement & AnimationSearcherExtensions;
+	searcher: ControlApi & AnimationSearcherExtensions;
 	list: TreeListHost & AnimationListExtensions;
 	layerList: TreeListHost & AnimationListExtensions;
 	timeline: AnimationElement;
@@ -476,7 +478,10 @@ export const Animation = {
 		({} as AnimationShape['marquee']),
 	dirList: (getAnimationDirList() ?? {}) as AnimationShape['dirList'],
 	searcher:
-		(animationNodes.pickHandle('searcher')?.element() as AnimationShape['searcher']) ??
+		(animationNodes.getTarget('searcher') as AnimationShape['searcher'] | null) ??
+		(controlApiOfElement(animationNodes.pickHandle('searcher')?.element()) as
+			| AnimationShape['searcher']
+			| null) ??
 		({} as AnimationShape['searcher']),
 	list:
 		(treeListOf(animationNodes.pickHandle('list')?.element()) as AnimationShape['list']) ??

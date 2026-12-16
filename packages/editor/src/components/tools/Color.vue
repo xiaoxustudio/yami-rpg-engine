@@ -103,7 +103,6 @@ import NumberBox from '@app/components/common/NumberBox.vue';
 import RadioBox from '@app/components/common/RadioBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 
-import { elementOf } from '@app/utils/element-utils';
 const { t } = useI18n();
 
 const color = useColorWindow();
@@ -132,12 +131,12 @@ const onConfirm = () => {
 const { bind, dispose } = colorNodes.scoped();
 
 onMounted(() => {
-	colorNodes.set('root', elementOf(frame.value) as HTMLElement | null);
+	colorNodes.set('root', frame.value);
 });
 
 onUnmounted(() => {
 	dispose();
-	colorNodes.clear('root', elementOf(frame.value) as HTMLElement | null);
+	colorNodes.clear('root', frame.value);
 });
 </script>
 

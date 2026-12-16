@@ -6,10 +6,9 @@
  */
 import { createSkeletonTable } from './skeleton-table';
 
-export type ArrayListNodeKey = 'frame' | 'list';
+export type ArrayListNodeKey = 'list';
 
 export const arrayListNodes = createSkeletonTable<ArrayListNodeKey>({
-	frame: 'arrayList',
 	list: 'arrayList-list'
 });
 

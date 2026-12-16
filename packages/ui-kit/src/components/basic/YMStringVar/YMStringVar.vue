@@ -186,7 +186,19 @@ const onStrInput = (value: string): void => {
 	emit('input', value);
 };
 
-defineExpose({ read, write, switch: switchMode, enable, disable, getFocus, on, root });
+defineExpose({
+	read,
+	write,
+	switch: switchMode,
+	enable,
+	disable,
+	getFocus,
+	on,
+	root,
+	get strBoxRoot() {
+		return strBoxRef.value?.root ?? null;
+	}
+});
 
 watch(
 	() => props.modelValue,

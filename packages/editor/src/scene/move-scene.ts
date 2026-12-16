@@ -3,8 +3,9 @@ import { getSceneShiftBridge } from '@app/composables/scene-shift-bridge';
 import { Window } from '@app/tools/window-object.ts';
 import { onToolWindowMounted } from '@app/tools/tool-window-host';
 import { requestFocus } from '@app/directives/focus';
+import { on } from '@app/utils/element-utils';
 
-let boundShiftEl: Element | null = null;
+let boundShiftEl: unknown = null;
 
 export interface SceneShiftForm {
 	x: number;
@@ -28,10 +29,10 @@ export const SceneShift: {
 SceneShift.initialize = function () {
 	// 场景平移窗口是懒挂载的：首次注册时窗口可能还没挂载，等挂载后再挂 closed 监听
 	onToolWindowMounted('scene-shift', () => {
-		const shiftEl = sceneShiftNodes.pickHandle('frame')?.element() as HTMLElement;
+		const shiftEl = sceneShiftNodes.getTarget('frame') ?? sceneShiftNodes.pickHandle('frame');
 		if (!shiftEl || shiftEl === boundShiftEl) return;
 		boundShiftEl = shiftEl;
-		shiftEl.addEventListener('closed', this.windowClosed!);
+		on(shiftEl, 'closed', this.windowClosed!);
 	});
 };
 

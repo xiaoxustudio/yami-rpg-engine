@@ -12,12 +12,14 @@ import type { VariableItemShape } from '@app/stores/variable';
 import type { YamiElement } from '@app/types/element-api';
 import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 import type { YamiMouseEvent } from '@app/types/editor-event';
+import type { ControlApi } from '@app/composables/control-refs';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 interface VariableModule {
 	list: TreeListElement;
 	panel: YamiElement;
 	manager: PageManagerApi;
-	searcher: YamiElement;
+	searcher: ControlApi;
 	inputs: {
 		name: YamiElement | null;
 		value: YamiElement | null;
@@ -128,7 +130,12 @@ function ensureDomBound() {
 	Variable.manager = variableNodes
 		.pickHandle('valueManager')
 		?.element() as unknown as PageManagerApi;
-	Variable.searcher = variableNodes.pickHandle('searcher')?.element() as YamiElement;
+	Variable.searcher =
+		(variableNodes.getTarget('searcher') as ControlApi | null) ??
+		(controlApiOfElement(
+			variableNodes.pickHandle('searcher')?.element()
+		) as ControlApi | null) ??
+		({} as ControlApi);
 	Variable.inputs.name = variableNodes.pickHandle('name')?.element() as YamiElement;
 	Variable.inputs.value = variableNodes.pickHandle('valueBox')?.element() as YamiElement;
 	Variable.inputs.number = variableNodes.pickHandle('valueNumber')?.element() as YamiElement;

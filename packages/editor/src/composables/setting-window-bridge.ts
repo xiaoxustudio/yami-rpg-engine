@@ -6,10 +6,13 @@
  * 窗口开关监听也挂在帧上。这两件事都只要根元素，不要注册表。
  */
 import { createFormBridge } from './form-bridge';
+import type { ControlApi } from './control-refs';
 
 export interface SettingWindowApi {
 	/** 窗口帧根元素；窗口未挂载时返回 null。 */
 	frame(): HTMLElement | null;
+	/** 窗口帧组件实例；窗口未挂载时返回 null。 */
+	windowFrame(): ControlApi | null;
 	/** 切到指定设置分区（窗口已挂载时可用）。 */
 	openSection?(id: string): void;
 }

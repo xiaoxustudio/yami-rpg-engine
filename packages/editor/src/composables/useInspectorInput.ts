@@ -24,17 +24,22 @@ export function useInspectorInput() {
 	const sliderFocus = Inspector.sliderFocus;
 	const sliderBlur = Inspector.sliderBlur;
 
-	/** 控件实例也行：焦点监听绑到它的根元素上。 */
 	type Bindable = Element | object;
 	type BindTarget = Bindable | null | undefined;
 
-	const toElement = (target: BindTarget): Element | null => {
-		if (target == null) return null;
-		if (target instanceof Element) return target;
-		if (typeof (target as { element?: unknown }).element === 'function') {
-			return (target as { element(): HTMLElement | null }).element();
+	const listen = (
+		target: BindTarget,
+		type: 'focus' | 'blur',
+		listener: (event: Event) => void
+	): void => {
+		if (target == null) return;
+		const control = target as { on?: (type: string, listener: (event: Event) => void) => void };
+		if (typeof control.on === 'function') {
+			control.on(type, listener);
+			return;
 		}
-		return elementOf(target);
+		const el = target instanceof Element ? target : elementOf(target);
+		el?.addEventListener(type, listener);
 	};
 
 	function bindInput(
@@ -45,10 +50,8 @@ export function useInspectorInput() {
 	) {
 		const blur = inputBlur(editor, owner, callback);
 		for (const target of elements as BindTarget[]) {
-			const el = toElement(target);
-			if (!el) continue;
-			el.addEventListener('focus', inputFocus);
-			el.addEventListener('blur', blur);
+			listen(target, 'focus', inputFocus as (event: Event) => void);
+			listen(target, 'blur', blur as (event: Event) => void);
 		}
 	}
 
@@ -57,10 +60,8 @@ export function useInspectorInput() {
 			return;
 		}
 		for (const target of sliders as BindTarget[]) {
-			const el = toElement(target);
-			if (!el) continue;
-			el.addEventListener('focus', sliderFocus);
-			el.addEventListener('blur', sliderBlur);
+			listen(target, 'focus', sliderFocus as (event: Event) => void);
+			listen(target, 'blur', sliderBlur as (event: Event) => void);
 		}
 	}
 

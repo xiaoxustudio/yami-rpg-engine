@@ -125,7 +125,6 @@ onMounted(() => {
 			ym.value?.write?.(value);
 		}
 	});
-	el.foreground = el.querySelector('.color-box-foreground') as HTMLElement;
 	el.inputEventEnabled = false;
 	setElementCapabilities(el, { enable, disable });
 	on('input', (e: YamiEvent) => {

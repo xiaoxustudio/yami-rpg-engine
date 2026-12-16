@@ -34,6 +34,7 @@ import { getAnimationStore } from '@app/stores/animation';
 import type { YamiElement } from '@app/types/element-api';
 import { roundTo } from '@app/utils/math';
 import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 Animation.initialize = function (this: typeof Animation) {
 	this.page = animationNodes.pickHandle('animation')?.element() as typeof this.page;
@@ -46,7 +47,12 @@ Animation.initialize = function (this: typeof Animation) {
 	}
 	this.body = animationNodes.pickHandle('body')?.element() as AnimationElement;
 	this.dirList = (getAnimationDirList() ?? {}) as typeof this.dirList;
-	this.searcher = animationNodes.pickHandle('searcher')?.element() as typeof this.searcher;
+	this.searcher =
+		(animationNodes.getTarget('searcher') as typeof this.searcher | null) ??
+		(controlApiOfElement(animationNodes.pickHandle('searcher')?.element()) as
+			| typeof this.searcher
+			| null) ??
+		({} as typeof this.searcher);
 	const oldList = this.list;
 	this.list = treeListOf(animationNodes.pickHandle('list')?.element()) as typeof this.list;
 	if (oldList && this.list && oldList !== this.list) {
@@ -548,8 +554,8 @@ Animation.initialize = function (this: typeof Animation) {
 	on(this.screen, 'blur', this.screenBlur);
 	on(this.marquee, 'pointermove', this.marqueePointermove);
 	on(this.marquee, 'pointerleave', this.marqueePointerleave);
-	this.searcher.addEventListener('input', this.searcherInput);
-	this.searcher.addEventListener('compositionend', this.searcherInput);
+	on(this.searcher, 'input', this.searcherInput);
+	on(this.searcher, 'compositionend', this.searcherInput);
 	on(list, 'keydown', this.listKeydown);
 	on(list, 'pointerdown', this.listPointerdown);
 	on(elementDataOf<{ page?: HTMLElement | null }>(list).page, 'resize', this.listPageResize);

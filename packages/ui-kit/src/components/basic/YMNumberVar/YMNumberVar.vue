@@ -206,7 +206,19 @@ const onNumInput = (value: number): void => {
 	emit('input', value);
 };
 
-defineExpose({ read, write, switch: switchMode, enable, disable, getFocus, on, root });
+defineExpose({
+	read,
+	write,
+	switch: switchMode,
+	enable,
+	disable,
+	getFocus,
+	on,
+	root,
+	get numBoxRoot() {
+		return numBoxRef.value?.root ?? null;
+	}
+});
 
 watch(
 	() => props.modelValue,

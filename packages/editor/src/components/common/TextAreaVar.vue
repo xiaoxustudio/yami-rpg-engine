@@ -43,6 +43,7 @@ const state = reactive<{ varValue: unknown }>({
 
 const ym = ref<{
 	root: HTMLElement | null;
+	areaRoot?: HTMLElement | null;
 	read(): unknown;
 	write(value: unknown): void;
 	switch(mode?: string): void;
@@ -150,7 +151,7 @@ onMounted(() => {
 		() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
-			api.areaBox = (ym.value?.root?.querySelector('.text-area') as HTMLElement) ?? null;
+			api.areaBox = ym.value?.areaRoot ?? null;
 			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
 				varBoxRef.value
 			);

@@ -25,6 +25,7 @@ import { getEnumStore, enumStateKeys } from '@app/stores/enum';
 import type { EnumItemShape } from '@app/stores/enum';
 import { emitCustom } from '@app/events/custom-events';
 import type { YamiElement } from '@app/types/element-api';
+import type { ControlApi } from '@app/composables/control-refs';
 import type { YamiEvent } from '@app/types/editor-event';
 import { clone as deepClone } from '@app/utils/object';
 
@@ -54,7 +55,7 @@ interface EnumHistoryData {
 interface EnumModule {
 	list: TreeListElement;
 	panel: YamiElement;
-	searcher: YamiElement;
+	searcher: ControlApi;
 	inputs: {
 		name: YamiElement | null;
 		value: YamiElement | null;

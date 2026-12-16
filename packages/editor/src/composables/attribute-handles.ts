@@ -6,6 +6,7 @@
  * 所以窗口挂载时一次性交出句柄、卸载时注销最合适。
  */
 import { createFormBridge } from './form-bridge';
+import type { ControlApi } from './control-refs';
 import type { YamiElement } from '@app/types/element-api';
 
 export interface AttributeWindowHandles {
@@ -16,7 +17,7 @@ export interface AttributeWindowHandles {
 	/** 右侧属性面板容器。 */
 	panel: YamiElement;
 	/** 搜索框。 */
-	searcher: YamiElement;
+	searcher: ControlApi;
 	/** 名称 / 键 / 备注三个输入框。 */
 	name: YamiElement;
 	key: YamiElement;

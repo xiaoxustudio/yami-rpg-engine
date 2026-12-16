@@ -1,4 +1,5 @@
 import { getSettingWindowBridge } from '@app/composables/setting-window-bridge';
+import type { ControlApi } from '@app/composables/control-refs';
 import { on } from '@app/utils/element-utils.ts';
 import { GlobalPathForDir, GlobalPath } from '@app/utils/config';
 
@@ -8,7 +9,6 @@ import nodePath from 'node:path';
 import { SettingRenderer } from './renderer.ts';
 import { settingSchema, buildDefaultConfig } from './schema.ts';
 import type { SettingConfigShape } from './types.ts';
-import type { YamiElement } from '@app/types/element-api';
 
 export const path = nodePath;
 
@@ -72,11 +72,10 @@ export const SettingConfig = new (class {
 	private bindButtons() {
 		if (this._buttonsBound) return;
 		if (typeof document === 'undefined') return;
-		// 帧根元素由窗口交出（懒挂载：未挂载时为空，MutationObserver 还会再叫一次）
-		const settingEl = getSettingWindowBridge()?.frame() as YamiElement | null;
-		if (!settingEl) return;
+		const settingWindow = getSettingWindowBridge()?.windowFrame() ?? null;
+		if (!settingWindow) return;
 		this._buttonsBound = true;
-		on(settingEl, 'open', this.open.bind(this));
+		on(settingWindow, 'open', this.open.bind(this));
 	}
 
 	open() {
@@ -84,7 +83,7 @@ export const SettingConfig = new (class {
 		this.load();
 		this.render();
 		this.applyPendingSection();
-		const frame = getSettingWindowBridge()?.frame() as YamiElement | null;
+		const frame: ControlApi | null = getSettingWindowBridge()?.windowFrame() ?? null;
 		if (frame) on(frame, 'closed', () => this.close(), { once: true });
 	}
 

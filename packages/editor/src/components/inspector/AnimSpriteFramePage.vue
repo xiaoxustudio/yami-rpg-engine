@@ -258,7 +258,6 @@ import { Sprite } from '@app/engine/sprite/sprite.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
 import { Animation } from '@app/animation/animation-window.ts';
 import { inspectorPageSync, type PageSyncApi } from '@app/composables/inspector-page-sync';
-import { elementOf } from '@app/utils/element-utils';
 import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
@@ -305,14 +304,7 @@ onMounted(() => {
 	tintSliders.forEach((slider, index) => {
 		const target = tintNumbers[index].value;
 		if (!target) return;
-		const element = elementOf(target);
-		if (!element) return;
-		slider.value?.synchronize(
-			element as HTMLElement & {
-				write(value: number | string): void;
-				input: HTMLInputElement;
-			}
-		);
+		slider.value?.synchronize(target);
 	});
 
 	const elements = [

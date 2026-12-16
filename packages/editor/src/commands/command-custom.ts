@@ -127,8 +127,7 @@ Command.custom = {
 			getData: () => scriptList,
 			onResize: () => {
 				const height = grid.clientHeight;
-				if (this.windowFrame!.root)
-					this.windowFrame!.root.style.height = `${height + 78}px`;
+				this.windowFrame!.setHeight?.(height + 78);
 				this.windowFrame!.absolute?.(this.windowX ?? 0, this.windowY ?? 0);
 			},
 			createDetailBox: () => wrap,
@@ -150,7 +149,7 @@ Command.custom = {
 			}
 		});
 
-		this.windowFrame?.root?.addEventListener('closed', (_event: Event) => {
+		this.windowFrame?.on?.('closed', (_event: Event) => {
 			this.loadedScript.parameters = null;
 			this.parameterPane?.clear?.();
 		});

@@ -1,7 +1,9 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
 import { fileTilesetNodes } from '@app/composables/inspector-page-nodes';
+import type { ControlApi } from '@app/composables/control-refs';
 import { getBrowserInstance } from '@app/stores/browser.ts';
-import { addClass, disable, enable, read, removeClass } from '@app/utils/element-utils';
+import { controlApiOfElement } from '@app/utils/control-instance';
+import { addClass, read, removeClass } from '@app/utils/element-utils';
 import { File } from '@app/file/file-system-core.ts';
 import type { FileMeta } from '@app/data/metadata-manifest.ts';
 import { Inspector } from '@app/inspector/inspector.ts';
@@ -75,12 +77,17 @@ import { Scene } from '@app/scene/scene-window.ts';
 
 			addClass(Inspector.manager, 'overflow-visible');
 
+			const image =
+				(fileTilesetNodes.getTarget('image') as ControlApi | null) ??
+				(controlApiOfElement(
+					fileTilesetNodes.pickHandle('image')?.element()
+				) as ControlApi | null);
 			switch (tileset.type) {
 				case 'normal':
-					enable(fileTilesetNodes.pickHandle('image')?.element());
+					image?.enable?.();
 					break;
 				case 'auto':
-					disable(fileTilesetNodes.pickHandle('image')?.element());
+					image?.disable?.();
 					break;
 			}
 
