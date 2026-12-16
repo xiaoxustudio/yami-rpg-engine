@@ -31,6 +31,9 @@ const invoke: YamiInvokeApi = {
 		ipcRenderer.invoke(CHANNELS.invoke.buildApk, config),
 	stopBuildApk: () => ipcRenderer.invoke(CHANNELS.invoke.stopBuildApk),
 	tscFile: (code: string) => ipcRenderer.invoke(CHANNELS.invoke.tscFile, code),
+	validateJavaScript: (code: string) =>
+		ipcRenderer.invoke(CHANNELS.invoke.validateJavaScript, code),
+	minifyJavaScript: (code: string) => ipcRenderer.invoke(CHANNELS.invoke.minifyJavaScript, code),
 	updateMaxMinIcon: () => ipcRenderer.invoke(CHANNELS.invoke.updateMaxMinIcon),
 	showOpenDialog: (options: unknown) =>
 		ipcRenderer.invoke(CHANNELS.invoke.showOpenDialog, options),

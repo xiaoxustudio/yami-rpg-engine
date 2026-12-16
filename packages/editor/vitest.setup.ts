@@ -18,6 +18,8 @@ window.yami = {
 		buildApk: vi.fn(),
 		stopBuildApk: vi.fn(),
 		tscFile: vi.fn(),
+		validateJavaScript: vi.fn(() => Promise.resolve({})),
+		minifyJavaScript: vi.fn(() => Promise.resolve({ code: '' })),
 		updateMaxMinIcon: vi.fn(),
 		showOpenDialog: vi.fn(),
 		showSaveDialog: vi.fn(),

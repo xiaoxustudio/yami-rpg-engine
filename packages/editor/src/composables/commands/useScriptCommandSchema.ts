@@ -466,8 +466,10 @@ const save = async (): Promise<void> => {
 	try {
 		const currentLanguage = editor.getModel()!.getLanguageId();
 		if (currentLanguage === 'javascript') {
-			// oxlint-disable-next-line no-implied-eval
-			new Function(script);
+			const result = await YamiIpc.invoke.validateJavaScript(script);
+			if (result.error) {
+				throw new Error(result.error);
+			}
 		} else {
 			const result = await YamiIpc.invoke.tscFile(script);
 			if (result.error) {

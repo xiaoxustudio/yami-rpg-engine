@@ -42,6 +42,8 @@ export interface YamiInvokeApi {
 	buildApk(config: Record<string, unknown>): Promise<unknown>;
 	stopBuildApk(): Promise<unknown>;
 	tscFile(code: string): Promise<{ error?: unknown; res?: string }>;
+	validateJavaScript(code: string): Promise<{ error?: string }>;
+	minifyJavaScript(code: string): Promise<{ code?: string; error?: string }>;
 	updateMaxMinIcon(): Promise<MaxMinState>;
 	showOpenDialog(options: unknown): Promise<unknown>;
 	showSaveDialog(options: unknown): Promise<unknown>;

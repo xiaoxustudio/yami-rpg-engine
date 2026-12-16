@@ -1,6 +1,10 @@
 <!doctype html>
 <html class="dark">
 	<head>
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self' 'unsafe-inline' data: blob: file:; style-src 'self' 'unsafe-inline' data: blob: file:; img-src 'self' data: blob: file: http: https:; font-src 'self' data: blob: file:; media-src 'self' data: blob: file: http: https:; connect-src 'self' ws: wss: http: https: data: blob: file:; worker-src 'self' blob: data: file:; child-src 'self' blob: data: file:; object-src 'none'; base-uri 'self'; form-action 'self'"
+		/>
 		<script>
 			window.__nodeRequire = window.require;
 			// 启动阶段耗时时间线（见 src/utils/boot-timeline.ts）。

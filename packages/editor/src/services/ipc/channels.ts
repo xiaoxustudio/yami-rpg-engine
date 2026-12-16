@@ -12,6 +12,8 @@ export const CHANNELS = {
 		buildApk: 'build-apk',
 		stopBuildApk: 'stop-build-apk',
 		tscFile: 'tsc-file',
+		validateJavaScript: 'validate-javascript',
+		minifyJavaScript: 'minify-javascript',
 		updateMaxMinIcon: 'update-max-min-icon',
 		showOpenDialog: 'show-open-dialog',
 		showSaveDialog: 'show-save-dialog',

@@ -128,7 +128,8 @@ export default defineConfig({
 							'sharp',
 							// tsc.ts 在运行期 require 它做进程内转译；必须 external，
 							// 否则会把 8MB+ 的编译器打进主进程包
-							'typescript'
+							'typescript',
+							'uglify-js'
 						]
 					}
 				}

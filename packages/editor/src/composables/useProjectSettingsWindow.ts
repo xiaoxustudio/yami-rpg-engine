@@ -412,8 +412,6 @@ function initialize(): void {
 		{ name: 'Only on Deployment', value: 'deployed' }
 	]);
 
-	control('config-soundAttenuation-easingId')?.loadItems?.(Data.createEasingItems());
-
 	window.addEventListener('datachange', projectChange as EventListener);
 	const frame = getProjectSettingsFrame();
 	on(frame, 'close', windowClose);

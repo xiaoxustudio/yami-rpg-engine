@@ -8,6 +8,7 @@ import { toExcel, fromExcel } from './services/excel.ts';
 import { startTSC, stopTSC, compileTscFile } from './services/tsc.ts';
 import { getWindowFromEvent, createPlayerWindow } from './window-manager.ts';
 import * as apkProcessor from './apk.ts';
+import uglifyJs from 'uglify-js';
 
 /**
  * `on` 通道路径入参的统一体检：非空字符串、不含 NUL、且**归一化后是绝对路径**。
@@ -530,4 +531,66 @@ ipcMain.on(CHANNELS.on.stopTsc, () => {
 
 ipcMain.handle(CHANNELS.invoke.tscFile, async (_event, code) => {
 	return compileTscFile(code);
+});
+
+const validateJavaScript = (code: string): { error?: string } => {
+	try {
+		const ast = (
+			uglifyJs as unknown as {
+				parse(
+					source: string,
+					options?: { bare_returns?: boolean }
+				): { body?: Array<{ TYPE?: string }> };
+			}
+		).parse(code, { bare_returns: true });
+		const hasModuleSyntax = ast.body?.some(
+			(node) =>
+				node.TYPE === 'Import' ||
+				node.TYPE === 'ExportDeclaration' ||
+				node.TYPE === 'ExportDefault' ||
+				node.TYPE === 'ExportForeign' ||
+				node.TYPE === 'ExportReferences'
+		);
+		if (hasModuleSyntax) {
+			return { error: 'Cannot use import or export in script.' };
+		}
+		return {};
+	} catch (error) {
+		return { error: (error as Error).message };
+	}
+};
+
+ipcMain.handle(CHANNELS.invoke.validateJavaScript, (_event, code) => {
+	if (typeof code !== 'string') return { error: 'Invalid script.' };
+	return validateJavaScript(code);
+});
+
+ipcMain.handle(CHANNELS.invoke.minifyJavaScript, (_event, code) => {
+	if (typeof code !== 'string') return { error: 'Invalid script.' };
+	try {
+		const result = uglifyJs.minify(code, {
+			mangle: {
+				toplevel: false,
+				eval: true,
+				keep_fnames: false
+			},
+			compress: {
+				sequences: true,
+				properties: true,
+				booleans: true,
+				if_return: true,
+				join_vars: true
+			},
+			output: {
+				beautify: false
+			},
+			sourceMap: false
+		});
+		if (result.error) {
+			return { error: result.error.message ?? String(result.error) };
+		}
+		return { code: result.code };
+	} catch (error) {
+		return { error: (error as Error).message };
+	}
 });

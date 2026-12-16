@@ -15,7 +15,7 @@ import { TemplatesPath } from '@app/module/global.ts';
 import { getYamiI18n } from '@app/i18n';
 
 import { Path } from '@app/utils/config';
-import uglifyJs from 'uglify-js';
+import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { computed } from 'vue';
 import { getDeploymentStore } from '@app/stores/deployment';
 import type { DeploymentForm as DeploymentFormShape } from '@app/stores/deployment';
@@ -597,49 +597,16 @@ Deployment.compressJavaScript = function (
 	srcPath: string,
 	dstPath: string
 ) {
-	let uglifyJS: typeof uglifyJs | null;
-	try {
-		uglifyJS = uglifyJs;
-	} catch (_e) {
-		uglifyJS = null;
-	}
-
-	return new Promise((resolve: (value: unknown) => void, reject: (reason?: unknown) => void) => {
-		if (!uglifyJS) {
-			FSP.copyFile!(srcPath, dstPath).then(resolve, reject);
-			return;
+	return FSP.readFile!(srcPath, 'utf8').then(async (code: string) => {
+		try {
+			const result = await YamiIpc.invoke.minifyJavaScript(code);
+			if (result.error || !result.code) {
+				throw result.error ?? new Error('JavaScript minification failed.');
+			}
+			return await FSP.writeFile!(dstPath, result.code);
+		} catch {
+			return await FSP.copyFile!(srcPath, dstPath);
 		}
-		FSP.readFile!(srcPath, 'utf8')
-			.then((code: string) => {
-				try {
-					const result = uglifyJS!.minify(code, {
-						mangle: {
-							toplevel: false,
-							eval: true,
-							keep_fnames: false
-						},
-						compress: {
-							sequences: true,
-							properties: true,
-							booleans: true,
-							if_return: true,
-							join_vars: true
-						},
-						output: {
-							beautify: false
-						},
-						sourceMap: false
-					});
-					if (result.error) {
-						reject(result.error);
-						throw result.error;
-					}
-					return resolve(FSP.writeFile!(dstPath, result.code));
-				} catch {
-					FSP.copyFile!(srcPath, dstPath).then(resolve, reject);
-				}
-			})
-			.catch(reject);
 	});
 };
 
