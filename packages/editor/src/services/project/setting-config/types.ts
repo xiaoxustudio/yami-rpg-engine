@@ -19,6 +19,7 @@ export interface SettingOption {
 	min?: number;
 	max?: number;
 	step?: number;
+	decimals?: number;
 	optionsFn?: (ctx: OptionContext) => SelectItem[] | Promise<SelectItem[]>;
 	validate?: (value: string | number | boolean, config: Record<string, unknown>) => string | null;
 	onChange?: (value: string | number | boolean, config: Record<string, unknown>) => void;

@@ -1,18 +1,12 @@
 /**
- * `setting` 窗口的交接：只交出**帧根元素**。
+ * `setting` 窗口的交接：只暴露窗口侧需要接收的命令。
  *
- * 设置项是数据驱动的（`setting-config` 按 schema 渲染），所以没有「一批固定控件」可交；
- * 服务层真正需要的是「在设置窗口帧内查找」——`byId` 用 `querySelector` 在帧里找，
- * 窗口开关监听也挂在帧上。这两件事都只要根元素，不要注册表。
+ * 设置项由 Vue 按 schema 渲染，服务层不再在窗口帧里查找控件；窗口打开与保存由
+ * 窗口组件自己绑定，服务层只需要把「切到哪个分区」交给已挂载的窗口。
  */
 import { createFormBridge } from './form-bridge';
-import type { ControlApi } from './control-refs';
 
 export interface SettingWindowApi {
-	/** 窗口帧根元素；窗口未挂载时返回 null。 */
-	frame(): HTMLElement | null;
-	/** 窗口帧组件实例；窗口未挂载时返回 null。 */
-	windowFrame(): ControlApi | null;
 	/** 切到指定设置分区（窗口已挂载时可用）。 */
 	openSection?(id: string): void;
 }

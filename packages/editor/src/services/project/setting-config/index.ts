@@ -1,12 +1,9 @@
 import { getSettingWindowBridge } from '@app/composables/setting-window-bridge';
-import type { ControlApi } from '@app/composables/control-refs';
-import { on } from '@app/utils/element-utils.ts';
 import { GlobalPathForDir, GlobalPath } from '@app/utils/config';
 
 import { WebServer } from '@app/services/ipc/webserver.ts';
 import nodeFs from 'node:fs';
 import nodePath from 'node:path';
-import { SettingRenderer } from './renderer.ts';
 import { settingSchema, buildDefaultConfig } from './schema.ts';
 import type { SettingConfigShape } from './types.ts';
 
@@ -14,9 +11,6 @@ export const path = nodePath;
 
 export const SettingConfig = new (class {
 	config: SettingConfigShape = {} as SettingConfigShape;
-	private _rendered = false;
-	private _localizeBound = false;
-	private renderer = new SettingRenderer(this, settingSchema);
 
 	get homedir() {
 		return GlobalPathForDir;
@@ -57,39 +51,11 @@ export const SettingConfig = new (class {
 
 	constructor() {
 		this.load();
-		if (typeof document === 'undefined') return;
-		this.bindButtons();
-		if (!this._buttonsBound) {
-			const observer = new MutationObserver(() => {
-				if (!this._buttonsBound) this.bindButtons();
-				if (this._buttonsBound) observer.disconnect();
-			});
-			observer.observe(document.documentElement, { childList: true, subtree: true });
-		}
-	}
-
-	private _buttonsBound = false;
-	private bindButtons() {
-		if (this._buttonsBound) return;
-		if (typeof document === 'undefined') return;
-		const settingWindow = getSettingWindowBridge()?.windowFrame() ?? null;
-		if (!settingWindow) return;
-		this._buttonsBound = true;
-		on(settingWindow, 'open', this.open.bind(this));
-	}
-
-	open() {
-		this.bindButtons();
-		this.load();
-		this.render();
-		this.applyPendingSection();
-		const frame: ControlApi | null = getSettingWindowBridge()?.windowFrame() ?? null;
-		if (frame) on(frame, 'closed', () => this.close(), { once: true });
 	}
 
 	private _pendingSection: string | null = null;
 
-	/** 请求设置窗口切换到指定分区；窗口未挂载时记下，等 `open()` 时应用。 */
+	/** 请求设置窗口切换到指定分区；窗口未挂载时记下，等窗口打开时应用。 */
 	openAt(section: string): void {
 		const bridge = getSettingWindowBridge();
 		if (bridge) {
@@ -99,28 +65,11 @@ export const SettingConfig = new (class {
 		this._pendingSection = section;
 	}
 
-	private applyPendingSection(): void {
+	/** 取出并清空窗口打开前暂存的分区。 */
+	takePendingSection(): string | null {
 		const section = this._pendingSection;
-		if (!section) return;
 		this._pendingSection = null;
-		getSettingWindowBridge()?.openSection?.(section);
-	}
-
-	close() {
-		this.save();
-	}
-
-	private render() {
-		this.renderer.render();
-		this._rendered = true;
-		if (!this._localizeBound) {
-			this._localizeBound = true;
-			window.addEventListener('localize', () => {
-				if (!this._rendered) return;
-				this.renderer.applyL10n();
-				void this.renderer.reloadAllSelectOptions();
-			});
-		}
+		return section;
 	}
 
 	load() {

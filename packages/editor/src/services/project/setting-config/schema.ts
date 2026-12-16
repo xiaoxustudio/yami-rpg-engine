@@ -197,6 +197,7 @@ export const settingSchema: SettingSection[] = [
 				min: 0,
 				max: 2,
 				step: 0.1,
+				decimals: 2,
 				validate: (v) => {
 					const n = Number(v);
 					return Number.isFinite(n) && n >= 0 && n <= 2 ? null : '0-2';
@@ -231,6 +232,7 @@ export const settingSchema: SettingSection[] = [
 				default: 180000,
 				min: 1000,
 				max: 600000,
+				step: 1000,
 				validate: (v) => {
 					const n = Number(v);
 					return Number.isInteger(n) && n >= 1000 && n <= 600000 ? null : '1000-600000';
