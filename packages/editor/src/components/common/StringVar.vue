@@ -18,8 +18,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { YMStringVar, setElementCapabilities } from '@yami/ui-kit';
-import { defVar } from '@app/components/string-var';
+import { YMStringVar, defVar, setElementCapabilities } from '@yami/ui-kit';
 import CustomBox from '@app/components/common/CustomBox.vue';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';

@@ -1,28 +1,9 @@
-import {
-	getElementApi,
-	type NumberBoxApi,
-	type NumberVarApi,
-	type TextAreaVarApi
-} from '@yami/ui-kit';
-import {
-	addClass,
-	elementOf,
-	getFocus,
-	hide,
-	on,
-	read,
-	setTooltip,
-	show,
-	write
-} from '@app/utils/element-utils';
+import { nextTick, ref, watch } from 'vue';
+import { elementOf, write } from '@app/utils/element-utils';
 import { type ControlApi } from '@app/composables/control-refs';
-import { createTextAreaVar } from '@app/components/textarea-var.ts';
 import { Command } from '@app/commands/command-object.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
-import { createCustomBox } from '@app/components/custom-box.ts';
-import { createNumberVar } from '@app/components/number-var.ts';
-import { createSelectBox } from '@app/components/select-box.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Enum } from '@app/enum/enum-window.ts';
 import { getYamiI18n } from '@app/i18n';
@@ -30,7 +11,6 @@ import { requestFocus } from '@app/directives/focus';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
-import { Selection } from '@app/tools/text-capture.ts';
 import { useCommandSchema } from '@app/composables/useCommandSchema';
 import { Token } from '@app/commands/token.ts';
 import { CommandSchema } from '@app/commands/schema.ts';
@@ -250,55 +230,37 @@ Command.cases.callEvent = new CommandSchema({
 	}
 });
 
-interface CallEventInputApi {
-	loadItems?(items: unknown[]): void;
-	type?: string | null;
-	filter?: string | null;
-	on?(type: string, listener: (event: Event) => void): void;
-}
-
-const numBoxOf = (el: unknown): HTMLElement | null =>
-	getElementApi<NumberVarApi>(el)?.numBox ?? null;
-const strBoxOf = (el: unknown): HTMLElement | null =>
-	getElementApi<TextAreaVarApi>(el)?.strBox ?? null;
-
-interface CallEventParameter {
+interface CallEventParameterRow {
+	id: number;
 	key: string;
 	type: string;
-	label: Node;
-	input: HTMLElement & CallEventInputApi;
+	label: string;
+	tip: string;
+	value: unknown;
 }
 
-interface CallEventResultEl {
+interface CallEventResultRow {
 	type: string;
-	label: Node;
-	input: HTMLElement & CallEventInputApi;
+	filter: string;
+	label: string;
+	tip: string;
+	value: unknown;
 }
 
 export interface CallEventSchemaOptions {
-	/**
-	 * 窗口的控件表 getter（`useControlRefs` 建的那张）。
-	 *
-	 * 这扇窗口里只有**模板里那几个**控件走控件表；参数行 / 返回值行是运行时用 `createXxxBox()`
-	 * 建出来的工厂件，能力在 ui-kit 的旁表里（`getElementApi`），它们只在本模块内被持有，
-	 * 不经过控件表。
-	 */
 	controls?: () => Partial<Record<string, ControlApi | null>>;
 }
 
 export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) {
 	const { form, load, commit } = useCommandSchema('callEvent', { skipWrite: true });
-	let parameters: CallEventParameter[] = [];
-	let eventResult: CallEventResultEl | null = null;
+	const parameterRows = ref<CallEventParameterRow[]>([]);
+	const resultRow = ref<CallEventResultRow | null>(null);
 	let pendingArgs: CallEventArg[] | null = [];
 	let createdEventId: string | null = null;
+	let rowSeq = 0;
 
-	/** 窗口根元素（`WindowFrame` 的 `root`）—— 取 `grid-box` 与改高度都要它。 */
 	const frameRoot = (): HTMLElement | null =>
 		elementOf(options.controls?.()['callEvent']) as HTMLElement | null;
-
-	const labelTemplate = (): HTMLElement | null =>
-		elementOf(options.controls?.()['callEvent-label-template']) as HTMLElement | null;
 
 	const getGridBox = (): HTMLElement | null =>
 		(frameRoot()?.querySelector('.grid-box') as HTMLElement | null) ?? null;
@@ -310,21 +272,17 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			frame.style.height = `${gridBox.clientHeight + 78}px`;
 		}
 	};
-	const clearGlobalEventElements = (): void => {
-		for (const { label, input } of parameters) {
-			if (strBoxOf(input)) {
-				Selection.removeEventListeners!(strBoxOf(input) as HTMLTextAreaElement);
-			}
-			(label as Element).remove();
-			input.remove();
-		}
-		parameters.length = 0;
-		if (eventResult) {
-			(eventResult.label as Element)!.remove();
-			eventResult.input!.remove();
-			eventResult = null;
-		}
+
+	const focusEventControl = (index?: number): void => {
+		const grid = getGridBox();
+		if (!grid) return;
+		const controls = grid.querySelectorAll(
+			'.call-event-component input, .call-event-component textarea'
+		);
+		const el = index === undefined ? controls[controls.length - 1] : controls[index];
+		(el as HTMLElement | undefined)?.focus();
 	};
+
 	const getDefaultArgValue = (type: string): unknown => {
 		switch (type) {
 			case 'boolean':
@@ -344,124 +302,18 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			case 'light':
 			case 'element':
 				return { type: 'trigger' };
-		}
-	};
-	const createParameterElements = (parameter: CallEventArg): void => {
-		const { type, key, note } = parameter;
-		const name = key ? key.charAt(0).toUpperCase() + key.slice(1) : '';
-		const labelEl = labelTemplate()?.cloneNode(true) as HTMLElement | undefined;
-		if (!labelEl) return;
-		labelEl.textContent = name;
-		let input: HTMLElement & CallEventInputApi;
-		switch (type) {
-			case 'boolean':
-				input = createSelectBox().root;
-				getElementApi<CallEventInputApi>(input)?.loadItems?.([
-					{ name: 'False', value: false },
-					{ name: 'True', value: true }
-				]);
-				break;
-			case 'number': {
-				input = createNumberVar().root;
-				const numBox = numBoxOf(input);
-				const numBoxApi = numBox ? getElementApi<NumberBoxApi>(numBox) : null;
-				const numInput = numBoxApi?.input;
-				if (numInput) {
-					numInput.min = '-1000000000';
-					numInput.max = '1000000000';
-				}
-				numBoxApi?.setDecimals?.(10);
-				break;
-			}
-			case 'string': {
-				input = createTextAreaVar().root;
-				const strBox = strBoxOf(input);
-				if (strBox) {
-					strBox.setAttribute(
-						'menu',
-						'tag-local-var tag-global-var tag-dynamic-global-var tag-localization'
-					);
-					Selection.addEventListeners!(strBox as HTMLTextAreaElement);
-				}
-				addClass(input, 'callEvent-argument-string');
-				on(input, 'change', () => resizeWindow());
-				break;
-			}
-			case 'object':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'object';
-				break;
-			case 'actor':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'actor';
-				break;
-			case 'skill':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'skill';
-				break;
-			case 'state':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'state';
-				break;
-			case 'equipment':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'equipment';
-				break;
-			case 'item':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'item';
-				break;
-			case 'trigger':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'trigger';
-				break;
-			case 'light':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'light';
-				break;
-			case 'element':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'element';
-				break;
 			default:
 				throw new Error(`[CallEvent] 未支持的参数类型: ${type}`);
 		}
-		if (note) {
-			setTooltip(input, `<b>${name}</b>\n${note}`);
-		}
-		addClass(input, 'call-event-component');
-		const gridBox = getGridBox();
-		if (!gridBox) return;
-		gridBox.appendChild(labelEl);
-		gridBox.appendChild(input);
-		parameters.push({ key, type, label: labelEl, input });
 	};
-	const createEventResultElements = (type: string): void => {
-		let input: HTMLElement & CallEventInputApi;
+
+	const getResultFilter = (type: string): string => {
 		switch (type) {
-			case 'none':
-				return;
 			case 'boolean':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'boolean';
-				break;
 			case 'number':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'number';
-				break;
 			case 'string':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'string';
-				break;
 			case 'object':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'object';
-				break;
+				return type;
 			case 'actor':
 			case 'skill':
 			case 'state':
@@ -470,75 +322,102 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			case 'trigger':
 			case 'light':
 			case 'element':
-				input = createCustomBox().root as HTMLElement & CallEventInputApi;
-				input.type = 'variable';
-				input.filter = 'object';
-				break;
+				return 'object';
 			default:
 				throw new Error(`[CallEvent] 未支持的返回值类型: ${type}`);
 		}
-		write(input, { type: 'local', key: '' });
-		const text = t('command.callEvent.return');
-		const tip = t('command.callEvent.return.tip');
-		const labelEl = labelTemplate()?.cloneNode(true) as HTMLElement | undefined;
-		if (!labelEl) return;
-		labelEl.textContent = text;
-		setTooltip(input, `<b>${text}</b>\n${tip}`);
-		addClass(input, 'call-event-component');
-		const gridBox = getGridBox();
-		if (!gridBox) return;
-		gridBox.appendChild(labelEl);
-		gridBox.appendChild(input);
-		eventResult = { type, label: labelEl, input };
 	};
+
+	const createParameterRow = (parameter: CallEventArg): CallEventParameterRow => {
+		const { type, key, note } = parameter;
+		const name = key ? key.charAt(0).toUpperCase() + key.slice(1) : '';
+		return {
+			id: ++rowSeq,
+			key,
+			type,
+			label: name,
+			tip: note ? `<b>${name}</b>\n${note}` : '',
+			value: getDefaultArgValue(type)
+		};
+	};
+
+	const createResultRow = (type: string): CallEventResultRow | null => {
+		if (type === 'none') return null;
+		const label = t('command.callEvent.return');
+		const tip = t('command.callEvent.return.tip');
+		return {
+			type,
+			filter: getResultFilter(type),
+			label,
+			tip: `<b>${label}</b>\n${tip}`,
+			value: { type: 'local', key: '' }
+		};
+	};
+
+	const clearGlobalEventElements = (): void => {
+		parameterRows.value = [];
+		resultRow.value = null;
+	};
+
 	const writeEventArgs = (args: CallEventArg[]): void => {
-		outer: for (const { type, key, input } of parameters) {
+		for (const row of parameterRows.value) {
+			let matched = false;
 			for (const arg of args) {
-				if (arg.key === key && arg.type === type) {
-					write(input, arg.value);
-					continue outer;
+				if (arg.key === row.key && arg.type === row.type) {
+					row.value = arg.value;
+					matched = true;
+					break;
 				}
 			}
-			write(input, getDefaultArgValue(type));
+			if (!matched) {
+				row.value = getDefaultArgValue(row.type);
+			}
 		}
 	};
+
 	const readEventArgs = (): CallEventArg[] | null => {
 		const args: CallEventArg[] = [];
-		for (const { type, key, input } of parameters) {
-			const value = read(input);
-			if (type === 'object' && VariableGetter.isNone!(value)) {
-				getFocus(input);
+		const rows = parameterRows.value;
+		for (let i = 0; i < rows.length; i++) {
+			const row = rows[i];
+			if (row.type === 'object' && VariableGetter.isNone!(row.value as { key: string })) {
+				focusEventControl(i);
 				return null;
 			}
-			args.push({ type, key, value });
+			args.push({ type: row.type, key: row.key, value: row.value });
 		}
 		return args;
 	};
+
 	const writeEventResult = (data: CallEventResultData): void => {
-		if (eventResult === null) return;
+		const row = resultRow.value;
+		if (row === null) return;
 		if (data.type === 'none') return;
 		const baseTypes = 'boolean|number|string';
 		const objectTypes = 'actor|skill|state|equipment|item|trigger|light|element|any';
 		if (
-			data.type === eventResult.type ||
+			data.type === row.type ||
 			(baseTypes.includes(data.type) &&
-				baseTypes.includes(eventResult.type) &&
-				data.variable!.type === 'local') ||
-			(objectTypes.includes(data.type) && objectTypes.includes(eventResult.type))
+				baseTypes.includes(row.type) &&
+				data.variable?.type === 'local') ||
+			(objectTypes.includes(data.type) && objectTypes.includes(row.type))
 		) {
-			write(eventResult.input, data.variable);
+			row.value = data.variable;
 		}
 	};
+
 	const readEventResult = (): CallEventResultData => {
-		const data: CallEventResultData = { type: 'none' };
-		if (eventResult !== null) {
-			data.type = eventResult.type;
-			data.variable = read(eventResult.input);
-		}
-		return data;
+		const row = resultRow.value;
+		if (row === null) return { type: 'none' };
+		return {
+			type: row.type,
+			variable: row.value as { type: string; key: string }
+		};
 	};
+
 	const typeWrite = (event: { value: string }): void => {
 		const type = event.value;
+		form.type = type;
 		if (type !== 'inherited') {
 			const elEventType = options.controls?.()['callEvent-eventType'];
 			const source = EventEditor.types?.[type] ?? EventEditor.types?.all;
@@ -548,15 +427,9 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			elEventType?.createTooltip?.();
 			write(elEventType, eventTypes[0].value);
 		}
-		for (const element of [
-			...parameters.flatMap(({ label, input }) => [label, input]),
-			...(eventResult ? [eventResult.label, eventResult.input] : [])
-		]) {
-			if (type === 'global') show(element);
-			else hide(element);
-		}
-		resizeWindow();
+		void nextTick(resizeWindow);
 	};
+
 	const eventIdWrite = (event: { value: string }): void => {
 		const id = event.value;
 		if (id === createdEventId) {
@@ -569,23 +442,27 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			const globalEvent = Data.events?.[id];
 			if (globalEvent) {
 				const flags = {} as Record<string, boolean>;
+				const rows: CallEventParameterRow[] = [];
 				for (const parameter of globalEvent.parameters) {
 					if (parameter.key in flags) {
 						continue;
 					}
 					flags[parameter.key] = true;
-					createParameterElements(parameter);
+					rows.push(createParameterRow(parameter));
 				}
-				createEventResultElements(globalEvent.returnType);
+				parameterRows.value = rows;
+				resultRow.value = createResultRow(globalEvent.returnType);
 			}
 		}
-		resizeWindow();
+		void nextTick(resizeWindow);
 	};
+
 	const eventIdInput = (_event: { value: string }): void => {
 		if (pendingArgs) {
 			writeEventArgs(pendingArgs);
 		}
 	};
+
 	const onLoad = (params: Record<string, unknown>): void => {
 		load({
 			type: params.type ?? 'global',
@@ -606,6 +483,7 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 		writeEventResult((params.eventResult ?? { type: 'none' }) as CallEventResultData);
 		requestFocus('callEvent-type');
 	};
+
 	const onSave = (): void => {
 		const type = form.type as string;
 		switch (type) {
@@ -622,7 +500,7 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 					eventResultData.type !== 'none' &&
 					VariableGetter.isNone!(eventResultData.variable!)
 				) {
-					getFocus(eventResult?.input);
+					focusEventControl(parameterRows.value.length);
 					return;
 				}
 				commit({ type, eventId, eventArgs, eventResult: eventResultData });
@@ -652,11 +530,21 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			}
 		}
 	};
+
 	const onWindowClosed = (): void => {
 		pendingArgs = [];
 		createdEventId = null;
 		clearGlobalEventElements();
 	};
+
+	watch(
+		[parameterRows, resultRow, () => form.type],
+		() => {
+			void nextTick(resizeWindow);
+		},
+		{ deep: true }
+	);
+
 	Command.cases.callEvent.customLoad = onLoad;
 	Command.cases.callEvent.customSave = onSave;
 	return {
@@ -666,6 +554,8 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 		typeWrite,
 		eventIdWrite,
 		eventIdInput,
-		onWindowClosed
+		onWindowClosed,
+		parameterRows,
+		resultRow
 	};
 }

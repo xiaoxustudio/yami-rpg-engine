@@ -392,18 +392,6 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		input.remove();
 	});
 
-	it('cancel 按 DOM 祖先定位并关闭对应窗口', () => {
-		const frame = makeFrame('cancel-window');
-		frame.classList.add('window-frame');
-		Window.open!('cancel-window');
-		const button = document.createElement('button');
-		frame.appendChild(button);
-		button.addEventListener('click', Window.cancel as EventListener);
-		button.click();
-		expect(Window.frames).toHaveLength(0);
-		expect(document.body.style.pointerEvents).toBe('inherit');
-	});
-
 	it('组件 cancel 事件直接关闭（不经 Window.close）时也能恢复模态', () => {
 		const frame = makeFrame('inner-close');
 		const pointerenter = vi.fn();

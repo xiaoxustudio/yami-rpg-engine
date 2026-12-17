@@ -99,14 +99,59 @@
 				v-focus
 				v-model="form.eventType"
 			/>
-		</div>
-
-		<div class="hidden">
-			<div
-				class="text call-event-component"
-				id="callEvent-label-template"
-				:ref="controlRef('callEvent-label-template')"
-			></div>
+			<template v-for="row in parameterRows" :key="row.id">
+				<div class="text call-event-component" v-show="form.type === 'global'">
+					{{ row.label }}
+				</div>
+				<SelectBox
+					v-if="row.type === 'boolean'"
+					class="call-event-component"
+					v-show="form.type === 'global'"
+					:items="booleanItems"
+					v-tip="row.tip"
+					v-model="row.value"
+				/>
+				<NumberVar
+					v-else-if="row.type === 'number'"
+					class="call-event-component"
+					v-show="form.type === 'global'"
+					min="-1000000000"
+					max="1000000000"
+					:decimals="10"
+					v-tip="row.tip"
+					v-model="row.value"
+				/>
+				<TextAreaVar
+					v-else-if="row.type === 'string'"
+					class="call-event-component callEvent-argument-string"
+					v-show="form.type === 'global'"
+					menu="tag-local-var tag-global-var tag-dynamic-global-var tag-localization"
+					v-tip="row.tip"
+					v-model="row.value"
+				/>
+				<CustomBox
+					v-else
+					class="call-event-component"
+					v-show="form.type === 'global'"
+					v-tip="row.tip"
+					:type="row.type === 'object' ? 'variable' : row.type"
+					:filter="row.type === 'object' ? 'object' : undefined"
+					v-model="row.value"
+				/>
+			</template>
+			<template v-if="resultRow">
+				<div class="text call-event-component" v-show="form.type === 'global'">
+					{{ resultRow.label }}
+				</div>
+				<CustomBox
+					class="call-event-component"
+					v-show="form.type === 'global'"
+					v-tip="resultRow.tip"
+					type="variable"
+					:filter="resultRow.filter"
+					v-model="resultRow.value"
+				/>
+			</template>
 		</div>
 	</WindowFrame>
 </template>
@@ -121,6 +166,8 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
+import NumberVar from '@app/components/common/NumberVar.vue';
+import TextAreaVar from '@app/components/common/TextAreaVar.vue';
 import { useControlRefs } from '@app/composables/control-refs';
 
 /** 控件 id 联合：模板与脚本共用，拼错在 tsc / vue-tsc 就红。 */
@@ -132,7 +179,6 @@ type Id =
 	| 'callEvent-eventId'
 	| 'callEvent-eventType'
 	| 'callEvent-item'
-	| 'callEvent-label-template'
 	| 'callEvent-light'
 	| 'callEvent-skill'
 	| 'callEvent-state'
@@ -142,8 +188,21 @@ const { controls, controlRef } = useControlRefs<Id>();
 
 const { t } = useI18n();
 
-const { form, save, typeWrite, eventIdWrite, eventIdInput, onWindowClosed } =
-	useCallEventCommandSchema({ controls: () => controls });
+const booleanItems = [
+	{ name: 'False', value: false },
+	{ name: 'True', value: true }
+];
+
+const {
+	form,
+	save,
+	typeWrite,
+	eventIdWrite,
+	eventIdInput,
+	onWindowClosed,
+	parameterRows,
+	resultRow
+} = useCallEventCommandSchema({ controls: () => controls });
 
 const onTypeWrite = (value: unknown) => {
 	typeWrite({ value: value as string });

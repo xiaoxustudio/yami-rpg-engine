@@ -5,11 +5,13 @@ import { elementDataOf } from '../../../utils/element-data';
 
 interface Props {
 	id?: string;
+	menu?: string;
 	modelValue?: unknown;
 	disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+	menu: '',
 	modelValue: null as never,
 	disabled: false
 });
@@ -240,6 +242,7 @@ onMounted(() => {
 		<YMTextArea
 			v-show="mode === 'constant'"
 			ref="areaRef"
+			:menu="props.menu"
 			:model-value="textValue"
 			@update:model-value="onTextInput"
 		/>

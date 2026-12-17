@@ -3,7 +3,6 @@ import { reactive } from 'vue';
 import { Window } from '@app/tools/window-object.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { Command } from '@app/commands/command-object.ts';
-import { createSelectBox } from '@app/components/select-box.ts';
 import { requestFocus } from '@app/directives/focus';
 import { Enum } from '@app/enum/enum-window.ts';
 import { ParamHistory } from '@app/composables/useParamHistory';
@@ -11,13 +10,69 @@ import { GameLocal } from '@app/local/local-object.ts';
 
 import { IListInterface } from '@app/types/list-interface.ts';
 import { IUndoRedoHistory } from '@app/types/history.ts';
-import type { SelectBoxApi } from '@yami/ui-kit';
 
-/**
- * 类型选择框是命令式工厂件：能力在 ui-kit 旁表里（元素只作 key），
- * 不能直接 `typeBox.write()`。取用即触发 getter 的懒创建。
- */
-const typeBoxApi = (): SelectBoxApi | null => AttributeListInterface.typeBox?.api ?? null;
+interface AttributeTypeTarget {
+	enable?: () => void;
+	disable?: () => void;
+	setRelatedVisible?: (visible: boolean) => void;
+	root?: HTMLElement;
+}
+
+interface AttributeTypeRelation {
+	case: string | string[];
+	targets: unknown[];
+}
+
+let attributeType: string | null = null;
+let attributeTypeRelations: AttributeTypeRelation[] = [];
+
+const applyTypeTarget = (target: unknown, visible: boolean): void => {
+	const item = target as AttributeTypeTarget | null;
+	if (!item) return;
+	if (visible) item.enable?.();
+	else item.disable?.();
+	if (typeof item.setRelatedVisible === 'function') {
+		item.setRelatedVisible(visible);
+		return;
+	}
+	if (item.root instanceof HTMLElement) {
+		item.root.style.display = visible ? '' : 'none';
+	}
+};
+
+const syncTypeRelation = (): void => {
+	const selection = attributeTypeRelations.filter((entry) =>
+		Array.isArray(entry.case)
+			? entry.case.includes(attributeType ?? '')
+			: entry.case === attributeType
+	);
+	const selectedTargets = selection.flatMap((entry) => entry.targets);
+	for (const entry of attributeTypeRelations) {
+		if (selection.includes(entry)) continue;
+		for (const target of entry.targets) {
+			if (!selectedTargets.includes(target)) applyTypeTarget(target, false);
+		}
+	}
+	for (const target of selectedTargets) applyTypeTarget(target, true);
+};
+
+const attributeTypeBox = {
+	loadItems(_items: unknown[]): void {},
+	enableHiddenMode(): void {},
+	relate(entries: unknown): void {
+		attributeTypeRelations = entries as AttributeTypeRelation[];
+		syncTypeRelation();
+	},
+	write(value: string | null | undefined): void {
+		attributeType = value ?? null;
+		syncTypeRelation();
+	},
+	read(): string | null {
+		return attributeType;
+	}
+};
+
+const typeBoxApi = () => attributeTypeBox;
 
 interface AttributeItemShape {
 	key: string;
@@ -252,12 +307,5 @@ export class AttributeListInterface implements IListInterface {
 				form.enumValue = Enum.getDefStringId(attr.enum);
 			}
 		}
-	}
-
-	static _typeBox: ReturnType<typeof createSelectBox> | null = null;
-
-	static get typeBox() {
-		if (!this._typeBox) this._typeBox = createSelectBox();
-		return this._typeBox;
 	}
 }

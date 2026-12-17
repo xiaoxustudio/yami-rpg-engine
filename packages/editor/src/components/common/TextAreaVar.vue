@@ -4,6 +4,7 @@
 		:model-value="props.modelValue"
 		@update:model-value="onValue"
 		:id="props.id"
+		:menu="props.menu"
 	>
 		<template #variable>
 			<CustomBox
@@ -18,17 +19,18 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { YMTextAreaVar, setElementCapabilities } from '@yami/ui-kit';
-import { defVar } from '@app/components/textarea-var';
+import { YMTextAreaVar, defVar, setElementCapabilities } from '@yami/ui-kit';
 import CustomBox from '@app/components/common/CustomBox.vue';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {
 	id?: string;
+	menu?: string;
 	modelValue?: unknown;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+	menu: '',
 	modelValue: null as never
 });
 

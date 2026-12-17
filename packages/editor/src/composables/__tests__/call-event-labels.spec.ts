@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import CallEvent from '@app/components/commands/CallEvent.vue';
 import { Command } from '@app/commands/command-object.ts';
@@ -59,6 +60,7 @@ describe('CallEvent 参数标签与显隐', () => {
 		await wrapper.vm.$nextTick();
 
 		loadGlobalEvent();
+		await nextTick();
 
 		const labels = labelsInGrid();
 		expect(labels.length).toBeGreaterThanOrEqual(3);
@@ -79,6 +81,7 @@ describe('CallEvent 参数标签与显隐', () => {
 		await wrapper.vm.$nextTick();
 
 		loadGlobalEvent();
+		await nextTick();
 
 		const all = Array.from(
 			gridBox().querySelectorAll('.call-event-component')

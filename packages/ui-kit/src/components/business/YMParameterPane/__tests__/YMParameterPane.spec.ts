@@ -51,10 +51,6 @@ interface ParameterPaneElement extends HTMLElement {
 	update: () => void;
 	clear: () => void;
 	on: (name: string, cb: (e: unknown) => void) => void;
-	applyAffix: (
-		input: HTMLElement,
-		affix: { key: string; type: string; prefix?: string; suffix?: string }
-	) => void;
 	configure: (options: { detailTarget?: () => HTMLElement | null }) => void;
 	getData: () => unknown;
 }
@@ -113,15 +109,7 @@ describe('YMParameterPane', () => {
 		const wrapper = mount(YMParameterPane, { props: makeProps() });
 		expect(wrapper.element.classList.contains('parameter-pane')).toBe(true);
 		const vm = wrapper.vm as unknown as ParameterPaneElement;
-		for (const name of [
-			'bind',
-			'rewrite',
-			'update',
-			'clear',
-			'on',
-			'configure',
-			'applyAffix'
-		]) {
+		for (const name of ['bind', 'rewrite', 'update', 'clear', 'on', 'configure']) {
 			expect(typeof vm[name], name).toBe('function');
 		}
 	});
@@ -392,17 +380,34 @@ describe('YMParameterPane', () => {
 		target.remove();
 	});
 
-	it('applyAffix adds prefix and suffix elements', () => {
+	it('renders prefix and suffix affixes from parameter definitions', async () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({
-				measureText: () => ({ width: 10 })
+				measureText: () => ({ width: 10 }),
+				dataManifest: () => ({
+					guidMap: {
+						s1: metaWith([
+							{
+								key: 'a',
+								type: 'number-box',
+								alias: 'alpha',
+								prefix: '$',
+								suffix: 'px'
+							}
+						])
+					}
+				})
 			})
 		});
 		const vm = wrapper.vm as unknown as ParameterPaneElement;
-		const input = document.createElement('div');
-		input.appendChild(document.createElement('input'));
-		vm.applyAffix(input, { key: 'a', type: 'number', prefix: '$', suffix: 'px' });
-		expect(input.querySelector('.param-affix.left')?.textContent).toBe('$');
-		expect(input.querySelector('.param-affix.right')?.textContent).toBe('px');
+		vm.bind(makeScriptList([{ id: 's1', parameters: { a: 5 } }], { a: 5 }));
+		vm.update();
+		await nextTick();
+		expect(wrapper.find('.param-affix.left').text()).toBe('$');
+		expect(wrapper.find('.param-affix.right').text()).toBe('px');
+		const control = wrapper.find('.param-control').element as HTMLElement;
+		expect(control.style.paddingLeft).toBe('18px');
+		expect(control.style.paddingRight).toBe('18px');
+		expect('applyAffix' in vm).toBe(false);
 	});
 });

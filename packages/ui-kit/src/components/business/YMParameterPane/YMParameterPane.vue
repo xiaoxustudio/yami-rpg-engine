@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, shallowRef, type Component } from 'vue';
-import { addClass, dispatchChangeEvent, dispatchUpdateEvent, read } from '../../../utils/dom';
+import { dispatchChangeEvent, dispatchUpdateEvent, read } from '../../../utils/dom';
 import YMDetailBox from '../../basic/YMDetailBox/YMDetailBox.vue';
 import YMDetailSummary from '../../basic/YMDetailSummary/YMDetailSummary.vue';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
@@ -81,6 +81,7 @@ interface ViewRow {
 	invalid: boolean;
 	disabled: boolean;
 	branched: boolean;
+	affixStyle: Record<string, string>;
 	parameters: Record<string, unknown>;
 	detail?: DetailModel;
 	repeatableRow?: ViewRow;
@@ -203,7 +204,6 @@ interface ParameterPaneApi {
 	updateParamDisplay: typeof updateParamDisplay;
 	clear: typeof clear;
 	on: typeof on;
-	applyAffix: typeof applyAffix;
 	getCustomTarget: () => HTMLElement | null;
 	onResize?: () => void;
 }
@@ -369,54 +369,6 @@ const rewrite = (parameters: Record<string, unknown>, key: string): void => {
 	}
 };
 
-const applyAffix = (input: HTMLElement, param: ParamDef): void => {
-	const font = 'var(--ym-font-mono)';
-	const inner = (input as HTMLElement & { input?: HTMLElement }).input ?? null;
-	if (param.prefix) {
-		const pre = document.createElement('div');
-		pre.textContent = param.prefix;
-		addClass(pre, 'param-affix');
-		addClass(pre, 'left');
-		addClass(pre, 'text');
-		input.insertBefore(pre, inner);
-	}
-	if (param.suffix) {
-		const suf = document.createElement('div');
-		suf.textContent = param.suffix;
-		addClass(suf, 'param-affix');
-		addClass(suf, 'right');
-		addClass(suf, 'text');
-		input.insertBefore(suf, inner);
-	}
-	if (inner) {
-		if (param.prefix) {
-			const pw = getMeasureText(param.prefix, font).width + 8;
-			inner.style.paddingLeft = pw + 'px';
-		}
-		if (param.suffix) {
-			const sw = getMeasureText(param.suffix, font).width + 8;
-			inner.style.paddingRight = sw + 'px';
-		}
-	}
-};
-
-const applyAffixPadding = (row: ViewRow, rootEl: HTMLElement): void => {
-	const param = row.parameter;
-	if (!param.prefix && !param.suffix) return;
-	const control = row.control;
-	const inner = (control?.inputEl ??
-		control?.input ??
-		rootEl.querySelector('input')) as HTMLElement | null;
-	if (!inner) return;
-	const font = 'var(--ym-font-mono)';
-	if (param.prefix) {
-		inner.style.paddingLeft = getMeasureText(param.prefix, font).width + 8 + 'px';
-	}
-	if (param.suffix) {
-		inner.style.paddingRight = getMeasureText(param.suffix, font).width + 8 + 'px';
-	}
-};
-
 const bindControl = (row: ViewRow, control: unknown): void => {
 	if (!control) {
 		row.control = null;
@@ -429,7 +381,6 @@ const bindControl = (row: ViewRow, control: unknown): void => {
 	const rootEl = row.control.root instanceof HTMLElement ? row.control.root : null;
 	if (!rootEl) return;
 	if (row.tip) getSetTooltip()?.(rootEl, row.tip);
-	applyAffixPadding(row, rootEl);
 };
 
 const validateRowValue = (row: ViewRow, value: unknown): void => {
@@ -513,6 +464,14 @@ const createViewRow = (
 ): ViewRow | null => {
 	const spec = createControlSpec(parameter);
 	if (!spec) return null;
+	const affixStyle: Record<string, string> = {};
+	const font = 'var(--ym-font-mono)';
+	if (parameter.prefix) {
+		affixStyle.paddingLeft = getMeasureText(parameter.prefix, font).width + 8 + 'px';
+	}
+	if (parameter.suffix) {
+		affixStyle.paddingRight = getMeasureText(parameter.suffix, font).width + 8 + 'px';
+	}
 	const row: ViewRow = {
 		id: ++rowSeq,
 		key: parameter.key,
@@ -525,6 +484,7 @@ const createViewRow = (
 		invalid: false,
 		disabled: Boolean(parameter.readonly),
 		branched: Boolean((parameter as { wrap?: boolean }).wrap),
+		affixStyle,
 		parameters,
 		detail,
 		repeatableRow,
@@ -804,7 +764,6 @@ onMounted(() => {
 		updateParamDisplay,
 		clear,
 		on,
-		applyAffix,
 		getCustomTarget
 	};
 	Object.assign(api, paneApi);
@@ -847,7 +806,7 @@ defineExpose(api);
 											:key="subRow.id"
 										>
 											<div class="text">{{ subRow.label }}</div>
-											<div class="param-control">
+											<div class="param-control" :style="subRow.affixStyle">
 												<div
 													v-if="subRow.parameter.prefix"
 													class="param-affix left text"
@@ -878,7 +837,12 @@ defineExpose(api);
 							</div>
 							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
 						</div>
-						<div v-else class="param-control" v-show="row.visible">
+						<div
+							v-else
+							class="param-control"
+							:style="row.affixStyle"
+							v-show="row.visible"
+						>
 							<div v-if="row.parameter.prefix" class="param-affix left text">
 								{{ row.parameter.prefix }}
 							</div>
@@ -924,7 +888,7 @@ defineExpose(api);
 											:key="subRow.id"
 										>
 											<div class="text">{{ subRow.label }}</div>
-											<div class="param-control">
+											<div class="param-control" :style="subRow.affixStyle">
 												<div
 													v-if="subRow.parameter.prefix"
 													class="param-affix left text"
@@ -955,7 +919,12 @@ defineExpose(api);
 							</div>
 							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
 						</div>
-						<div v-else class="param-control" v-show="row.visible">
+						<div
+							v-else
+							class="param-control"
+							:style="row.affixStyle"
+							v-show="row.visible"
+						>
 							<div v-if="row.parameter.prefix" class="param-affix left text">
 								{{ row.parameter.prefix }}
 							</div>

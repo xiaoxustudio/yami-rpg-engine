@@ -23,8 +23,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { YMFileBrowser, type MenuItem, type MenuOptions } from '@yami/ui-kit';
+import {
+	computed,
+	defineComponent,
+	h,
+	nextTick,
+	onMounted,
+	ref,
+	render as renderVNode,
+	watch
+} from 'vue';
+import {
+	YMFileBrowser,
+	setElementApi,
+	type MenuItem,
+	type MenuOptions,
+	type TextBoxApi
+} from '@yami/ui-kit';
+import TextBox from '@app/components/common/TextBox.vue';
 import { Menu } from '@app/components/menu-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getWindowStore } from '@app/stores/window';
@@ -38,10 +54,87 @@ import { FS, FSP } from '@app/services/file-system/fs-bridge.ts';
 import { FolderItem } from '@app/services/file-system/file-item.ts';
 import { getYamiI18n } from '@app/i18n';
 
-/** 文件浏览器只要元素（重命名输入框）；能力在 api 上，元素由 pair.root 取 */
-const createTextBox: TextBoxFactory = () => createTextBoxElement().root;
+const createTextBox: TextBoxFactory = () => {
+	const host = createDetachedElement();
+	let control: unknown = null;
+	const Bridge = defineComponent({
+		setup() {
+			return () =>
+				h(TextBox, {
+					ref: (target: unknown) => {
+						control = target;
+					}
+				});
+		}
+	});
+	renderVNode(h(Bridge), host);
+	const root = host.firstElementChild as HTMLElement | null;
+	if (!root) return null;
+	host.removeChild(root);
+	type TextBoxInstance = {
+		input?: HTMLInputElement | null;
+		read(): string;
+		write(value: string): void;
+		insert(value: string): void;
+		enable(): void;
+		disable(): void;
+		focus(): void;
+		getFocus(mode: string | null): HTMLInputElement;
+		setPlaceholder(value: string): void;
+		setMaxLength(length: number): void;
+		fitContent(): void;
+		deleteInputContent(): void;
+		addCloseButton(): void;
+		addKeydownFilter(): void;
+		on(
+			type: string,
+			listener: (event: Event) => void,
+			options?: boolean | AddEventListenerOptions
+		): void;
+	};
+	let pendingMaxLength: number | null = null;
+	let appliedMaxLength = false;
+	const instance = (): TextBoxInstance | null => {
+		const current = control as TextBoxInstance | null;
+		if (current && pendingMaxLength !== null && !appliedMaxLength) {
+			appliedMaxLength = true;
+			current.setMaxLength(pendingMaxLength);
+		}
+		return current;
+	};
+	const api = {
+		get input() {
+			return instance()?.input ?? undefined;
+		},
+		lastText: '',
+		hiddenNodes: [],
+		read: () => instance()?.read() ?? '',
+		write: (value: unknown) => instance()?.write(String(value ?? '')),
+		insert: (value: unknown) => instance()?.insert(String(value ?? '')),
+		enable: () => instance()?.enable(),
+		disable: () => instance()?.disable(),
+		focus: () => instance()?.focus(),
+		getFocus: (mode: unknown) => instance()?.getFocus((mode as string | null) ?? null),
+		setPlaceholder: (value: unknown) => instance()?.setPlaceholder(String(value ?? '')),
+		setMaxLength: (length: unknown) => {
+			pendingMaxLength = Number(length);
+			instance()?.setMaxLength(pendingMaxLength);
+		},
+		fitContent: () => instance()?.fitContent(),
+		deleteInputContent: () => instance()?.deleteInputContent(),
+		addCloseButton: () => instance()?.addCloseButton(),
+		addKeydownFilter: () => instance()?.addKeydownFilter(),
+		on: (
+			type: string,
+			listener: (event: Event) => void,
+			options?: boolean | AddEventListenerOptions
+		) => instance()?.on(type, listener, options)
+	} as unknown as TextBoxApi;
+	setElementApi(root, api);
+	return root;
+};
+import { createDetachedElement } from '@app/utils/dom';
 import { Path } from '@app/utils/config';
-import { createTextBoxElement } from '@yami/ui-kit';
 import type {
 	ClipboardHost,
 	DataHost,

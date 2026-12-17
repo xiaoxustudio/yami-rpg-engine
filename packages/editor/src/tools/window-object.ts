@@ -58,7 +58,6 @@ interface WindowShape extends DynamicShape {
 		  ) => void)
 		| null;
 	keydown: ((event: KeyboardEvent) => void) | null;
-	cancel: ((event: Event) => void) | null;
 }
 
 export const Window: WindowShape = {
@@ -87,8 +86,7 @@ export const Window: WindowShape = {
 	restoreActiveElement: null,
 	refocus: null,
 	confirm: null,
-	keydown: null,
-	cancel: null
+	keydown: null
 };
 
 Window.initialize = function (this: typeof Window) {
@@ -442,17 +440,6 @@ Window.keydown = function (this: typeof Window, event: KeyboardEvent) {
 				Window.refocus!();
 				Window.close!();
 				break;
-		}
-	}
-};
-
-Window.cancel = function (this: typeof Window, event: Event) {
-	let element = (event.target as HTMLElement).parentNode;
-	while (element) {
-		if ((element as HTMLElement).classList.contains('window-frame')) {
-			return Window.close!((element as HTMLElement).id);
-		} else {
-			element = element.parentNode;
 		}
 	}
 };
