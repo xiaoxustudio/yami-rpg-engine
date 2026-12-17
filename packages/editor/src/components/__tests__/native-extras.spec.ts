@@ -26,15 +26,13 @@ const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientWidth', { value: 300, configurable: true });
 };
 
-const nodeExtras = (_item: unknown, container: HTMLElement): VNode[] => {
-	container.parentElement?.classList.add('plugin-item');
-	return [];
-};
+const nodeExtras = (): VNode[] => [];
+const nodeClass = (): string[] => ['plugin-item'];
 
 describe('tree-api 原生 updateNodeElement（默认路径）', () => {
 	it('foldable=false → textIndent 0 + extras 渲染 + plugin-item class', async () => {
 		const wrapper = mount(TreeList, {
-			props: { id: 'native-test', nodeExtras },
+			props: { id: 'native-test', nodeExtras, nodeClass },
 			attachTo: document.body
 		});
 		await wrapper.vm.$nextTick();

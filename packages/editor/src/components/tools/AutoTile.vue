@@ -49,6 +49,7 @@
 				ref="templatesRef"
 				padded
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				@select="onTemplatesSelect"
 				@popup="onTemplatesPopup"
 				@change="onTemplatesChange"
@@ -187,8 +188,9 @@ const { t } = useI18n();
 
 const autoTileStore = getAutoTileStore();
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
-	(container.parentNode as HTMLElement | null)?.classList.add('plain');
+const nodeClass = (): string[] => ['plain'];
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { id?: string };
 	const count = AutoTile.templateCounts?.[node.id ?? ''];
 	return [

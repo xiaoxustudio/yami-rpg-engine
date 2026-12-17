@@ -8,6 +8,7 @@
 			ref="listEl"
 			padded
 			:node-extras="uiNodeExtras"
+			:node-class="uiNodeClass"
 			:node-icon-renderer="uiNodeIcon"
 			@select="onUiListSelect"
 			@record="onUiListRecord"
@@ -28,9 +29,12 @@ import { getLazyWindow } from '@app/tools/window-registry';
 import { rebindUiList } from '@app/engine/ui/ui-initialize.ts';
 import { updateListHead } from '@app/engine/ui/ui-list.ts';
 import { Data } from '@app/data/data-object.ts';
-import { callSetRecursiveStates, extrasListOf } from '@app/utils/tree-list-extras';
+import { callSetRecursiveStates, type ExtrasListElement } from '@app/utils/tree-list-extras';
 
 const UI = getLazyWindow('ui', () => import('@app/engine/ui/ui-singleton.ts').then((m) => m.UI));
+const listEl = ref<InstanceType<typeof TreeList> | null>(null);
+const uiListOf = (): ExtrasListElement | null =>
+	(listEl.value?.list as ExtrasListElement | null | undefined) ?? null;
 
 interface UiExtrasNode {
 	class?: string;
@@ -45,62 +49,68 @@ interface UiExtrasNode {
 	presetId?: string;
 }
 
-const onUiVisibilityPointerdown =
-	(item: UiExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list) return;
-		const { instance, hidden } = item;
-		const backups1 = callSetRecursiveStates(list, item, 'hidden', !hidden);
-		const backups2 = callSetRecursiveStates(list, instance, 'visible', hidden);
-		const length = Math.max(backups1.length, backups2.length);
-		for (let i = 0; i < length; i++) {
-			if (backups1[i] === backups2[i]) {
-				throw new Error('Failed to switch hidden state');
-			}
+const onUiVisibilityPointerdown = (item: UiExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = uiListOf();
+	if (!list) return;
+	const { instance, hidden } = item;
+	const backups1 = callSetRecursiveStates(list, item, 'hidden', !hidden);
+	const backups2 = callSetRecursiveStates(list, instance, 'visible', hidden);
+	const length = Math.max(backups1.length, backups2.length);
+	for (let i = 0; i < length; i++) {
+		if (backups1[i] === backups2[i]) {
+			throw new Error('Failed to switch hidden state');
 		}
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		UIEngine.requestRendering!.call(UI);
-		UI.history!.save({
-			type: 'ui-object-hidden',
-			item: item,
-			oldValues1: backups1,
-			oldValues2: backups2,
-			newValue: !hidden
-		});
-	};
+	}
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	UIEngine.requestRendering!.call(UI);
+	UI.history!.save({
+		type: 'ui-object-hidden',
+		item: item,
+		oldValues1: backups1,
+		oldValues2: backups2,
+		newValue: !hidden
+	});
+};
 
-const onUiLockPointerdown =
-	(item: UiExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list) return;
-		const { locked } = item;
-		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		UI.history!.save({
-			type: 'ui-object-locked',
-			item: item,
-			oldValues: backups,
-			newValue: !locked
-		});
-	};
+const onUiLockPointerdown = (item: UiExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = uiListOf();
+	if (!list) return;
+	const { locked } = item;
+	const backups = callSetRecursiveStates(list, item, 'locked', !locked);
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	UI.history!.save({
+		type: 'ui-object-locked',
+		item: item,
+		oldValues: backups,
+		newValue: !locked
+	});
+};
 
-const uiNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const uiNodeClass = (item: unknown) => {
 	const node = item as UiExtrasNode;
-	const element = container.parentNode as HTMLElement | null;
-	const nodes: VNode[] = [];
+	const add: string[] = [];
+	const remove: string[] = [];
 	if (node.class !== 'folder') {
-		element?.classList.add('reference');
+		add.push('reference');
 	} else {
-		element?.classList.remove('reference');
+		remove.push('reference');
 	}
 	if (node.enabled) {
-		element?.classList.remove('weak');
+		remove.push('weak');
 	} else {
-		element?.classList.add('weak');
+		add.push('weak');
+	}
+	return { add, remove };
+};
+
+const uiNodeExtras = (item: unknown): VNode[] => {
+	const node = item as UiExtrasNode;
+	const nodes: VNode[] = [];
+	if (!node.enabled) {
 		nodes.push(h('span', { class: ['node-icon', 'icon-conditional'] }, '!'));
 	}
 	if (node.events instanceof Array && node.events.length !== 0) {
@@ -114,7 +124,7 @@ const uiNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			'span',
 			{
 				class: ['visibility-icon', { 'node-icon-highlight': !!node.hidden }],
-				onPointerdown: onUiVisibilityPointerdown(node, container)
+				onPointerdown: onUiVisibilityPointerdown(node)
 			},
 			node.hidden ? '\uf070' : '\uf06e'
 		)
@@ -124,7 +134,7 @@ const uiNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			'span',
 			{
 				class: ['lock-icon', { 'node-icon-highlight': !!node.locked }],
-				onPointerdown: onUiLockPointerdown(node, container)
+				onPointerdown: onUiLockPointerdown(node)
 			},
 			node.locked ? '\uf023' : '\uf09c'
 		)
@@ -182,7 +192,6 @@ const onUiListChange = (event: Event) => {
 	UI?.listChange?.(event);
 };
 const { bind, dispose } = uiNodes.scoped();
-const listEl = ref<InstanceType<typeof TreeList> | null>(null);
 
 let pageObserver: ResizeObserver | null = null;
 

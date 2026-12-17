@@ -13,7 +13,8 @@
 <script setup lang="ts">
 import { defineComponent, h, onMounted, onUnmounted, ref, type VNode } from 'vue';
 import TreeList from '@app/components/common/TreeList.vue';
-import { extrasListOf } from '@app/utils/tree-list-extras';
+import { treeListOf } from '@app/components/tree-list.ts';
+import type { ExtrasListElement } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { File } from '@app/file/file-system-core.ts';
 import { setIconClip } from '@app/utils/icon-clip';
@@ -30,25 +31,29 @@ interface LayerExtrasNode {
 	locked?: boolean;
 }
 
-const onParticleVisibilityPointerdown =
-	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list) return;
-		const { hidden } = item;
-		item.hidden = !hidden;
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		Particle.requestRendering?.();
-		Particle.history!.save({
-			type: 'particle-layer-hidden',
-			item: item,
-			oldValue: hidden,
-			newValue: !hidden
-		});
-	};
+const particleListOf = (): ExtrasListElement | null => {
+	const element = particleNodeTable.pickHandle('list')?.element();
+	return element ? (treeListOf(element) as ExtrasListElement | null) : null;
+};
 
-const particleNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const onParticleVisibilityPointerdown = (item: LayerExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = particleListOf();
+	if (!list) return;
+	const { hidden } = item;
+	item.hidden = !hidden;
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	Particle.requestRendering?.();
+	Particle.history!.save({
+		type: 'particle-layer-hidden',
+		item: item,
+		oldValue: hidden,
+		newValue: !hidden
+	});
+};
+
+const particleNodeExtras = (item: unknown): VNode[] => {
 	const node = item as LayerExtrasNode;
 	return [
 		h(
@@ -56,7 +61,7 @@ const particleNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			{
 				style: { right: '0' },
 				class: ['visibility-icon', { 'node-icon-highlight': !!node.hidden }],
-				onPointerdown: onParticleVisibilityPointerdown(node, container)
+				onPointerdown: onParticleVisibilityPointerdown(node)
 			},
 			node.hidden ? '\uf070' : '\uf06e'
 		)
@@ -81,7 +86,7 @@ const ParticleImageIcon = defineComponent({
 	}
 });
 
-const particleNodeIcon = (item: unknown, _container: HTMLElement): VNode[] => {
+const particleNodeIcon = (item: unknown): VNode[] => {
 	const node = item as { image?: string; sprite?: { hframes: number; vframes: number } };
 	const path = File.getPath?.(node.image ?? '');
 	if (path) {

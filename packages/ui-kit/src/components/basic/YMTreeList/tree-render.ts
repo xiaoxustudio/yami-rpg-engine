@@ -28,6 +28,13 @@ export interface TreeRenderRow {
 	extraClasses: string[];
 }
 
+export type TreeRowClassChange =
+	| string
+	| string[]
+	| { add?: string[]; remove?: string[] }
+	| null
+	| undefined;
+
 export interface TreeRenderState {
 	version: ShallowRef<number>;
 	rows: ShallowRef<TreeRenderRow[]>;

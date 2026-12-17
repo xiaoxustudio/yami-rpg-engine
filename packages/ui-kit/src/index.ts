@@ -38,6 +38,7 @@ export {
 } from './components/basic/YMMenuList/menu-api';
 export { default as YMTreeList } from './components/basic/YMTreeList/YMTreeList.vue';
 export type { TreeItem } from './components/basic/YMTreeList/tree-core';
+export type { TreeRowClassChange } from './components/basic/YMTreeList/tree-render';
 export { type ControlPair } from './utils/control-pair';
 export {
 	createTreeListElement,

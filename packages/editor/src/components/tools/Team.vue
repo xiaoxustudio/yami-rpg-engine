@@ -11,6 +11,7 @@
 				id="team-list"
 				ref="listRef"
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onListSelect"
 				@popup="onListPopup"
@@ -36,10 +37,11 @@ import TreeList from '@app/components/common/TreeList.vue';
 
 const { t } = useI18n();
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (): string[] => ['plain'];
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { id: string };
 	const nodes: VNode[] = [];
-	(container.parentNode as HTMLElement | null)?.classList.add('plain');
 	const selection = Team.list?.read() as
 		| {
 				relations?: Record<string, number>;

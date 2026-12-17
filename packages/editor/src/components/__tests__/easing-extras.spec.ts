@@ -26,8 +26,7 @@ const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientWidth', { value: 300, configurable: true });
 };
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
-	container.parentElement?.classList.add('plain');
+const nodeExtras = (item: unknown): VNode[] => {
 	return [h('div', { class: 'variable-init-text text' }, ' = ' + (item as ItemLike).id)];
 };
 

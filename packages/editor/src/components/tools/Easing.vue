@@ -13,6 +13,7 @@
 				ref="listRef"
 				padded
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onListSelect"
 				@open="onListOpen"
@@ -128,9 +129,10 @@ const onListChange = (event: Event & { value?: unknown }) => {
 	Easing?.dataChange?.(event);
 };
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (): string[] => ['plain'];
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { key?: string };
-	(container.parentNode as HTMLElement | null)?.classList.add('plain');
 	return [h('div', { class: 'variable-init-text text' }, ' = ' + node.key)];
 };
 

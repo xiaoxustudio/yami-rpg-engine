@@ -20,6 +20,7 @@
 				id="event-open-list"
 				:ref="bind('openList')"
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onContextChange"
 				@change="onContextChange"
@@ -59,15 +60,13 @@ const onContextChange = () => {
 	emitCustom('assistant-context-change');
 };
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (item: unknown): string[] => {
+	const node = item as { filter?: string };
+	return ['event-open-item', node.filter === 'global' ? 'global-event' : 'local-event'];
+};
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { filter?: string; type?: string };
-	const element = container.parentNode as HTMLElement | null;
-	element?.classList.add('event-open-item');
-	if (node.filter === 'global') {
-		element?.classList.add('global-event');
-	} else {
-		element?.classList.add('local-event');
-	}
 	let typeName = '';
 	if (node.type !== 'common') {
 		typeName = ' : ' + removeTextTags(parseEventType(node.filter + '-event', node.type!));

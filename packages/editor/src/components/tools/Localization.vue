@@ -20,6 +20,7 @@
 				:ref="bind('list')"
 				padded
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onListSelect"
 				@record="onListRecord"
@@ -55,15 +56,17 @@ const onConfirm = () => {
 
 const { t } = useI18n();
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (item: unknown): string[] => {
+	const node = item as { class?: string };
+	return node.class === 'folder' ? ['localization-item'] : ['localization-item', 'reference'];
+};
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { class?: string; name?: string; contents?: Record<string, string> };
 	const nodes: VNode[] = [];
-	const element = container.parentNode as HTMLElement | null;
-	element?.classList.add('localization-item');
 	if (node.class === 'folder') {
 		return nodes;
 	}
-	element?.classList.add('reference');
 	let value = '';
 	for (const key of Object.keys(node.contents ?? {})) {
 		if (node.contents?.[key]) {

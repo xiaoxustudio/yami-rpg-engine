@@ -155,7 +155,8 @@ import { animationNodes } from '@app/composables/animation-nodes';
 import { useI18n } from 'vue-i18n';
 import { h, type VNode, onUnmounted } from 'vue';
 import TreeList from '@app/components/common/TreeList.vue';
-import { callSetRecursiveStates, extrasListOf } from '@app/utils/tree-list-extras';
+import { treeListOf } from '@app/components/tree-list.ts';
+import { callSetRecursiveStates, type ExtrasListElement } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { getAnimationStore } from '@app/stores/animation';
 
@@ -171,53 +172,56 @@ interface LayerExtrasNode {
 	locked?: boolean;
 }
 
-const onLayerVisibilityPointerdown =
-	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list) return;
-		const { hidden } = item;
-		const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		Animation.requestRendering?.();
-		Animation.history.save({
-			type: 'animation-layer-hidden',
-			motion: getAnimationStore().motion,
-			direction: getAnimationStore().direction,
-			item: item,
-			oldValues: backups,
-			newValue: !hidden
-		});
-	};
+const layerListOf = (): ExtrasListElement | null => {
+	const element = animationNodes.pickHandle('layerList')?.element();
+	return element ? (treeListOf(element) as ExtrasListElement | null) : null;
+};
 
-const onLayerLockPointerdown =
-	(item: LayerExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list?.setRecursiveStates) return;
-		const { locked } = item;
-		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		Animation.history.save({
-			type: 'animation-layer-locked',
-			motion: getAnimationStore().motion,
-			direction: getAnimationStore().direction,
-			item: item,
-			oldValues: backups,
-			newValue: !locked
-		});
-	};
+const onLayerVisibilityPointerdown = (item: LayerExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = layerListOf();
+	if (!list) return;
+	const { hidden } = item;
+	const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	Animation.requestRendering?.();
+	Animation.history.save({
+		type: 'animation-layer-hidden',
+		motion: getAnimationStore().motion,
+		direction: getAnimationStore().direction,
+		item: item,
+		oldValues: backups,
+		newValue: !hidden
+	});
+};
 
-const layerNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const onLayerLockPointerdown = (item: LayerExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = layerListOf();
+	if (!list?.setRecursiveStates) return;
+	const { locked } = item;
+	const backups = callSetRecursiveStates(list, item, 'locked', !locked);
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	Animation.history.save({
+		type: 'animation-layer-locked',
+		motion: getAnimationStore().motion,
+		direction: getAnimationStore().direction,
+		item: item,
+		oldValues: backups,
+		newValue: !locked
+	});
+};
+
+const layerNodeExtras = (item: unknown): VNode[] => {
 	const node = item as LayerExtrasNode;
 	return [
 		h(
 			'span',
 			{
 				class: ['visibility-icon', { 'node-icon-highlight': !!node.hidden }],
-				onPointerdown: onLayerVisibilityPointerdown(node, container)
+				onPointerdown: onLayerVisibilityPointerdown(node)
 			},
 			node.hidden ? '\uf070' : '\uf06e'
 		),
@@ -225,7 +229,7 @@ const layerNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			'span',
 			{
 				class: ['lock-icon', { 'node-icon-highlight': !!node.locked }],
-				onPointerdown: onLayerLockPointerdown(node, container)
+				onPointerdown: onLayerLockPointerdown(node)
 			},
 			node.locked ? '\uf023' : '\uf09c'
 		)

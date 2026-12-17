@@ -1,27 +1,56 @@
 <script setup lang="ts">
 import {
 	computed,
+	defineComponent,
 	nextTick,
 	onBeforeUnmount,
 	onMounted,
 	onUpdated,
 	ref,
 	shallowRef,
-	watch
+	watch,
+	type PropType,
+	type VNodeChild
 } from 'vue';
 import { createTreeListHandle, type TreeListHost } from './tree-api';
 import type { TreeItem } from './tree-core';
-import { ROW_HEIGHT, type TreeRenderRow, type TreeRenderState } from './tree-render';
+import {
+	ROW_HEIGHT,
+	type TreeRenderRow,
+	type TreeRenderState,
+	type TreeRowClassChange
+} from './tree-render';
 
 interface Props {
 	id?: string;
 	padded?: boolean;
 	renderNodeExtras?: (item: unknown, container: HTMLElement) => void;
 	renderNodeIcon?: (item: unknown, container: HTMLElement) => void;
+	renderNodeExtrasContent?: (item: unknown) => VNodeChild;
+	renderNodeIconContent?: (item: unknown) => VNodeChild;
+	rowClassName?: (item: unknown) => TreeRowClassChange;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	padded: false
+});
+
+const NodeContent = defineComponent({
+	props: {
+		renderer: Function as PropType<(item: unknown) => VNodeChild>,
+		item: { required: true },
+		version: { type: Number, default: 0 }
+	},
+	setup(props) {
+		return () => {
+			try {
+				return props.renderer?.(props.item) ?? null;
+			} catch (error) {
+				console.error('[tree-list] node content render failed:', error);
+				return null;
+			}
+		};
+	}
 });
 
 const root = ref<HTMLElement | null>(null);
@@ -48,12 +77,31 @@ const windowRows = computed<TreeRenderRow[]>(() => {
 
 const listOf = (): TreeListHost | null => list.value;
 
-const rowClasses = (row: TreeRenderRow): unknown[] => [
-	row.selected ? 'selected' : '',
-	row.expanded ? 'expanded' : '',
-	row.hint ? 'hint' : '',
-	...row.extraClasses
-];
+const rowClasses = (row: TreeRenderRow): string[] => {
+	const base = [
+		row.selected ? 'selected' : '',
+		row.expanded ? 'expanded' : '',
+		row.hint ? 'hint' : '',
+		...row.extraClasses
+	];
+	const change = props.rowClassName?.(row.item);
+	if (!change) return base;
+	let add: string[];
+	let remove: string[];
+	if (typeof change === 'string') {
+		add = [change];
+		remove = [];
+	} else if (Array.isArray(change)) {
+		add = change;
+		remove = [];
+	} else {
+		add = change.add ?? [];
+		remove = change.remove ?? [];
+	}
+	if (remove.length === 0) return [...base, ...add];
+	const removed = new Set(remove);
+	return [...base.filter((name) => !removed.has(name)), ...add];
+};
 
 const onRowRef = (item: TreeItem, el: unknown): void => {
 	listOf()?.bindRow?.(item, el);
@@ -122,15 +170,33 @@ defineExpose({ root, list });
 					:style="{ visibility: row.markVisible ? 'inherit' : 'hidden' }"
 				/>
 				<span
-					:class="props.renderNodeIcon ? 'tree-node-icon' : 'tree-node-icon-placeholder'"
+					:class="
+						props.renderNodeIcon || props.renderNodeIconContent
+							? 'tree-node-icon'
+							: 'tree-node-icon-placeholder'
+					"
 					:ref="(el) => onIconRef(row.item, el)"
-				/>
+				>
+					<NodeContent
+						v-if="props.renderNodeIconContent"
+						:renderer="props.renderNodeIconContent"
+						:item="row.item"
+						:version="state.version.value"
+					/>
+				</span>
 				<span class="node-text">{{ row.name }}</span>
 				<div
-					v-if="props.renderNodeExtras"
+					v-if="props.renderNodeExtras || props.renderNodeExtrasContent"
 					class="tree-node-extras"
 					:ref="(el) => onExtrasRef(row.item, el)"
-				/>
+				>
+					<NodeContent
+						v-if="props.renderNodeExtrasContent"
+						:renderer="props.renderNodeExtrasContent"
+						:item="row.item"
+						:version="state.version.value"
+					/>
+				</div>
 			</div>
 			<div
 				class="scroll-spacer bottom"

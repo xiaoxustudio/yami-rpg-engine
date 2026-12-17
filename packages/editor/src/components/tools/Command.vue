@@ -13,6 +13,7 @@
 				:ref="bind('list')"
 				padded
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onListSelect"
 				@popup="onListPopup"
@@ -86,15 +87,16 @@ const syncOverview = (): void => {
 	overviewMeta.value = (CustomCommand?.meta ?? null) as PluginMetaShape | null;
 };
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (item: unknown) => {
+	const node = item as { enabled?: boolean };
+	return {
+		add: ['plugin-item', ...(node.enabled ? [] : ['weak'])],
+		remove: ['weak']
+	};
+};
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { enabled?: boolean; id?: string };
-	const element = container.parentNode as HTMLElement | null;
-	element?.classList.add('plugin-item');
-	if (node.enabled) {
-		element?.classList.remove('weak');
-	} else {
-		element?.classList.add('weak');
-	}
 	return [
 		h(
 			'div',

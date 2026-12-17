@@ -8,6 +8,7 @@
 			:ref="bind('list')"
 			padded
 			:node-extras="sceneNodeExtras"
+			:node-class="sceneNodeClass"
 			:node-icon-renderer="sceneNodeIcon"
 			@select="onSceneListSelect"
 			@record="onSceneListRecord"
@@ -29,7 +30,7 @@ import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts'
 import {
 	callSetRecursiveStates,
 	callUpdateFolderState,
-	extrasListOf
+	type ExtrasListElement
 } from '@app/utils/tree-list-extras';
 import { getLazyWindow } from '@app/tools/window-registry';
 import { getSceneStore } from '@app/stores/scene';
@@ -67,54 +68,22 @@ interface SceneDragNode {
 	parent?: SceneDragNode | null;
 }
 
-const onSceneVisibilityPointerdown =
-	(item: SceneExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
-		const { hidden } = item;
-		const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
-		callUpdateFolderState(list, item.parent, 'hidden');
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		Scene.requestRendering?.();
-		Scene.history.save({
-			type: 'scene-object-hidden',
-			item: item,
-			oldValues: backups,
-			newValue: !hidden
-		});
-	};
+const sceneListOf = (): ExtrasListElement | null => {
+	const element = sceneNodes.pickHandle('list')?.element();
+	return element ? (treeListOf(element) as ExtrasListElement | null) : null;
+};
 
-const onSceneLockPointerdown =
-	(item: SceneExtrasNode, container: HTMLElement) => (event: PointerEvent) => {
-		if (event.button !== 0) return;
-		const list = extrasListOf(container);
-		if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
-		const { locked } = item;
-		const backups = callSetRecursiveStates(list, item, 'locked', !locked);
-		list.updateFolderState!(item.parent, 'hidden');
-		list.update();
-		list.dispatchEvent(new Event('change', { bubbles: true }));
-		Scene.history.save({
-			type: 'scene-object-locked',
-			item: item,
-			oldValues: backups,
-			newValue: !locked
-		});
-	};
-
-const sceneNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const sceneNodeClass = (item: unknown) => {
 	const node = item as SceneExtrasNode;
-	const element = container.parentNode as HTMLElement | null;
-	const nodes: VNode[] = [];
+	const add: string[] = [];
+	const remove: string[] = [];
 	if (node.class !== 'folder') {
-		element?.classList.add('reference');
+		add.push('reference');
 	} else {
-		element?.classList.remove('reference');
+		remove.push('reference');
 	}
 	if (node === getSceneStore().tilemap) {
-		element?.classList.add('highlight');
+		add.push('highlight');
 	}
 	if (node.conditions instanceof Array) {
 		const condition = node.enabled
@@ -122,14 +91,60 @@ const sceneNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 				? 'conditional'
 				: 'none'
 			: 'absent';
-		if (condition === 'none') {
-			element?.classList.remove('weak');
+		if (condition === 'absent') {
+			add.push('weak');
 		} else {
-			if (condition === 'conditional') {
-				element?.classList.remove('weak');
-			} else {
-				element?.classList.add('weak');
-			}
+			remove.push('weak');
+		}
+	}
+	return { add, remove };
+};
+
+const onSceneVisibilityPointerdown = (item: SceneExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = sceneListOf();
+	if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
+	const { hidden } = item;
+	const backups = callSetRecursiveStates(list, item, 'hidden', !hidden);
+	callUpdateFolderState(list, item.parent, 'hidden');
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	Scene.requestRendering?.();
+	Scene.history.save({
+		type: 'scene-object-hidden',
+		item: item,
+		oldValues: backups,
+		newValue: !hidden
+	});
+};
+
+const onSceneLockPointerdown = (item: SceneExtrasNode) => (event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const list = sceneListOf();
+	if (!list?.canSwitchState?.(item) || !list.setRecursiveStates) return;
+	const { locked } = item;
+	const backups = callSetRecursiveStates(list, item, 'locked', !locked);
+	list.updateFolderState!(item.parent, 'hidden');
+	list.update();
+	list.dispatchEvent(new Event('change', { bubbles: true }));
+	Scene.history.save({
+		type: 'scene-object-locked',
+		item: item,
+		oldValues: backups,
+		newValue: !locked
+	});
+};
+
+const sceneNodeExtras = (item: unknown): VNode[] => {
+	const node = item as SceneExtrasNode;
+	const nodes: VNode[] = [];
+	if (node.conditions instanceof Array) {
+		const condition = node.enabled
+			? node.conditions.length !== 0
+				? 'conditional'
+				: 'none'
+			: 'absent';
+		if (condition !== 'none') {
 			nodes.push(
 				h(
 					'span',
@@ -150,7 +165,7 @@ const sceneNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			'span',
 			{
 				class: ['visibility-icon', { 'node-icon-highlight': !!node.hidden }],
-				onPointerdown: onSceneVisibilityPointerdown(node, container)
+				onPointerdown: onSceneVisibilityPointerdown(node)
 			},
 			node.hidden ? '\uf070' : '\uf06e'
 		)
@@ -160,7 +175,7 @@ const sceneNodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 			'span',
 			{
 				class: ['lock-icon', { 'node-icon-highlight': !!node.locked }],
-				onPointerdown: onSceneLockPointerdown(node, container)
+				onPointerdown: onSceneLockPointerdown(node)
 			},
 			node.locked ? '\uf023' : '\uf09c'
 		)

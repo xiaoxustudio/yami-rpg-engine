@@ -20,6 +20,7 @@
 				:ref="bind('list')"
 				padded
 				:node-extras="nodeExtras"
+				:node-class="nodeClass"
 				:node-icon-renderer="nodeIconRenderer"
 				@select="onListSelect"
 				@record="onListRecord"
@@ -55,23 +56,22 @@ const onConfirm = () => {
 
 const { t } = useI18n();
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (item: unknown) => {
+	const node = item as { class?: string; sort?: number };
+	if (node.class === 'folder') return ['variable-item'];
+	const sortClass =
+		node.sort === 1 ? 'shared-variable' : node.sort === 2 ? 'temporary-variable' : null;
+	return {
+		add: ['variable-item', 'reference', ...(sortClass ? [sortClass] : [])],
+		remove: ['shared-variable', 'temporary-variable']
+	};
+};
+
+const nodeExtras = (item: unknown): VNode[] => {
 	const node = item as { class?: string; value?: unknown; sort?: number; note?: string };
 	const nodes: VNode[] = [];
-	const element = container.parentNode as HTMLElement | null;
-	element?.classList.add('variable-item');
 	if (node.class === 'folder') {
 		return nodes;
-	}
-	element?.classList.add('reference');
-	element?.classList.remove('shared-variable', 'temporary-variable');
-	switch (node.sort) {
-		case 1:
-			element?.classList.add('shared-variable');
-			break;
-		case 2:
-			element?.classList.add('temporary-variable');
-			break;
 	}
 	let initText = '';
 	switch (typeof node.value) {

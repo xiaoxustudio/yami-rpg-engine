@@ -27,12 +27,16 @@ const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientWidth', { value: 300, configurable: true });
 };
 
-const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
+const nodeClass = (item: unknown) => {
 	const node = item as ItemLike;
-	container.parentElement?.classList.add('plugin-item');
-	if (node.enabled === false) {
-		container.parentElement?.classList.add('weak');
-	}
+	return {
+		add: ['plugin-item', ...(node.enabled === false ? ['weak'] : [])],
+		remove: ['weak']
+	};
+};
+
+const nodeExtras = (item: unknown): VNode[] => {
+	const node = item as ItemLike;
 	return [
 		h(
 			'div',
@@ -50,7 +54,7 @@ const nodeExtras = (item: unknown, container: HTMLElement): VNode[] => {
 describe('plugin/custom-command 编辑按钮渲染（createEditIcon Vue 化回归）', () => {
 	it('节点渲染 script-edit-button 且 plugin-item/weak class 生效', async () => {
 		const wrapper = mount(TreeList, {
-			props: { id: 'edit-icon-test', nodeExtras },
+			props: { id: 'edit-icon-test', nodeExtras, nodeClass },
 			attachTo: document.body
 		});
 		await wrapper.vm.$nextTick();
