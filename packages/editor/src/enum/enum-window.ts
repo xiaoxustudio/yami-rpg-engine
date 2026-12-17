@@ -387,7 +387,11 @@ Enum.getMergedItems = function (
 	groupKey: string,
 	mergedKey: string = 'merged'
 ) {
-	return Data.enumeration.context.getMergedItems(headItems, groupKey, mergedKey);
+	const context = Data.enumeration?.context;
+	if (!context) {
+		return [...(headItems ?? [])] as Array<{ value: string }>;
+	}
+	return context.getMergedItems(headItems, groupKey, mergedKey);
 };
 
 Enum.openPropertyPanel = function (this: typeof Enum, enumString: EnumItem) {
