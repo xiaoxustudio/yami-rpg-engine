@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { Localization } from '@app/local/local-window.ts';
 import type { EditorProjectShape } from './editor';
-import { shallowRef } from 'vue';
+import { reactive, shallowRef } from 'vue';
 import { pinia } from './pinia';
 import type { LocalizationItem, LocalizationTarget } from '@app/local/local-window.ts';
 import type { History } from '@app/tools/history.ts';
@@ -33,6 +33,9 @@ export const useLocalizationStore = defineStore('localization', () => {
 	const languages = shallowRef<string[] | null>(null);
 	const history = shallowRef<History | null>(null);
 	const changed = shallowRef<boolean>(false);
+	const panelItem = shallowRef<LocalizationItem | null>(null);
+	const panelLanguages = shallowRef<string[]>([]);
+	const panelContents = reactive<Record<string, string>>({});
 
 	function initialize() {
 		Localization?.initialize?.();
@@ -102,6 +105,9 @@ export const useLocalizationStore = defineStore('localization', () => {
 		languages,
 		history,
 		changed,
+		panelItem,
+		panelLanguages,
+		panelContents,
 		initialize,
 		open,
 		close,

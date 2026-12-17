@@ -1,29 +1,13 @@
 import { localizationNodes } from '@app/composables/tool-window-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
-import {
-	treeListHandleOf,
-	createTextAreaElement,
-	elementDataOf,
-	getListConfig
-} from '@yami/ui-kit';
+import { getListConfig, treeListHandleOf } from '@yami/ui-kit';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { Window } from '@app/tools/window-object.ts';
-import {
-	on,
-	show,
-	hide,
-	clear,
-	addClass,
-	read,
-	write,
-	getFocus
-} from '@app/utils/element-utils.ts';
+import { on, clear, read, write, getFocus } from '@app/utils/element-utils.ts';
 import { ctrl } from '@app/utils/event-accessors';
 import { Data } from '@app/data/data-object.ts';
 import { File } from '@app/file/file-system-core.ts';
 import { Shortcuts } from '@app/tools/shortcut-registry.ts';
-import { createDetailBox } from '@app/components/detail-box.ts';
-import { createDetailSummary } from '@app/components/detail-summary.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { TreeList } from '@app/components/tree-list.ts';
 import { GUID } from '@app/services/file-system/guid.ts';
@@ -60,11 +44,6 @@ export interface LocalizationTarget {
 	input?: (id: string) => void;
 }
 
-interface LocalizationPanelData {
-	item: LocalizationItem | null;
-}
-const panelData = (el: unknown): LocalizationPanelData => elementDataOf<LocalizationPanelData>(el);
-
 interface LocalizationHistoryData {
 	item: LocalizationItem;
 	language: string;
@@ -80,9 +59,7 @@ interface UndoableEditor {
 
 interface LocalizationShape {
 	list: TreeListElement | null;
-	panel: (HTMLElement & { item: LocalizationItem | null }) | null;
 	searcher: ControlApi | null;
-	inputs: Record<string, HTMLElement> | null;
 	target: LocalizationTarget | null;
 	data: LocalizationItem[] | null;
 	idMap: Record<string, unknown> | null;
@@ -102,7 +79,6 @@ interface LocalizationShape {
 	closeContentPanel: (this: LocalizationShape) => void;
 	unpackLocalization: (this: LocalizationShape) => void;
 	packLocalization: (this: LocalizationShape) => void;
-	resizeTextArea: (this: LocalizationShape, target: HTMLElement) => void;
 	windowClose: (this: LocalizationShape, event: YamiEvent) => void;
 	windowClosed: (this: LocalizationShape, event: YamiEvent) => void;
 	keydown: (event: YamiEvent) => void;
@@ -113,12 +89,10 @@ interface LocalizationShape {
 	listRecord: (event: YamiEvent) => void;
 	listOpen: (event: MouseEvent) => void;
 	listPopup: (this: TreeListElement, event: YamiMouseEvent) => void;
-	panelInput: (event: YamiEvent) => void;
-	panelKeydown: (event: KeyboardEvent) => void;
+	panelInput: (language: string, value: string) => void;
 	searcherInput: (this: YamiElement, event: InputEvent) => void;
 	confirm: (this: LocalizationShape, event?: Event) => void;
 	apply: (this: LocalizationShape, event?: Event) => void;
-	createInputs: (this: LocalizationShape) => void;
 	fromExcel: (this: LocalizationShape, event: YamiEvent) => Promise<void>;
 	toExcel: (this: LocalizationShape, event?: Event) => void;
 	list_saveScroll: (this: TreeListElement) => void;
@@ -138,7 +112,6 @@ interface LocalizationShape {
 
 export const Localization = {
 	list: null as TreeListElement | null,
-	inputs: null as Record<string, HTMLElement> | null,
 	target: null as LocalizationTarget | null,
 	data: null as LocalizationItem[] | null,
 	languages: null as string[] | null,
@@ -159,10 +132,6 @@ function ensureDomBound() {
 	// 方法面补挂在**句柄**上：元素只做 DOM 与 list-config 的 key（补挂到元素上，
 	// `Localization.list.restoreScroll` 之类的调用点拿到的就是 undefined）
 	Localization.list = api;
-	Localization.panel = localizationNodes.pickHandle('inspector')?.element() as HTMLElement & {
-		item: LocalizationItem | null;
-	};
-	hide(Localization.panel);
 	Localization.searcher =
 		(localizationNodes.getTarget('searcher') as ControlApi | null) ??
 		(controlApiOfElement(
@@ -192,8 +161,6 @@ Localization.initialize = function () {
 	getListConfig(list).renamable = true;
 	list.bind(() => this.data);
 
-	if (this.panel) panelData(this.panel).item = null;
-
 	textBoxApiOf(this.searcher)?.addCloseButton?.();
 
 	History.processors['localization-list-operation'] = (
@@ -202,7 +169,7 @@ Localization.initialize = function () {
 	) => {
 		const { response } = data;
 		list.restore(operation, response);
-		if (read(list) === null && panelData(this.panel!).item !== null) {
+		if (read(list) === null && getLocalizationStore().panelItem !== null) {
 			this.closeContentPanel();
 		}
 		this.changed = true;
@@ -214,10 +181,9 @@ Localization.initialize = function () {
 		const { item, language, content } = data;
 		data.content = item.contents![language];
 		item.contents![language] = content;
-		if (panelData(this.panel!).item === item) {
-			const textarea = this.inputs![language];
-			write(textarea, content);
-			this.resizeTextArea(textarea);
+		const store = getLocalizationStore();
+		if (store.panelItem === item) {
+			store.panelContents[language] = content;
 		} else {
 			list.select(item);
 			list.expandToSelection();
@@ -245,33 +211,18 @@ Localization.initialize = function () {
 	ImportLanguage.initialize();
 };
 
-Localization.createInputs = function () {
-	const inputs: Record<string, HTMLElement> = (this.inputs = {});
-	for (const language of this.languages!) {
-		const { root: detailBox } = createDetailBox();
-		const { root: detailSummary } = createDetailSummary();
-		detailSummary.textContent = t('languages.' + language);
-		const { root: textarea } = createTextAreaElement();
-		(textarea as HTMLElement & { language: string }).language = language;
-		textarea.setAttribute('menu', 'tag-global tag-dynamic-global-var');
-		addClass(textarea, 'localization-text-area');
-		detailBox.appendChild(detailSummary);
-		detailBox.appendChild(textarea);
-		this.panel!.appendChild(detailBox);
-		inputs[language] = textarea;
-		Selection.addEventListeners(textarea);
-	}
-};
-
 Localization.open = function (target: LocalizationTarget | null | undefined = null) {
 	this.target = target;
 	this._previousActive = UndoManager.getActive();
 	this.history = new History(100);
 	UndoManager.setActive(this);
 	this.unpackLocalization();
-	this.createInputs();
+	const store = getLocalizationStore();
+	store.panelItem = null;
+	store.panelLanguages = [...(this.languages ?? [])];
+	for (const key of Object.keys(store.panelContents)) delete store.panelContents[key];
 	Window.open!('localization');
-	getLocalizationStore().state = 'open';
+	store.state = 'open';
 
 	const list = this.list!;
 	const item = !target ? undefined : this.getItemById(read(target));
@@ -363,26 +314,21 @@ Localization.getItemById = (function IIFE() {
 })();
 
 Localization.openContentPanel = function (item: LocalizationItem) {
-	const panel = this.panel!;
-	const data = panelData(panel);
-	if (data.item !== item) {
-		data.item = item;
-		show(panel);
-		const inputs = this.inputs!;
-		for (const language of this.languages!) {
-			const textarea = inputs[language];
-			write(textarea, item.contents![language]);
-			this.resizeTextArea(textarea);
+	const store = getLocalizationStore();
+	if (store.panelItem !== item) {
+		store.panelItem = item;
+		for (const key of Object.keys(store.panelContents)) delete store.panelContents[key];
+		const contents = item.contents ?? {};
+		for (const language of this.languages ?? []) {
+			store.panelContents[language] = contents[language] ?? '';
 		}
 	}
 };
 
 Localization.closeContentPanel = function () {
-	const panel = this.panel!;
-	const data = panelData(panel);
-	if (data.item) {
-		data.item = null;
-		hide(panel);
+	const store = getLocalizationStore();
+	if (store.panelItem) {
+		store.panelItem = null;
 	}
 };
 
@@ -456,12 +402,6 @@ Localization.packLocalization = (function IIFE() {
 	};
 })();
 
-Localization.resizeTextArea = function (textarea: HTMLElement) {
-	const shadowDOM = textarea.querySelector('textarea');
-	textarea.style.height = '0';
-	textarea.style.height = `${clamp(shadowDOM!.scrollHeight + 11, 40, 200)}px`;
-};
-
 Localization.windowClose = function (this: LocalizationShape, event: YamiEvent) {
 	this.list!.saveScroll();
 	if (this.changed) {
@@ -488,15 +428,13 @@ Localization.windowClose = function (this: LocalizationShape, event: YamiEvent) 
 }.bind(Localization);
 
 Localization.windowClosed = function (this: LocalizationShape, _event: YamiEvent) {
-	getLocalizationStore().state = 'closed';
+	const store = getLocalizationStore();
+	store.state = 'closed';
+	store.panelItem = null;
+	store.panelLanguages = [];
+	for (const key of Object.keys(store.panelContents)) delete store.panelContents[key];
 	this.data = null;
 	this.idMap = null;
-	if (this.inputs) {
-		for (const input of Object.values(this.inputs)) {
-			Selection.removeEventListeners(input as HTMLTextAreaElement);
-		}
-	}
-	this.inputs = null;
 	UndoManager.setActive(this._previousActive);
 	this._previousActive = null;
 	this.history = null;
@@ -504,8 +442,6 @@ Localization.windowClosed = function (this: LocalizationShape, _event: YamiEvent
 	write(this.searcher, '');
 	if (this.list?.clear) this.list.clear();
 	else clear(this.list?.element ?? null);
-	clear(this.panel);
-	this.closeContentPanel();
 	window.removeEventListener('keydown', this.keydown as EventListener);
 	window.removeEventListener('keydown', Reference.getKeydownListener!(this.list!));
 }.bind(Localization);
@@ -684,47 +620,33 @@ Localization.listPopup = function (event: YamiMouseEvent) {
 	);
 };
 
-Localization.panelInput = function (event: YamiEvent) {
-	const element = event.target as HTMLElement;
-	if (element.tagName === 'TEXTAREA') {
-		const item = panelData(Localization.panel!).item;
-		const textarea = element.parentNode as HTMLElement & { language: string };
-		const language = textarea.language;
-		const history = Localization.history!;
-		const index = history.index;
-		const length = history.length;
-		const record = history[index];
-		if (
-			index !== length - 1 ||
-			record === undefined ||
-			record.item !== item ||
-			record.language !== language
-		) {
-			Localization.history!.save({
-				type: 'localization-content-change',
-				item: item,
-				language: language,
-				content: item!.contents![language]
-			});
-		}
-		item!.contents![language] = read(textarea);
-		Localization.resizeTextArea(textarea);
-		Localization.list!.update();
-		Localization.changed = true;
+Localization.panelInput = function (language: string, value: string) {
+	const store = getLocalizationStore();
+	const item = store.panelItem;
+	if (!item) return;
+	const history = Localization.history!;
+	const index = history.index;
+	const length = history.length;
+	const record = history[index];
+	const previous = item.contents?.[language];
+	if (
+		index !== length - 1 ||
+		record === undefined ||
+		record.item !== item ||
+		record.language !== language
+	) {
+		Localization.history!.save({
+			type: 'localization-content-change',
+			item: item,
+			language: language,
+			content: previous
+		});
 	}
-};
-
-Localization.panelKeydown = function (event: KeyboardEvent) {
-	if ((event.target as HTMLElement).tagName === 'TEXTAREA' && (event.ctrlKey || event.metaKey)) {
-		switch (event.code) {
-			case 'Enter':
-			case 'NumpadEnter':
-				break;
-			default:
-				event.stopPropagation();
-				break;
-		}
-	}
+	item.contents ??= {};
+	item.contents[language] = value;
+	store.panelContents[language] = value;
+	Localization.list!.update();
+	Localization.changed = true;
 };
 
 Localization.searcherInput = function (this: YamiElement, event: InputEvent) {
@@ -846,7 +768,6 @@ import { getLocalizationStore } from '@app/stores/localization';
 import { emitCustom } from '@app/events/custom-events';
 import type { YamiElement } from '@app/types/element-api';
 import type { YamiEvent, YamiMouseEvent } from '@app/types/editor-event';
-import { clamp } from '@app/utils/math';
 import { clone as deepClone } from '@app/utils/object';
 
 const localizationBridgeKeys = [

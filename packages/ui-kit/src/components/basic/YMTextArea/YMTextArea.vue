@@ -154,7 +154,9 @@ defineExpose({ read, write, insert, enable, disable, getFocus, on, input: inputE
 
 watch(
 	() => props.modelValue,
-	(val) => write(val)
+	(val) => {
+		if (read() !== val) write(val);
+	}
 );
 watch(
 	() => props.disabled,
