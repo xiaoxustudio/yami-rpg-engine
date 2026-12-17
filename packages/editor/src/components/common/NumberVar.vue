@@ -12,7 +12,6 @@
 	>
 		<template #variable>
 			<CustomBox
-				ref="varBoxRef"
 				type="variable"
 				filter="number"
 				:model-value="state.varValue ?? defVar"
@@ -24,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { elementDataOf, YMNumberVar, setElementCapabilities } from '@yami/ui-kit';
+import { YMNumberVar, setElementCapabilities } from '@yami/ui-kit';
 import { defVar } from '@app/components/number-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
@@ -71,16 +70,8 @@ const ym = ref<{
 		options?: boolean | AddEventListenerOptions
 	): void;
 } | null>(null);
-const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
-
-const getChildRoot = (instance: { $el?: unknown; root?: unknown } | null): HTMLElement | null => {
-	if (!instance) return null;
-	if (instance.$el instanceof HTMLElement) return instance.$el;
-	if (instance.root instanceof HTMLElement) return instance.root;
-	return null;
-};
 
 const read = (): unknown => ym.value?.read();
 
@@ -155,8 +146,6 @@ onMounted(() => {
 			options?: boolean | AddEventListenerOptions
 		): void;
 		mode: string;
-		numBox: HTMLElement | null;
-		varBox: (HTMLElement & { isPluginInput?: boolean }) | null;
 	};
 	if (!el) return;
 	api.mode = el.classList.contains('variable') ? 'variable' : 'constant';
@@ -166,24 +155,11 @@ onMounted(() => {
 		() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
-			elementDataOf<{ numBox: HTMLElement | null }>(el).numBox = ym.value?.numBoxRoot ?? null;
-			const varBoxData = elementDataOf<{
-				varBox: (HTMLElement & { isPluginInput?: boolean }) | null;
-			}>(el);
-			varBoxData.varBox = getChildRoot(varBoxRef.value);
-			if (varBoxData.varBox) varBoxData.varBox.isPluginInput = false;
 			nextTick(() => {
 				emit('update:modelValue', read());
 			});
 		}
 	);
-	watch(varBoxRef, (val) => {
-		const varBoxData = elementDataOf<{
-			varBox: (HTMLElement & { isPluginInput?: boolean }) | null;
-		}>(el);
-		varBoxData.varBox = getChildRoot(val);
-		if (varBoxData.varBox) varBoxData.varBox.isPluginInput = false;
-	});
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

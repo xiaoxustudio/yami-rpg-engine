@@ -11,7 +11,6 @@
 	>
 		<template #variable>
 			<CustomBox
-				ref="varBoxRef"
 				type="variable"
 				filter="all"
 				:model-value="state.varValue ?? defVar"
@@ -64,18 +63,8 @@ const ym = ref<{
 		options?: boolean | AddEventListenerOptions
 	): void;
 } | null>(null);
-const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
-
-const getChildRoot = (
-	instance: { $el?: Element | null; root?: HTMLElement | null } | null
-): HTMLElement | null => {
-	if (!instance) return null;
-	if (instance.$el instanceof HTMLElement) return instance.$el;
-	if (instance.root instanceof HTMLElement) return instance.root;
-	return null;
-};
 
 const read = (): unknown => ym.value?.read();
 
@@ -187,12 +176,10 @@ onMounted(() => {
 		) => void;
 		loadItems: (items: unknown[]) => void;
 		selectBox: HTMLElement | null;
-		varBox: HTMLElement | null;
 		mode: string;
 	};
 	if (!el) return;
 	api.selectBox = selectBoxOf();
-	elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(varBoxRef.value);
 	api.mode = el.classList.contains('variable') ? 'variable' : 'constant';
 	setElementCapabilities(el, { enable, disable, getFocus });
 	watch(
@@ -201,17 +188,11 @@ onMounted(() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
 			api.selectBox = selectBoxOf();
-			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
-				varBoxRef.value
-			);
 			nextTick(() => {
 				emit('update:modelValue', read());
 			});
 		}
 	);
-	watch(varBoxRef, (val) => {
-		elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(val);
-	});
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

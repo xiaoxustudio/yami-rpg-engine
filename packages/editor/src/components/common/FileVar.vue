@@ -17,7 +17,6 @@
 		</template>
 		<template #variable>
 			<CustomBox
-				ref="varBoxRef"
 				type="variable"
 				filter="string"
 				:model-value="state.varValue ?? defVar"
@@ -29,7 +28,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { elementDataOf, YMFileVar, setElementCapabilities } from '@yami/ui-kit';
+import { YMFileVar, setElementCapabilities } from '@yami/ui-kit';
 import { defVar } from '@app/components/file-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 
@@ -71,7 +70,6 @@ const ym = ref<{
 	): void;
 } | null>(null);
 const fileBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
-const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
 
@@ -166,12 +164,10 @@ onMounted(() => {
 		): void;
 		mode: string;
 		fileBox: HTMLElement | null;
-		varBox: HTMLElement | null;
 	};
 	if (!el) return;
 	api.mode = el.classList.contains('variable') ? 'variable' : 'constant';
 	api.fileBox = getChildRoot(fileBoxRef.value);
-	elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(varBoxRef.value);
 	setElementCapabilities(el, { enable, disable, getFocus });
 	watch(
 		() => root.value?.className,
@@ -179,9 +175,6 @@ onMounted(() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
 			api.fileBox = getChildRoot(fileBoxRef.value);
-			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
-				varBoxRef.value
-			);
 			nextTick(() => {
 				emit('update:modelValue', read());
 			});
@@ -190,9 +183,6 @@ onMounted(() => {
 	);
 	watch(fileBoxRef, (val) => {
 		api.fileBox = getChildRoot(val);
-	});
-	watch(varBoxRef, (val) => {
-		elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(val);
 	});
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);

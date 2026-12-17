@@ -1,5 +1,6 @@
 import { elementDataOf } from '../../utils/element-data';
 import { getElementApi } from '../../utils/element-apis';
+import type { NumberVarApi } from '../basic/YMNumberVar/number-var-api';
 import type { SelectBoxApi } from '../basic/YMSelectBox/select-box-api';
 import type { TextBoxApi } from '../basic/YMTextBox/text-box-api';
 
@@ -18,12 +19,7 @@ interface Pane {
 	};
 	createKeyboardBox(): unknown;
 	createNumberBox(): { input: HTMLElement & { input: HTMLInputElement } };
-	createNumberVar(): {
-		input: HTMLElement & {
-			numBox?: HTMLElement | null;
-			varBox?: { isPluginInput?: boolean } | null;
-		};
-	};
+	createNumberVar(): { input: HTMLElement };
 	createRepeatableGroup(param?: Param): unknown;
 	createSelectBox(): { input: HTMLElement & { branched?: boolean } };
 	createTextBox(): { input: HTMLElement };
@@ -94,19 +90,21 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'number-var',
 		create(pane: Pane, param: Param) {
 			const wrap = pane.createNumberVar();
-			const numBox = elementDataOf<{ numBox: HTMLElement & { input: HTMLInputElement } }>(
-				wrap.input
-			).numBox;
-			numBox.input.min = param.min!.toString();
-			numBox.input.max = param.max!.toString();
-			elementDataOf<{ decimals?: number }>(numBox).decimals = param.decimals;
-			const varBox = elementDataOf<{ varBox?: { isPluginInput?: boolean } | null }>(
-				wrap.input
-			).varBox;
-			if (varBox) varBox.isPluginInput = true;
-			if (param.placeholder) {
-				getElementApi<TextBoxApi>(numBox)?.setPlaceholder?.(param.placeholder);
+			const api = getElementApi<NumberVarApi>(wrap.input);
+			const numBox = api?.numBox;
+			if (numBox) {
+				const input = getElementApi<{ input?: HTMLInputElement }>(numBox)?.input;
+				if (input) {
+					input.min = param.min!.toString();
+					input.max = param.max!.toString();
+				}
+				elementDataOf<{ decimals?: number }>(numBox).decimals = param.decimals;
+				if (param.placeholder) {
+					getElementApi<TextBoxApi>(numBox)?.setPlaceholder?.(param.placeholder);
+				}
 			}
+			const varBox = api?.varBox;
+			if (varBox) varBox.isPluginInput = true;
 			return wrap;
 		}
 	});

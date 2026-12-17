@@ -12,6 +12,8 @@ import {
 } from '../../../utils/dom';
 import { elementDataOf } from '../../../utils/element-data';
 import { getElementApi } from '../../../utils/element-apis';
+import type { NumberBoxApi } from '../../basic/YMNumberBox/number-box-api';
+import type { NumberVarApi } from '../../basic/YMNumberVar/number-var-api';
 import type { ControlPair } from '../../../utils/control-pair';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
 import { useEventListener } from '../../../composables/useEventListener';
@@ -543,9 +545,9 @@ const updateParamInput = (wrap: ParamWrap, value: unknown): void => {
 			if (read(wrap.input) !== value) {
 				write(wrap.input, value);
 			} else if (typeof value === 'number') {
-				elementDataOf<{ numBox?: { input: { value: string } } }>(
-					wrap.input
-				).numBox!.input.value = value.toString();
+				const numBox = getElementApi<NumberVarApi>(wrap.input)?.numBox;
+				const input = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
+				if (input) input.value = value.toString();
 			}
 			break;
 		case 'keyboard-box':

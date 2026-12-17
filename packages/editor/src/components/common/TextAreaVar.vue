@@ -7,7 +7,6 @@
 	>
 		<template #variable>
 			<CustomBox
-				ref="varBoxRef"
 				type="variable"
 				filter="string"
 				:model-value="state.varValue ?? defVar"
@@ -19,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { elementDataOf, YMTextAreaVar, setElementCapabilities } from '@yami/ui-kit';
+import { YMTextAreaVar, setElementCapabilities } from '@yami/ui-kit';
 import { defVar } from '@app/components/textarea-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 
@@ -56,16 +55,8 @@ const ym = ref<{
 		options?: boolean | AddEventListenerOptions
 	): void;
 } | null>(null);
-const varBoxRef = ref<InstanceType<typeof CustomBox> | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
-
-const getChildRoot = (instance: { $el?: unknown; root?: unknown } | null): HTMLElement | null => {
-	if (!instance) return null;
-	if (instance.$el instanceof HTMLElement) return instance.$el;
-	if (instance.root instanceof HTMLElement) return instance.root;
-	return null;
-};
 
 const read = (): unknown => ym.value?.read();
 
@@ -141,7 +132,6 @@ onMounted(() => {
 		): void;
 		mode: string;
 		areaBox: HTMLElement | null;
-		varBox: HTMLElement | null;
 	};
 	if (!el) return;
 	api.mode = el.classList.contains('variable') ? 'variable' : 'constant';
@@ -152,17 +142,11 @@ onMounted(() => {
 			const cls = root.value?.className ?? '';
 			api.mode = cls.includes('variable') ? 'variable' : 'constant';
 			api.areaBox = ym.value?.areaRoot ?? null;
-			elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(
-				varBoxRef.value
-			);
 			nextTick(() => {
 				emit('update:modelValue', read());
 			});
 		}
 	);
-	watch(varBoxRef, (val) => {
-		elementDataOf<{ varBox: HTMLElement | null }>(el).varBox = getChildRoot(val);
-	});
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

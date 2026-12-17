@@ -1,4 +1,10 @@
-import { elementDataOf, getElementApi } from '@yami/ui-kit';
+import {
+	elementDataOf,
+	getElementApi,
+	type NumberBoxApi,
+	type NumberVarApi,
+	type TextAreaVarApi
+} from '@yami/ui-kit';
 import {
 	addClass,
 	elementOf,
@@ -252,13 +258,10 @@ interface CallEventInputApi {
 	on?(type: string, listener: (event: Event) => void): void;
 }
 
-/** `numBox` / `strBox` 的元素数据（WeakMap）读取形状 */
-const numBoxOf = (el: unknown): { input?: { min?: string; max?: string; value?: string } } =>
-	elementDataOf<{
-		numBox: { input?: { min?: string; max?: string; value?: string } };
-	}>(el).numBox;
+const numBoxOf = (el: unknown): HTMLElement | null =>
+	getElementApi<NumberVarApi>(el)?.numBox ?? null;
 const strBoxOf = (el: unknown): HTMLElement | null =>
-	elementDataOf<{ strBox?: HTMLElement | null }>(el).strBox ?? null;
+	getElementApi<TextAreaVarApi>(el)?.strBox ?? null;
 
 interface CallEventParameter {
 	key: string;
@@ -359,22 +362,31 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 					{ name: 'True', value: true }
 				]);
 				break;
-			case 'number':
+			case 'number': {
 				input = createNumberVar().root;
-				numBoxOf(input).input!.min = '-1000000000';
-				numBoxOf(input).input!.max = '1000000000';
-				elementDataOf<{ decimals?: number }>(numBoxOf(input)).decimals = 10;
+				const numBox = numBoxOf(input);
+				const numInput = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
+				if (numInput) {
+					numInput.min = '-1000000000';
+					numInput.max = '1000000000';
+				}
+				if (numBox) elementDataOf<{ decimals?: number }>(numBox).decimals = 10;
 				break;
-			case 'string':
+			}
+			case 'string': {
 				input = createTextAreaVar().root;
-				strBoxOf(input)!.setAttribute(
-					'menu',
-					'tag-local-var tag-global-var tag-dynamic-global-var tag-localization'
-				);
+				const strBox = strBoxOf(input);
+				if (strBox) {
+					strBox.setAttribute(
+						'menu',
+						'tag-local-var tag-global-var tag-dynamic-global-var tag-localization'
+					);
+					Selection.addEventListeners!(strBox as HTMLTextAreaElement);
+				}
 				addClass(input, 'callEvent-argument-string');
 				on(input, 'change', () => resizeWindow());
-				Selection.addEventListeners!(strBoxOf(input)!);
 				break;
+			}
 			case 'object':
 				input = createCustomBox().root as HTMLElement & CallEventInputApi;
 				input.type = 'variable';

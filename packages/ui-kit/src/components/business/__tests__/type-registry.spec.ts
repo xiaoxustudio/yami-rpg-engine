@@ -29,9 +29,8 @@ function makePane() {
 	const numberBox = Object.assign(controlElement({ setPlaceholder: vi.fn() }), {
 		input: numberBoxInput
 	});
-	const numBoxEl = Object.assign(controlElement({ setPlaceholder: vi.fn() }), {
-		input: document.createElement('input')
-	});
+	const numBoxEl = controlElement({ setPlaceholder: vi.fn(), input: numberBoxInput });
+	const varBox = { isPluginInput: false };
 	const selectApi = { loadItems: vi.fn() };
 	return {
 		createCheckBox: vi.fn(() => withInput()),
@@ -44,9 +43,7 @@ function makePane() {
 			input: numberBox
 		})),
 		createNumberVar: vi.fn(() => {
-			const el = controlElement({});
-			elementDataOf<{ numBox?: HTMLElement; varBox?: object }>(el).numBox = numBoxEl;
-			elementDataOf<{ numBox?: HTMLElement; varBox?: object }>(el).varBox = {};
+			const el = controlElement({ numBox: numBoxEl, varBox });
 			return { tag: 'number-var', label: document.createElement('div'), input: el };
 		}),
 		createRepeatableGroup: vi.fn(() => withInput()),
@@ -56,7 +53,10 @@ function makePane() {
 			input: controlElement(selectApi)
 		})),
 		createTextBox: vi.fn(() => withInput()),
-		selectApi
+		selectApi,
+		numBoxEl,
+		numBoxInput: numberBoxInput,
+		varBox
 	};
 }
 
@@ -85,6 +85,17 @@ describe('type-registry', () => {
 		expect(wrap.input.input.min).toBe('1');
 		expect(wrap.input.input.max).toBe('10');
 		expect(elementDataOf<{ decimals?: number }>(wrap.input).decimals).toBe(2);
+	});
+
+	it('variable-number create configures number box and var box through control API', () => {
+		const registry = createTypeRegistry(makeDataSource());
+		const pane = makePane();
+		const wrap = registry.get('variable-number').create(pane, { min: 1, max: 10, decimals: 2 });
+		expect(wrap).toBeTruthy();
+		expect(pane.numBoxInput.min).toBe('1');
+		expect(pane.numBoxInput.max).toBe('10');
+		expect(elementDataOf<{ decimals?: number }>(pane.numBoxEl).decimals).toBe(2);
+		expect(pane.varBox.isPluginInput).toBe(true);
 	});
 
 	it('easing create uses injected dataSource', () => {
