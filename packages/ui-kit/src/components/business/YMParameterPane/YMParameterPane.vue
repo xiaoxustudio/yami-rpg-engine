@@ -1,35 +1,25 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, shallowRef } from 'vue';
-import {
-	addClass,
-	dispatchChangeEvent,
-	dispatchUpdateEvent,
-	read,
-	removeClass,
-	write
-} from '../../../utils/dom';
-import { getElementApi } from '../../../utils/element-apis';
-import type { NumberBoxApi } from '../../basic/YMNumberBox/number-box-api';
-import type { NumberVarApi } from '../../basic/YMNumberVar/number-var-api';
-import type { ControlPair } from '../../../utils/control-pair';
+import { nextTick, onMounted, ref, shallowRef, type Component } from 'vue';
+import { addClass, dispatchChangeEvent, dispatchUpdateEvent, read } from '../../../utils/dom';
 import YMDetailBox from '../../basic/YMDetailBox/YMDetailBox.vue';
 import YMDetailSummary from '../../basic/YMDetailSummary/YMDetailSummary.vue';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
 import { useEventListener } from '../../../composables/useEventListener';
 import type { ManifestEntry } from './manifest-entry';
+import type { ParamControlSpec, ParamControlTag } from '../type-registry';
 import { readPayload } from '../../../utils/payload-event';
 
 const core = createParamPaneCore();
 
-interface PaneControlFactory {
-	checkBox(): ControlPair;
-	colorBox(): ControlPair;
-	keyboardBox(): ControlPair;
-	customBox(): ControlPair;
-	numberBox(): ControlPair;
-	numberVar(): ControlPair;
-	selectBox(): ControlPair;
-	textBox(): ControlPair;
+interface PaneControlComponents {
+	checkBox: Component;
+	colorBox: Component;
+	keyboardBox: Component;
+	customBox: Component;
+	numberBox: Component;
+	numberVar: Component;
+	selectBox: Component;
+	textBox: Component;
 }
 
 interface ScriptDef {
@@ -39,14 +29,7 @@ interface ScriptDef {
 }
 
 interface TypeRegistryConfig {
-	create(pane: ParameterPaneSelf, parameter: ParamDef): ParamWrap | null;
-}
-
-interface SelectionAdapter {
-	inputKeydown?: (event: KeyboardEvent) => void;
-	inputKeyup?: (event: KeyboardEvent) => void;
-	inputPointerdown?: (event: PointerEvent) => void;
-	inputPointerup?: (event: PointerEvent) => void;
+	create(pane: unknown, parameter: unknown): ParamControlSpec | null;
 }
 
 interface PluginAdapter {
@@ -59,32 +42,20 @@ interface SelectListAdapter {
 	close(): void;
 }
 
-type ParamWrapTag =
-	| 'check-box'
-	| 'number-box'
-	| 'number-var'
-	| 'text-box'
-	| 'keyboard-box'
-	| 'select-box'
-	| 'color-box'
-	| 'custom-box'
-	| 'repeatable-group';
-
-type ParamInput = HTMLElement & {
-	branched?: boolean;
-	inputEventEnabled?: boolean;
-	read(): unknown;
-	write(value: unknown): void;
+interface ControlInstance {
+	root?: HTMLElement | null;
+	input?: HTMLElement | null;
+	inputEl?: HTMLElement | null;
+	read?(): unknown;
+	write?(value: unknown): void;
 	enable?(): void;
 	disable?(): void;
-	input?: HTMLElement & { value?: string };
-};
-
-interface ParamWrap {
-	tag: ParamWrapTag;
-	label?: HTMLElement;
-	input?: ParamInput | null;
-	repeatable?: { template: ParamDef[] };
+	getFocus?(mode?: string): unknown;
+	on?(
+		type: string,
+		listener: (event: Event) => void,
+		options?: boolean | AddEventListenerOptions
+	): void;
 }
 
 interface RepeatableItem {
@@ -103,11 +74,20 @@ interface ViewRow {
 	key: string;
 	label: string;
 	parameter: ParamDef;
-	tag: ParamWrapTag;
-	wrap: ParamWrap;
-	input: ParamInput | null;
+	tag: ParamControlTag;
+	spec: ParamControlSpec;
+	value: unknown;
 	visible: boolean;
+	invalid: boolean;
+	disabled: boolean;
+	branched: boolean;
 	parameters: Record<string, unknown>;
+	detail?: DetailModel;
+	repeatableRow?: ViewRow;
+	tip: string;
+	control: ControlInstance | null;
+	suppressWrite: boolean;
+	refFn: (el: unknown) => void;
 	repeatable?: RepeatableModel;
 }
 
@@ -124,23 +104,26 @@ type ViewBlock =
 	| { id: number; kind: 'banner'; text: string }
 	| { id: number; kind: 'detail'; detail: DetailModel };
 
-interface RowBinding {
-	row: ViewRow;
-	parameters: Record<string, unknown>;
-	key: string;
-	detail?: DetailModel;
-	repeatableRow?: ViewRow;
-}
+const controlKeys: Record<ParamControlTag, keyof PaneControlComponents | null> = {
+	'check-box': 'checkBox',
+	'color-box': 'colorBox',
+	'keyboard-box': 'keyboardBox',
+	'custom-box': 'customBox',
+	'number-box': 'numberBox',
+	'number-var': 'numberVar',
+	'select-box': 'selectBox',
+	'text-box': 'textBox',
+	'repeatable-group': null
+};
 
 interface Props {
 	id?: string;
-	controls?: PaneControlFactory | null;
+	controls?: PaneControlComponents | null;
 	typeRegistry?: { get(type: string): TypeRegistryConfig | undefined } | null;
 	// oxlint-disable-next-line no-explicit-any
 	dataManifest?: (() => { guidMap: Record<string, ManifestEntry> } | null) | null;
 	plugin?: PluginAdapter | null;
 	localize?: ((key: string) => string) | null;
-	selection?: SelectionAdapter | null;
 	selectList?: SelectListAdapter | null;
 	measureText?: ((text: string, font: string) => { width: number }) | null;
 	setTooltip?: ((el: HTMLElement, tip: string) => void) | null;
@@ -152,7 +135,6 @@ const props = withDefaults(defineProps<Props>(), {
 	dataManifest: null,
 	plugin: null,
 	localize: null,
-	selection: null,
 	selectList: null,
 	measureText: null,
 	setTooltip: null
@@ -166,7 +148,6 @@ const root = ref<HTMLElement | null>(null);
 const headPadRef = ref<HTMLElement | null>(null);
 const viewBlocks = shallowRef<ViewBlock[]>([]);
 const renderVersion = ref(0);
-const rowBindings = new WeakMap<HTMLElement, RowBinding>();
 
 const paneState = {
 	scriptList: null as ParamScriptListElement | null,
@@ -174,14 +155,14 @@ const paneState = {
 	metas: [] as ManifestEntry[],
 	wraps: [] as DetailModel[],
 	detailBoxes: [] as DetailModel[],
-	checkBoxes: [] as ParamWrap[],
-	numberBoxes: [] as ParamWrap[],
-	numberVars: [] as ParamWrap[],
-	textBoxes: [] as ParamWrap[],
-	selectBoxes: [] as ParamWrap[],
-	keyboardBoxes: [] as ParamWrap[],
-	colorBoxes: [] as ParamWrap[],
-	customBoxes: [] as ParamWrap[],
+	checkBoxes: [] as unknown[],
+	numberBoxes: [] as unknown[],
+	numberVars: [] as unknown[],
+	textBoxes: [] as unknown[],
+	selectBoxes: [] as unknown[],
+	keyboardBoxes: [] as unknown[],
+	colorBoxes: [] as unknown[],
+	customBoxes: [] as unknown[],
 	updateEventEnabled: false
 };
 
@@ -219,21 +200,9 @@ interface ParameterPaneApi {
 	rewrite: typeof rewrite;
 	update: typeof update;
 	appendHeadPad: typeof appendHeadPad;
-	createParamInput: typeof createParamInput;
-	updateParamInput: typeof updateParamInput;
 	updateParamDisplay: typeof updateParamDisplay;
-	createCheckBox: typeof createCheckBox;
-	createNumberBox: typeof createNumberBox;
-	createNumberVar: typeof createNumberVar;
-	createTextBox: typeof createTextBox;
-	createSelectBox: typeof createSelectBox;
-	createKeyboardBox: typeof createKeyboardBox;
-	createColorBox: typeof createColorBox;
-	createCustomBox: typeof createCustomBox;
-	createRepeatableGroup: typeof createRepeatableGroup;
 	clear: typeof clear;
 	on: typeof on;
-	componentChange: typeof componentChange;
 	applyAffix: typeof applyAffix;
 	getCustomTarget: () => HTMLElement | null;
 	onResize?: () => void;
@@ -264,11 +233,16 @@ const attachStateAccessors = (self: ParameterPaneSelf): void => {
 	}
 };
 
-const createControl = (kind: keyof PaneControlFactory): HTMLElement | null => {
-	const factory = props.controls as PaneControlFactory | null;
-	if (!factory) return null;
-	return factory[kind]?.()?.root ?? null;
+const controlComponent = (tag: ParamControlTag): Component | null => {
+	const key = controlKeys[tag];
+	if (!key) return null;
+	return props.controls?.[key] ?? null;
 };
+
+const controlProps = (row: ViewRow): Record<string, unknown> => ({
+	...row.spec.props,
+	modelValue: row.value
+});
 
 const getTypeConfig = (type: string): TypeRegistryConfig | undefined =>
 	props.typeRegistry?.get(type);
@@ -276,11 +250,19 @@ const getTypeConfig = (type: string): TypeRegistryConfig | undefined =>
 const getManifest = (): { guidMap: Record<string, ManifestEntry> } | null =>
 	props.dataManifest ? props.dataManifest() : null;
 
-const getPlugin = (): PluginAdapter | null => props.plugin;
+const getPlugin = (): PluginAdapter | null => {
+	const plugin = props.plugin;
+	if (
+		!plugin ||
+		typeof plugin.reconstruct !== 'function' ||
+		typeof plugin.checkValidate !== 'function'
+	) {
+		return null;
+	}
+	return plugin;
+};
 
 const getLocal = (key: string): string => (props.localize ? props.localize(key) : key);
-
-const getSelection = (): SelectionAdapter | null => props.selection;
 
 const getMeasureText = (text: string, font: string): { width: number } =>
 	props.measureText ? props.measureText(text, font) : { width: 0 };
@@ -291,6 +273,7 @@ const getCustomTarget = (): HTMLElement | null => customDetailTarget?.() ?? null
 
 interface ParamScriptListElement extends HTMLElement {
 	root?: HTMLElement | null;
+	element?: HTMLElement;
 	object?: { update: (...args: unknown[]) => unknown };
 	data?: ScriptDef[];
 	history: {
@@ -301,8 +284,10 @@ interface ParamScriptListElement extends HTMLElement {
 
 interface ParamScriptListHandle {
 	root?: HTMLElement | null;
+	element?: HTMLElement;
 	object?: { update: (...args: unknown[]) => unknown };
 	data?: ScriptDef[];
+	read?(): unknown;
 }
 
 const scriptListHostOf = (): Element | null => {
@@ -315,8 +300,15 @@ const scriptListHostOf = (): Element | null => {
 const bind = (scriptList: ParamScriptListHandle): void => {
 	const self = api;
 	self.scriptList = scriptList as unknown as ParamScriptListElement;
-	const host = scriptList.root ?? (scriptList as unknown as HTMLElement);
-	if (!(host instanceof Element)) return;
+	const host =
+		scriptList instanceof Element
+			? scriptList
+			: scriptList.element instanceof Element
+				? scriptList.element
+				: scriptList.root instanceof Element
+					? scriptList.root
+					: null;
+	if (!host) return;
 	if (host.classList.contains('param-list')) {
 		const object = scriptList.object!;
 		const { update } = object;
@@ -328,9 +320,24 @@ const bind = (scriptList: ParamScriptListHandle): void => {
 	}
 	if (host.classList.contains('tree-list')) {
 		self.getData = () => {
-			const item = read(host) as ScriptDef | null;
-			return item ? [item] : [];
+			const item =
+				typeof scriptList.read === 'function'
+					? scriptList.read()
+					: read(scriptList as unknown as HTMLElement);
+			return (item as ScriptDef | null) ? [item as ScriptDef] : [];
 		};
+	}
+};
+
+const writeControlValue = (row: ViewRow, value: unknown): void => {
+	row.value = value;
+	const control = row.control;
+	if (!control || typeof control.write !== 'function') return;
+	row.suppressWrite = true;
+	try {
+		control.write(value);
+	} finally {
+		row.suppressWrite = false;
 	}
 };
 
@@ -340,8 +347,7 @@ const writeRowValue = (row: ViewRow, value: unknown): void => {
 		renderVersion.value += 1;
 		return;
 	}
-	if (!row.input) return;
-	if (read(row.input) !== value) write(row.input, value);
+	writeControlValue(row, value);
 };
 
 const rewrite = (parameters: Record<string, unknown>, key: string): void => {
@@ -353,139 +359,13 @@ const rewrite = (parameters: Record<string, unknown>, key: string): void => {
 			writeRowValue(row, parameters[key]);
 			const host = scriptListHostOf();
 			if (host) dispatchChangeEvent(host);
-			if ((row.input as { branched?: boolean } | null)?.branched) {
+			if (row.branched) {
 				getPlugin()?.reconstruct(detail.script);
 				self.updateParamDisplay(detail);
 				self.onResize?.();
 			}
 			return;
 		}
-	}
-};
-
-const createWrap = (tag: ParamWrapTag, kind: keyof PaneControlFactory): ParamWrap => ({
-	tag,
-	input: createControl(kind) as ParamInput | null
-});
-
-const createCheckBox = (): ParamWrap => {
-	const wrap = createWrap('check-box', 'checkBox');
-	if (wrap.input) {
-		wrap.input.inputEventEnabled = true;
-		addClass(wrap.input, 'standard');
-		addClass(wrap.input, 'large');
-	}
-	return wrap;
-};
-
-const createNumberBox = (): ParamWrap => createWrap('number-box', 'numberBox');
-
-const createNumberVar = (): ParamWrap => createWrap('number-var', 'numberVar');
-
-const createTextBox = (): ParamWrap => {
-	const wrap = createWrap('text-box', 'textBox');
-	const selection = getSelection();
-	const input = wrap.input;
-	if (input) {
-		if (selection?.inputKeydown) input.addEventListener('keydown', selection.inputKeydown);
-		if (selection?.inputKeyup) input.addEventListener('keyup', selection.inputKeyup);
-		if (selection?.inputPointerdown) {
-			input.addEventListener('pointerdown', selection.inputPointerdown);
-		}
-		if (selection?.inputPointerup)
-			input.addEventListener('pointerup', selection.inputPointerup);
-	}
-	return wrap;
-};
-
-const createSelectBox = (): ParamWrap => createWrap('select-box', 'selectBox');
-
-const createKeyboardBox = (): ParamWrap => createWrap('keyboard-box', 'keyboardBox');
-
-const createColorBox = (): ParamWrap => createWrap('color-box', 'colorBox');
-
-const createCustomBox = (): ParamWrap => createWrap('custom-box', 'customBox');
-
-const createRepeatableGroup = (parameter?: ParamDef): ParamWrap => ({
-	tag: 'repeatable-group',
-	input: null,
-	repeatable: { template: parameter?.repeatableGroup?.parameters ?? [] }
-});
-
-const createParamInput = (parameter: ParamDef): ParamWrap | null | undefined => {
-	const config = getTypeConfig(parameter.type);
-	if (config) {
-		return config.create(api, parameter);
-	}
-	return undefined;
-};
-
-const updateParamInput = (wrap: ParamWrap, value: unknown): void => {
-	const input = wrap.input;
-	if (!input) return;
-	switch (wrap.tag) {
-		case 'check-box':
-		case 'text-box':
-			if (read(input) !== value) write(input, value);
-			break;
-		case 'number-box':
-			if (read(input) !== value) {
-				write(input, value);
-			} else {
-				input.input!.value = (value as { toString(): string }).toString();
-			}
-			break;
-		case 'number-var':
-			if (read(input) !== value) {
-				write(input, value);
-			} else if (typeof value === 'number') {
-				const numBox = getElementApi<NumberVarApi>(input)?.numBox;
-				const numberInput = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
-				if (numberInput) numberInput.value = value.toString();
-			}
-			break;
-		case 'keyboard-box':
-		case 'color-box':
-			if (read(input) !== value) write(input, value);
-			break;
-		case 'select-box':
-		case 'custom-box':
-			if (read(input) !== value) {
-				write(input, value);
-			} else {
-				getElementApi<{ update?: () => void }>(input)?.update?.();
-			}
-			break;
-		case 'repeatable-group':
-			break;
-	}
-};
-
-const enableInput = (input: ParamInput | null): void => {
-	if (!input) return;
-	if (typeof input.enable === 'function') {
-		input.enable();
-		return;
-	}
-	const control = getElementApi<{ enable?(): void }>(input);
-	if (typeof control?.enable === 'function') {
-		control.enable();
-	} else {
-		input.classList?.remove('disabled');
-	}
-};
-
-const disableInput = (input: ParamInput | null): void => {
-	if (!input) return;
-	if (typeof input.disable === 'function') {
-		input.disable();
-		return;
-	}
-	const control = getElementApi<{ disable?(): void }>(input);
-	if (typeof control?.disable === 'function') {
-		control.disable();
-	} else {
-		input.classList?.add('disabled');
 	}
 };
 
@@ -520,21 +400,51 @@ const applyAffix = (input: HTMLElement, param: ParamDef): void => {
 	}
 };
 
-const validateRow = (row: ViewRow): void => {
-	if (!row.input || !row.parameter.validate) return;
-	const ok = core.isParamValueValid(row.parameter, row.parameters[row.key], getPlugin());
-	if (ok) {
-		removeClass(row.input, 'validate-error');
-	} else {
-		addClass(row.input, 'validate-error');
+const applyAffixPadding = (row: ViewRow, rootEl: HTMLElement): void => {
+	const param = row.parameter;
+	if (!param.prefix && !param.suffix) return;
+	const control = row.control;
+	const inner = (control?.inputEl ??
+		control?.input ??
+		rootEl.querySelector('input')) as HTMLElement | null;
+	if (!inner) return;
+	const font = 'var(--ym-font-mono)';
+	if (param.prefix) {
+		inner.style.paddingLeft = getMeasureText(param.prefix, font).width + 8 + 'px';
+	}
+	if (param.suffix) {
+		inner.style.paddingRight = getMeasureText(param.suffix, font).width + 8 + 'px';
 	}
 };
 
-const attachValidation = (row: ViewRow): void => {
-	if (!row.input || !row.parameter.validate) return;
-	const input = row.input;
-	const nativeInput = input.input || input;
-	nativeInput.addEventListener('input', () => validateRow(row));
+const bindControl = (row: ViewRow, control: unknown): void => {
+	if (!control) {
+		row.control = null;
+		return;
+	}
+	if (row.control === control) return;
+	row.control = control as ControlInstance;
+	writeControlValue(row, row.value);
+	if (row.disabled) row.control.disable?.();
+	const rootEl = row.control.root instanceof HTMLElement ? row.control.root : null;
+	if (!rootEl) return;
+	if (row.tip) getSetTooltip()?.(rootEl, row.tip);
+	applyAffixPadding(row, rootEl);
+};
+
+const validateRowValue = (row: ViewRow, value: unknown): void => {
+	if (!row.parameter.validate) {
+		if (row.invalid) {
+			row.invalid = false;
+			renderVersion.value += 1;
+		}
+		return;
+	}
+	const invalid = !core.isParamValueValid(row.parameter, value, getPlugin());
+	if (row.invalid !== invalid) {
+		row.invalid = invalid;
+		renderVersion.value += 1;
+	}
 };
 
 const updateParamDisplay = (detail: DetailModel): void => {
@@ -545,26 +455,20 @@ const updateParamDisplay = (detail: DetailModel): void => {
 	for (const row of detail.rows) {
 		row.visible = states[row.key] !== false;
 		const param = paramMap[row.key] ?? row.parameter;
-		if (!row.input) continue;
 		if (param?.validate) {
-			const ok = core.isParamValueValid(param, row.parameters[row.key], getPlugin());
-			if (ok) {
-				removeClass(row.input, 'validate-error');
-			} else {
-				addClass(row.input, 'validate-error');
-			}
+			row.invalid = !core.isParamValueValid(param, row.parameters[row.key], getPlugin());
 		} else {
-			removeClass(row.input, 'validate-error');
+			row.invalid = false;
 		}
 	}
 	renderVersion.value += 1;
 };
 
-const mountControl = (row: ViewRow, host: unknown): void => {
-	if (!(host instanceof HTMLElement) || !row.input) return;
-	if (row.input.parentElement !== host) {
-		host.appendChild(row.input);
-	}
+const createControlSpec = (parameter: ParamDef): ParamControlSpec | null => {
+	if (parameter.type === 'repeatable-group') return { tag: 'repeatable-group' };
+	const config = getTypeConfig(parameter.type);
+	if (!config) return null;
+	return config.create(api, parameter);
 };
 
 const createRepeatableItem = (topRow: ViewRow, item: Record<string, unknown>): RepeatableItem => {
@@ -607,43 +511,31 @@ const createViewRow = (
 	detail: DetailModel | undefined,
 	repeatableRow?: ViewRow
 ): ViewRow | null => {
-	const wrap = api.createParamInput(parameter);
-	if (!wrap) return null;
+	const spec = createControlSpec(parameter);
+	if (!spec) return null;
 	const row: ViewRow = {
 		id: ++rowSeq,
 		key: parameter.key,
 		label,
 		parameter,
-		tag: wrap.tag,
-		wrap,
-		input: null,
+		tag: spec.tag,
+		spec,
+		value,
 		visible: true,
-		parameters
-	};
-	if (wrap.tag === 'repeatable-group' || parameter.type === 'repeatable-group') {
-		row.repeatable = createRepeatableModel(row, value);
-		return row;
-	}
-	const input = wrap.input;
-	if (!input) return null;
-	row.input = input;
-	updateParamInput(wrap, value);
-	enableInput(input);
-	if (parameter.readonly) {
-		disableInput(input);
-	}
-	if (parameter.prefix || parameter.suffix) {
-		applyAffix(input, parameter);
-	}
-	rowBindings.set(input, {
-		row,
+		invalid: false,
+		disabled: Boolean(parameter.readonly),
+		branched: Boolean((parameter as { wrap?: boolean }).wrap),
 		parameters,
-		key: parameter.key,
 		detail,
-		repeatableRow
-	});
-	if (detail) {
-		attachValidation(row);
+		repeatableRow,
+		tip: '',
+		control: null,
+		suppressWrite: false,
+		refFn: () => {}
+	};
+	row.refFn = (control: unknown) => bindControl(row, control);
+	if (spec.tag === 'repeatable-group') {
+		row.repeatable = createRepeatableModel(row, value);
 	}
 	return row;
 };
@@ -657,11 +549,8 @@ const createTopRow = (
 	const key = parameter.key;
 	const name = langMap.get(parameter.alias) ?? key;
 	const desc = langMap.get(parameter.desc);
-	const tip = core.formatParamTip(name, desc);
 	const row = createViewRow(parameter, parameters[key], parameters, name, detail);
-	if (row?.input) {
-		getSetTooltip()?.(row.input, tip);
-	}
+	if (row) row.tip = core.formatParamTip(name, desc);
 	return row;
 };
 
@@ -779,20 +668,8 @@ const on = (
 	}
 };
 
-const findBinding = (target: EventTarget | null): RowBinding | null => {
-	let element = target instanceof Element ? target : null;
-	while (element) {
-		const binding = rowBindings.get(element as HTMLElement);
-		if (binding) return binding;
-		element = element.parentElement;
-	}
-	return null;
-};
-
-const componentChange = (event: Event): void => {
-	const binding = findBinding(event.target);
-	if (!binding) return;
-	const { row, detail, parameters, key, repeatableRow } = binding;
+const applyControlValue = (row: ViewRow, value: unknown): void => {
+	const oldValue = row.parameters[row.key];
 	const { scriptList } = api;
 	const host = scriptListHostOf();
 	if (scriptList && host?.classList.contains('param-list')) {
@@ -805,26 +682,52 @@ const componentChange = (event: Event): void => {
 				target: editor.target,
 				meta: editor.meta,
 				list: api,
-				parameters: parameters,
-				key: key,
-				value: parameters[key]
+				parameters: row.parameters,
+				key: row.key,
+				value: oldValue
 			});
 		}
 	}
-	const value = row.input ? read(row.input) : parameters[key];
-	parameters[key] = value;
-	if (repeatableRow) {
-		syncRepeatable(repeatableRow);
+	row.value = value;
+	row.parameters[row.key] = value;
+	if (row.repeatableRow) {
+		syncRepeatable(row.repeatableRow);
 	}
 	if (host) dispatchChangeEvent(host, 1);
-	if (detail) {
-		if ((row.input as { branched?: boolean } | null)?.branched) {
-			getPlugin()?.reconstruct(detail.script);
+	if (row.detail) {
+		if (row.branched) {
+			getPlugin()?.reconstruct(row.detail.script);
 		}
-		api.updateParamDisplay(detail);
+		api.updateParamDisplay(row.detail);
 		api.onResize?.();
 	}
 };
+
+const onControlEvent = (
+	row: ViewRow,
+	kind: 'update' | 'input' | 'change',
+	value: unknown
+): void => {
+	if (row.suppressWrite) return;
+	const commitKind =
+		row.tag === 'keyboard-box'
+			? 'input'
+			: row.tag === 'check-box' || row.tag === 'number-box' || row.tag === 'text-box'
+				? 'change'
+				: 'update';
+	if (kind === commitKind) {
+		if (Object.is(row.value, value)) return;
+		applyControlValue(row, value);
+	} else if (row.tag === 'text-box' && kind === 'input') {
+		validateRowValue(row, value);
+	}
+};
+
+const onControlUpdate = (row: ViewRow, value: unknown): void =>
+	onControlEvent(row, 'update', value);
+const onControlInput = (row: ViewRow, value: unknown): void => onControlEvent(row, 'input', value);
+const onControlChange = (row: ViewRow, value: unknown): void =>
+	onControlEvent(row, 'change', value);
 
 const appendHeadPad = (): void => {
 	const pad = headPadRef.value;
@@ -898,21 +801,9 @@ onMounted(() => {
 		rewrite,
 		update,
 		appendHeadPad,
-		createParamInput,
-		updateParamInput,
 		updateParamDisplay,
-		createCheckBox,
-		createNumberBox,
-		createNumberVar,
-		createTextBox,
-		createSelectBox,
-		createKeyboardBox,
-		createColorBox,
-		createCustomBox,
-		createRepeatableGroup,
 		clear,
 		on,
-		componentChange,
 		applyAffix,
 		getCustomTarget
 	};
@@ -928,7 +819,6 @@ defineExpose(api);
 		ref="root"
 		:id="props.id"
 		:data-version="renderVersion"
-		@change="componentChange"
 		@update="onSelfUpdate"
 	>
 		<slot />
@@ -957,24 +847,54 @@ defineExpose(api);
 											:key="subRow.id"
 										>
 											<div class="text">{{ subRow.label }}</div>
-											<div
-												class="param-control-host"
-												:style="{ display: 'contents' }"
-												:ref="(el) => mountControl(subRow, el)"
-											/>
+											<div class="param-control">
+												<div
+													v-if="subRow.parameter.prefix"
+													class="param-affix left text"
+												>
+													{{ subRow.parameter.prefix }}
+												</div>
+												<div
+													v-if="subRow.parameter.suffix"
+													class="param-affix right text"
+												>
+													{{ subRow.parameter.suffix }}
+												</div>
+												<component
+													:is="controlComponent(subRow.tag)"
+													:ref="subRow.refFn"
+													v-bind="controlProps(subRow)"
+													:class="{ 'validate-error': subRow.invalid }"
+													@update:modelValue="
+														onControlUpdate(subRow, $event)
+													"
+													@input="onControlInput(subRow, $event)"
+													@change="onControlChange(subRow, $event)"
+												/>
+											</div>
 										</template>
 									</div>
 								</div>
 							</div>
 							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
 						</div>
-						<div
-							v-else
-							class="param-control-host"
-							:style="{ display: 'contents' }"
-							v-show="row.visible"
-							:ref="(el) => mountControl(row, el)"
-						/>
+						<div v-else class="param-control" v-show="row.visible">
+							<div v-if="row.parameter.prefix" class="param-affix left text">
+								{{ row.parameter.prefix }}
+							</div>
+							<div v-if="row.parameter.suffix" class="param-affix right text">
+								{{ row.parameter.suffix }}
+							</div>
+							<component
+								:is="controlComponent(row.tag)"
+								:ref="row.refFn"
+								v-bind="controlProps(row)"
+								:class="{ 'validate-error': row.invalid }"
+								@update:modelValue="onControlUpdate(row, $event)"
+								@input="onControlInput(row, $event)"
+								@change="onControlChange(row, $event)"
+							/>
+						</div>
 					</template>
 				</Teleport>
 			</template>
@@ -1004,24 +924,54 @@ defineExpose(api);
 											:key="subRow.id"
 										>
 											<div class="text">{{ subRow.label }}</div>
-											<div
-												class="param-control-host"
-												:style="{ display: 'contents' }"
-												:ref="(el) => mountControl(subRow, el)"
-											/>
+											<div class="param-control">
+												<div
+													v-if="subRow.parameter.prefix"
+													class="param-affix left text"
+												>
+													{{ subRow.parameter.prefix }}
+												</div>
+												<div
+													v-if="subRow.parameter.suffix"
+													class="param-affix right text"
+												>
+													{{ subRow.parameter.suffix }}
+												</div>
+												<component
+													:is="controlComponent(subRow.tag)"
+													:ref="subRow.refFn"
+													v-bind="controlProps(subRow)"
+													:class="{ 'validate-error': subRow.invalid }"
+													@update:modelValue="
+														onControlUpdate(subRow, $event)
+													"
+													@input="onControlInput(subRow, $event)"
+													@change="onControlChange(subRow, $event)"
+												/>
+											</div>
 										</template>
 									</div>
 								</div>
 							</div>
 							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
 						</div>
-						<div
-							v-else
-							class="param-control-host"
-							:style="{ display: 'contents' }"
-							v-show="row.visible"
-							:ref="(el) => mountControl(row, el)"
-						/>
+						<div v-else class="param-control" v-show="row.visible">
+							<div v-if="row.parameter.prefix" class="param-affix left text">
+								{{ row.parameter.prefix }}
+							</div>
+							<div v-if="row.parameter.suffix" class="param-affix right text">
+								{{ row.parameter.suffix }}
+							</div>
+							<component
+								:is="controlComponent(row.tag)"
+								:ref="row.refFn"
+								v-bind="controlProps(row)"
+								:class="{ 'validate-error': row.invalid }"
+								@update:modelValue="onControlUpdate(row, $event)"
+								@input="onControlInput(row, $event)"
+								@change="onControlChange(row, $event)"
+							/>
+						</div>
 					</template>
 				</div>
 			</YMDetailBox>
@@ -1084,6 +1034,11 @@ defineExpose(api);
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
+}
+
+:global(:where(.param-control)) {
+	position: relative;
+	min-width: 0;
 }
 
 :global(:where(.param-affix)) {

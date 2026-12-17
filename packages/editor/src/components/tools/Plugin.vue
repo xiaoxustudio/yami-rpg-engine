@@ -28,12 +28,7 @@
 					<PluginOverview :meta="overviewMeta" :detailed="overviewDetailed" />
 				</div>
 			</DetailBox>
-			<ParameterPane id="plugin-parameter-pane" ref="parameterPaneRef">
-				<DetailBox id="plugin-parameter-detail" open>
-					<DetailSummary>{{ t('components.plugin-parameter-grid.label') }}</DetailSummary>
-					<div class="detail-grid" id="plugin-parameter-grid" />
-				</DetailBox>
-			</ParameterPane>
+			<ParameterPane id="plugin-parameter-pane" ref="parameterPaneRef" />
 		</div>
 	</WindowFrame>
 </template>

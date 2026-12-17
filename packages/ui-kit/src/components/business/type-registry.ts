@@ -1,28 +1,24 @@
-import { getElementApi } from '../../utils/element-apis';
-import type { NumberBoxApi } from '../basic/YMNumberBox/number-box-api';
-import type { NumberVarApi } from '../basic/YMNumberVar/number-var-api';
-import type { SelectBoxApi } from '../basic/YMSelectBox/select-box-api';
-import type { TextBoxApi } from '../basic/YMTextBox/text-box-api';
+export type ParamControlTag =
+	| 'check-box'
+	| 'number-box'
+	| 'number-var'
+	| 'text-box'
+	| 'keyboard-box'
+	| 'select-box'
+	| 'color-box'
+	| 'custom-box'
+	| 'repeatable-group';
+
+export interface ParamControlSpec {
+	tag: ParamControlTag;
+	props?: Record<string, unknown>;
+}
 
 export interface TypeRegistryDataSource {
 	createEasingItems(): unknown[];
 	createTeamItems(): unknown[];
 	getAttributeItems(filter: string, flag: string, unlinked: boolean): unknown[];
 	getStringItems(filter: string, flag: boolean): unknown[];
-}
-
-interface Pane {
-	createCheckBox(): unknown;
-	createColorBox(): unknown;
-	createCustomBox(): {
-		input: HTMLElement & { type: string; filter?: string; isPluginInput?: boolean };
-	};
-	createKeyboardBox(): unknown;
-	createNumberBox(): { input: HTMLElement & { input: HTMLInputElement } };
-	createNumberVar(): { input: HTMLElement };
-	createRepeatableGroup(param?: Param): unknown;
-	createSelectBox(): { input: HTMLElement & { branched?: boolean } };
-	createTextBox(): { input: HTMLElement };
 }
 
 interface Param {
@@ -37,8 +33,7 @@ interface Param {
 
 interface RegistryEntry {
 	component: string;
-	// oxlint-disable-next-line no-explicit-any
-	create(...args: any[]): any;
+	create(pane: unknown, param?: Param): ParamControlSpec;
 }
 
 export interface TypeRegistryApi {
@@ -65,422 +60,135 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		}
 	};
 
-	TypeRegistry.register('boolean', {
-		component: 'check-box',
-		create(pane: Pane) {
-			return pane.createCheckBox();
-		}
+	const registerSpec = (
+		type: string,
+		component: string,
+		create: (param: Param) => ParamControlSpec
+	): void => {
+		TypeRegistry.register(type, {
+			component,
+			create: (_pane: unknown, param?: Param) => create(param ?? {})
+		});
+	};
+
+	const customSpec = (
+		type: string,
+		filter?: string,
+		isPluginInput = false
+	): ParamControlSpec => ({
+		tag: 'custom-box',
+		props: { type, filter: filter ?? '', isPluginInput }
 	});
 
-	TypeRegistry.register('number', {
-		component: 'number-box',
-		create(pane: Pane, param: Param) {
-			const wrap = pane.createNumberBox();
-			const api = getElementApi<NumberBoxApi>(wrap.input);
-			const input = api?.input ?? wrap.input.input;
-			input.min = param.min!.toString();
-			input.max = param.max!.toString();
-			api?.setDecimals?.(param.decimals ?? 0);
-			if (param.placeholder) {
-				getElementApi<TextBoxApi>(wrap.input)?.setPlaceholder?.(param.placeholder);
-			}
-			return wrap;
-		}
-	});
+	registerSpec('boolean', 'check-box', () => ({
+		tag: 'check-box',
+		props: { standard: true, large: true }
+	}));
 
-	TypeRegistry.register('variable-number', {
-		component: 'number-var',
-		create(pane: Pane, param: Param) {
-			const wrap = pane.createNumberVar();
-			const api = getElementApi<NumberVarApi>(wrap.input);
-			const numBox = api?.numBox;
-			if (numBox) {
-				const numBoxApi = getElementApi<NumberBoxApi>(numBox);
-				const input =
-					numBoxApi?.input ??
-					(numBox as HTMLElement & { input?: HTMLInputElement }).input;
-				if (input) {
-					input.min = param.min!.toString();
-					input.max = param.max!.toString();
+	registerSpec('number', 'number-box', (param) => ({
+		tag: 'number-box',
+		props: { min: param.min, max: param.max, decimals: param.decimals }
+	}));
+
+	registerSpec('variable-number', 'number-var', (param) => ({
+		tag: 'number-var',
+		props: {
+			min: param.min,
+			max: param.max,
+			decimals: param.decimals,
+			isPluginInput: true
+		}
+	}));
+
+	registerSpec('string', 'text-box', (param) => ({
+		tag: 'text-box',
+		props: { placeholder: param.placeholder }
+	}));
+
+	registerSpec('option', 'select-box', (param) => ({
+		tag: 'select-box',
+		props: { items: param.dataItems }
+	}));
+
+	registerSpec('easing', 'select-box', () => ({
+		tag: 'select-box',
+		props: { items: dataSource.createEasingItems() }
+	}));
+
+	registerSpec('team', 'select-box', () => ({
+		tag: 'select-box',
+		props: { items: dataSource.createTeamItems() }
+	}));
+
+	registerSpec('variable', 'custom-box', () => customSpec('global-variable', ''));
+
+	registerSpec('attribute', 'custom-box', (param) =>
+		param.filter === 'any'
+			? customSpec('attribute')
+			: {
+					tag: 'select-box',
+					props: { items: dataSource.getAttributeItems(param.filter!, '', true) }
 				}
-				numBoxApi?.setDecimals?.(param.decimals ?? 0);
-				if (param.placeholder) {
-					getElementApi<TextBoxApi>(numBox)?.setPlaceholder?.(param.placeholder);
+	);
+
+	registerSpec('attribute-key', 'custom-box', (param) =>
+		param.filter === 'any'
+			? customSpec('attribute')
+			: {
+					tag: 'select-box',
+					props: { items: dataSource.getAttributeItems(param.filter!, '', true) }
 				}
-			}
-			const varBox = api?.varBox;
-			if (varBox) varBox.isPluginInput = true;
-			return wrap;
-		}
-	});
+	);
 
-	TypeRegistry.register('string', {
-		component: 'text-box',
-		create(pane: Pane, param: Param) {
-			const wrap = pane.createTextBox();
-			if (param.placeholder) {
-				getElementApi<TextBoxApi>(wrap.input)?.setPlaceholder?.(param.placeholder);
-			}
-			return wrap;
-		}
-	});
+	registerSpec('attribute-group', 'custom-box', () => customSpec('attribute-group'));
 
-	TypeRegistry.register('option', {
-		component: 'select-box',
-		create(pane: Pane, param: Param) {
-			const wrap = pane.createSelectBox();
-			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(param.dataItems);
-			wrap.input.branched = !!param.wrap;
-			return wrap;
-		}
-	});
+	registerSpec('enum', 'custom-box', (param) =>
+		param.filter === 'any'
+			? customSpec('enum-string')
+			: {
+					tag: 'select-box',
+					props: { items: dataSource.getStringItems(param.filter!, true) }
+				}
+	);
 
-	TypeRegistry.register('easing', {
-		component: 'select-box',
-		create(pane: Pane) {
-			const wrap = pane.createSelectBox();
-			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(dataSource.createEasingItems());
-			return wrap;
-		}
-	});
+	registerSpec('enum-value', 'custom-box', (param) =>
+		param.filter === 'any'
+			? customSpec('enum-string')
+			: {
+					tag: 'select-box',
+					props: { items: dataSource.getStringItems(param.filter!, true) }
+				}
+	);
 
-	TypeRegistry.register('team', {
-		component: 'select-box',
-		create(pane: Pane) {
-			const wrap = pane.createSelectBox();
-			getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(dataSource.createTeamItems());
-			return wrap;
-		}
-	});
+	registerSpec('enum-group', 'custom-box', () => customSpec('enum-group'));
 
-	TypeRegistry.register('variable', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'global-variable';
-			wrap.input.filter = '';
-			return wrap;
-		}
-	});
+	registerSpec('actor', 'custom-box', () => customSpec('preset-object', 'actor'));
+	registerSpec('region', 'custom-box', () => customSpec('preset-object', 'region'));
+	registerSpec('light', 'custom-box', () => customSpec('preset-object', 'light'));
+	registerSpec('animation', 'custom-box', () => customSpec('preset-object', 'animation'));
+	registerSpec('particle', 'custom-box', () => customSpec('preset-object', 'particle'));
+	registerSpec('parallax', 'custom-box', () => customSpec('preset-object', 'parallax'));
+	registerSpec('tilemap', 'custom-box', () => customSpec('preset-object', 'tilemap'));
+	registerSpec('element', 'custom-box', () => customSpec('preset-element'));
+	registerSpec('element-id', 'custom-box', () => customSpec('preset-element'));
+	registerSpec('file', 'custom-box', (param) => customSpec('file', param.filter));
 
-	TypeRegistry.register('attribute', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			if (param.filter === 'any') {
-				const wrap = pane.createCustomBox();
-				wrap.input.type = 'attribute';
-				return wrap;
-			} else {
-				const wrap = pane.createSelectBox();
-				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
-					dataSource.getAttributeItems(param.filter!, '', true)
-				);
-				return wrap;
-			}
-		}
-	});
+	registerSpec('variable-getter', 'custom-box', () => customSpec('variable', 'all', true));
+	registerSpec('variable-setter', 'custom-box', () => customSpec('variable', 'all', true));
+	registerSpec('actor-getter', 'custom-box', () => customSpec('actor', '', true));
+	registerSpec('skill-getter', 'custom-box', () => customSpec('skill', '', true));
+	registerSpec('state-getter', 'custom-box', () => customSpec('state', '', true));
+	registerSpec('equipment-getter', 'custom-box', () => customSpec('equipment', '', true));
+	registerSpec('item-getter', 'custom-box', () => customSpec('item', '', true));
+	registerSpec('element-getter', 'custom-box', () => customSpec('element', '', true));
+	registerSpec('position-getter', 'custom-box', () => customSpec('position', '', true));
 
-	TypeRegistry.register('attribute-key', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			if (param.filter === 'any') {
-				const wrap = pane.createCustomBox();
-				wrap.input.type = 'attribute';
-				return wrap;
-			} else {
-				const wrap = pane.createSelectBox();
-				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
-					dataSource.getAttributeItems(param.filter!, '', true)
-				);
-				return wrap;
-			}
-		}
-	});
+	registerSpec('number[]', 'custom-box', () => customSpec('array', 'number'));
+	registerSpec('string[]', 'custom-box', () => customSpec('array', 'string'));
 
-	TypeRegistry.register('attribute-group', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'attribute-group';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('enum', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			if (param.filter === 'any') {
-				const wrap = pane.createCustomBox();
-				wrap.input.type = 'enum-string';
-				return wrap;
-			} else {
-				const wrap = pane.createSelectBox();
-				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
-					dataSource.getStringItems(param.filter!, true)
-				);
-				return wrap;
-			}
-		}
-	});
-
-	TypeRegistry.register('enum-value', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			if (param.filter === 'any') {
-				const wrap = pane.createCustomBox();
-				wrap.input.type = 'enum-string';
-				return wrap;
-			} else {
-				const wrap = pane.createSelectBox();
-				getElementApi<SelectBoxApi>(wrap.input)?.loadItems?.(
-					dataSource.getStringItems(param.filter!, true)
-				);
-				return wrap;
-			}
-		}
-	});
-
-	TypeRegistry.register('enum-group', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'enum-group';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('actor', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'actor';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('region', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'region';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('light', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'light';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('animation', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'animation';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('particle', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'particle';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('parallax', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'parallax';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('tilemap', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-object';
-			wrap.input.filter = 'tilemap';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('element', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-element';
-			wrap.input.filter = '';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('element-id', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'preset-element';
-			wrap.input.filter = '';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('file', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'file';
-			wrap.input.filter = param.filter;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('variable-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'variable';
-			wrap.input.filter = 'all';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('variable-setter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'variable';
-			wrap.input.filter = 'all';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('actor-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'actor';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('skill-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'skill';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('state-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'state';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('equipment-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'equipment';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('item-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'item';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('element-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'element';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('position-getter', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'position';
-			wrap.input.isPluginInput = true;
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('number[]', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'array';
-			wrap.input.filter = 'number';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('string[]', {
-		component: 'custom-box',
-		create(pane: Pane) {
-			const wrap = pane.createCustomBox();
-			wrap.input.type = 'array';
-			wrap.input.filter = 'string';
-			return wrap;
-		}
-	});
-
-	TypeRegistry.register('repeatable-group', {
-		component: 'custom-box',
-		create(pane: Pane, param: Param) {
-			return pane.createRepeatableGroup(param);
-		}
-	});
-
-	TypeRegistry.register('keycode', {
-		component: 'keyboard-box',
-		create(pane: Pane) {
-			return pane.createKeyboardBox();
-		}
-	});
-
-	TypeRegistry.register('color', {
-		component: 'color-box',
-		create(pane: Pane) {
-			return pane.createColorBox();
-		}
-	});
+	registerSpec('repeatable-group', 'custom-box', () => ({ tag: 'repeatable-group' }));
+	registerSpec('keycode', 'keyboard-box', () => ({ tag: 'keyboard-box' }));
+	registerSpec('color', 'color-box', () => ({ tag: 'color-box' }));
 
 	return TypeRegistry;
 }

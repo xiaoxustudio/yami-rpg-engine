@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { setElementApi } from '../../../utils/element-apis';
 import { createTypeRegistry } from '../type-registry';
 
 function makeDataSource() {
@@ -8,65 +7,6 @@ function makeDataSource() {
 		createTeamItems: vi.fn(() => [{ value: 'team1' }]),
 		getAttributeItems: vi.fn(() => [{ value: 'hp' }]),
 		getStringItems: vi.fn(() => [{ value: 'en1' }])
-	};
-}
-
-/** 控件元素：能力挂旁表，元素只作 DOM（与真实工厂同构）。 */
-function controlElement(api: Record<string, unknown>) {
-	const el = document.createElement('div');
-	setElementApi(el, api as never);
-	return el;
-}
-
-function makePane() {
-	const withInput = (api: Record<string, unknown> = {}) => ({
-		tag: 'x',
-		label: document.createElement('div'),
-		input: controlElement({ loadItems: vi.fn(), setPlaceholder: vi.fn(), ...api })
-	});
-	const numberBoxInput = document.createElement('input');
-	const numberBoxSetDecimals = vi.fn();
-	const numberBox = controlElement({
-		setPlaceholder: vi.fn(),
-		input: numberBoxInput,
-		setDecimals: numberBoxSetDecimals
-	});
-	const numBoxSetDecimals = vi.fn();
-	const numBoxEl = controlElement({
-		setPlaceholder: vi.fn(),
-		input: numberBoxInput,
-		setDecimals: numBoxSetDecimals
-	});
-	const varBox = { isPluginInput: false };
-	const selectApi = { loadItems: vi.fn() };
-	return {
-		createCheckBox: vi.fn(() => withInput()),
-		createColorBox: vi.fn(() => withInput()),
-		createCustomBox: vi.fn(() => withInput()),
-		createKeyboardBox: vi.fn(() => withInput()),
-		createNumberBox: vi.fn(() => ({
-			tag: 'number-box',
-			label: document.createElement('div'),
-			input: numberBox
-		})),
-		createNumberVar: vi.fn(() => {
-			const el = controlElement({ numBox: numBoxEl, varBox });
-			return { tag: 'number-var', label: document.createElement('div'), input: el };
-		}),
-		createRepeatableGroup: vi.fn(() => withInput()),
-		createSelectBox: vi.fn(() => ({
-			tag: 'select-box',
-			label: document.createElement('div'),
-			input: controlElement(selectApi)
-		})),
-		createTextBox: vi.fn(() => withInput()),
-		selectApi,
-		numBoxEl,
-		numBoxInput: numberBoxInput,
-		numberBoxInput,
-		numberBoxSetDecimals,
-		numBoxSetDecimals,
-		varBox
 	};
 }
 
@@ -80,67 +20,96 @@ describe('type-registry', () => {
 		expect(registry.get('boolean').component).toBe('check-box');
 	});
 
-	it('boolean create calls pane.createCheckBox', () => {
+	it('boolean/number/variable-number produce control descriptors', () => {
 		const registry = createTypeRegistry(makeDataSource());
-		const pane = makePane();
-		const wrap = registry.get('boolean').create(pane);
-		expect(pane.createCheckBox).toHaveBeenCalled();
-		expect(wrap).toBeTruthy();
+		expect(registry.get('boolean').create(null)).toEqual({
+			tag: 'check-box',
+			props: { standard: true, large: true }
+		});
+		expect(registry.get('number').create(null, { min: 1, max: 10, decimals: 2 })).toEqual({
+			tag: 'number-box',
+			props: { min: 1, max: 10, decimals: 2 }
+		});
+		expect(
+			registry.get('variable-number').create(null, { min: 1, max: 10, decimals: 2 })
+		).toEqual({
+			tag: 'number-var',
+			props: { min: 1, max: 10, decimals: 2, isPluginInput: true }
+		});
 	});
 
-	it('number create applies min/max/decimals', () => {
+	it('string/option/keycode/color produce descriptors with props', () => {
 		const registry = createTypeRegistry(makeDataSource());
-		const pane = makePane();
-		const wrap = registry.get('number').create(pane, { min: 1, max: 10, decimals: 2 });
-		expect(wrap).toBeTruthy();
-		expect(pane.numberBoxInput.min).toBe('1');
-		expect(pane.numberBoxInput.max).toBe('10');
-		expect(pane.numberBoxSetDecimals).toHaveBeenCalledWith(2);
+		expect(registry.get('string').create(null, { placeholder: 'name' })).toEqual({
+			tag: 'text-box',
+			props: { placeholder: 'name' }
+		});
+		const items = [{ name: 'A', value: 1 }];
+		expect(registry.get('option').create(null, { dataItems: items })).toEqual({
+			tag: 'select-box',
+			props: { items }
+		});
+		expect(registry.get('keycode').create(null)).toEqual({ tag: 'keyboard-box' });
+		expect(registry.get('color').create(null)).toEqual({ tag: 'color-box' });
 	});
 
-	it('variable-number create configures number box and var box through control API', () => {
-		const registry = createTypeRegistry(makeDataSource());
-		const pane = makePane();
-		const wrap = registry.get('variable-number').create(pane, { min: 1, max: 10, decimals: 2 });
-		expect(wrap).toBeTruthy();
-		expect(pane.numBoxInput.min).toBe('1');
-		expect(pane.numBoxInput.max).toBe('10');
-		expect(pane.numBoxSetDecimals).toHaveBeenCalledWith(2);
-		expect(pane.varBox.isPluginInput).toBe(true);
-	});
-
-	it('easing create uses injected dataSource', () => {
+	it('easing/team/attribute/enum select sources come from dataSource', () => {
 		const dataSource = makeDataSource();
 		const registry = createTypeRegistry(dataSource);
-		const pane = makePane();
-		registry.get('easing').create(pane);
+		expect(registry.get('easing').create(null)).toEqual({
+			tag: 'select-box',
+			props: { items: [{ value: 'ease' }] }
+		});
+		expect(registry.get('team').create(null)).toEqual({
+			tag: 'select-box',
+			props: { items: [{ value: 'team1' }] }
+		});
+		expect(registry.get('attribute').create(null, { filter: 'number' })).toEqual({
+			tag: 'select-box',
+			props: { items: [{ value: 'hp' }] }
+		});
+		expect(registry.get('attribute').create(null, { filter: 'any' })).toEqual({
+			tag: 'custom-box',
+			props: { type: 'attribute', filter: '', isPluginInput: false }
+		});
+		expect(registry.get('enum').create(null, { filter: 'string' })).toEqual({
+			tag: 'select-box',
+			props: { items: [{ value: 'en1' }] }
+		});
+		expect(registry.get('enum').create(null, { filter: 'any' })).toEqual({
+			tag: 'custom-box',
+			props: { type: 'enum-string', filter: '', isPluginInput: false }
+		});
 		expect(dataSource.createEasingItems).toHaveBeenCalled();
-		expect(pane.createSelectBox).toHaveBeenCalled();
-		expect(pane.selectApi.loadItems).toHaveBeenCalled();
-	});
-
-	it('attribute with filter uses dataSource.getAttributeItems', () => {
-		const dataSource = makeDataSource();
-		const registry = createTypeRegistry(dataSource);
-		const pane = makePane();
-		registry.get('attribute').create(pane, { filter: 'number' });
+		expect(dataSource.createTeamItems).toHaveBeenCalled();
 		expect(dataSource.getAttributeItems).toHaveBeenCalledWith('number', '', true);
-		expect(pane.selectApi.loadItems).toHaveBeenCalled();
+		expect(dataSource.getStringItems).toHaveBeenCalledWith('string', true);
 	});
 
-	it('attribute with filter any uses custom box', () => {
-		const dataSource = makeDataSource();
-		const registry = createTypeRegistry(dataSource);
-		const pane = makePane();
-		registry.get('attribute').create(pane, { filter: 'any' });
-		expect(pane.createCustomBox).toHaveBeenCalled();
-		expect(dataSource.getAttributeItems).not.toHaveBeenCalled();
-	});
-
-	it('repeatable-group delegates to pane factory', () => {
+	it('custom-box types carry type/filter/isPluginInput props', () => {
 		const registry = createTypeRegistry(makeDataSource());
-		const pane = makePane();
-		registry.get('repeatable-group').create(pane, { filter: '' });
-		expect(pane.createRepeatableGroup).toHaveBeenCalled();
+		expect(registry.get('file').create(null, { filter: 'image' })).toEqual({
+			tag: 'custom-box',
+			props: { type: 'file', filter: 'image', isPluginInput: false }
+		});
+		expect(registry.get('actor').create(null)).toEqual({
+			tag: 'custom-box',
+			props: { type: 'preset-object', filter: 'actor', isPluginInput: false }
+		});
+		expect(registry.get('variable-getter').create(null)).toEqual({
+			tag: 'custom-box',
+			props: { type: 'variable', filter: 'all', isPluginInput: true }
+		});
+		expect(registry.get('number[]').create(null)).toEqual({
+			tag: 'custom-box',
+			props: { type: 'array', filter: 'number', isPluginInput: false }
+		});
+	});
+
+	it('repeatable-group produces a repeatable-group descriptor without factories', () => {
+		const registry = createTypeRegistry(makeDataSource());
+		expect(registry.get('repeatable-group').create(null, { filter: '' })).toEqual({
+			tag: 'repeatable-group'
+		});
 	});
 });

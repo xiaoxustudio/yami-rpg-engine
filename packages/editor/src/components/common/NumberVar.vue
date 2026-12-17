@@ -14,7 +14,8 @@
 			<CustomBox
 				type="variable"
 				filter="number"
-				:model-value="state.varValue ?? defVar"
+				:is-plugin-input="props.isPluginInput"
+				:model-value="state.varValue ?? defaultVar"
 				@input="onVarValue"
 			/>
 		</template>
@@ -24,7 +25,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { YMNumberVar, setElementCapabilities } from '@yami/ui-kit';
-import { defVar } from '@app/components/number-var';
+import { defVar, defVarForPlugin } from '@app/components/number-var';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 
@@ -35,6 +36,7 @@ interface Props {
 	step?: number | string;
 	decimals?: number | string;
 	unit?: string;
+	isPluginInput?: boolean;
 	modelValue?: unknown;
 }
 
@@ -44,6 +46,7 @@ const props = withDefaults(defineProps<Props>(), {
 	step: '1',
 	decimals: 0,
 	unit: '',
+	isPluginInput: false,
 	modelValue: null as never
 });
 
@@ -73,7 +76,14 @@ const ym = ref<{
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const setRelatedVisible = useRelatedVisibility(root);
 
-const read = (): unknown => ym.value?.read();
+const defaultVar = computed(() => (props.isPluginInput ? defVarForPlugin : defVar));
+
+const read = (): unknown => {
+	if (root.value?.classList.contains('variable')) {
+		return state.varValue ?? defaultVar.value;
+	}
+	return ym.value?.read();
+};
 
 const write = (value: unknown): void => {
 	ym.value?.write(value);

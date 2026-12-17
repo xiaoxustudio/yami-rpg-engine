@@ -2,16 +2,16 @@
 import { onMounted, ref } from 'vue';
 import {
 	YMButton,
+	YMCheckBox,
+	YMColorBox,
+	YMCustomBox,
+	YMKeyboardBox,
+	YMNumberBox,
+	YMNumberVar,
 	YMParameterPane,
+	YMSelectBox,
+	YMTextBox,
 	createTypeRegistry,
-	createCheckBoxElement,
-	createColorBoxElement,
-	createCustomBoxElement,
-	createKeyboardBoxElement,
-	createNumberBoxElement,
-	createNumberVarElement,
-	createSelectBoxElement,
-	createTextBoxElement,
 	type ManifestEntry
 } from '@ui-kit';
 
@@ -42,14 +42,14 @@ interface PaneElement extends HTMLElement {
 const paneRef = ref<{ root: HTMLElement | null; update(): void; clear(): void } | null>(null);
 
 const controls = {
-	checkBox: () => createCheckBoxElement(),
-	colorBox: () => createColorBoxElement(),
-	keyboardBox: () => createKeyboardBoxElement(),
-	customBox: () => createCustomBoxElement(),
-	numberBox: () => createNumberBoxElement(),
-	numberVar: () => createNumberVarElement(),
-	selectBox: () => createSelectBoxElement(),
-	textBox: () => createTextBoxElement()
+	checkBox: YMCheckBox,
+	colorBox: YMColorBox,
+	keyboardBox: YMKeyboardBox,
+	customBox: YMCustomBox,
+	numberBox: YMNumberBox,
+	numberVar: YMNumberVar,
+	selectBox: YMSelectBox,
+	textBox: YMTextBox
 };
 
 const typeRegistry = createTypeRegistry({

@@ -193,6 +193,94 @@ describe('PluginOverview（插件详情面板 Vue 渲染回归）', () => {
 });
 
 describe('ParameterPane 组件 API（插件窗口显示控制）', () => {
+	it('更新脚本参数后以 Vue 控件渲染值并回写变更', async () => {
+		setActivePinia(createPinia());
+		helper.guidMap.s1 = {
+			parameters: [
+				{ key: 'name', type: 'string', alias: 'Name' },
+				{ key: 'count', type: 'number', alias: 'Count', min: 0, max: 99, decimals: 0 },
+				{ key: 'enabled', type: 'boolean', alias: 'Enabled' }
+			],
+			langMap: { update: () => new Map() },
+			manager: { states: {} }
+		} as never;
+		const wrapper = mount(ParameterPane, {
+			attachTo: document.body,
+			global: { plugins: [initYamiI18n()] }
+		});
+		const host = document.createElement('div');
+		host.classList.add('param-list');
+		const params = { name: 'Hero', count: 3, enabled: true };
+		Object.assign(host, {
+			data: [{ id: 's1', parameters: params }],
+			object: { update: () => {} },
+			history: { save: () => {} }
+		});
+		const api = wrapper.vm as unknown as {
+			bind(list: unknown): void;
+			update(): void;
+		};
+		api.bind(host);
+		api.update();
+		await nextTick();
+		const input = wrapper.element.querySelector('.text-box input') as HTMLInputElement;
+		const numberInput = wrapper.element.querySelector(
+			'.number-box input'
+		) as HTMLInputElement | null;
+		expect(input?.value).toBe('Hero');
+		expect(numberInput?.value).toBe('3');
+		expect(wrapper.element.querySelector('.check-box')?.classList.contains('selected')).toBe(
+			true
+		);
+		input.value = 'Hero2';
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		await nextTick();
+		expect(params.name).toBe('Hero2');
+		wrapper.unmount();
+	});
+
+	it('update 派发组件 update 事件并带出参数存在状态', async () => {
+		setActivePinia(createPinia());
+		helper.guidMap.s1 = {
+			parameters: [{ key: 'name', type: 'string', alias: 'Name' }],
+			langMap: { update: () => new Map() },
+			manager: { states: {} }
+		} as never;
+		const wrapper = mount(ParameterPane, {
+			attachTo: document.body,
+			global: { plugins: [initYamiI18n()] }
+		});
+		const listener = vi.fn();
+		const api = wrapper.vm as unknown as {
+			bind(list: unknown): void;
+			update(): void;
+			on(type: string, cb: (event: Event) => void): void;
+			hide(): void;
+			show(): void;
+			hasParameters(): boolean;
+		};
+		api.on('update', listener);
+		api.hide();
+		await nextTick();
+		expect(wrapper.classes()).toContain('hidden');
+		const host = document.createElement('div');
+		host.classList.add('param-list');
+		Object.assign(host, {
+			data: [{ id: 's1', parameters: { name: 'Hero' } }],
+			object: { update: () => {} },
+			history: { save: () => {} }
+		});
+		api.bind(host);
+		api.update();
+		await nextTick();
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(api.hasParameters()).toBe(true);
+		api.show();
+		await nextTick();
+		expect(wrapper.classes()).not.toContain('hidden');
+		wrapper.unmount();
+	});
+
 	it('show/hide 切换根元素隐藏 class，空面板 hasParameters 为 false', async () => {
 		setActivePinia(createPinia());
 		const wrapper = mount(ParameterPane, {

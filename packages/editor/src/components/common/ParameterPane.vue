@@ -8,7 +8,6 @@
 		:data-manifest="dataManifest"
 		:plugin="plugin"
 		:localize="localize"
-		:selection="selection"
 		:select-list="selectList"
 		:measure-text="measureText"
 		:set-tooltip="setTooltip"
@@ -22,21 +21,18 @@ import { computed, ref, toValue } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { YMParameterPane } from '@yami/ui-kit';
 import type { ManifestEntry } from '@yami/ui-kit';
-import { createCheckBox as createCheckBoxElement } from '@app/components/check-box';
-import { createColorBox as createColorBoxElement } from '@app/components/color-box';
-import { createKeyboardBox as createKeyboardBoxElement } from '@app/components/keyboard-box';
-import {
-	customBoxFactory,
-	numberBoxFactory,
-	selectBoxFactory,
-	textBoxFactory
-} from '@app/components/var-factories';
-import { createNumberVar as createNumberVarElement } from '@app/components/number-var';
+import CheckBox from '@app/components/common/CheckBox.vue';
+import ColorBox from '@app/components/common/ColorBox.vue';
+import KeyboardBox from '@app/components/common/KeyboardBox.vue';
+import CustomBox from '@app/components/common/CustomBox.vue';
+import NumberBox from '@app/components/common/NumberBox.vue';
+import NumberVar from '@app/components/common/NumberVar.vue';
+import SelectBox from '@app/components/common/SelectBox.vue';
+import TextBox from '@app/components/common/TextBox.vue';
 import { TypeRegistry } from '@app/components/type-registry';
 import { Select } from '@app/components/select-list';
 import { Data } from '@app/data/data-object';
 import { PluginManager } from '@app/plugin/plugin';
-import { Selection } from '@app/tools/text-capture';
 import { measureText as measureTextUtil } from '@app/utils/dom';
 import { setTooltip as setTooltipUtil } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
@@ -49,16 +45,15 @@ const props = withDefaults(defineProps<Props>(), { id: '' });
 
 const { t } = useI18n();
 
-// 控件工厂统一返回 { root, api }（ControlPair）
 const controls = {
-	checkBox: () => createCheckBoxElement(true),
-	colorBox: () => createColorBoxElement(),
-	keyboardBox: () => createKeyboardBoxElement(),
-	customBox: () => customBoxFactory(),
-	numberBox: () => numberBoxFactory(),
-	numberVar: () => createNumberVarElement(),
-	selectBox: () => selectBoxFactory(),
-	textBox: () => textBoxFactory()
+	checkBox: CheckBox,
+	colorBox: ColorBox,
+	keyboardBox: KeyboardBox,
+	customBox: CustomBox,
+	numberBox: NumberBox,
+	numberVar: NumberVar,
+	selectBox: SelectBox,
+	textBox: TextBox
 };
 
 const dataManifest = (): { guidMap: Record<string, ManifestEntry> } | null => Data.manifest;
@@ -70,7 +65,6 @@ const plugin = computed(
 		}
 );
 const localize = (key: string): string => t(key);
-const selection = computed(() => Selection);
 const selectList = computed(() => Select);
 const measureText = (text: string, font: string): { width: number } => measureTextUtil(text, font);
 const setTooltip = (el: HTMLElement, tip: string): void => setTooltipUtil(el, tip);

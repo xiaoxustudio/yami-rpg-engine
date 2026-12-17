@@ -29,6 +29,7 @@ interface Props {
 	type?: string;
 	filter?: string;
 	disabled?: boolean;
+	isPluginInput?: boolean;
 	modelValue?: unknown;
 }
 
@@ -36,6 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
 	type: '',
 	filter: '',
 	disabled: false,
+	isPluginInput: false,
 	modelValue: null as never
 });
 
@@ -122,7 +124,13 @@ const applyFilter = (): void => {
 	setFilter(props.filter);
 };
 
+const applyPluginInput = (): void => {
+	const el = root.value as (HTMLElement & { isPluginInput?: boolean }) | null;
+	if (el) el.isPluginInput = props.isPluginInput;
+};
+
 watch(() => props.filter, applyFilter, { flush: 'post' });
+watch(() => props.isPluginInput, applyPluginInput, { flush: 'post' });
 
 defineExpose({
 	read,
@@ -163,6 +171,7 @@ onMounted(() => {
 	if (!el) return;
 	setElementCapabilities(el, { enable, disable });
 	applyFilter();
+	applyPluginInput();
 	ym.value?.write(props.modelValue ?? '');
 });
 </script>

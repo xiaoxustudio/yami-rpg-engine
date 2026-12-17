@@ -23,7 +23,17 @@ const emit = defineEmits<{
 const value = ref(props.modelValue);
 const root = ref<HTMLElement | null>(null);
 
-defineExpose({ root });
+const read = (): boolean => value.value;
+
+const write = (next: boolean): void => {
+	value.value = !!next;
+};
+
+const enable = (): void => {};
+
+const disable = (): void => {};
+
+defineExpose({ root, read, write, enable, disable });
 
 watch(
 	() => props.modelValue,
