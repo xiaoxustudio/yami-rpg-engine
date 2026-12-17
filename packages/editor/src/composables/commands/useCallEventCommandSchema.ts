@@ -1,5 +1,4 @@
 import {
-	elementDataOf,
 	getElementApi,
 	type NumberBoxApi,
 	type NumberVarApi,
@@ -365,12 +364,13 @@ export function useCallEventCommandSchema(options: CallEventSchemaOptions = {}) 
 			case 'number': {
 				input = createNumberVar().root;
 				const numBox = numBoxOf(input);
-				const numInput = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
+				const numBoxApi = numBox ? getElementApi<NumberBoxApi>(numBox) : null;
+				const numInput = numBoxApi?.input;
 				if (numInput) {
 					numInput.min = '-1000000000';
 					numInput.max = '1000000000';
 				}
-				if (numBox) elementDataOf<{ decimals?: number }>(numBox).decimals = 10;
+				numBoxApi?.setDecimals?.(10);
 				break;
 			}
 			case 'string': {

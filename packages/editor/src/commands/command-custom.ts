@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { scriptCommandNodes } from '@app/composables/command-nodes';
 import { getWindowHandle } from '@app/composables/window-handles';
 import { controlApiOfElement } from '@app/utils/control-instance';
@@ -56,28 +57,12 @@ interface ScriptObject {
 	parameters: Record<string, unknown> | null;
 }
 
-interface ParameterWrapBox extends HTMLElement {
-	wrap: ParameterWrap;
-	meta: unknown;
-	data: unknown;
-}
-
-interface ParameterWrap {
-	box: ParameterWrapBox;
-	grid: YamiElement;
-	children: unknown[];
-}
-
 interface ParameterPane {
 	configure(options: {
 		getData?: () => ScriptObject[];
 		onResize?: () => void;
-		createDetailBox?: () => ParameterWrap;
-		clear?: () => void;
+		detailTarget?: () => HTMLElement | null;
 	}): void;
-	metas: unknown[];
-	wraps: ParameterWrap[];
-	recycle(node: unknown): void;
 	update(): void;
 	clear(): void;
 	scriptChange?: (event: Event) => void;
@@ -115,38 +100,15 @@ Command.custom = {
 			return;
 		}
 		const scriptList: ScriptObject[] = [this.loadedScript];
-		const grid = this.parameterGrid;
-
-		const box = scriptCommandNodes
-			.pickHandle('parameterDetail')
-			?.element() as unknown as ParameterWrapBox;
-		if (!box) return;
-		const wrap: ParameterWrap = { box, grid, children: [] };
-		box.wrap = wrap;
+		const grid = this.parameterGrid as unknown as HTMLElement | null;
 		this.parameterPane!.configure({
 			getData: () => scriptList,
 			onResize: () => {
-				const height = grid.clientHeight;
+				const height = grid?.clientHeight ?? 0;
 				this.windowFrame!.setHeight?.(height + 78);
 				this.windowFrame!.absolute?.(this.windowX ?? 0, this.windowY ?? 0);
 			},
-			createDetailBox: () => wrap,
-			clear: function (this: ParameterPane): void {
-				this.metas = [];
-				const { wraps } = this;
-				if (wraps.length !== 0) {
-					const { children, box: firstBox } = wraps[0];
-					let i = children.length;
-					while (--i >= 0) {
-						this.recycle(children[i]);
-					}
-					firstBox.meta = null;
-					firstBox.data = null;
-					children.length = 0;
-					wraps.length = 0;
-				}
-				window.removeEventListener('script-change', this.scriptChange as never);
-			}
+			detailTarget: () => grid
 		});
 
 		this.windowFrame?.on?.('closed', (_event: Event) => {
@@ -306,9 +268,11 @@ Command.custom = {
 		this.windowX = Window.absolutePos.x;
 		this.windowY = Window.absolutePos.y;
 		this.parameterPane!.update();
-		const selector = Layout.focusableSelector;
-		const focusable = this.parameterPaneEl?.querySelector(selector) ?? null;
-		if (focusable) getFocus(focusable);
+		void nextTick(() => {
+			const selector = Layout.focusableSelector;
+			const focusable = this.parameterPaneEl?.querySelector(selector) ?? null;
+			if (focusable) getFocus(focusable);
+		});
 		this.windowFrame?.setTitle?.(this.commandNameMap?.[id] ?? id);
 	},
 

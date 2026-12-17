@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { elementDataOf } from '../../../utils/element-data';
 import { setElementApi } from '../../../utils/element-apis';
 import { createTypeRegistry } from '../type-registry';
 
@@ -26,10 +25,18 @@ function makePane() {
 		input: controlElement({ loadItems: vi.fn(), setPlaceholder: vi.fn(), ...api })
 	});
 	const numberBoxInput = document.createElement('input');
-	const numberBox = Object.assign(controlElement({ setPlaceholder: vi.fn() }), {
-		input: numberBoxInput
+	const numberBoxSetDecimals = vi.fn();
+	const numberBox = controlElement({
+		setPlaceholder: vi.fn(),
+		input: numberBoxInput,
+		setDecimals: numberBoxSetDecimals
 	});
-	const numBoxEl = controlElement({ setPlaceholder: vi.fn(), input: numberBoxInput });
+	const numBoxSetDecimals = vi.fn();
+	const numBoxEl = controlElement({
+		setPlaceholder: vi.fn(),
+		input: numberBoxInput,
+		setDecimals: numBoxSetDecimals
+	});
 	const varBox = { isPluginInput: false };
 	const selectApi = { loadItems: vi.fn() };
 	return {
@@ -56,6 +63,9 @@ function makePane() {
 		selectApi,
 		numBoxEl,
 		numBoxInput: numberBoxInput,
+		numberBoxInput,
+		numberBoxSetDecimals,
+		numBoxSetDecimals,
 		varBox
 	};
 }
@@ -82,9 +92,10 @@ describe('type-registry', () => {
 		const registry = createTypeRegistry(makeDataSource());
 		const pane = makePane();
 		const wrap = registry.get('number').create(pane, { min: 1, max: 10, decimals: 2 });
-		expect(wrap.input.input.min).toBe('1');
-		expect(wrap.input.input.max).toBe('10');
-		expect(elementDataOf<{ decimals?: number }>(wrap.input).decimals).toBe(2);
+		expect(wrap).toBeTruthy();
+		expect(pane.numberBoxInput.min).toBe('1');
+		expect(pane.numberBoxInput.max).toBe('10');
+		expect(pane.numberBoxSetDecimals).toHaveBeenCalledWith(2);
 	});
 
 	it('variable-number create configures number box and var box through control API', () => {
@@ -94,7 +105,7 @@ describe('type-registry', () => {
 		expect(wrap).toBeTruthy();
 		expect(pane.numBoxInput.min).toBe('1');
 		expect(pane.numBoxInput.max).toBe('10');
-		expect(elementDataOf<{ decimals?: number }>(pane.numBoxEl).decimals).toBe(2);
+		expect(pane.numBoxSetDecimals).toHaveBeenCalledWith(2);
 		expect(pane.varBox.isPluginInput).toBe(true);
 	});
 

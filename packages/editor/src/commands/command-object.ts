@@ -111,12 +111,8 @@ interface CommandCustomShape {
 		configure(options: {
 			getData?: () => Array<{ id: string; parameters: Record<string, unknown> | null }>;
 			onResize?: () => void;
-			createDetailBox?: () => unknown;
-			clear?: () => void;
+			detailTarget?: () => HTMLElement | null;
 		}): void;
-		metas: unknown[];
-		wraps: unknown[];
-		recycle(node: unknown): void;
 		update(): void;
 		clear(): void;
 		scriptChange?: (event: Event) => void;

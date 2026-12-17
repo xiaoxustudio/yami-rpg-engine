@@ -1,8 +1,8 @@
 import { pluginNodes } from '@app/composables/tool-window-nodes';
 import { PluginManager } from './plugin.ts';
-import type { ParameterPaneApiHost, ParameterPaneHost, PluginItemShape } from './plugin.ts';
+import type { PluginItemShape } from './plugin.ts';
 import { getListConfig } from '@yami/ui-kit';
-import { clear, getFocus, hide, on, show } from '@app/utils/element-utils.ts';
+import { getFocus, hide, on, show } from '@app/utils/element-utils.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Window } from '@app/tools/window-object.ts';
@@ -21,13 +21,6 @@ function ensureDomBound() {
 	PluginManager.overviewPane = pluginNodes.pickHandle('overviewDetail')?.element() as YamiElement;
 	hide(PluginManager.overviewPane);
 	PluginManager.overview = pluginNodes.pickHandle('overview')?.element() as YamiElement;
-	PluginManager.parameterPane = pluginNodes
-		.pickHandle('parameterPane')
-		?.element() as ParameterPaneHost | null;
-	const parameterPaneApi =
-		(pluginNodes.getTarget('parameterPane') as ParameterPaneApiHost | null) ?? null;
-	if (parameterPaneApi) PluginManager.parameterPaneApi = parameterPaneApi;
-	hide(PluginManager.parameterPane);
 	list.updateTextNode = PluginManager.list_updateTextNode as (
 		...args: unknown[]
 		// oxlint-disable-next-line no-explicit-any
@@ -71,7 +64,6 @@ PluginManager.initialize = function (this: typeof PluginManager) {
 	on(list, 'keydown', this.listKeydown!);
 	on(list, 'unselect', this.listUnselect!);
 	on(this.overview, 'pointerdown', this.overviewPointerdown!);
-	on(this.parameterPane, 'update', this.parameterPaneUpdate!);
 };
 
 PluginManager.open = function (this: typeof PluginManager) {
@@ -103,8 +95,8 @@ PluginManager.unload = function (this: typeof PluginManager) {
 	this.meta = null;
 	this.symbol = null;
 	hide(this.overviewPane);
-	hide(this.parameterPane);
-	clear(this.parameterPane);
+	this.parameterPaneApi?.hide();
+	this.parameterPaneApi?.clear();
 	this.refreshOverview?.();
 };
 

@@ -2,6 +2,7 @@
 	<YMParameterPane
 		ref="ym"
 		:id="props.id"
+		:class="{ hidden: !visible }"
 		:controls="controls"
 		:type-registry="TypeRegistry"
 		:data-manifest="dataManifest"
@@ -30,8 +31,6 @@ import {
 	selectBoxFactory,
 	textBoxFactory
 } from '@app/components/var-factories';
-import { createDetailBox as createDetailBoxElement } from '@app/components/detail-box';
-import { createDetailSummary } from '@app/components/detail-summary';
 import { createNumberVar as createNumberVarElement } from '@app/components/number-var';
 import { TypeRegistry } from '@app/components/type-registry';
 import { Select } from '@app/components/select-list';
@@ -56,8 +55,6 @@ const controls = {
 	colorBox: () => createColorBoxElement(),
 	keyboardBox: () => createKeyboardBoxElement(),
 	customBox: () => customBoxFactory(),
-	detailBox: () => createDetailBoxElement(),
-	detailSummary: () => createDetailSummary(),
 	numberBox: () => numberBoxFactory(),
 	numberVar: () => createNumberVarElement(),
 	selectBox: () => selectBoxFactory(),
@@ -78,8 +75,11 @@ const selectList = computed(() => Select);
 const measureText = (text: string, font: string): { width: number } => measureTextUtil(text, font);
 const setTooltip = (el: HTMLElement, tip: string): void => setTooltipUtil(el, tip);
 
+const visible = ref(true);
+
 const ym = ref<{
 	root: HTMLElement | null;
+	wraps?: unknown[];
 	bind(scriptList: unknown): void;
 	rewrite(parameters: Record<string, unknown>, key: string): void;
 	update(): void;
@@ -93,6 +93,13 @@ const ym = ref<{
 } | null>(null);
 
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
+const show = (): void => {
+	visible.value = true;
+};
+const hide = (): void => {
+	visible.value = false;
+};
+const hasParameters = (): boolean => (ym.value?.wraps?.length ?? 0) !== 0;
 
 const bind = (scriptList: unknown): void => {
 	// 页面交出的是控件实例或列表根元素：先换成包装层，再取它暴露的 YMParamList 实例；
@@ -116,5 +123,5 @@ const on = (
 
 const configure = (options: Record<string, unknown>): void => ym.value?.configure(options);
 
-defineExpose({ bind, rewrite, update, clear, on, configure, root });
+defineExpose({ bind, rewrite, update, clear, on, configure, root, show, hide, hasParameters });
 </script>

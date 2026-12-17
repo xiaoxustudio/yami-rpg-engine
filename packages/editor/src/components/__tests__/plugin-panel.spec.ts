@@ -1,9 +1,11 @@
 import { describe, expect, it, vi, beforeAll, beforeEach } from 'vitest';
 vi.mock('@app/module/resource.ts', () => ({}));
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import PluginOverview from '@app/components/tools/PluginOverview.vue';
-import { applyLocaleData } from '@app/i18n';
+import ParameterPane from '@app/components/common/ParameterPane.vue';
+import { applyLocaleData, initYamiI18n } from '@app/i18n';
 import type { PluginMetaShape } from '@app/plugin/plugin.ts';
 
 const helper = vi.hoisted(() => ({
@@ -186,6 +188,30 @@ describe('PluginOverview（插件详情面板 Vue 渲染回归）', () => {
 	it('meta 为 null 时渲染为空', () => {
 		const wrapper = mountPanel(null, true);
 		expect(wrapper.text()).toBe('');
+		wrapper.unmount();
+	});
+});
+
+describe('ParameterPane 组件 API（插件窗口显示控制）', () => {
+	it('show/hide 切换根元素隐藏 class，空面板 hasParameters 为 false', async () => {
+		setActivePinia(createPinia());
+		const wrapper = mount(ParameterPane, {
+			attachTo: document.body,
+			global: { plugins: [initYamiI18n()] }
+		});
+		const api = wrapper.vm as unknown as {
+			show(): void;
+			hide(): void;
+			hasParameters(): boolean;
+		};
+		expect(api.hasParameters()).toBe(false);
+		expect(wrapper.classes()).not.toContain('hidden');
+		api.hide();
+		await nextTick();
+		expect(wrapper.classes()).toContain('hidden');
+		api.show();
+		await nextTick();
+		expect(wrapper.classes()).not.toContain('hidden');
 		wrapper.unmount();
 	});
 });

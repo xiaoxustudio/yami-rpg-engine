@@ -25,12 +25,11 @@ export const localizationNodes = createSkeletonTable<LocalizationNodeKey>({
 	toExcel: 'localization-to-excel'
 });
 
-export type PluginNodeKey = 'root' | 'list' | 'overview' | 'overviewDetail' | 'parameterPane';
+export type PluginNodeKey = 'root' | 'list' | 'overview' | 'overviewDetail';
 
 export const pluginNodes = createSkeletonTable<PluginNodeKey>({
 	root: 'plugin',
 	list: 'plugin-list',
 	overview: 'plugin-overview',
-	overviewDetail: 'plugin-overview-detail',
-	parameterPane: 'plugin-parameter-pane'
+	overviewDetail: 'plugin-overview-detail'
 });

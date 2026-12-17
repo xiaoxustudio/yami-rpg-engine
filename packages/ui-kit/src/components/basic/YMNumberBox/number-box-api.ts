@@ -27,6 +27,7 @@ export interface NumberBoxApi {
 	disable(...args: unknown[]): void;
 	getFocus(mode?: string): void;
 	on(...args: unknown[]): void;
+	setDecimals(decimals: number): void;
 }
 
 interface NumberBoxData {
@@ -112,6 +113,9 @@ export function attachNumberBoxApi(
 	const write = (value: string | number): void => {
 		core.write(value, data.decimals);
 	};
+	const setDecimals = (decimals: number): void => {
+		data.decimals = decimals;
+	};
 
 	Object.assign(api, {
 		input,
@@ -122,7 +126,8 @@ export function attachNumberBoxApi(
 		enable,
 		disable,
 		getFocus,
-		on
+		on,
+		setDecimals
 	});
 	// 元素上保留同名视图（既有读取方仍按元素读）
 	for (const key of ['input', 'focusEventEnabled', 'blurEventEnabled'] as const) {

@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, shallowRef } from 'vue';
 import {
 	addClass,
 	dispatchChangeEvent,
 	dispatchUpdateEvent,
-	hide,
 	read,
 	removeClass,
-	show,
 	write
 } from '../../../utils/dom';
-import { elementDataOf } from '../../../utils/element-data';
 import { getElementApi } from '../../../utils/element-apis';
 import type { NumberBoxApi } from '../../basic/YMNumberBox/number-box-api';
 import type { NumberVarApi } from '../../basic/YMNumberVar/number-var-api';
 import type { ControlPair } from '../../../utils/control-pair';
+import YMDetailBox from '../../basic/YMDetailBox/YMDetailBox.vue';
+import YMDetailSummary from '../../basic/YMDetailSummary/YMDetailSummary.vue';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
 import { useEventListener } from '../../../composables/useEventListener';
 import type { ManifestEntry } from './manifest-entry';
@@ -23,13 +22,10 @@ import { readPayload } from '../../../utils/payload-event';
 const core = createParamPaneCore();
 
 interface PaneControlFactory {
-	/** 每个控件都返回 pair：元素只作 DOM，方法从 api 取 */
 	checkBox(): ControlPair;
 	colorBox(): ControlPair;
 	keyboardBox(): ControlPair;
 	customBox(): ControlPair;
-	detailBox(): ControlPair;
-	detailSummary(): ControlPair;
 	numberBox(): ControlPair;
 	numberVar(): ControlPair;
 	selectBox(): ControlPair;
@@ -63,40 +59,6 @@ interface SelectListAdapter {
 	close(): void;
 }
 
-interface DetailWrap {
-	tag: 'detail-box';
-	box: DetailBoxElement;
-	summary: HTMLElement | null;
-	grid: HTMLElement;
-	children: ParamWrap[];
-}
-
-type DetailBoxElement = HTMLElement & {
-	meta?: ManifestEntry | null;
-	data?: ScriptDef | null;
-	wrap?: DetailWrap;
-};
-
-type ParamInput = HTMLElement & {
-	parameters?: Record<string, unknown> | null;
-	key?: string | null;
-	branched?: boolean;
-	inputEventEnabled?: boolean;
-	enable?(): void;
-	disable?(): void;
-	clear?(): void;
-	update?(): void;
-	input?: HTMLElement & { value?: string };
-	numBox?: { input: HTMLElement & { value?: string } };
-};
-
-interface ParamInputData {
-	parameters?: Record<string, unknown> | null;
-	key?: string | null;
-}
-
-const inputData = (el: unknown): ParamInputData => elementDataOf<ParamInputData>(el);
-
 type ParamWrapTag =
 	| 'check-box'
 	| 'number-box'
@@ -108,28 +70,66 @@ type ParamWrapTag =
 	| 'custom-box'
 	| 'repeatable-group';
 
+type ParamInput = HTMLElement & {
+	branched?: boolean;
+	inputEventEnabled?: boolean;
+	read(): unknown;
+	write(value: unknown): void;
+	enable?(): void;
+	disable?(): void;
+	input?: HTMLElement & { value?: string };
+};
+
 interface ParamWrap {
 	tag: ParamWrapTag;
-	label: HTMLElement;
-	input: ParamInput;
+	label?: HTMLElement;
+	input?: ParamInput | null;
+	repeatable?: { template: ParamDef[] };
 }
 
-interface RepeatableRowWrap {
-	param: ParamDef;
-	tag?: string;
-	label: HTMLElement;
-	input: ParamInput;
+interface RepeatableItem {
+	id: number;
+	item: Record<string, unknown>;
+	rows: ViewRow[];
 }
 
-type RecycleWrap = DetailWrap | ParamWrap;
+interface RepeatableModel {
+	template: ParamDef[];
+	rows: RepeatableItem[];
+}
 
-interface RepeatableGroupInput extends HTMLDivElement {
-	setTooltip: () => void;
-	parameters: Record<string, unknown> | null;
-	key: string | null;
-	// oxlint-disable-next-line no-explicit-any
-	read: () => any[];
-	write: (value: Array<Record<string, unknown>>) => void;
+interface ViewRow {
+	id: number;
+	key: string;
+	label: string;
+	parameter: ParamDef;
+	tag: ParamWrapTag;
+	wrap: ParamWrap;
+	input: ParamInput | null;
+	visible: boolean;
+	parameters: Record<string, unknown>;
+	repeatable?: RepeatableModel;
+}
+
+interface DetailModel {
+	id: number;
+	meta: ManifestEntry;
+	script: ScriptDef;
+	summary: string;
+	rows: ViewRow[];
+	customTarget: HTMLElement | null;
+}
+
+type ViewBlock =
+	| { id: number; kind: 'banner'; text: string }
+	| { id: number; kind: 'detail'; detail: DetailModel };
+
+interface RowBinding {
+	row: ViewRow;
+	parameters: Record<string, unknown>;
+	key: string;
+	detail?: DetailModel;
+	repeatableRow?: ViewRow;
 }
 
 interface Props {
@@ -164,13 +164,16 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const headPadRef = ref<HTMLElement | null>(null);
+const viewBlocks = shallowRef<ViewBlock[]>([]);
+const renderVersion = ref(0);
+const rowBindings = new WeakMap<HTMLElement, RowBinding>();
 
 const paneState = {
 	scriptList: null as ParamScriptListElement | null,
 	headPad: null as HTMLElement | null,
 	metas: [] as ManifestEntry[],
-	wraps: [] as DetailWrap[],
-	detailBoxes: [] as DetailWrap[],
+	wraps: [] as DetailModel[],
+	detailBoxes: [] as DetailModel[],
 	checkBoxes: [] as ParamWrap[],
 	numberBoxes: [] as ParamWrap[],
 	numberVars: [] as ParamWrap[],
@@ -204,8 +207,7 @@ type PaneStateAccessors = { [K in keyof typeof paneState]: (typeof paneState)[K]
 export interface ParameterPaneConfigureOptions {
 	getData?: () => ScriptDef[];
 	onResize?: () => void;
-	createDetailBox?: () => unknown;
-	clear?: () => void;
+	detailTarget?: () => HTMLElement | null;
 }
 
 interface ParameterPaneApi {
@@ -217,7 +219,6 @@ interface ParameterPaneApi {
 	rewrite: typeof rewrite;
 	update: typeof update;
 	appendHeadPad: typeof appendHeadPad;
-	createDetailBox: typeof createDetailBox;
 	createParamInput: typeof createParamInput;
 	updateParamInput: typeof updateParamInput;
 	updateParamDisplay: typeof updateParamDisplay;
@@ -230,23 +231,22 @@ interface ParameterPaneApi {
 	createColorBox: typeof createColorBox;
 	createCustomBox: typeof createCustomBox;
 	createRepeatableGroup: typeof createRepeatableGroup;
-	recycle: typeof recycle;
 	clear: typeof clear;
 	on: typeof on;
 	componentChange: typeof componentChange;
 	applyAffix: typeof applyAffix;
+	getCustomTarget: () => HTMLElement | null;
 	onResize?: () => void;
 }
 
-/** 控件能力对象（self）：状态与方法都在这里，元素只作 DOM。 */
 type ParameterPaneSelf = PaneStateAccessors &
 	ParameterPaneApi & {
-		/** 根元素：editor 包装层与窗口节点表从这里取 host */
 		root: HTMLElement | null;
 	};
 
-/** 根元素（DOM）；能力在 api 上，两者不再混成一个对象 */
 let el: HTMLElement | null = null;
+let rowSeq = 0;
+let customDetailTarget: (() => HTMLElement | null) | null = null;
 
 const api = { root: null } as ParameterPaneSelf;
 
@@ -267,7 +267,6 @@ const attachStateAccessors = (self: ParameterPaneSelf): void => {
 const createControl = (kind: keyof PaneControlFactory): HTMLElement | null => {
 	const factory = props.controls as PaneControlFactory | null;
 	if (!factory) return null;
-	// 面板内部只按元素用控件（append / 测量）；能力在 pair.api 上
 	return factory[kind]?.()?.root ?? null;
 };
 
@@ -288,8 +287,9 @@ const getMeasureText = (text: string, font: string): { width: number } =>
 
 const getSetTooltip = (): ((el: HTMLElement, tip: string) => void) | null => props.setTooltip;
 
+const getCustomTarget = (): HTMLElement | null => customDetailTarget?.() ?? null;
+
 interface ParamScriptListElement extends HTMLElement {
-	/** 能力对象带宿主元素（`YMParamList` 拆分后宿主与状态不再同一个对象）。 */
 	root?: HTMLElement | null;
 	object?: { update: (...args: unknown[]) => unknown };
 	data?: ScriptDef[];
@@ -315,7 +315,6 @@ const scriptListHostOf = (): Element | null => {
 const bind = (scriptList: ParamScriptListHandle): void => {
 	const self = api;
 	self.scriptList = scriptList as unknown as ParamScriptListElement;
-	// 宿主元素与能力对象（句柄）都收：DOM 判定在宿主上做，状态从能力对象读。
 	const host = scriptList.root ?? (scriptList as unknown as HTMLElement);
 	if (!(host instanceof Element)) return;
 	if (host.classList.contains('param-list')) {
@@ -335,36 +334,375 @@ const bind = (scriptList: ParamScriptListHandle): void => {
 	}
 };
 
+const writeRowValue = (row: ViewRow, value: unknown): void => {
+	if (row.repeatable) {
+		row.repeatable = createRepeatableModel(row, value);
+		renderVersion.value += 1;
+		return;
+	}
+	if (!row.input) return;
+	if (read(row.input) !== value) write(row.input, value);
+};
+
 const rewrite = (parameters: Record<string, unknown>, key: string): void => {
 	const self = api;
-	for (const wrap of self.wraps) {
-		const script = wrap.box.data!;
-		const map = script.parameters;
-		if (map !== parameters) continue;
-		for (const { input } of wrap.children) {
-			if (inputData(input).key === key) {
-				write(input, parameters[key]);
-				const host = scriptListHostOf();
-				if (host) dispatchChangeEvent(host);
-				if (input.branched) {
-					getPlugin()?.reconstruct(script);
-					self.updateParamDisplay(wrap.box);
-					self.onResize?.();
-				}
-				return;
+	for (const detail of self.wraps) {
+		if (detail.script.parameters !== parameters) continue;
+		for (const row of detail.rows) {
+			if (row.key !== key) continue;
+			writeRowValue(row, parameters[key]);
+			const host = scriptListHostOf();
+			if (host) dispatchChangeEvent(host);
+			if ((row.input as { branched?: boolean } | null)?.branched) {
+				getPlugin()?.reconstruct(detail.script);
+				self.updateParamDisplay(detail);
+				self.onResize?.();
 			}
+			return;
 		}
 	}
+};
+
+const createWrap = (tag: ParamWrapTag, kind: keyof PaneControlFactory): ParamWrap => ({
+	tag,
+	input: createControl(kind) as ParamInput | null
+});
+
+const createCheckBox = (): ParamWrap => {
+	const wrap = createWrap('check-box', 'checkBox');
+	if (wrap.input) {
+		wrap.input.inputEventEnabled = true;
+		addClass(wrap.input, 'standard');
+		addClass(wrap.input, 'large');
+	}
+	return wrap;
+};
+
+const createNumberBox = (): ParamWrap => createWrap('number-box', 'numberBox');
+
+const createNumberVar = (): ParamWrap => createWrap('number-var', 'numberVar');
+
+const createTextBox = (): ParamWrap => {
+	const wrap = createWrap('text-box', 'textBox');
+	const selection = getSelection();
+	const input = wrap.input;
+	if (input) {
+		if (selection?.inputKeydown) input.addEventListener('keydown', selection.inputKeydown);
+		if (selection?.inputKeyup) input.addEventListener('keyup', selection.inputKeyup);
+		if (selection?.inputPointerdown) {
+			input.addEventListener('pointerdown', selection.inputPointerdown);
+		}
+		if (selection?.inputPointerup)
+			input.addEventListener('pointerup', selection.inputPointerup);
+	}
+	return wrap;
+};
+
+const createSelectBox = (): ParamWrap => createWrap('select-box', 'selectBox');
+
+const createKeyboardBox = (): ParamWrap => createWrap('keyboard-box', 'keyboardBox');
+
+const createColorBox = (): ParamWrap => createWrap('color-box', 'colorBox');
+
+const createCustomBox = (): ParamWrap => createWrap('custom-box', 'customBox');
+
+const createRepeatableGroup = (parameter?: ParamDef): ParamWrap => ({
+	tag: 'repeatable-group',
+	input: null,
+	repeatable: { template: parameter?.repeatableGroup?.parameters ?? [] }
+});
+
+const createParamInput = (parameter: ParamDef): ParamWrap | null | undefined => {
+	const config = getTypeConfig(parameter.type);
+	if (config) {
+		return config.create(api, parameter);
+	}
+	return undefined;
+};
+
+const updateParamInput = (wrap: ParamWrap, value: unknown): void => {
+	const input = wrap.input;
+	if (!input) return;
+	switch (wrap.tag) {
+		case 'check-box':
+		case 'text-box':
+			if (read(input) !== value) write(input, value);
+			break;
+		case 'number-box':
+			if (read(input) !== value) {
+				write(input, value);
+			} else {
+				input.input!.value = (value as { toString(): string }).toString();
+			}
+			break;
+		case 'number-var':
+			if (read(input) !== value) {
+				write(input, value);
+			} else if (typeof value === 'number') {
+				const numBox = getElementApi<NumberVarApi>(input)?.numBox;
+				const numberInput = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
+				if (numberInput) numberInput.value = value.toString();
+			}
+			break;
+		case 'keyboard-box':
+		case 'color-box':
+			if (read(input) !== value) write(input, value);
+			break;
+		case 'select-box':
+		case 'custom-box':
+			if (read(input) !== value) {
+				write(input, value);
+			} else {
+				getElementApi<{ update?: () => void }>(input)?.update?.();
+			}
+			break;
+		case 'repeatable-group':
+			break;
+	}
+};
+
+const enableInput = (input: ParamInput | null): void => {
+	if (!input) return;
+	if (typeof input.enable === 'function') {
+		input.enable();
+		return;
+	}
+	const control = getElementApi<{ enable?(): void }>(input);
+	if (typeof control?.enable === 'function') {
+		control.enable();
+	} else {
+		input.classList?.remove('disabled');
+	}
+};
+
+const disableInput = (input: ParamInput | null): void => {
+	if (!input) return;
+	if (typeof input.disable === 'function') {
+		input.disable();
+		return;
+	}
+	const control = getElementApi<{ disable?(): void }>(input);
+	if (typeof control?.disable === 'function') {
+		control.disable();
+	} else {
+		input.classList?.add('disabled');
+	}
+};
+
+const applyAffix = (input: HTMLElement, param: ParamDef): void => {
+	const font = 'var(--ym-font-mono)';
+	const inner = (input as HTMLElement & { input?: HTMLElement }).input ?? null;
+	if (param.prefix) {
+		const pre = document.createElement('div');
+		pre.textContent = param.prefix;
+		addClass(pre, 'param-affix');
+		addClass(pre, 'left');
+		addClass(pre, 'text');
+		input.insertBefore(pre, inner);
+	}
+	if (param.suffix) {
+		const suf = document.createElement('div');
+		suf.textContent = param.suffix;
+		addClass(suf, 'param-affix');
+		addClass(suf, 'right');
+		addClass(suf, 'text');
+		input.insertBefore(suf, inner);
+	}
+	if (inner) {
+		if (param.prefix) {
+			const pw = getMeasureText(param.prefix, font).width + 8;
+			inner.style.paddingLeft = pw + 'px';
+		}
+		if (param.suffix) {
+			const sw = getMeasureText(param.suffix, font).width + 8;
+			inner.style.paddingRight = sw + 'px';
+		}
+	}
+};
+
+const validateRow = (row: ViewRow): void => {
+	if (!row.input || !row.parameter.validate) return;
+	const ok = core.isParamValueValid(row.parameter, row.parameters[row.key], getPlugin());
+	if (ok) {
+		removeClass(row.input, 'validate-error');
+	} else {
+		addClass(row.input, 'validate-error');
+	}
+};
+
+const attachValidation = (row: ViewRow): void => {
+	if (!row.input || !row.parameter.validate) return;
+	const input = row.input;
+	const nativeInput = input.input || input;
+	nativeInput.addEventListener('input', () => validateRow(row));
+};
+
+const updateParamDisplay = (detail: DetailModel): void => {
+	const meta = detail.meta;
+	const states = meta?.manager?.states ?? {};
+	const paramMap: Record<string, ParamDef> = {};
+	for (const p of meta?.parameters ?? []) paramMap[p.key] = p;
+	for (const row of detail.rows) {
+		row.visible = states[row.key] !== false;
+		const param = paramMap[row.key] ?? row.parameter;
+		if (!row.input) continue;
+		if (param?.validate) {
+			const ok = core.isParamValueValid(param, row.parameters[row.key], getPlugin());
+			if (ok) {
+				removeClass(row.input, 'validate-error');
+			} else {
+				addClass(row.input, 'validate-error');
+			}
+		} else {
+			removeClass(row.input, 'validate-error');
+		}
+	}
+	renderVersion.value += 1;
+};
+
+const mountControl = (row: ViewRow, host: unknown): void => {
+	if (!(host instanceof HTMLElement) || !row.input) return;
+	if (row.input.parentElement !== host) {
+		host.appendChild(row.input);
+	}
+};
+
+const createRepeatableItem = (topRow: ViewRow, item: Record<string, unknown>): RepeatableItem => {
+	const model = topRow.repeatable!;
+	const itemModel: RepeatableItem = { id: ++rowSeq, item, rows: [] };
+	for (const subParam of model.template) {
+		const subRow = createViewRow(
+			subParam,
+			core.resolveSubParamValue(item, subParam),
+			item,
+			'',
+			undefined,
+			topRow
+		);
+		if (subRow) itemModel.rows.push(subRow);
+	}
+	return itemModel;
+};
+
+const createRepeatableModel = (row: ViewRow, value: unknown): RepeatableModel => {
+	const parameter = row.parameter;
+	const template = parameter.repeatableGroup?.parameters ?? [];
+	const model: RepeatableModel = { template, rows: [] };
+	const arr = core.normalizeRepeatableRows(
+		value as Array<Record<string, unknown>> | null | undefined,
+		template
+	);
+	row.repeatable = model;
+	for (const item of arr) {
+		model.rows.push(createRepeatableItem(row, item));
+	}
+	return model;
+};
+
+const createViewRow = (
+	parameter: ParamDef,
+	value: unknown,
+	parameters: Record<string, unknown>,
+	label: string,
+	detail: DetailModel | undefined,
+	repeatableRow?: ViewRow
+): ViewRow | null => {
+	const wrap = api.createParamInput(parameter);
+	if (!wrap) return null;
+	const row: ViewRow = {
+		id: ++rowSeq,
+		key: parameter.key,
+		label,
+		parameter,
+		tag: wrap.tag,
+		wrap,
+		input: null,
+		visible: true,
+		parameters
+	};
+	if (wrap.tag === 'repeatable-group' || parameter.type === 'repeatable-group') {
+		row.repeatable = createRepeatableModel(row, value);
+		return row;
+	}
+	const input = wrap.input;
+	if (!input) return null;
+	row.input = input;
+	updateParamInput(wrap, value);
+	enableInput(input);
+	if (parameter.readonly) {
+		disableInput(input);
+	}
+	if (parameter.prefix || parameter.suffix) {
+		applyAffix(input, parameter);
+	}
+	rowBindings.set(input, {
+		row,
+		parameters,
+		key: parameter.key,
+		detail,
+		repeatableRow
+	});
+	if (detail) {
+		attachValidation(row);
+	}
+	return row;
+};
+
+const createTopRow = (
+	parameter: ParamDef,
+	parameters: Record<string, unknown>,
+	detail: DetailModel,
+	langMap: { get(key: string | undefined): string | undefined }
+): ViewRow | null => {
+	const key = parameter.key;
+	const name = langMap.get(parameter.alias) ?? key;
+	const desc = langMap.get(parameter.desc);
+	const tip = core.formatParamTip(name, desc);
+	const row = createViewRow(parameter, parameters[key], parameters, name, detail);
+	if (row?.input) {
+		getSetTooltip()?.(row.input, tip);
+	}
+	return row;
+};
+
+const syncRepeatable = (row: ViewRow): void => {
+	if (!row.repeatable) return;
+	row.parameters[row.key] = row.repeatable.rows.map((item) => item.item);
+};
+
+const notifyHostChange = (): void => {
+	const host = scriptListHostOf();
+	if (host) dispatchChangeEvent(host, 1);
+};
+
+const addRepeatableRow = (row: ViewRow): void => {
+	if (!row.repeatable) return;
+	const item = core.createRepeatableRowData(row.repeatable.template);
+	row.repeatable.rows.push(createRepeatableItem(row, item));
+	syncRepeatable(row);
+	renderVersion.value += 1;
+	notifyHostChange();
+};
+
+const removeRepeatableRow = (row: ViewRow, item: RepeatableItem): void => {
+	if (!row.repeatable) return;
+	const index = row.repeatable.rows.indexOf(item);
+	if (index !== -1) row.repeatable.rows.splice(index, 1);
+	syncRepeatable(row);
+	renderVersion.value += 1;
+	notifyHostChange();
 };
 
 const update = (): void => {
 	const self = api;
 	self.clear();
-	self.appendHeadPad();
 	let changed = false;
 	const scripts = self.getData();
 	const manifest = getManifest();
 	const map = manifest?.guidMap ?? {};
+	const blocks: ViewBlock[] = [];
+	const details: DetailModel[] = [];
+	const customTarget = getCustomTarget();
 	for (const script of scripts) {
 		const meta = map[script.id];
 		if (!meta) continue;
@@ -377,77 +715,38 @@ const update = (): void => {
 		const langMap = meta.langMap.update();
 		const parameters = script.parameters;
 		if (meta.overview?.deprecated && paramList.length) {
-			const banner = document.createElement('div');
-			addClass(banner, 'deprecated-banner');
-			banner.textContent = core.deprecatedBannerText(meta.overview.deprecated);
-			el!.appendChild(banner);
+			blocks.push({
+				id: ++rowSeq,
+				kind: 'banner',
+				text: core.deprecatedBannerText(meta.overview.deprecated)
+			});
 		}
 		const { groupOrder, groupMap } = core.groupParameters(paramList);
-		const createParamRow = (
-			_box: HTMLElement,
-			grid: HTMLElement,
-			children: ParamWrap[],
-			parameter: ParamDef
-		) => {
-			const inputWrap = self.createParamInput(parameter)!;
-			const { label, input } = inputWrap;
-			const data = inputData(input);
-			const key = parameter.key;
-			const name = langMap.get(parameter.alias) ?? key;
-			const desc = langMap.get(parameter.desc);
-			const tip = core.formatParamTip(name, desc);
-			self.updateParamInput(inputWrap, parameters[key]);
-			label.textContent = name;
-			getSetTooltip()?.(input as HTMLElement, tip);
-			data.parameters = parameters;
-			data.key = key;
-			grid.appendChild(label);
-			if (parameter.prefix || parameter.suffix) {
-				self.applyAffix(input, parameter);
-			}
-			grid.appendChild(input);
-			enableInput(input);
-			if (parameter.readonly) {
-				disableInput(input);
-			}
-			if (parameter.validate) {
-				const validateInput = () => {
-					const data = inputData(input);
-					const val = data.parameters?.[data.key!];
-					const ok = core.isParamValueValid(parameter, val, getPlugin());
-					if (ok) {
-						removeClass(input as HTMLElement, 'validate-error');
-					} else {
-						addClass(input as HTMLElement, 'validate-error');
-					}
-				};
-				const nativeInput = (input as HTMLElement & { input?: HTMLElement }).input || input;
-				nativeInput.addEventListener('input', validateInput);
-			}
-			children.push(inputWrap);
-		};
 		for (const g of groupOrder) {
 			const isMain = g === '';
-			const detailWrap = self.createDetailBox();
-			const { box, summary, grid, children } = detailWrap;
-			box.meta = meta;
-			box.data = script;
-			self.wraps.push(detailWrap);
-			if (summary?.classList.contains('detail-summary')) {
-				if (isMain) {
-					summary.textContent = getLocal('parameter.param');
-				} else {
-					summary.textContent = langMap.get(g) ?? g;
-				}
-			}
+			const summary = isMain ? getLocal('parameter.param') : (langMap.get(g) ?? g);
+			const detail: DetailModel = {
+				id: ++rowSeq,
+				meta,
+				script,
+				summary,
+				rows: [],
+				customTarget
+			};
 			for (const parameter of groupMap.get(g)!) {
 				if (parameter.hidden) continue;
-				createParamRow(box, grid, children, parameter);
+				const row = createTopRow(parameter, parameters, detail, langMap);
+				if (row) detail.rows.push(row);
 			}
-			self.updateParamDisplay(box);
-			el!.appendChild(box);
+			updateParamDisplay(detail);
+			details.push(detail);
+			blocks.push({ id: detail.id, kind: 'detail', detail });
 		}
 	}
+	viewBlocks.value = blocks;
+	paneState.wraps = details;
+	paneState.detailBoxes = details;
+	renderVersion.value += 1;
 	if (changed) {
 		const host = scriptListHostOf();
 		if (host) dispatchChangeEvent(host);
@@ -455,446 +754,18 @@ const update = (): void => {
 	if (self.updateEventEnabled) {
 		dispatchUpdateEvent(el!);
 	}
-	self.onResize?.();
+	void nextTick(() => self.onResize?.());
 	scriptChangeActive.value = true;
-};
-
-const enableInput = (el: ParamInput): void => {
-	if (el && typeof el.enable === 'function') {
-		el.enable();
-		return;
-	}
-	// 工厂件的 enable 经旁表取
-	const api = getElementApi<{ enable?(): void }>(el);
-	if (typeof api?.enable === 'function') {
-		api.enable();
-	} else {
-		el?.classList?.remove('disabled');
-	}
-};
-
-const disableInput = (el: ParamInput): void => {
-	if (el && typeof el.disable === 'function') {
-		el.disable();
-		return;
-	}
-	const api = getElementApi<{ disable?(): void }>(el);
-	if (typeof api?.disable === 'function') {
-		api.disable();
-	} else {
-		el?.classList?.add('disabled');
-	}
-};
-
-const appendHeadPad = (): void => {
-	const self = api;
-	let { headPad } = self;
-	if (headPad === null || !headPad.parentNode) {
-		headPad = headPadRef.value ?? document.createElement('div');
-		headPad.style.display = 'none';
-		self.headPad = headPad;
-	}
-	el!.appendChild(headPad);
-};
-
-const createDetailBox = (): DetailWrap => {
-	const self = api;
-	const { detailBoxes } = self;
-	let box: HTMLElement;
-	if (detailBoxes.length !== 0) {
-		box = detailBoxes.pop()!.box;
-		while (box.firstChild) {
-			box.removeChild(box.firstChild);
-		}
-	} else {
-		box = createControl('detailBox')!;
-	}
-	const tag = 'detail-box';
-	const summary = createControl('detailSummary');
-	const grid = document.createElement('div');
-	addClass(grid, 'detail-grid');
-	const wrap: DetailWrap = { tag, box, summary, grid, children: [] };
-	box.appendChild(summary!);
-	box.appendChild(grid);
-	(box as HTMLElement & { wrap?: DetailWrap }).wrap = wrap;
-	return wrap;
-};
-
-const createParamInput = (parameter: ParamDef): ParamWrap | null | undefined => {
-	const config = getTypeConfig(parameter.type);
-	if (config) {
-		return config.create(api, parameter);
-	}
-	return undefined;
-};
-
-const updateParamInput = (wrap: ParamWrap, value: unknown): void => {
-	switch (wrap.tag) {
-		case 'check-box':
-		case 'text-box':
-			if (read(wrap.input) !== value) write(wrap.input, value);
-			break;
-		case 'number-box':
-			if (read(wrap.input) !== value) {
-				write(wrap.input, value);
-			} else {
-				wrap.input.input!.value = (value as { toString(): string }).toString();
-			}
-			break;
-		case 'number-var':
-			if (read(wrap.input) !== value) {
-				write(wrap.input, value);
-			} else if (typeof value === 'number') {
-				const numBox = getElementApi<NumberVarApi>(wrap.input)?.numBox;
-				const input = numBox ? getElementApi<NumberBoxApi>(numBox)?.input : undefined;
-				if (input) input.value = value.toString();
-			}
-			break;
-		case 'keyboard-box':
-		case 'color-box':
-			if (read(wrap.input) !== value) write(wrap.input, value);
-			break;
-		case 'select-box':
-		case 'custom-box':
-			if (read(wrap.input) !== value) {
-				write(wrap.input, value);
-			} else {
-				wrap.input.update!();
-			}
-			break;
-		case 'repeatable-group':
-			if (read(wrap.input) !== value) {
-				write(wrap.input, value);
-			}
-			break;
-	}
-};
-
-const updateParamDisplay = (detailBox: DetailBoxElement): void => {
-	const { states } = detailBox.meta!.manager;
-	const mParams = detailBox.meta!.parameters!;
-	const paramMap: Record<string, ParamDef> = {};
-	for (const p of mParams) paramMap[p.key] = p;
-	const wraps = detailBox.wrap!.children;
-	for (const wrap of wraps) {
-		const key = inputData(wrap.input).key;
-		switch (states[key!]) {
-			case false:
-				hide(wrap.label);
-				hide(wrap.input);
-				continue;
-			default:
-				show(wrap.label);
-				show(wrap.input);
-				continue;
-		}
-	}
-	for (const wrap of wraps) {
-		const data = inputData(wrap.input);
-		const key = data.key;
-		const param = paramMap[key!];
-		const parameters = data.parameters;
-		if (param?.validate && parameters) {
-			const value = parameters[key!];
-			const ok = !!getPlugin()?.checkValidate(param, value);
-			if (ok) {
-				removeClass(wrap.input, 'validate-error');
-			} else {
-				addClass(wrap.input, 'validate-error');
-			}
-		} else {
-			removeClass(wrap.input, 'validate-error');
-		}
-	}
-};
-
-const createCheckBox = (): ParamWrap => {
-	const self = api;
-	const { checkBoxes } = self;
-	if (checkBoxes.length !== 0) {
-		return checkBoxes.pop()!;
-	}
-	const tag = 'check-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('checkBox');
-	if (input) {
-		(input as ParamInput).inputEventEnabled = true;
-		addClass(input, 'standard');
-		addClass(input, 'large');
-	}
-	return { tag, label, input: input as ParamInput };
-};
-
-const createNumberBox = (): ParamWrap => {
-	const self = api;
-	const { numberBoxes } = self;
-	if (numberBoxes.length !== 0) {
-		return numberBoxes.pop()!;
-	}
-	const tag = 'number-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('numberBox');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createNumberVar = (): ParamWrap => {
-	const self = api;
-	const { numberVars } = self;
-	if (numberVars.length !== 0) {
-		return numberVars.pop()!;
-	}
-	const tag = 'number-var';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('numberVar');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createTextBox = (): ParamWrap => {
-	const self = api;
-	const { textBoxes } = self;
-	if (textBoxes.length !== 0) {
-		return textBoxes.pop()!;
-	}
-	const tag = 'text-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('textBox');
-	const selection = getSelection();
-	if (input) {
-		if (selection?.inputKeydown) {
-			input.addEventListener('keydown', selection.inputKeydown);
-		}
-		if (selection?.inputKeyup) {
-			input.addEventListener('keyup', selection.inputKeyup);
-		}
-		if (selection?.inputPointerdown) {
-			input.addEventListener('pointerdown', selection.inputPointerdown);
-		}
-		if (selection?.inputPointerup) {
-			input.addEventListener('pointerup', selection.inputPointerup);
-		}
-	}
-	return { tag, label, input: input as ParamInput };
-};
-
-const createSelectBox = (): ParamWrap => {
-	const self = api;
-	const { selectBoxes } = self;
-	if (selectBoxes.length !== 0) {
-		return selectBoxes.pop()!;
-	}
-	const tag = 'select-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('selectBox');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createKeyboardBox = (): ParamWrap => {
-	const self = api;
-	const { keyboardBoxes } = self;
-	if (keyboardBoxes.length !== 0) {
-		return keyboardBoxes.pop()!;
-	}
-	const tag = 'keyboard-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('keyboardBox');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createColorBox = (): ParamWrap => {
-	const self = api;
-	const { colorBoxes } = self;
-	if (colorBoxes.length !== 0) {
-		return colorBoxes.pop()!;
-	}
-	const tag = 'color-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('colorBox');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createCustomBox = (): ParamWrap => {
-	const self = api;
-	const { customBoxes } = self;
-	if (customBoxes.length !== 0) {
-		return customBoxes.pop()!;
-	}
-	const tag = 'custom-box';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const input = createControl('customBox');
-	return { tag, label, input: input as ParamInput };
-};
-
-const createRepeatableGroup = (parameter: ParamDef): ParamWrap => {
-	const template = parameter.repeatableGroup!.parameters;
-	const tag = 'repeatable-group';
-	const label = document.createElement('div');
-	addClass(label, 'text');
-	const container = document.createElement('div');
-	container.className = 'repeatable-group';
-	const rowsEl = document.createElement('div');
-	rowsEl.className = 'repeatable-group-rows';
-	const addBtn = document.createElement('button');
-	addBtn.textContent = '+';
-	addBtn.className = 'add-row-btn';
-	container.appendChild(rowsEl);
-	container.appendChild(addBtn);
-	const input = container as RepeatableGroupInput;
-	input.setTooltip = () => {};
-	const data = inputData(input);
-	data.parameters = null;
-	data.key = null;
-	const pane = api;
-	input.read = function () {
-		const result: Array<Record<string, unknown>> = [];
-		for (const rowEl of rowsEl.children) {
-			const data: Record<string, unknown> = {};
-			for (const { param, input } of (rowEl as HTMLElement & { wraps: RepeatableRowWrap[] })
-				.wraps) {
-				data[param.key] = read(input);
-			}
-			result.push(data);
-		}
-		return result;
-	};
-	input.write = function (value: Array<Record<string, unknown>>) {
-		rowsEl.innerHTML = '';
-		const arr = core.normalizeRepeatableRows(value, template);
-		for (const item of arr) {
-			const row = document.createElement('div');
-			row.className = 'repeatable-group-row';
-			const removeBtn = document.createElement('button');
-			removeBtn.className = 'repeatable-group-remove';
-			removeBtn.textContent = '×';
-			removeBtn.onclick = function (e: MouseEvent) {
-				e.stopPropagation();
-				row.remove();
-				container.dispatchEvent(new Event('change', { bubbles: true }));
-			};
-			row.appendChild(removeBtn);
-			const grid = document.createElement('div');
-			addClass(grid, 'detail-grid');
-			row.appendChild(grid);
-			(row as HTMLElement & { wraps?: RepeatableRowWrap[] }).wraps = template.map(
-				(subParam: ParamDef): RepeatableRowWrap => {
-					const config = getTypeConfig(subParam.type);
-					const wrap = config ? config.create(pane, subParam) : null;
-					const val = core.resolveSubParamValue(item, subParam);
-					if (wrap) {
-						wrap.label.textContent = '';
-						const data = inputData(wrap.input);
-						data.parameters = item;
-						data.key = subParam.key;
-						write(wrap.input, val);
-						enableInput(wrap.input);
-						removeClass(wrap.input, 'validate-error');
-						if (subParam.readonly) {
-							disableInput(wrap.input);
-						}
-						grid.appendChild(wrap.label);
-						if (subParam.prefix || subParam.suffix) {
-							pane.applyAffix(wrap.input, subParam);
-						}
-						grid.appendChild(wrap.input);
-					}
-					return { param: subParam, ...wrap } as RepeatableRowWrap;
-				}
-			);
-			rowsEl.appendChild(row);
-		}
-	};
-	addBtn.onclick = function (e: MouseEvent) {
-		e.stopPropagation();
-		const data = input.read();
-		data.push(core.createRepeatableRowData(template));
-		input.write(data);
-		container.dispatchEvent(new Event('change', { bubbles: true }));
-	};
-	return { tag, label, input: container as ParamInput };
-};
-
-const recycle = (wrap: RecycleWrap): void => {
-	const self = api;
-	switch (wrap.tag) {
-		case 'detail-box': {
-			const { children } = wrap;
-			let i = children.length;
-			while (--i >= 0) {
-				self.recycle(children[i]);
-			}
-			children.length = 0;
-			wrap.box.meta = null;
-			wrap.box.data = null;
-			self.detailBoxes.push(wrap);
-			break;
-		}
-		case 'check-box':
-		case 'number-box':
-		case 'number-var':
-		case 'text-box':
-		case 'keyboard-box':
-		case 'repeatable-group':
-			wrap.label.remove();
-			wrap.input.remove();
-			inputData(wrap.input).parameters = null;
-			inputData(wrap.input).key = null;
-			if (wrap.tag === 'check-box') self.checkBoxes.push(wrap);
-			if (wrap.tag === 'number-box') self.numberBoxes.push(wrap);
-			if (wrap.tag === 'number-var') self.numberVars.push(wrap);
-			if (wrap.tag === 'text-box') self.textBoxes.push(wrap);
-			if (wrap.tag === 'keyboard-box') self.keyboardBoxes.push(wrap);
-			break;
-		case 'select-box':
-			wrap.label.remove();
-			wrap.input.remove();
-			inputData(wrap.input).parameters = null;
-			inputData(wrap.input).key = null;
-			getElementApi<{ clear?: () => void }>(wrap.input)?.clear?.();
-			self.selectBoxes.push(wrap);
-			break;
-		case 'color-box':
-			wrap.label.remove();
-			wrap.input.remove();
-			inputData(wrap.input).parameters = null;
-			inputData(wrap.input).key = null;
-			if (wrap.input.tabIndex === 0) {
-				self.colorBoxes.push(wrap);
-			}
-			break;
-		case 'custom-box':
-			wrap.label.remove();
-			wrap.input.remove();
-			inputData(wrap.input).parameters = null;
-			inputData(wrap.input).key = null;
-			if (wrap.input.tabIndex === 0) {
-				self.customBoxes.push(wrap);
-			}
-			break;
-	}
 };
 
 const clear = (): void => {
 	const self = api;
 	self.metas = [];
-	const { wraps } = self;
-	let i = wraps.length;
-	if (i !== 0) {
-		while (--i >= 0) {
-			self.recycle(wraps[i]);
-		}
-		wraps.length = 0;
-		el!.textContent = '';
-	}
-	if (!self.scriptList?.data) {
-		scriptChangeActive.value = false;
-	}
+	paneState.wraps = [];
+	paneState.detailBoxes = [];
+	viewBlocks.value = [];
+	renderVersion.value += 1;
+	scriptChangeActive.value = false;
 };
 
 const on = (
@@ -908,20 +779,21 @@ const on = (
 	}
 };
 
+const findBinding = (target: EventTarget | null): RowBinding | null => {
+	let element = target instanceof Element ? target : null;
+	while (element) {
+		const binding = rowBindings.get(element as HTMLElement);
+		if (binding) return binding;
+		element = element.parentElement;
+	}
+	return null;
+};
+
 const componentChange = (event: Event): void => {
-	const self = api;
-	let element = event.target as HTMLElement;
-	if (element.tagName === 'INPUT') {
-		element = element.parentNode as HTMLElement;
-	}
-	if ((element.parentNode as HTMLElement | null)?.classList?.contains('number-var')) {
-		element = element.parentNode as HTMLElement;
-	}
-	const { parameters, key } = elementDataOf<{
-		parameters: Record<string, unknown>;
-		key: string;
-	}>(element);
-	const { scriptList } = self;
+	const binding = findBinding(event.target);
+	if (!binding) return;
+	const { row, detail, parameters, key, repeatableRow } = binding;
+	const { scriptList } = api;
 	const host = scriptListHostOf();
 	if (scriptList && host?.classList.contains('param-list')) {
 		const { history } = scriptList;
@@ -932,54 +804,31 @@ const componentChange = (event: Event): void => {
 				editor: editor,
 				target: editor.target,
 				meta: editor.meta,
-				list: self,
+				list: api,
 				parameters: parameters,
 				key: key,
 				value: parameters[key]
 			});
 		}
 	}
-	parameters[key] = read(element);
+	const value = row.input ? read(row.input) : parameters[key];
+	parameters[key] = value;
+	if (repeatableRow) {
+		syncRepeatable(repeatableRow);
+	}
 	if (host) dispatchChangeEvent(host, 1);
-	const grid = element.parentNode as HTMLElement;
-	const detail = grid.parentNode as DetailBoxElement | null;
-	if (detail?.meta) {
-		if ((element as HTMLElement & { branched?: boolean }).branched) {
-			getPlugin()?.reconstruct(detail.data!);
+	if (detail) {
+		if ((row.input as { branched?: boolean } | null)?.branched) {
+			getPlugin()?.reconstruct(detail.script);
 		}
-		self.updateParamDisplay(detail);
-		self.onResize?.();
+		api.updateParamDisplay(detail);
+		api.onResize?.();
 	}
 };
 
-const applyAffix = (input: HTMLElement, param: ParamDef): void => {
-	const font = 'var(--ym-font-mono)';
-	if (param.prefix) {
-		const pre = document.createElement('div');
-		pre.textContent = param.prefix;
-		addClass(pre, 'param-affix');
-		addClass(pre, 'left');
-		addClass(pre, 'text');
-		input.insertBefore(pre, (input as HTMLElement & { input: HTMLElement }).input);
-	}
-	if (param.suffix) {
-		const suf = document.createElement('div');
-		suf.textContent = param.suffix;
-		addClass(suf, 'param-affix');
-		addClass(suf, 'right');
-		addClass(suf, 'text');
-		input.insertBefore(suf, (input as HTMLElement & { input: HTMLElement }).input);
-	}
-	if ((input as HTMLElement & { input: HTMLElement }).input) {
-		if (param.prefix) {
-			const pw = getMeasureText(param.prefix, font).width + 8;
-			(input as HTMLElement & { input: HTMLElement }).input.style.paddingLeft = pw + 'px';
-		}
-		if (param.suffix) {
-			const sw = getMeasureText(param.suffix, font).width + 8;
-			(input as HTMLElement & { input: HTMLElement }).input.style.paddingRight = sw + 'px';
-		}
-	}
+const appendHeadPad = (): void => {
+	const pad = headPadRef.value;
+	if (pad && el) el.appendChild(pad);
 };
 
 const windowLocalize = (_event: Event): void => {
@@ -1011,9 +860,6 @@ const scriptChange = (event: Event): void => {
 useEventListener(window, 'localize', windowLocalize);
 useEventListener(window, 'script-change', scriptChange, { enabled: scriptChangeActive });
 
-/**
- * 根元素上的 `update`（内层控件冒泡上来的自定义事件）：原样转发。
- */
 const onSelfUpdate = (event: Event): void => {
 	emit('update', event);
 };
@@ -1022,9 +868,7 @@ onMounted(() => {
 	const host = root.value;
 	if (!host) return;
 	el = host;
-	// 暴露对象补上根元素：editor 包装层与窗口节点表都从这里取 host（defineExpose 捕获的是引用）
 	api.root = host;
-
 	attachStateAccessors(api);
 	api.scriptList = null;
 	api.headPad = headPadRef.value;
@@ -1043,12 +887,8 @@ onMounted(() => {
 	const configure = (options: ParameterPaneConfigureOptions): void => {
 		if (options.getData) api.getData = options.getData;
 		if (options.onResize) api.onResize = options.onResize;
-		if (options.createDetailBox) {
-			api.createDetailBox = options.createDetailBox as typeof api.createDetailBox;
-		}
-		if (options.clear) api.clear = options.clear as typeof api.clear;
+		if (options.detailTarget) customDetailTarget = options.detailTarget;
 	};
-
 	const paneApi: ParameterPaneApi = {
 		configure,
 		getData: (): ScriptDef[] => [],
@@ -1058,7 +898,6 @@ onMounted(() => {
 		rewrite,
 		update,
 		appendHeadPad,
-		createDetailBox,
 		createParamInput,
 		updateParamInput,
 		updateParamDisplay,
@@ -1071,14 +910,13 @@ onMounted(() => {
 		createColorBox,
 		createCustomBox,
 		createRepeatableGroup,
-		recycle,
 		clear,
 		on,
 		componentChange,
-		applyAffix
+		applyAffix,
+		getCustomTarget
 	};
 	Object.assign(api, paneApi);
-	// 元素上不再挂方法：外部宿主经 defineExpose(api) / configure 使用
 });
 
 defineExpose(api);
@@ -1089,10 +927,105 @@ defineExpose(api);
 		class="parameter-pane"
 		ref="root"
 		:id="props.id"
+		:data-version="renderVersion"
 		@change="componentChange"
 		@update="onSelfUpdate"
 	>
 		<slot />
+		<template v-for="block in viewBlocks" :key="block.id">
+			<div v-if="block.kind === 'banner'" class="deprecated-banner">{{ block.text }}</div>
+			<template v-else-if="block.detail.customTarget">
+				<Teleport :to="block.detail.customTarget">
+					<template v-for="row in block.detail.rows" :key="row.id">
+						<div class="text" v-show="row.visible">{{ row.label }}</div>
+						<div v-if="row.repeatable" class="repeatable-group" v-show="row.visible">
+							<div class="repeatable-group-rows">
+								<div
+									v-for="repeatableItem in row.repeatable.rows"
+									:key="repeatableItem.id"
+									class="repeatable-group-row"
+								>
+									<button
+										class="repeatable-group-remove"
+										@click="removeRepeatableRow(row, repeatableItem)"
+									>
+										×
+									</button>
+									<div class="detail-grid">
+										<template
+											v-for="subRow in repeatableItem.rows"
+											:key="subRow.id"
+										>
+											<div class="text">{{ subRow.label }}</div>
+											<div
+												class="param-control-host"
+												:style="{ display: 'contents' }"
+												:ref="(el) => mountControl(subRow, el)"
+											/>
+										</template>
+									</div>
+								</div>
+							</div>
+							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
+						</div>
+						<div
+							v-else
+							class="param-control-host"
+							:style="{ display: 'contents' }"
+							v-show="row.visible"
+							:ref="(el) => mountControl(row, el)"
+						/>
+					</template>
+				</Teleport>
+			</template>
+			<YMDetailBox v-else open>
+				<YMDetailSummary v-if="block.detail.summary">{{
+					block.detail.summary
+				}}</YMDetailSummary>
+				<div class="detail-grid">
+					<template v-for="row in block.detail.rows" :key="row.id">
+						<div class="text" v-show="row.visible">{{ row.label }}</div>
+						<div v-if="row.repeatable" class="repeatable-group" v-show="row.visible">
+							<div class="repeatable-group-rows">
+								<div
+									v-for="repeatableItem in row.repeatable.rows"
+									:key="repeatableItem.id"
+									class="repeatable-group-row"
+								>
+									<button
+										class="repeatable-group-remove"
+										@click="removeRepeatableRow(row, repeatableItem)"
+									>
+										×
+									</button>
+									<div class="detail-grid">
+										<template
+											v-for="subRow in repeatableItem.rows"
+											:key="subRow.id"
+										>
+											<div class="text">{{ subRow.label }}</div>
+											<div
+												class="param-control-host"
+												:style="{ display: 'contents' }"
+												:ref="(el) => mountControl(subRow, el)"
+											/>
+										</template>
+									</div>
+								</div>
+							</div>
+							<button class="add-row-btn" @click="addRepeatableRow(row)">+</button>
+						</div>
+						<div
+							v-else
+							class="param-control-host"
+							:style="{ display: 'contents' }"
+							v-show="row.visible"
+							:ref="(el) => mountControl(row, el)"
+						/>
+					</template>
+				</div>
+			</YMDetailBox>
+		</template>
 		<div ref="headPadRef" style="display: none"></div>
 	</div>
 </template>

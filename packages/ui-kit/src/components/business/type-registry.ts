@@ -1,5 +1,5 @@
-import { elementDataOf } from '../../utils/element-data';
 import { getElementApi } from '../../utils/element-apis';
+import type { NumberBoxApi } from '../basic/YMNumberBox/number-box-api';
 import type { NumberVarApi } from '../basic/YMNumberVar/number-var-api';
 import type { SelectBoxApi } from '../basic/YMSelectBox/select-box-api';
 import type { TextBoxApi } from '../basic/YMTextBox/text-box-api';
@@ -76,9 +76,11 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 		component: 'number-box',
 		create(pane: Pane, param: Param) {
 			const wrap = pane.createNumberBox();
-			wrap.input.input.min = param.min!.toString();
-			wrap.input.input.max = param.max!.toString();
-			elementDataOf<{ decimals?: number }>(wrap.input).decimals = param.decimals;
+			const api = getElementApi<NumberBoxApi>(wrap.input);
+			const input = api?.input ?? wrap.input.input;
+			input.min = param.min!.toString();
+			input.max = param.max!.toString();
+			api?.setDecimals?.(param.decimals ?? 0);
 			if (param.placeholder) {
 				getElementApi<TextBoxApi>(wrap.input)?.setPlaceholder?.(param.placeholder);
 			}
@@ -93,12 +95,15 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 			const api = getElementApi<NumberVarApi>(wrap.input);
 			const numBox = api?.numBox;
 			if (numBox) {
-				const input = getElementApi<{ input?: HTMLInputElement }>(numBox)?.input;
+				const numBoxApi = getElementApi<NumberBoxApi>(numBox);
+				const input =
+					numBoxApi?.input ??
+					(numBox as HTMLElement & { input?: HTMLInputElement }).input;
 				if (input) {
 					input.min = param.min!.toString();
 					input.max = param.max!.toString();
 				}
-				elementDataOf<{ decimals?: number }>(numBox).decimals = param.decimals;
+				numBoxApi?.setDecimals?.(param.decimals ?? 0);
 				if (param.placeholder) {
 					getElementApi<TextBoxApi>(numBox)?.setPlaceholder?.(param.placeholder);
 				}

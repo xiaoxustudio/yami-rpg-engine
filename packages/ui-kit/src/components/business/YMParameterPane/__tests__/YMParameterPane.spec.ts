@@ -153,6 +153,25 @@ const makeTypeRegistry = () => ({
 	})
 });
 
+const makeTypeRegistryWithRepeatable = () => ({
+	get: (type: string) => ({
+		create: (pane: unknown, param: unknown) => {
+			if (type === 'repeatable-group') {
+				return (
+					pane as {
+						createRepeatableGroup(parameter: unknown): unknown;
+					}
+				).createRepeatableGroup(param);
+			}
+			const label = document.createElement('div');
+			label.classList.add('text');
+			const input = makeInput();
+			input.classList.add('type-' + type);
+			return { tag: type, label, input } as never;
+		}
+	})
+});
+
 const makeProps = (overrides: Record<string, unknown> = {}) => ({
 	controls: makeControls(),
 	typeRegistry: makeTypeRegistry(),
@@ -184,7 +203,7 @@ describe('YMParameterPane', () => {
 		}
 	});
 
-	it('update renders parameter rows from script data', () => {
+	it('update renders parameter rows from script data', async () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({
 				dataManifest: () => ({
@@ -210,12 +229,15 @@ describe('YMParameterPane', () => {
 		scriptList.history = { save: () => {} };
 		vm.bind(scriptList);
 		vm.update();
+		await nextTick();
 		expect(wrapper.element.querySelectorAll('.detail-box').length).toBe(1);
 		expect(wrapper.element.querySelectorAll('.mock-input').length).toBe(2);
 		expect(wrapper.element.querySelector('.text').textContent).toBe('a');
 		const inputs = wrapper.element.querySelectorAll('.mock-input');
 		expect(inputData(inputs[0]).dataValue).toBe('A1');
 		expect(inputData(inputs[1]).dataValue).toBe(5);
+		expect(inputData(inputs[0]).parameters).toBeUndefined();
+		expect(inputData(inputs[0]).key).toBeUndefined();
 	});
 
 	it('window 上的 script-change 命中 meta 时触发 update（useEventListener 通道）', async () => {
@@ -272,7 +294,7 @@ describe('YMParameterPane', () => {
 		expect(vm.getData).toBeTypeOf('function');
 	});
 
-	it('componentChange updates parameters and dispatches change', () => {
+	it('componentChange updates parameters and dispatches change', async () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({
 				dataManifest: () => ({
@@ -296,12 +318,11 @@ describe('YMParameterPane', () => {
 		scriptList.history = { save: () => {} };
 		vm.bind(scriptList);
 		vm.update();
+		await nextTick();
 		const input = wrapper.element.querySelector('.mock-input') as unknown as HTMLElement & {
 			[k: string]: unknown;
 		};
 		inputData(input).dataValue = 'A2';
-		inputData(input).parameters = params;
-		inputData(input).key = 'a';
 		let changed = 0;
 		el.addEventListener('change', () => changed++);
 		input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -309,7 +330,7 @@ describe('YMParameterPane', () => {
 		expect(changed).toBe(1);
 	});
 
-	it('componentChange with an exposed handle dispatches change on its host element', () => {
+	it('componentChange with an exposed handle dispatches change on its host element', async () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({
 				dataManifest: () => ({
@@ -336,12 +357,11 @@ describe('YMParameterPane', () => {
 		};
 		vm.bind(handle);
 		vm.update();
+		await nextTick();
 		const input = wrapper.element.querySelector('.mock-input') as unknown as HTMLElement & {
 			[k: string]: unknown;
 		};
 		inputData(input).dataValue = 'A2';
-		inputData(input).parameters = params;
-		inputData(input).key = 'a';
 		let changed = 0;
 		host.addEventListener('change', () => changed++);
 		input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -352,7 +372,7 @@ describe('YMParameterPane', () => {
 		);
 	});
 
-	it('clear removes rendered content', () => {
+	it('clear removes rendered content', async () => {
 		const wrapper = mount(YMParameterPane, {
 			props: makeProps({
 				dataManifest: () => ({
@@ -373,9 +393,107 @@ describe('YMParameterPane', () => {
 		scriptList.object = { update: () => {} };
 		vm.bind(scriptList);
 		vm.update();
+		await nextTick();
 		expect(wrapper.element.querySelectorAll('.mock-input').length).toBe(1);
 		vm.clear();
+		await nextTick();
 		expect(wrapper.element.querySelectorAll('.mock-input').length).toBe(0);
+	});
+
+	it('repeatable-group renders Vue rows, adds/removes rows and syncs parameter data', async () => {
+		const wrapper = mount(YMParameterPane, {
+			props: makeProps({
+				typeRegistry: makeTypeRegistryWithRepeatable(),
+				dataManifest: () => ({
+					guidMap: {
+						s1: {
+							parameters: [
+								{
+									key: 'attacks',
+									type: 'repeatable-group',
+									alias: 'Attacks',
+									repeatableGroup: {
+										parameters: [
+											{ key: 'label', type: 'text-box', value: '' },
+											{ key: 'power', type: 'number-box', value: 1 }
+										]
+									}
+								}
+							],
+							langMap: { update: () => new Map() },
+							manager: { states: {} }
+						}
+					}
+				})
+			})
+		});
+		const vm = wrapper.vm as unknown as ParameterPaneElement;
+		const host = document.createElement('div') as MockScriptList;
+		host.classList.add('param-list');
+		const params = { attacks: [{ label: 'Slash', power: 12 }] };
+		host.data = [{ id: 's1', parameters: params }];
+		host.object = { update: () => {} };
+		host.history = { save: () => {} };
+		let changed = 0;
+		host.addEventListener('change', () => changed++);
+		vm.bind(host);
+		vm.update();
+		await nextTick();
+		expect(wrapper.element.querySelectorAll('.repeatable-group-row').length).toBe(1);
+		let inputs = wrapper.element.querySelectorAll('.mock-input');
+		expect(inputs).toHaveLength(2);
+		expect(inputData(inputs[0]).dataValue).toBe('Slash');
+		expect(inputData(inputs[1]).dataValue).toBe(12);
+		(wrapper.element.querySelector('.add-row-btn') as HTMLElement).click();
+		await nextTick();
+		expect(wrapper.element.querySelectorAll('.repeatable-group-row').length).toBe(2);
+		expect(params.attacks).toHaveLength(2);
+		inputs = wrapper.element.querySelectorAll('.mock-input');
+		inputData(inputs[0]).dataValue = 'Changed';
+		inputs[0].dispatchEvent(new Event('change', { bubbles: true }));
+		expect(params.attacks[0].label).toBe('Changed');
+		expect(changed).toBeGreaterThan(0);
+		(wrapper.element.querySelector('.repeatable-group-remove') as HTMLElement).click();
+		await nextTick();
+		expect(wrapper.element.querySelectorAll('.repeatable-group-row').length).toBe(1);
+		expect(params.attacks).toHaveLength(1);
+		wrapper.unmount();
+	});
+
+	it('configure detailTarget teleports rows into an external grid', async () => {
+		const target = document.createElement('div');
+		document.body.appendChild(target);
+		const wrapper = mount(YMParameterPane, {
+			props: makeProps({
+				dataManifest: () => ({
+					guidMap: {
+						s1: {
+							parameters: [{ key: 'a', type: 'text-box', alias: 'alpha' }],
+							langMap: { update: () => new Map() },
+							manager: { states: {} }
+						}
+					}
+				})
+			})
+		});
+		const vm = wrapper.vm as unknown as ParameterPaneElement & {
+			configure(options: { detailTarget?: () => HTMLElement | null }): void;
+		};
+		const scriptList: MockScriptList = document.createElement('div');
+		scriptList.classList.add('param-list');
+		scriptList.data = [{ id: 's1', parameters: { a: 'A1' } }];
+		scriptList.object = { update: () => {} };
+		scriptList.history = { save: () => {} };
+		vm.bind(scriptList);
+		vm.configure({ detailTarget: () => target });
+		vm.update();
+		await nextTick();
+		expect(target.querySelectorAll('.mock-input').length).toBe(1);
+		vm.clear();
+		await nextTick();
+		expect(target.querySelectorAll('.mock-input').length).toBe(0);
+		wrapper.unmount();
+		target.remove();
 	});
 
 	it('applyAffix adds prefix and suffix elements', () => {

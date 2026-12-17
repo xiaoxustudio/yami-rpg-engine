@@ -1,7 +1,6 @@
 import { PluginManager } from './plugin.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { TreeList } from '@app/components/tree-list.ts';
-import type { TreeListElement } from '@app/components/tree-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { File } from '@app/file/file-system-core.ts';
 import { Window } from '@app/tools/window-object.ts';
@@ -10,7 +9,6 @@ import { getYamiI18n } from '@app/i18n';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { ctrl } from '@app/utils/event-accessors';
-import { show, hide } from '@app/utils/element-utils.ts';
 import { clone as deepClone } from '@app/utils/object';
 
 PluginManager.overviewPointerdown = (function IIFE() {
@@ -44,11 +42,13 @@ PluginManager.overviewPointerdown = (function IIFE() {
 	};
 })() as ((...args: unknown[]) => void) | null;
 
-PluginManager.parameterPaneUpdate = function (this: TreeListElement, _event: Event) {
-	if (this.wraps.length !== 0) {
-		show(this);
+PluginManager.parameterPaneUpdate = function (_event: Event) {
+	const api = PluginManager.parameterPaneApi;
+	if (!api) return;
+	if (api.hasParameters()) {
+		api.show();
 	} else {
-		hide(this);
+		api.hide();
 	}
 } as ((...args: unknown[]) => void) | null;
 
