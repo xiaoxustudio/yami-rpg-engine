@@ -300,11 +300,14 @@ export function createSelectListApi(
 			const selection = data.selection!;
 			const index = elements.indexOf(selection);
 			if (index !== -1) {
+				const storedHeight = (el as HTMLElement & { innerHeight?: number }).innerHeight;
+				const viewHeight =
+					typeof storedHeight === 'number' && storedHeight > 0
+						? storedHeight
+						: box.clientHeight;
 				const scrollTop = clamp(
 					box.scrollTop,
-					index * ROW_HEIGHT +
-						ROW_HEIGHT -
-						(el as HTMLElement & { innerHeight?: number }).innerHeight!,
+					index * ROW_HEIGHT + ROW_HEIGHT - viewHeight,
 					index * ROW_HEIGHT
 				);
 				if (box.scrollTop !== scrollTop) {

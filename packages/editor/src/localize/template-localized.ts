@@ -1172,7 +1172,6 @@ export const templateLocalizedKeys: ReadonlySet<string> = new Set([
 	'plugin',
 	'plugin-list',
 	'plugin-overview',
-	'plugin-parameter-grid',
 	'positionGetter',
 	'positionGetter-actor',
 	'positionGetter-common-x',

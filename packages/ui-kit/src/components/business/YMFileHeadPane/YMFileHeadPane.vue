@@ -1,8 +1,6 @@
 <template>
 	<div class="file-head-pane" ref="el" @pointerdown="pointerdown">
-		<div class="file-head-address" ref="addressEl" @pointerdown="addressPointerdown">
-			<AddressPart v-for="node in addressNodes" :key="node.id" :node="node" />
-		</div>
+		<AddressBar ref="addressBar" :nodes="addressNodes" @pointerdown="addressPointerdown" />
 		<div
 			class="item upper-level-directory"
 			name="back"
@@ -30,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, type PropType, onMounted, ref } from 'vue';
+import { computed, defineComponent, h, type PropType, onMounted, ref } from 'vue';
 import { addClass, hasClass, rect, removeClass, focusWithOptions } from '../../../utils/dom';
 import { elementDataOf } from '../../../utils/element-data';
 import YMTextBox from '../../basic/YMTextBox/YMTextBox.vue';
@@ -103,7 +101,8 @@ interface SearcherApi {
 }
 
 const el = ref<HTMLElement>();
-const addressEl = ref<HTMLElement>();
+const addressBar = ref<{ el: HTMLElement | null } | null>(null);
+const addressEl = computed<HTMLElement | undefined>(() => addressBar.value?.el ?? undefined);
 const searcherEl = ref<SearcherApi | null>(null);
 const viewEl = ref<{
 	root: HTMLElement | null;
@@ -222,6 +221,27 @@ const AddressPart = defineComponent({
 		});
 		return () =>
 			h('file-head-address-' + props.node.type, { ref: root }, props.node.text ?? '');
+	}
+});
+
+const AddressBar = defineComponent({
+	props: {
+		nodes: { type: Array as PropType<AddressNode[]>, required: true }
+	},
+	emits: ['pointerdown'],
+	setup(props, { emit, expose }) {
+		const root = ref<HTMLElement | null>(null);
+		expose({ el: root });
+		return () =>
+			h(
+				'div',
+				{
+					class: 'file-head-address',
+					ref: root,
+					onPointerdown: (event: PointerEvent) => emit('pointerdown', event)
+				},
+				props.nodes.map((node) => h(AddressPart, { key: node.id, node }))
+			);
 	}
 });
 
