@@ -155,11 +155,6 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.page-frame > .uiElement-shared-head,
-.page-frame > .uiElement-shared-tail {
-	display: contents;
-}
-
 #uiImage-tint-0-slider,
 #uiImage-tint-1-slider,
 #uiImage-tint-2-slider,
