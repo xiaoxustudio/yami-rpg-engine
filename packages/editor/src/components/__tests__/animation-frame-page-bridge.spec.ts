@@ -1,8 +1,5 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { testRegisterElement } from '@app/__tests__/test-registry';
-const inspectorEls = createTestElementRegistry();
 import { mount } from '@vue/test-utils';
 import AnimJointFramePage from '@app/components/inspector/AnimJointFramePage.vue';
 import AnimParticleFramePage from '@app/components/inspector/AnimParticleFramePage.vue';
@@ -77,7 +74,6 @@ describe('animation-frame 页（inspector sync 响应式桥接回归保护）', 
 		const host = document.createElement('div');
 		host.id = mountId;
 		document.body.appendChild(host);
-		testRegisterElement(inspectorEls, host.id, host);
 		const wrapper = mount(component, {
 			attachTo: document.body
 		});

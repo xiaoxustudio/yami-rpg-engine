@@ -7,8 +7,6 @@ import { Attribute } from '@app/attribute/attribute-window.ts';
 import { Enum } from '@app/enum/enum-window.ts';
 import { Variable } from '@app/variable/variable.ts';
 import { Window } from '@app/tools/window-object';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
-import { testRegisterElement } from '@app/__tests__/test-registry';
 import { primeWindows } from '@app/tools/window-registry';
 import { setWindowHandle } from '@app/composables/window-handles';
 
@@ -26,9 +24,6 @@ vi.mock('@app/tools/window-cluster', () => ({
 	Layout: stackLayoutMock,
 	Title: stackTitleMock
 }));
-
-/** 窗口根注册表：生产侧已删（窗口根按 DOM id 查），这里保留一个本地实例给夹具用。 */
-const windowShellEls = createTestElementRegistry();
 
 describe('useAttributeStore（Attribute 窗口状态桥接）', () => {
 	it('初始状态默认值', () => {
@@ -276,7 +271,6 @@ function makeStackFrame(id: string): StackTestFrame {
 		enableAmbient: false
 	});
 	document.body.appendChild(el);
-	testRegisterElement(windowShellEls, id, frame);
 	stackFrames.push(frame);
 	return frame;
 }

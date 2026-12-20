@@ -1,8 +1,5 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { testRegisterElement } from '@app/__tests__/test-registry';
-const inspectorEls = createTestElementRegistry();
 import { mount } from '@vue/test-utils';
 import { initYamiI18n } from '@app/i18n';
 import UIImagePage from '@app/components/inspector/UIImagePage.vue';
@@ -63,7 +60,6 @@ describe('UIImagePage（uiElement inspector 响应式双向绑定桥接）', () 
 		const host = document.createElement('div');
 		host.id = 'uiImage-vue-mount';
 		document.body.appendChild(host);
-		testRegisterElement(inspectorEls, host.id, host);
 		const wrapper = mount(UIImagePage, {
 			attachTo: document.body,
 			global: { plugins: [initYamiI18n()] }

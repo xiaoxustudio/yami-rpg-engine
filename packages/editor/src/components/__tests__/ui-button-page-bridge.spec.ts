@@ -1,8 +1,5 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { testRegisterElement } from '@app/__tests__/test-registry';
-const inspectorEls = createTestElementRegistry();
 import { mount } from '@vue/test-utils';
 import { initYamiI18n } from '@app/i18n';
 import UIButtonPage from '@app/components/inspector/UIButtonPage.vue';
@@ -87,7 +84,6 @@ describe('UIButtonPage（uiButton inspector 响应式双向绑定桥接）', () 
 		const host = document.createElement('div');
 		host.id = 'uiButton-vue-mount';
 		document.body.appendChild(host);
-		testRegisterElement(inspectorEls, host.id, host);
 		const wrapper = mount(UIButtonPage, {
 			attachTo: document.body,
 			global: { plugins: [initYamiI18n()] }

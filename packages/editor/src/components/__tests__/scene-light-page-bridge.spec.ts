@@ -1,8 +1,5 @@
 import { inspectorPageSync } from '@app/composables/inspector-page-sync';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { testRegisterElement } from '@app/__tests__/test-registry';
-const inspectorEls = createTestElementRegistry();
 import { mount } from '@vue/test-utils';
 import { initYamiI18n } from '@app/i18n';
 import SceneLightPage from '@app/components/inspector/SceneLightPage.vue';
@@ -64,7 +61,6 @@ describe('SceneLightPage（sceneLight inspector 响应式双向绑定桥接）',
 		const host = document.createElement('div');
 		host.id = 'sceneLight-vue-mount';
 		document.body.appendChild(host);
-		testRegisterElement(inspectorEls, host.id, host);
 		const wrapper = mount(SceneLightPage, {
 			attachTo: document.body,
 			global: { plugins: [initYamiI18n()] }

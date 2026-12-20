@@ -1,12 +1,10 @@
 import { controlApi } from '@app/__tests__/control-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import ProjectSettings from '@app/components/tools/ProjectSettings.vue';
 import { useProjectSettingsWindow } from '@app/composables/useProjectSettingsWindow';
 import { getProjectSettingsControl } from '@app/composables/project-settings-controls';
-const composableEls = createTestElementRegistry();
 import { getProjectStore } from '@app/stores/project';
 import { Window } from '@app/tools/window-object.ts';
 import { focusTarget } from '@app/directives/focus';
@@ -122,14 +120,12 @@ describe('项目设置窗口注册表', () => {
 		vi.mocked(Data).config = null;
 	});
 
-	it('ProjectSettings.vue 的控件不再进注册表，但都在 DOM 里', async () => {
+	it('ProjectSettings.vue 的控件都在 DOM 里', async () => {
 		const wrapper = mount(ProjectSettings, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
-		expect(composableEls.get('project-settings'), '帧不该再登记').toBeFalsy();
 		expect(document.getElementById('project-settings')).toBeTruthy();
 		for (const id of CONFIG_IDS) {
-			expect(composableEls.get(id), `${id} 不该再登记`).toBeFalsy();
 			expect(document.getElementById(id), `${id} 模板里应存在`).toBeTruthy();
 		}
 

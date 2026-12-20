@@ -1,10 +1,6 @@
 import { describe, expect, it, afterAll, beforeAll } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { Palette } from '@app/palette/palette.ts';
 import '@app/palette/register.ts';
-const paletteEls = createTestElementRegistry();
-const inspectorEls = createTestElementRegistry();
-import { testRegisterElement } from '@app/__tests__/test-registry';
 import { provideTileNodeHandles } from '@app/composables/auto-tile-handles';
 
 type SelectionShape = HTMLElement & { x: number; y: number };
@@ -23,19 +19,16 @@ describe('Palette selection 元素 Vue 渲染（拖拽选区覆盖层）', () =>
 		const el = document.createElement('div');
 		el.id = id;
 		document.body.appendChild(el);
-		testRegisterElement(paletteEls, id, el);
 	};
 
 	beforeAll(() => {
 		append('palette-frame');
 		append('fileTileset');
-		testRegisterElement(inspectorEls, 'fileTileset', document.getElementById('fileTileset'));
 		append('palette-head');
 		append('palette-body');
 		const canvas = document.createElement('canvas');
 		canvas.id = 'palette-canvas';
 		document.body.appendChild(canvas);
-		testRegisterElement(paletteEls, 'palette-canvas', canvas);
 		append('palette-screen');
 		append('palette-marquee');
 		append('palette-scroll');

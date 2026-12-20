@@ -4,8 +4,6 @@ import '@app/utils/array';
 import { getConfirmationStore } from '@app/stores/confirmation';
 import { Window } from '@app/tools/window-object';
 import { getWindowStore } from '@app/stores/window';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
-import { testRegisterElement } from '@app/__tests__/test-registry';
 import { primeWindows } from '@app/tools/window-registry';
 import { setWindowHandle } from '@app/composables/window-handles';
 
@@ -66,13 +64,9 @@ function makeFrame(id: string, closeResult = true): TestFrame {
 		enableAmbient: false
 	});
 	document.body.appendChild(el);
-	testRegisterElement(windowShellEls, id, frame);
 	createdFrames.push(frame);
 	return frame;
 }
-
-/** 窗口根注册表：生产侧已删（窗口根按 DOM id 查），这里保留一个本地实例给夹具用。 */
-const windowShellEls = createTestElementRegistry();
 
 describe('Window（window-object 模态/焦点/关闭链）', () => {
 	it('HMR 替换根元素后仍能关闭：清理陈旧节点，新元素按已移除处理', () => {
@@ -106,7 +100,6 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 			document.body.appendChild(title);
 		}
 		titleMock.target = null;
-		testRegisterElement(windowShellEls, 'title', document.getElementById('title'));
 	});
 
 	afterEach(() => {
@@ -151,8 +144,6 @@ describe('Window（window-object 模态/焦点/关闭链）', () => {
 		});
 		document.body.appendChild(el);
 		createdFrames.push(frame);
-		// 窗口根只按 DOM id 找：注册表里不该有它
-		expect(windowShellEls.get('dom-only-window')).toBeUndefined();
 
 		Window.open!('dom-only-window');
 

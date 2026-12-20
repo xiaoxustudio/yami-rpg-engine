@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import RegisterEvent from '@app/components/commands/RegisterEvent.vue';
 import Transition from '@app/components/commands/Transition.vue';
 import WebSocketSend from '@app/components/commands/WebSocketSend.vue';
-const composableEls = createTestElementRegistry();
 import { useTransitionCommandSchema } from '@app/composables/commands/useTransitionCommandSchema';
 import { getTransitionBridge } from '@app/composables/transition-bridge';
 import { getWebSocketSendBridge } from '@app/composables/web-socket-send-bridge';
@@ -27,16 +25,15 @@ const mountAndSettle = async (component: Parameters<typeof mount>[0]) => {
 	return wrapper;
 };
 
-describe('命令表单 composable 注册表', () => {
+describe('命令表单 composable 桥接', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		document.body.innerHTML = '';
 	});
 
-	it('RegisterEvent：控件不再进注册表，目标/操作写盘走窗口自己的控件表', async () => {
+	it('RegisterEvent：目标/操作写盘走窗口自己的控件表', async () => {
 		const wrapper = await mountAndSettle(RegisterEvent);
 
-		// 迁移后控件只走模板 ref：注册表里没有它们，但 DOM 里当然还在
 		for (const id of [
 			'registerEvent-type',
 			'registerEvent-tag',
@@ -45,7 +42,6 @@ describe('命令表单 composable 注册表', () => {
 			'registerEvent-target',
 			'registerEvent-operation'
 		]) {
-			expect(composableEls.get(id), `${id} 不该再进注册表`).toBeFalsy();
 			expect(document.getElementById(id), `${id} 模板里应存在`).toBeTruthy();
 		}
 
@@ -86,12 +82,9 @@ describe('命令表单 composable 注册表', () => {
 		wrapper.unmount();
 	});
 
-	it('WebSocketSend：控件不再进注册表，改成挂载时登记控件桥', async () => {
+	it('WebSocketSend：挂载时登记控件桥', async () => {
 		const wrapper = await mountAndSettle(WebSocketSend);
 
-		// 迁移后控件只走模板 ref：注册表里没有它们，能力经模块桥交出
-		expect(composableEls.get('webSocketSend-id')).toBeFalsy();
-		expect(composableEls.get('webSocketSend-data')).toBeFalsy();
 		const bridge = getWebSocketSendBridge();
 		expect(bridge, '窗口挂载后应登记桥').toBeTruthy();
 		expect(typeof bridge?.getId).toBe('function');
@@ -100,10 +93,7 @@ describe('命令表单 composable 注册表', () => {
 		expect(getWebSocketSendBridge(), '卸载后桥应注销').toBeNull();
 	});
 
-	it('注册表为空时模块侧安全 no-op（不再有按 id 的隐式回退）', () => {
-		for (const id of ['transition-easingId', 'getActor-attribute', 'webSocketSend-id']) {
-			composableEls.set(id, null);
-		}
+	it('窗口未挂载时模块侧安全 no-op', () => {
 		expect(() => useTransitionCommandSchema().open()).not.toThrow();
 		expect(() => useTransitionCommandSchema().windowClosed(new Event('closed'))).not.toThrow();
 	});

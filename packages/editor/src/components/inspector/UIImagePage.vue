@@ -80,7 +80,9 @@ const tailTarget = ref<HTMLElement | null>(null);
 
 const getPageManager = (): InspectorPageManagerElement | null =>
 	(Inspector.manager as InspectorPageManagerElement | null) ??
-	(inspectorPanelNodes.pick('pageManager') as InspectorPageManagerElement | null);
+	(inspectorPanelNodes
+		.pickHandle('pageManager')
+		?.element() as InspectorPageManagerElement | null);
 
 const refreshLists = (): void => {
 	controls['uiElement-events']?.update?.();

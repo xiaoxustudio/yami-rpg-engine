@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { createPinia, setActivePinia } from 'pinia';
 import { useCurveWindow, type CurveFrame } from '@app/composables/useCurveWindow';
-const animationEls = createTestElementRegistry();
-import { testRegisterElement } from '@app/__tests__/test-registry';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
@@ -14,14 +11,6 @@ vi.mock('@app/utils/css', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@app/utils/css')>()),
 	getDevicePixelContentBoxSize: () => ({ width: 100, height: 50 })
 }));
-
-const CURVE_IDS = [
-	'animation-easing',
-	'animation-easing-head',
-	'animation-easing-id',
-	'animation-easing-canvas',
-	'animation-easing-settings'
-];
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),
@@ -170,9 +159,6 @@ describe('useCurveWindow（动画过渡曲线窗口 composable：渲染状态机
 		vi.stubGlobal('CSS', {
 			getDevicePixelContentBoxSize: () => ({ width: 100, height: 50 })
 		});
-		for (const id of CURVE_IDS) {
-			testRegisterElement(animationEls, id, document.getElementById(id));
-		}
 		vi.mocked(Data).easings = { map: {} };
 		(Animation.history.save as Mock).mockClear();
 		(Animation.planToSave as Mock).mockClear();

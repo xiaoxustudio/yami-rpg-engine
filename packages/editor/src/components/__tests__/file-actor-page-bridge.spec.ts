@@ -1,7 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
-import { testRegisterElement } from '@app/__tests__/test-registry';
-const inspectorEls = createTestElementRegistry();
 import { mount } from '@vue/test-utils';
 import { initYamiI18n } from '@app/i18n';
 import FileActorPage from '@app/components/inspector/FileActorPage.vue';
@@ -63,7 +60,6 @@ describe('FileActorPage（fileActor inspector 响应式双向绑定桥接）', (
 		const host = document.createElement('div');
 		host.id = 'fileActor-vue-mount';
 		document.body.appendChild(host);
-		testRegisterElement(inspectorEls, host.id, host);
 		const wrapper = mount(FileActorPage, {
 			attachTo: document.body,
 			global: { plugins: [initYamiI18n()] }

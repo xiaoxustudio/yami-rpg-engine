@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import Language from '@app/components/tools/Language.vue';
 import { useProjectSettingsWindow } from '@app/composables/useProjectSettingsWindow';
-const composableEls = createTestElementRegistry();
 import { getLanguage } from '@app/composables/language-window-bridge';
 import { getProjectStore } from '@app/stores/project';
 import { Window } from '@app/tools/window-object.ts';
@@ -67,9 +65,7 @@ vi.mock('@app/data/data-object.ts', () => ({
 	}
 }));
 
-const LANGUAGE_IDS = ['language-name', 'language-font', 'language-scale'];
-
-describe('语言窗口注册表', () => {
+describe('语言窗口桥接', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		document.body.innerHTML = '';
@@ -78,14 +74,10 @@ describe('语言窗口注册表', () => {
 		focusTarget.current = null;
 	});
 
-	it('Language.vue 登记 3 个控件，确认按钮走 SFC 的 @confirm（重复语言 → 聚焦且不关窗）', async () => {
+	it('Language.vue 确认按钮走 SFC 的 @confirm（重复语言 → 聚焦且不关窗）', async () => {
 		const wrapper = mount(Language, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
-		// 迁移后控件不再进注册表：窗口交出桥，读写都经它
-		for (const id of LANGUAGE_IDS) {
-			expect(composableEls.get(id), `${id} 不该再进注册表`).toBeFalsy();
-		}
 		expect(getLanguage(), '窗口应交出 Language 桥').toBeTruthy();
 
 		getProjectStore().data = {

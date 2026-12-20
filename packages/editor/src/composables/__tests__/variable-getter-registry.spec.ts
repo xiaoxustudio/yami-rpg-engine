@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTestElementRegistry } from '@app/__tests__/test-registry';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import VariableGetter from '@app/components/tools/VariableGetter.vue';
@@ -8,7 +7,6 @@ import {
 	provideVariableGetterControls,
 	useVariableGetterWindow
 } from '@app/composables/useVariableGetterWindow';
-const composableEls = createTestElementRegistry();
 import { Window } from '@app/tools/window-object.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
@@ -65,12 +63,11 @@ describe('变量访问器窗口的控件交接', () => {
 		Window.isWindowOpen = vi.fn(() => false);
 	});
 
-	it('VariableGetter.vue 的 10 个控件不再进注册表，但都在 DOM 里', async () => {
+	it('VariableGetter.vue 的 10 个控件都在 DOM 里', async () => {
 		const wrapper = mount(VariableGetter, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
 		for (const id of VARIABLE_GETTER_IDS) {
-			expect(composableEls.get(id), `${id} 不该再登记`).toBeFalsy();
 			expect(byId(id), `${id} 模板里应存在`).toBeTruthy();
 		}
 		expect(VARIABLE_GETTER_IDS).toHaveLength(10);
@@ -78,12 +75,11 @@ describe('变量访问器窗口的控件交接', () => {
 		wrapper.unmount();
 	});
 
-	it('VariableGetter2.vue 的 5 个控件不再进注册表，但都在 DOM 里', async () => {
+	it('VariableGetter2.vue 的 5 个控件都在 DOM 里', async () => {
 		const wrapper = mount(VariableGetter2, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
 
 		for (const id of VARIABLE_GETTER2_IDS) {
-			expect(composableEls.get(id), `${id} 不该再登记`).toBeFalsy();
 			expect(byId(id), `${id} 模板里应存在`).toBeTruthy();
 		}
 
