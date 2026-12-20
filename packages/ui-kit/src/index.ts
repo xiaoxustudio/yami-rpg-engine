@@ -141,9 +141,11 @@ export {
 } from './utils/window-handles';
 export {
 	LOCALIZE_EVENT,
+	WINDOW_LOCALIZE_KEY,
 	onLocalize,
 	requestLocalize,
-	type LocalizeDetail
+	type LocalizeDetail,
+	type WindowLocalizeAdapter
 } from './utils/localize-event';
 export {
 	clearElementCapabilities,

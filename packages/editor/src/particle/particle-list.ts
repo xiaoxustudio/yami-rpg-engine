@@ -1,5 +1,4 @@
 import { Particle } from './particle-window.ts';
-import type { ParticleShape } from './particle-window.ts';
 import { getListConfig } from '@yami/ui-kit';
 import { Menu } from '@app/components/menu-list.ts';
 import { getYamiI18n } from '@app/i18n';
@@ -13,28 +12,29 @@ import type { GlobalClipboardHost } from '@app/utils/clipboard';
 import { GlobalClipboard } from '@app/utils/clipboard';
 import type { YamiEvent, YamiMouseEvent } from '@app/types/editor-event';
 
-Particle.listKeydown = function (this: ParticleShape['list'], event: KeyboardEvent) {
-	if (!this.data) {
+Particle.listKeydown = function (event: KeyboardEvent) {
+	const list = Particle.list;
+	if (!list.data) {
 		return;
 	}
-	const item = read(this);
+	const item = read(list);
 	if (event.ctrlKey || event.metaKey) {
 		switch (event.code) {
 			case 'KeyX':
-				this.copy(item);
-				this.delete(item);
+				list.copy(item);
+				list.delete(item);
 				break;
 			case 'KeyC':
-				this.copy(item);
+				list.copy(item);
 				break;
 			case 'KeyV':
-				this.paste();
+				list.paste();
 				break;
 		}
 	} else {
 		switch (event.code) {
 			case 'Delete':
-				this.delete(item);
+				list.delete(item);
 				break;
 			case 'Escape':
 				Particle.setTarget!(null);
@@ -92,7 +92,8 @@ Particle.listRecord = function (event: YamiEvent) {
 	}
 };
 
-Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEvent) {
+Particle.listPopup = function (event: YamiMouseEvent) {
+	const list = Particle.list;
 	const item = event.value;
 	const get = (key: string) => t('menuParticleList.' + key);
 	let copyable;
@@ -119,7 +120,7 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 			{
 				label: get('insert'),
 				click: () => {
-					this.create(item);
+					list.create(item);
 				}
 			},
 			{
@@ -130,8 +131,8 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 				accelerator: ctrl('X'),
 				enabled: copyable,
 				click: () => {
-					this.copy(item);
-					this.delete(item);
+					list.copy(item);
+					list.delete(item);
 				}
 			},
 			{
@@ -139,7 +140,7 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 				accelerator: ctrl('C'),
 				enabled: copyable,
 				click: () => {
-					this.copy(item);
+					list.copy(item);
 				}
 			},
 			{
@@ -147,7 +148,7 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 				accelerator: ctrl('V'),
 				enabled: pastable,
 				click: () => {
-					this.paste(item);
+					list.paste(item);
 				}
 			},
 			{
@@ -155,7 +156,7 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 				accelerator: 'Delete',
 				enabled: deletable,
 				click: () => {
-					this.delete(item);
+					list.delete(item);
 				}
 			},
 			{
@@ -163,7 +164,7 @@ Particle.listPopup = function (this: ParticleShape['list'], event: YamiMouseEven
 				accelerator: 'F2',
 				enabled: renamable,
 				click: () => {
-					this.rename(item);
+					list.rename(item);
 				}
 			}
 		]

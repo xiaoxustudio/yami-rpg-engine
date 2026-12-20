@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+import { defineComponent, h, provide } from 'vue';
 import { mount } from '@vue/test-utils';
+import { WINDOW_LOCALIZE_KEY } from '@yami/ui-kit';
 import Font from '@app/components/tools/Font.vue';
 import FontSize from '@app/components/tools/FontSize.vue';
 import TextPosition from '@app/components/tools/TextPosition.vue';
@@ -108,5 +110,35 @@ describe('text-capture 窗口表单桥接（Vue 双向绑定迁移回归）', ()
 		expect(capture.textPosition.form.value).toBe(8);
 		expect(capture.image.form.image).toBe('pic.png');
 		wrappers.forEach((w) => w.unmount());
+	});
+
+	it('字体与字号窗口按钮默认跟随窗口本地化适配器', async () => {
+		const localize = {
+			components: {
+				'[confirm]': { content: '确定' },
+				'[cancel]': { content: '取消' }
+			},
+			setElement: (element: Element, item: unknown) => {
+				const content = (item as { content?: string }).content;
+				if (content !== undefined) (element as HTMLElement).textContent = content;
+			}
+		};
+		const Host = defineComponent({
+			setup() {
+				provide(WINDOW_LOCALIZE_KEY, localize);
+				return () => h('div', [h(Font), h(FontSize)]);
+			}
+		});
+		const wrapper = mount(Host, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		for (const id of ['font', 'fontSize']) {
+			expect(
+				document.querySelector(`#${id} button[name="confirm"]`)?.textContent?.trim()
+			).toBe('确定');
+			expect(
+				document.querySelector(`#${id} button[name="cancel"]`)?.textContent?.trim()
+			).toBe('取消');
+		}
+		wrapper.unmount();
 	});
 });

@@ -1,7 +1,9 @@
 import { createApp } from 'vue';
+import { WINDOW_LOCALIZE_KEY } from '@yami/ui-kit';
 import App from './App.vue';
 import { pinia } from '@app/stores/pinia';
 import { initYamiI18n } from '@app/i18n';
+import { windowLocalizeAdapter } from '@app/localize/dom-localizer';
 import { vFocus } from '@app/directives/focus';
 import { vTip } from '@app/directives/tip';
 import { vWheel } from '@app/directives/wheel';
@@ -76,6 +78,7 @@ window.addEventListener('online', reloadAfterReconnect);
 const app = createApp(App);
 app.use(pinia);
 app.use(initYamiI18n({ autoLoad: true }));
+app.provide(WINDOW_LOCALIZE_KEY, windowLocalizeAdapter);
 app.directive('focus', vFocus);
 app.directive('tip', vTip);
 app.directive('wheel', vWheel);

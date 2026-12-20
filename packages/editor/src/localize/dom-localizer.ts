@@ -1,4 +1,6 @@
 import { setTooltip } from '@app/utils/element-utils';
+import { getLocalStore } from '@app/stores/local';
+import type { WindowLocalizeAdapter } from '@yami/ui-kit';
 import { requestLocalize } from './localize-event';
 import { templateLocalizedKeys } from './template-localized.ts';
 
@@ -49,6 +51,17 @@ export function setLocalElement(element: HTMLElement, item: LocalComponentItem):
 		}
 	}
 }
+
+export const windowLocalizeAdapter: WindowLocalizeAdapter = {
+	get components() {
+		return getLocalStore().components;
+	},
+	setElement(element, item) {
+		const id = (element as HTMLElement).id;
+		if (id && templateLocalizedKeys.has(id)) return;
+		setLocalElement(element as HTMLElement, item as LocalComponentItem);
+	}
+};
 
 export function parseLocalTip(tip: string, title: string): string {
 	const match = saveTagExp.exec(tip);

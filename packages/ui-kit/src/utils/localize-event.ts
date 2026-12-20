@@ -1,3 +1,5 @@
+import type { InjectionKey } from 'vue';
+
 /**
  * 控件本地化的 DOM 事件契约（ui-kit 侧唯一真源）。
  *
@@ -15,6 +17,14 @@ export interface LocalizeDetail {
 	text?: string;
 	options?: unknown;
 }
+
+export interface WindowLocalizeAdapter {
+	components?: Record<string, unknown>;
+	setElement(element: Element, item: unknown): void;
+}
+
+export const WINDOW_LOCALIZE_KEY: InjectionKey<WindowLocalizeAdapter> =
+	Symbol('yami-window-localize');
 
 export function requestLocalize(element: Element, detail: LocalizeDetail): void {
 	element.dispatchEvent(new CustomEvent<LocalizeDetail>(LOCALIZE_EVENT, { detail }));

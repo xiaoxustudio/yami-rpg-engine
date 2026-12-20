@@ -446,6 +446,46 @@ describe('YMParamList', () => {
 		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([data]);
 	});
 
+	it('成对解析结果中的 HTMLElement 段保留原元素与顺序（脚本编辑按钮/数组列）', async () => {
+		const wrapper = mount(YMParamList, { attachTo: document.body });
+		const el = wrapper.element as HTMLElement;
+		const vm = wrapper.vm as unknown as ParamListApi;
+		mockHeight(el);
+		const object = makeObject() as unknown as {
+			parse: (item: unknown, data: unknown[], index: number) => unknown;
+		};
+		const editButton = document.createElement('div');
+		editButton.className = 'box script-edit-button';
+		editButton.textContent = '\uf044';
+		const indexText = document.createElement('div');
+		indexText.className = 'array-index text';
+		indexText.textContent = '0:';
+		object.parse = (_item, _data, index) =>
+			index === 0 ? [{ content: 'Script' }, editButton] : [indexText, { content: 'Value' }];
+		vm.bind(object);
+		el.focus();
+		vm.write([{ name: 'One' }, { name: 'Two' }]);
+		await nextTick();
+
+		const rows = el.querySelectorAll('.param-item');
+		const firstRow = rows[0] as HTMLElement;
+		expect(firstRow.children[0].textContent).toBe('Script');
+		expect(firstRow.children[1]).toBe(editButton);
+		expect(editButton.classList.contains('script-edit-button')).toBe(true);
+
+		const secondRow = rows[1] as HTMLElement;
+		expect(secondRow.children[0]).toBe(indexText);
+		expect(secondRow.children[1].textContent).toBe('Value');
+		expect(indexText.classList.contains('array-index')).toBe(true);
+
+		vm.select(0);
+		await nextTick();
+		expect(firstRow.children[1]).toBe(editButton);
+		vm.unselect();
+		await nextTick();
+		expect(firstRow.children[1]).toBe(editButton);
+	});
+
 	it('paste inserts clipboard items', () => {
 		const wrapper = mount(YMParamList, {
 			props: {

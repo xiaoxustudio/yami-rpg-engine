@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { inject, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import {
 	clamp,
 	addClass,
@@ -15,6 +15,7 @@ import {
 	type WindowHandle
 } from '../../../utils/window-handles';
 import { useEventListener } from '../../../composables/useEventListener';
+import { WINDOW_LOCALIZE_KEY, type WindowLocalizeAdapter } from '../../../utils/localize-event';
 import YMFormButtons from '../../basic/YMFormButtons/YMFormButtons.vue';
 
 interface WindowFrameHost {
@@ -56,15 +57,10 @@ function frameAt(W: WindowFrameHost | undefined, index: number): HTMLElement | n
 	return W?.frames?.[index] ?? null;
 }
 
-interface LocalizeAdapter {
-	components?: Record<string, unknown>;
-	setElement(el: Element, item: unknown): void;
-}
-
 interface Props {
 	id?: string;
 	focusableSelector?: string;
-	localize?: LocalizeAdapter | null;
+	localize?: WindowLocalizeAdapter | null;
 	showApply?: boolean;
 	buttonsIdPrefix?: string;
 	noButtons?: boolean;
@@ -101,6 +97,7 @@ const emit = defineEmits<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
+const injectedLocalize = inject(WINDOW_LOCALIZE_KEY, null);
 
 const state = reactive({
 	enableAmbient: true,
@@ -481,7 +478,7 @@ const applyLocalization = (): void => {
 	if (!element) {
 		return;
 	}
-	const local = props.localize;
+	const local = props.localize ?? injectedLocalize;
 	if (!local) {
 		return;
 	}
@@ -494,6 +491,13 @@ const applyLocalization = (): void => {
 	apply(element);
 	for (const el of element.querySelectorAll('[id]')) {
 		apply(el);
+	}
+	for (const buttonName of ['confirm', 'cancel', 'apply'] as const) {
+		const item = local.components?.[`[${buttonName}]`];
+		if (!item) continue;
+		element.querySelectorAll<HTMLElement>(`button[name="${buttonName}"]`).forEach((el) => {
+			local.setElement(el, item);
+		});
 	}
 };
 

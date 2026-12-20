@@ -3,7 +3,7 @@
 		ref="ym"
 		:id="props.id"
 		:focusable-selector="focusableSelector"
-		:localize="localizeAdapter"
+		:localize="windowLocalizeAdapter"
 		:show-apply="showApply"
 		:buttons-id-prefix="buttonsIdPrefix"
 		:no-buttons="noButtons"
@@ -28,7 +28,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { YMWindowFrame } from '@yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout';
 import { getLocalStore } from '@app/stores/local';
-import { setLocalElement, type LocalComponentItem } from '@app/localize/dom-localizer';
+import {
+	setLocalElement,
+	windowLocalizeAdapter,
+	type LocalComponentItem
+} from '@app/localize/dom-localizer';
 import { templateLocalizedKeys } from '@app/localize/template-localized';
 import { onLocalize as onLocalizeRequest } from '@app/localize/localize-event';
 import { registerWindowElement, unregisterWindowElement } from '@app/tools/tool-window-host';
@@ -53,14 +57,6 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const focusableSelector = computed<string>(() => Layout.focusableSelector as string);
-const localizeAdapter = computed(() => ({
-	components: getLocalStore().components,
-	setElement: (el: Element, item: unknown) => {
-		const id = (el as HTMLElement).id;
-		if (id && templateLocalizedKeys.has(id)) return;
-		setLocalElement(el as HTMLElement, item as LocalComponentItem);
-	}
-}));
 
 const ym = ref<{
 	root: HTMLElement | null;
@@ -145,13 +141,6 @@ const onLocalize = (): void => {
 					: (rootEl.querySelector(`#${CSS.escape(id)}`) as HTMLElement);
 			if (element) setLocalElement(element, item);
 		}
-	}
-	for (const buttonName of ['confirm', 'cancel', 'apply'] as const) {
-		const item = components[`[${buttonName}]`];
-		if (!item) continue;
-		rootEl.querySelectorAll<HTMLElement>(`[name="${buttonName}"]`).forEach((el) => {
-			setLocalElement(el, item);
-		});
 	}
 };
 

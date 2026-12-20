@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { Menu } from '@app/components/menu-list';
+import TextBox from '@app/components/common/TextBox.vue';
+import TextArea from '@app/components/common/TextArea.vue';
 import { Selection } from '../text-capture.ts';
 
 vi.mock('@app/components/menu-list', () => ({
@@ -45,6 +48,24 @@ beforeEach(() => {
 afterEach(() => {
 	for (const element of created.splice(0)) element.remove();
 });
+
+const stubExecCommand = (): {
+	calls: [string, boolean, string][];
+	restore: () => void;
+} => {
+	const original = document.execCommand;
+	const calls: [string, boolean, string][] = [];
+	document.execCommand = ((command: string, showUI: boolean, value: string) => {
+		calls.push([command, showUI, value]);
+		return true;
+	}) as typeof document.execCommand;
+	return {
+		calls,
+		restore: () => {
+			document.execCommand = original;
+		}
+	};
+};
 
 describe('文本捕获：输入框右键绑定', () => {
 	it('.text-box 的 input 在 initialize 时绑定并能弹出菜单', async () => {
@@ -93,5 +114,41 @@ describe('文本捕获：输入框右键绑定', () => {
 		await rightClick(input);
 
 		expect(Menu.popup).not.toHaveBeenCalled();
+	});
+
+	it('Selection.wrap 通过 TextBox 组件 API 插入标记文本', async () => {
+		const wrapper = mount(TextBox, {
+			props: { id: 'capture-textbox', modelValue: 'abc' },
+			attachTo: document.body
+		});
+		await nextTick();
+		const input = wrapper.find('input').element as HTMLInputElement;
+		input.focus();
+		input.setSelectionRange(1, 2);
+		const { calls, restore } = stubExecCommand();
+		Selection.target = input as never;
+		Selection.inserting = true;
+		Selection.wrap!({ prefix: '<b>', suffix: '</b>' });
+		expect(calls).toEqual([['insertText', false, '<b>b</b>']]);
+		restore();
+		wrapper.unmount();
+	});
+
+	it('Selection.wrap 通过 TextArea 组件 API 插入标记文本', async () => {
+		const wrapper = mount(TextArea, {
+			props: { id: 'capture-textarea', modelValue: 'xyz' },
+			attachTo: document.body
+		});
+		await nextTick();
+		const input = wrapper.find('textarea').element as HTMLTextAreaElement;
+		input.focus();
+		input.setSelectionRange(1, 2);
+		const { calls, restore } = stubExecCommand();
+		Selection.target = input as never;
+		Selection.inserting = true;
+		Selection.wrap!({ prefix: '<i>', suffix: '</i>' });
+		expect(calls).toEqual([['insertText', false, '<i>y</i>']]);
+		restore();
+		wrapper.unmount();
 	});
 });

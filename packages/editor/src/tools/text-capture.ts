@@ -13,7 +13,8 @@ import { getYamiI18n } from '@app/i18n';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { Variable } from '@app/variable/variable.ts';
-import type { YamiElement, YamiElementApi } from '@app/types/element-api';
+import type { YamiElementApi } from '@app/types/element-api';
+import { controlApiOfElement } from '@app/utils/control-instance';
 
 export type {
 	FontForm,
@@ -395,6 +396,29 @@ Selection.edit = function (this: SelectionShape) {
 	}
 };
 
+const insertIntoInput = (input: EventTargetElement, value: string): void => {
+	const parent = input.parentNode;
+	const api = controlApiOfElement(parent) as { insert?: (value: string) => void } | null;
+	if (typeof api?.insert === 'function') {
+		api.insert(value);
+		return;
+	}
+	const legacy = parent as (Node & { insert?: (value: string) => void }) | null;
+	if (typeof legacy?.insert === 'function') {
+		legacy.insert(value);
+		return;
+	}
+	input.focus();
+	input.dispatchEvent(
+		new InputEvent('beforeinput', {
+			inputType: 'insertFromPaste',
+			data: value,
+			bubbles: true
+		})
+	);
+	document.execCommand('insertText', false, value);
+};
+
 Selection.wrap = function (
 	this: SelectionShape,
 	{ prefix, suffix }: { prefix: string; suffix?: string }
@@ -412,10 +436,10 @@ Selection.wrap = function (
 			string = prefix;
 			input.selectionEnd = input.selectionStart;
 		}
-		(input.parentNode as YamiElement).insert(string);
+		insertIntoInput(input, string);
 		input.selectionStart = start;
 	} else {
-		(input.parentNode as YamiElement).insert(prefix);
+		insertIntoInput(input, prefix);
 		input.selectionStart = start;
 	}
 };

@@ -280,4 +280,22 @@ describe('YMWindowFrame', () => {
 		expect(applied.length).toBe(1);
 		expect(applied[0][0]).toBe('testWindow');
 	});
+
+	it('localizes default confirm and cancel labels from component entries', () => {
+		const localize = {
+			components: {
+				'[confirm]': { content: '确定' },
+				'[cancel]': { content: '取消' }
+			},
+			setElement: (el: Element, item: unknown) => {
+				const content = (item as { content?: string }).content;
+				if (content !== undefined) (el as HTMLElement).textContent = content;
+			}
+		};
+		const wrapper = mount(YMWindowFrame, {
+			props: { id: 'localizedWin', localize }
+		});
+		expect(wrapper.find('button[name="confirm"]').text()).toBe('确定');
+		expect(wrapper.find('button[name="cancel"]').text()).toBe('取消');
+	});
 });

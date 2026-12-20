@@ -57,11 +57,9 @@ interface Props {
 }
 
 type ParamParseItem = { content?: string; class?: string };
+type ParamParseSegment = string | HTMLElement | ParamParseItem;
 
-type ParamParseResult =
-	| string
-	| ParamParseItem
-	| [string | ParamParseItem, string | ParamParseItem];
+type ParamParseResult = ParamParseSegment | [ParamParseSegment, ParamParseSegment];
 
 interface ParamHistory {
 	reset(): void;
@@ -200,6 +198,7 @@ const dragActive = ref(false);
 interface ParamRowSegment {
 	content: string;
 	class?: string;
+	element?: HTMLElement;
 }
 
 interface ParamRow {
@@ -339,7 +338,7 @@ const write = (data: (ParamDataItem | null)[]): void => {
 
 const toSegment = (value: unknown): ParamRowSegment => {
 	if (typeof value === 'string') return { content: value };
-	if (value instanceof HTMLElement) return { content: value.textContent ?? '' };
+	if (value instanceof HTMLElement) return { content: value.textContent ?? '', element: value };
 	const item = value as { content?: unknown; class?: string } | null;
 	return {
 		content: item?.content == null ? '' : String(item.content),
@@ -1349,6 +1348,20 @@ const rowStyle = (row: ParamRow): Record<string, string> => {
 	return style;
 };
 
+const syncRowSegments = (row: ParamRow, target: HTMLElement): void => {
+	const segments = [row.first, row.second];
+	if (!segments.some((segment) => segment?.element)) return;
+	let childIndex = 0;
+	for (const segment of segments) {
+		if (!segment) continue;
+		if (segment.element) {
+			const desired = target.children[childIndex] ?? null;
+			if (desired !== segment.element) target.insertBefore(segment.element, desired);
+		}
+		childIndex++;
+	}
+};
+
 const bindRow = (row: ParamRow, target: unknown): void => {
 	if (!(target instanceof HTMLElement)) return;
 	row.element = target;
@@ -1360,6 +1373,7 @@ const bindRow = (row: ParamRow, target: unknown): void => {
 		configurable: true,
 		get: () => row.item
 	});
+	syncRowSegments(row, target);
 };
 </script>
 
@@ -1387,8 +1401,12 @@ const bindRow = (row: ParamRow, target: unknown): void => {
 		>
 			<template v-if="row.kind === 'single'">{{ row.text }}</template>
 			<template v-else>
-				<div class="text-0-of-2" :class="row.first?.class">{{ row.first?.content }}</div>
-				<div class="text-1-of-2" :class="row.second?.class">{{ row.second?.content }}</div>
+				<div v-if="!row.first?.element" class="text-0-of-2" :class="row.first?.class">
+					{{ row.first?.content }}
+				</div>
+				<div v-if="!row.second?.element" class="text-1-of-2" :class="row.second?.class">
+					{{ row.second?.content }}
+				</div>
 			</template>
 		</div>
 	</div>
