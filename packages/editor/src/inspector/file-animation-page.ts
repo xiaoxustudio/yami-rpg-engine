@@ -116,7 +116,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 		createSpriteId: function (
 			this: typeof FileAnimation,
 			exclusions: Record<string, boolean> = (
-				FileAnimation.interface as { createExclusionMap: () => Record<string, boolean> }
+				this as unknown as { createExclusionMap: () => Record<string, boolean> }
 			).createExclusionMap()
 		) {
 			let id;
@@ -129,7 +129,7 @@ import { Inspector } from '@app/inspector/inspector.ts';
 			this: typeof FileAnimation,
 			{
 				name = '',
-				id = (FileAnimation.interface as { createSpriteId: () => string }).createSpriteId(),
+				id = (this as unknown as { createSpriteId: () => string }).createSpriteId(),
 				image = '',
 				hframes = 1,
 				vframes = 1
@@ -158,12 +158,12 @@ import { Inspector } from '@app/inspector/inspector.ts';
 		},
 		onPaste: function (this: typeof FileAnimation, _list: HTMLElement, copies: unknown[]) {
 			const exclusions = (
-				FileAnimation.interface as { createExclusionMap: () => Record<string, boolean> }
+				this as unknown as { createExclusionMap: () => Record<string, boolean> }
 			).createExclusionMap();
 			for (const sprite of copies as Array<{ id: string }>) {
 				if (sprite.id in exclusions) {
 					const id = (
-						FileAnimation.interface as {
+						this as unknown as {
 							createSpriteId: (exclusions?: Record<string, boolean>) => string;
 						}
 					).createSpriteId(exclusions);
