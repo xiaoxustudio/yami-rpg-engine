@@ -1,6 +1,5 @@
-import { elementDataOf, getListConfig, type TreeListHost } from '@yami/ui-kit';
+import { getListConfig, type TreeListHost } from '@yami/ui-kit';
 import { treeListOf } from '@app/components/tree-list.ts';
-import { renderDetached } from '@app/utils/dom';
 import { getAutoTileHandles, type AutoTileListHandle } from '@app/composables/auto-tile-handles';
 import { Window } from '@app/tools/window-object.ts';
 import { on, hasClass, read } from '@app/utils/element-utils.ts';
@@ -25,7 +24,6 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { SetQuantity } from '@app/tools/set-number-window.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import { h } from 'vue';
 
 export type AutoTileNodeData = {
 	rule: number;
@@ -398,14 +396,7 @@ AutoTile.createNodeItems = function (this: typeof AutoTile, id = getAutoTileStor
 	const digits = computeIndexDigits(length);
 	for (let i = 0; i < length; i++) {
 		const index = i.toString().padStart(digits, '0');
-		const element = renderDetached(
-			h(
-				'div',
-				{ class: 'common-item', '.dataValue': i },
-				`#${index}${i === cover ? ' !' : ''}`
-			)
-		);
-		list.appendElement(element);
+		list.appendItem({ value: i, text: `#${index}${i === cover ? ' !' : ''}` });
 	}
 	list.update();
 	list.write(Math.min(id, length - 1));
@@ -488,10 +479,7 @@ AutoTile.createFrameItems = function (this: typeof AutoTile, id = getAutoTileSto
 		const x = frame & 0xff;
 		const y = frame >> 8;
 		const index = i.toString().padStart(digits, '0');
-		const element = renderDetached(
-			h('div', { class: 'common-item', '.dataValue': i }, `#${index}: ${x},${y}`)
-		);
-		list.appendElement(element);
+		list.appendItem({ value: i, text: `#${index}: ${x},${y}` });
 	}
 	list.update();
 	list.write(Math.min(id, frames.length - 1));
@@ -505,12 +493,7 @@ AutoTile.updateFrameItem = function (this: typeof AutoTile) {
 	const prefix = padZero(index, length);
 	const x = frame & 0xff;
 	const y = frame >> 8;
-	// 行元素数据只能从**宿主元素**读：句柄是组件实例，元素在 `root` 上。
-	// `selection` 由外部写进元素数据（ui-kit 自身不维护），取不到就不写，避免把
-	// 「列表刚重建 / 尚未写入」升级成 `reading 'textContent' of undefined`。
-	const root = this.frameList!.root;
-	const selection = root ? elementDataOf<{ selection?: HTMLElement }>(root).selection : undefined;
-	if (selection) selection.textContent = `#${prefix}: ${x},${y}`;
+	this.frameList!.updateItem(index, { text: `#${prefix}: ${x},${y}` });
 	this.drawFrame();
 };
 

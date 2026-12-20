@@ -1,30 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import {
-	YMToastManager,
-	createToastManagerElement,
-	type ToastManagerHandle,
-	YMButton
-} from '@ui-kit';
+import { ref } from 'vue';
+import { YMToastManager, YMButton } from '@ui-kit';
 const toastRef = ref<InstanceType<typeof YMToastManager> | null>(null);
 const lastMessage = ref('(none)');
-
-let programmatic: ToastManagerHandle | null = null;
-
-onMounted(() => {
-	// 工厂交回 `{ root, api }`：root 进 DOM（定位/移除用），api 提供 show / dismiss
-	const handle = createToastManagerElement();
-	programmatic = handle;
-	handle.root.style.right = '340px';
-	document.body.appendChild(handle.root);
-});
-
-onBeforeUnmount(() => {
-	if (programmatic) {
-		programmatic.root.remove();
-		programmatic = null;
-	}
-});
 
 const showInfo = (): void => {
 	lastMessage.value = 'info: hello from YMToastManager';
@@ -43,7 +21,7 @@ const showError = (): void => {
 
 const showProgrammatic = (): void => {
 	lastMessage.value = 'programmatic toast';
-	programmatic?.api.show('Created via createToastManagerElement', 'success', 2500);
+	toastRef.value?.show('Created via YMToastManager', 'success', 2500);
 };
 </script>
 

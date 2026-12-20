@@ -1,31 +1,39 @@
-import { createToastManagerElement, type ToastManagerApi } from '@yami/ui-kit';
-
-interface ToastManagerHandle {
-	root: HTMLElement;
-	api: ToastManagerApi;
+export interface ToastManager {
+	show(message: string, type?: string, duration?: number): unknown;
+	dismiss(id: number | null | undefined): void;
 }
 
-let manager: ToastManagerHandle | null = null;
+let manager: ToastManager | null = null;
+const pending: Array<[string, string?, number?]> = [];
+
+export function registerToastManager(next: ToastManager | null): void {
+	manager = next;
+	if (!manager) return;
+	while (pending.length > 0) {
+		const entry = pending.shift()!;
+		manager.show(entry[0], entry[1], entry[2]);
+	}
+}
 
 export const Toast = {
-	_manager(): ToastManagerHandle {
-		if (!manager) {
-			manager = createToastManagerElement() as ToastManagerHandle;
-			document.body.appendChild(manager.root);
+	show(message: string, type?: string, duration?: number): void {
+		if (manager) {
+			manager.show(message, type ?? 'info', duration ?? 4000);
+			return;
 		}
-		return manager;
+		pending.push([message, type ?? 'info', duration ?? 4000]);
 	},
-	show(message: string, type?: string, duration?: number): HTMLDivElement {
-		return this._manager().api.show(message, type ?? 'info', duration ?? 4000);
+	dismiss(id: number | null | undefined): void {
+		manager?.dismiss(id);
 	},
-	error(message: string): HTMLDivElement {
-		return this.show(message, 'error');
+	error(message: string): void {
+		this.show(message, 'error');
 	},
-	info(message: string): HTMLDivElement {
-		return this.show(message, 'info');
+	info(message: string): void {
+		this.show(message, 'info');
 	},
-	success(message: string): HTMLDivElement {
-		return this.show(message, 'success');
+	success(message: string): void {
+		this.show(message, 'success');
 	}
 };
 

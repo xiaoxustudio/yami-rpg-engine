@@ -16,18 +16,32 @@ const root = ref<HTMLElement | null>(null);
 
 let api: DragAndDropHintApi | null = null;
 
-const measure = (item: HTMLElement): DragAndDropHintCoords => api!.measure(item);
-const moveUp = (): DragAndDropHintApi | undefined => api?.moveUp();
-const moveDown = (): DragAndDropHintApi | undefined => api?.moveDown();
-const set = (coords: DragAndDropHintCoords): void => api?.set(coords);
-
-defineExpose({ measure, moveUp, moveDown, set, root });
-
-onMounted(() => {
+const ensureApi = (): DragAndDropHintApi | null => {
+	if (api) return api;
 	const el = root.value;
-	if (!el) return;
+	if (!el) return null;
 	api = attachDragAndDropHintApi(el);
+	return api;
+};
+
+const measure = (item: HTMLElement): DragAndDropHintCoords =>
+	ensureApi()?.measure(item) ?? { left: 0, top: 0, width: 0, height: 0 };
+const moveUp = (): DragAndDropHintApi | undefined => ensureApi()?.moveUp();
+const moveDown = (): DragAndDropHintApi | undefined => ensureApi()?.moveDown();
+const set = (coords: DragAndDropHintCoords): void => ensureApi()?.set(coords);
+
+defineExpose({
+	measure,
+	moveUp,
+	moveDown,
+	set,
+	root,
+	get api() {
+		return ensureApi();
+	}
 });
+
+onMounted(ensureApi);
 </script>
 
 <template>

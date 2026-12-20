@@ -1,11 +1,7 @@
 import { $, renderDetached } from '@app/utils/dom';
 import { Timer } from '@app/utils/timer';
 import { Cursor } from '../composables/usePointerObjectWindow';
-import {
-	createScrollBarElement as createScrollBar,
-	elementDataOf,
-	elementDataValueOf
-} from '@yami/ui-kit';
+import { YMScrollBar, elementDataOf, elementDataValueOf } from '@yami/ui-kit';
 import { attachDoubleclick, detachDoubleclick } from '@app/utils/doubleclick';
 import { controlApiOfElement } from './control-instance';
 import { Fragment, h, render, type VNode } from 'vue';
@@ -493,6 +489,22 @@ export function isInContent(el: unknown, event: MouseEvent): boolean {
 
 function renderElement(vnode: VNode): HTMLElement {
 	return renderDetached(vnode);
+}
+
+interface ScrollBarComponentApi {
+	bind(target: HTMLElement, type: string): void;
+	updateHorizontalBar(): void;
+	updateVerticalBar(): void;
+	updateDisplay(value: boolean): void;
+}
+
+function createScrollBar(): { root: HTMLElement; api: ScrollBarComponentApi | null } {
+	const vnode = h(YMScrollBar);
+	const root = renderElement(vnode);
+	const exposed = (
+		vnode as VNode & { component?: { exposed?: ScrollBarComponentApi | null } | null }
+	).component?.exposed;
+	return { root, api: exposed ?? null };
 }
 
 export function addScrollbars(el: HTMLElement): void {

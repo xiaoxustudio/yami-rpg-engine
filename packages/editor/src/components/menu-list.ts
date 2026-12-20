@@ -1,67 +1,32 @@
-import { createMenuApi, type MenuApi, type MenuItem, type MenuOptions } from '@yami/ui-kit';
-import { createDetachedElement } from '@app/utils/dom';
+import type { MenuItem, MenuOptions } from '@yami/ui-kit';
 
-interface MenuListElement extends HTMLElement {
-	state: string;
-	callback: (() => void) | null;
-	dataItems: MenuItem[] | null;
-	selection: HTMLElement | null;
-	popupTimer: ReturnType<typeof setTimeout> | null;
-	closeTimer: ReturnType<typeof setTimeout> | null;
-	parent: MenuApi | null;
-	submenu: MenuApi | null;
-	buttonPressed: boolean;
-	minWidth: number;
-	parentMenuItem: HTMLElement | null;
+interface MenuManager {
+	readonly state: string;
 	popup(options: MenuOptions, items: MenuItem[]): void;
-	computeMenuWidth(): void;
-	close(...args: unknown[]): unknown;
-	clear(...args: unknown[]): unknown;
-	createItem(...args: unknown[]): unknown;
-	select(...args: unknown[]): unknown;
-	unselect(...args: unknown[]): unknown;
-	reselect(offset: number): void;
-	popupSubmenu(delay: number): void;
-	closeSubmenu(delay: number): void;
-	pointerenter(event: Event): void;
+	close(): void;
 }
 
-export function attachMenuListApi(el: HTMLElement): MenuListElement {
-	const menu = createMenuApi(el);
-	const box = el as MenuListElement;
-	Object.defineProperty(box, 'state', {
-		get: () => menu.state,
-		configurable: true
-	});
-	// oxlint-disable-next-line unbound-method
-	box.popup = menu.popup;
-	// oxlint-disable-next-line unbound-method
-	box.computeMenuWidth = menu.computeMenuWidth;
-	// oxlint-disable-next-line unbound-method
-	box.close = menu.close;
-	// oxlint-disable-next-line unbound-method
-	box.clear = menu.clear;
-	// oxlint-disable-next-line unbound-method
-	box.createItem = menu.createItem as (...args: unknown[]) => unknown;
-	// oxlint-disable-next-line unbound-method
-	box.select = menu.select;
-	// oxlint-disable-next-line unbound-method
-	box.unselect = menu.unselect;
-	// oxlint-disable-next-line unbound-method
-	box.reselect = menu.reselect;
-	// oxlint-disable-next-line unbound-method
-	box.popupSubmenu = menu.popupSubmenu;
-	// oxlint-disable-next-line unbound-method
-	box.closeSubmenu = menu.closeSubmenu;
-	// oxlint-disable-next-line unbound-method
-	box.pointerenter = menu.pointerenter;
-	return box;
+let manager: MenuManager | null = null;
+const pending: Array<[MenuOptions, MenuItem[]]> = [];
+
+export function registerMenuManager(next: MenuManager | null): void {
+	manager = next;
+	if (!manager) return;
+	while (pending.length > 0) {
+		const entry = pending.shift()!;
+		manager.popup(entry[0], entry[1]);
+	}
 }
 
-export function createMenuList(): MenuListElement {
-	const el = createDetachedElement();
-	el.classList.add('menu-list');
-	return attachMenuListApi(el);
-}
-
-export const Menu = createMenuList();
+export const Menu = {
+	get state(): string {
+		return manager?.state ?? 'closed';
+	},
+	popup(options: MenuOptions, items: MenuItem[]): void {
+		if (manager) manager.popup(options, items);
+		else pending.push([options, items]);
+	},
+	close(): void {
+		manager?.close();
+	}
+};

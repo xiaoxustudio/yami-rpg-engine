@@ -307,7 +307,7 @@ describe('YMParamList', () => {
 		expect(rows[0].classList.contains('selected')).toBe(false);
 	});
 
-	it('bind and write render items', () => {
+	it('bind and write render items', async () => {
 		const wrapper = mount(YMParamList);
 		const el = wrapper.element as HTMLElement;
 		const vm = wrapper.vm as unknown as ParamListApi;
@@ -317,6 +317,7 @@ describe('YMParamList', () => {
 		el.focus();
 		const data = [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }];
 		vm.write(data);
+		await nextTick();
 		expect(vm.data).toBe(data);
 		const texts = Array.from(el.querySelectorAll('.param-item') as NodeListOf<Element>).map(
 			(n: Element) => n.textContent
@@ -324,7 +325,7 @@ describe('YMParamList', () => {
 		expect(texts).toEqual(['One', 'Two', 'Three', '3 items']);
 	});
 
-	it('select highlights and read returns data', () => {
+	it('select highlights and read returns data', async () => {
 		const wrapper = mount(YMParamList, { attachTo: document.body });
 		const el = wrapper.element as HTMLElement;
 		const vm = wrapper.vm as unknown as ParamListApi;
@@ -333,6 +334,7 @@ describe('YMParamList', () => {
 		el.focus();
 		vm.write([{ name: 'One' }, { name: 'Two' }]);
 		vm.select(1);
+		await nextTick();
 		expect(el.querySelectorAll('.param-item')[1].classList.contains('selected')).toBe(true);
 		expect(vm.start).toBe(1);
 	});
@@ -429,6 +431,19 @@ describe('YMParamList', () => {
 		vm.save();
 		expect(data[1].name).toBe('Replaced');
 		expect(changed).toBe(el);
+	});
+
+	it('原生 change 事件通过 update:modelValue 回传列表数据', async () => {
+		const wrapper = mount(YMParamList, { attachTo: document.body });
+		const el = wrapper.element;
+		const vm = wrapper.vm as unknown as ParamListApi;
+		mockHeight(el);
+		vm.bind(makeObject());
+		const data = [{ name: 'One' }, { name: 'Two' }];
+		vm.write(data);
+		el.dispatchEvent(new Event('change'));
+		await nextTick();
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([data]);
 	});
 
 	it('paste inserts clipboard items', () => {

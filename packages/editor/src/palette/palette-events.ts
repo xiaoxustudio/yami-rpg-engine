@@ -4,14 +4,11 @@ import { addClass, hide, off, on, removeClass, show } from '@app/utils/element-u
 import { Scene } from '@app/scene/scene-window.ts';
 import { Timer } from '@app/utils/timer';
 import { getPaletteStore } from '@app/stores/palette';
-import { elementDataOf } from '@yami/ui-kit';
 import type { YamiEvent } from '@app/types/editor-event';
 import { clamp } from '@app/utils/math';
 
-interface PaletteMarqueeData {
-	selection: HTMLElement | null;
-}
-const marqueeData = (el: unknown): PaletteMarqueeData => elementDataOf<PaletteMarqueeData>(el);
+const marqueeSelection = (el: unknown): HTMLElement | null =>
+	el instanceof HTMLElement ? el.querySelector(':scope > .selection') : null;
 
 Palette.skipScrollEvent = (function IIFE() {
 	const restore = () => {
@@ -52,13 +49,13 @@ Palette.switchPriority = (function IIFE() {
 	return function (this: typeof Palette, enabled = getPaletteStore().mode !== 'priority') {
 		if (enabled) {
 			addClass(this.itemPriority, 'selected');
-			if (this.marquee.visible) hide(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) hide(marqueeSelection(this.marquee));
 			off(this.marquee, 'doubleclick', this.marqueeDoubleclick);
 			on(this.marquee, 'pointermove', this.marqueePointermove);
 			on(this.marquee, 'pointerleave', this.marqueePointerleave);
 		} else {
 			removeClass(this.itemPriority, 'selected');
-			if (this.marquee.visible) show(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) show(marqueeSelection(this.marquee));
 			off(this.marquee, 'pointermove', this.marqueePointermove);
 			off(this.marquee, 'pointerleave', this.marqueePointerleave);
 			on(this.marquee, 'doubleclick', this.marqueeDoubleclick);
@@ -75,13 +72,13 @@ Palette.switchTag = (function IIFE() {
 	return function (this: typeof Palette, enabled = getPaletteStore().mode !== 'tag') {
 		if (enabled) {
 			addClass(this.itemTag, 'selected');
-			if (this.marquee.visible) hide(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) hide(marqueeSelection(this.marquee));
 			on(this.marquee, 'doubleclick', this.marqueeDoubleclick);
 			on(this.marquee, 'pointermove', this.marqueePointermove);
 			on(this.marquee, 'pointerleave', this.marqueePointerleave);
 		} else {
 			removeClass(this.itemTag, 'selected');
-			if (this.marquee.visible) show(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) show(marqueeSelection(this.marquee));
 			off(this.marquee, 'pointermove', this.marqueePointermove);
 			off(this.marquee, 'pointerleave', this.marqueePointerleave);
 			on(this.marquee, 'doubleclick', this.marqueeDoubleclick);
@@ -98,13 +95,13 @@ Palette.switchTerrain = (function IIFE() {
 	return function (this: typeof Palette, enabled = getPaletteStore().mode !== 'terrain') {
 		if (enabled) {
 			addClass(this.itemTerrain, 'selected');
-			if (this.marquee.visible) hide(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) hide(marqueeSelection(this.marquee));
 			off(this.marquee, 'doubleclick', this.marqueeDoubleclick);
 			on(this.marquee, 'pointermove', this.marqueePointermove);
 			on(this.marquee, 'pointerleave', this.marqueePointerleave);
 		} else {
 			removeClass(this.itemTerrain, 'selected');
-			if (this.marquee.visible) show(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) show(marqueeSelection(this.marquee));
 			off(this.marquee, 'pointermove', this.marqueePointermove);
 			off(this.marquee, 'pointerleave', this.marqueePointerleave);
 			on(this.marquee, 'doubleclick', this.marqueeDoubleclick);
@@ -121,13 +118,13 @@ Palette.switchEdit = (function IIFE() {
 	return function (this: typeof Palette, enabled = getPaletteStore().mode !== 'edit') {
 		if (enabled) {
 			addClass(this.itemEdit, 'selected');
-			if (this.marquee.visible) hide(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) hide(marqueeSelection(this.marquee));
 			off(this.marquee, 'doubleclick', this.marqueeDoubleclick);
 			on(this.marquee, 'pointermove', this.marqueePointermove);
 			on(this.marquee, 'pointerleave', this.marqueePointerleave);
 		} else {
 			removeClass(this.itemEdit, 'selected');
-			if (this.marquee.visible) show(marqueeData(this.marquee).selection);
+			if (this.marquee.visible) show(marqueeSelection(this.marquee));
 			off(this.marquee, 'pointermove', this.marqueePointermove);
 			off(this.marquee, 'pointerleave', this.marqueePointerleave);
 			on(this.marquee, 'doubleclick', this.marqueeDoubleclick);

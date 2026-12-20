@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useEventListener } from '../../../composables/useEventListener';
 import { elementDataOf } from '../../../utils/element-data';
-import { setElementApi } from '../../../utils/element-apis';
 import { isInitialized, markInitialized } from '../../../utils/init-flag';
 import {
 	createSelectBoxCore,
@@ -46,6 +45,8 @@ type SelectBoxHost = HTMLElement & {
 	dataValue?: unknown;
 	relations?: RelationEntry[];
 	hideUnrelated?: boolean;
+	input?: (value: unknown) => void;
+	read?: () => unknown;
 };
 
 const state: SelectBoxCoreState = {
@@ -215,13 +216,7 @@ function initializeApi(): void {
 	if (!el || !infoEl || isInitialized(el)) return;
 	el.tabIndex = 0;
 	elementDataOf<SelectBoxHost>(el).dataItems = state.dataItems;
-	Object.defineProperty(el, 'dataValue', {
-		configurable: true,
-		get: () => state.dataValue,
-		set: (value: unknown) => {
-			state.dataValue = value;
-		}
-	});
+	elementDataOf<SelectBoxHost>(el).read = read;
 	elementDataOf<{ invalid?: boolean }>(el).invalid = state.invalid;
 	(el as SelectBoxHost).hideUnrelated = state.hideUnrelated;
 	loadItems(props.items);
@@ -232,39 +227,7 @@ function initializeApi(): void {
 	on('write', (e: Event & { value?: unknown }) => emit('write', e.value));
 	if (props.modelValue !== null) write(props.modelValue);
 	if (props.disabled) disable();
-	// 包装层/选择列表按「元素 → 能力」寻址（getElementApi）：实例登记一份 api 到旁表。
-	setElementApi(el, {
-		read,
-		write,
-		write2,
-		writeDefault,
-		input,
-		update,
-		reselect,
-		save,
-		restore,
-		enable,
-		disable,
-		loadItems,
-		setItemNames,
-		clear,
-		enableHiddenMode,
-		relate,
-		toggleRelatedElements,
-		enableElement,
-		disableElement,
-		on,
-		root,
-		get dataItems() {
-			return state.dataItems;
-		},
-		get dataValue() {
-			return state.dataValue;
-		},
-		get invalid() {
-			return state.invalid;
-		}
-	});
+	elementDataOf<SelectBoxHost>(el).input = input;
 	markInitialized(el);
 }
 

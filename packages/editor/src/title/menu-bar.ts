@@ -7,7 +7,6 @@ import { registerWindowKeydown } from '@app/tools/window-keydown-registry';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
 import type { MenuItem } from '@yami/ui-kit';
-import { treeRowCount, treeRowItemAt } from '@yami/ui-kit';
 import { addClass, hasClass, rect, removeClass } from '@app/utils/element-utils';
 import { h, reactive, render, watch } from 'vue';
 import { Path } from '@app/utils/config';
@@ -39,7 +38,6 @@ import { Particle } from '@app/particle/particle-window.ts';
 import { PluginManager } from '@app/plugin/plugin.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Title } from './title-bar.ts';
-import type { TitleTabItem } from './title-bar.ts';
 import { Color } from '@app/tools/color-picker-window.ts';
 import { showInExplorerCommand } from '@app/utils/platform';
 import { getYamiI18n, loadI18n } from '@app/i18n';
@@ -1025,12 +1023,9 @@ Menubar.keydown = function (this: typeof Menubar, event: KeyboardEvent) {
 			case 'Digit7':
 			case 'Digit8':
 			case 'Digit9': {
-				const count = treeRowCount(Title.tabBar);
 				const index = parseInt(event.code.slice(-1)) - 1;
-				if (index < count) {
-					const item = treeRowItemAt<TitleTabItem>(Title.tabBar, index);
-					if (item) Title.tabBar.select(item);
-				}
+				const item = Title.tabBar.data?.[index];
+				if (item) Title.tabBar.select(item);
 				break;
 			}
 		}

@@ -10,6 +10,13 @@ import {
 /** own 属性优先（组件自装访问器、普通对象夹具），否则读元素数据——见 `elementDataValueOf`。 */
 const itemDataValue = (item: { dataValue?: unknown }): unknown => elementDataValueOf(item);
 
+export interface CommonListItem {
+	value: unknown;
+	text: string;
+	count?: number;
+	comment?: boolean;
+}
+
 export type RelativeDirection = 'up' | 'down';
 
 export type VisibleRange = {

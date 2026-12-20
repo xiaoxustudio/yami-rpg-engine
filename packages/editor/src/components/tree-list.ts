@@ -1,5 +1,4 @@
 import {
-	createTreeListElement,
 	createTreeListHandle,
 	treeListHandleOf,
 	treeListPrototype,
@@ -7,6 +6,7 @@ import {
 	type TreeListHost
 } from '@yami/ui-kit';
 import { Menu } from './menu-list.ts';
+import { createDetachedElement } from '@app/utils/dom';
 
 const getMenuState = (): string => Menu.state;
 
@@ -69,9 +69,9 @@ export function attachTreeListApi(el: HTMLElement): TreeListElement {
 }
 
 export function createTreeList(): TreeListElement {
-	// ui-kit 工厂返回 { root, api }；editor 侧只需要句柄（元素由调用方自己挂 DOM）
-	const { api } = createTreeListElement({ getMenuState });
-	return api as TreeListElement;
+	const element = createDetachedElement();
+	element.classList.add('tree-list');
+	return createTreeListHandle(element, { getMenuState }) as TreeListElement;
 }
 
 /** 按元素取句柄（窗口模块手里的元素来自骨架表）。 */

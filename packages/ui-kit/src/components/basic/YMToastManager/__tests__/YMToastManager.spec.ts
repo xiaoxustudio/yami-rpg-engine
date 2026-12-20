@@ -6,13 +6,15 @@ describe('YMToastManager', () => {
 	it('shows a toast with message and type class', async () => {
 		const wrapper = mount(YMToastManager);
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		const el = vm.show('Hello', 'error', 0);
+		const id = vm.show('Hello', 'error', 0);
 		await wrapper.vm.$nextTick();
-		expect(wrapper.find('.toast').exists()).toBe(true);
-		expect(el.className).toContain('toast-error');
-		expect(el.querySelector('.toast-text')?.textContent).toBe('Hello');
-		vm.dismiss(el);
+		const toast = wrapper.find('.toast');
+		expect(toast.exists()).toBe(true);
+		expect(toast.classes()).toContain('toast-error');
+		expect(toast.find('.toast-text').text()).toBe('Hello');
+		vm.dismiss(id);
 		await new Promise((r) => setTimeout(r, 250));
+		await wrapper.vm.$nextTick();
 		expect(wrapper.find('.toast').exists()).toBe(false);
 	});
 
@@ -21,9 +23,9 @@ describe('YMToastManager', () => {
 		const vm = wrapper.vm as unknown as Record<string, any>;
 		vm.show('Msg', 'info', 0);
 		await wrapper.vm.$nextTick();
-		const close = wrapper.find('.toast-close');
-		void close.trigger('click');
+		await wrapper.find('.toast-close').trigger('click');
 		await new Promise((r) => setTimeout(r, 250));
+		await wrapper.vm.$nextTick();
 		expect(wrapper.find('.toast').exists()).toBe(false);
 	});
 
@@ -47,11 +49,8 @@ describe('YMToastManager', () => {
 	it('does not dismiss elements outside the manager', async () => {
 		const wrapper = mount(YMToastManager);
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		const foreign = document.createElement('div');
-		document.body.appendChild(foreign);
-		vm.dismiss(foreign);
+		vm.dismiss(999);
 		await wrapper.vm.$nextTick();
-		expect(foreign.isConnected).toBe(true);
-		foreign.remove();
+		expect(wrapper.find('.toast').exists()).toBe(false);
 	});
 });

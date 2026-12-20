@@ -161,4 +161,55 @@ describe('UIImagePage（uiElement inspector 响应式双向绑定桥接）', () 
 		expect(read('uiElement-name')).toBe('Image 3');
 		wrapper.unmount();
 	});
+
+	it('页管理器切换时共享折叠面板跟随当前 UI 页', async () => {
+		const manager = document.createElement('div') as HTMLElement & {
+			active?: HTMLElement | null;
+		};
+		manager.id = 'inspector-page-manager';
+		const makePage = (value: string) => {
+			const page = document.createElement('div');
+			page.className = 'page-frame';
+			page.setAttribute('value', value);
+			const head = document.createElement('div');
+			head.className = 'uiElement-shared-head';
+			const tail = document.createElement('div');
+			tail.className = 'uiElement-shared-tail';
+			page.append(head, tail);
+			return { page, head, tail };
+		};
+		const image = makePage('uiImage');
+		const windowPage = makePage('uiWindow');
+		manager.append(image.page, windowPage.page);
+		document.body.appendChild(manager);
+		const wrapper = await mountPage();
+		manager.active = windowPage.page;
+		manager.dispatchEvent(new Event('switch'));
+		await wrapper.vm.$nextTick();
+		for (const id of ['uiElement-general-group', 'uiElement-transform-group']) {
+			expect(windowPage.head.contains(document.getElementById(id))).toBe(true);
+		}
+		for (const id of [
+			'uiElement-events-group',
+			'uiElement-scripts-group',
+			'uiElement-parameter-pane'
+		]) {
+			expect(windowPage.tail.contains(document.getElementById(id))).toBe(true);
+		}
+		manager.active = image.page;
+		manager.dispatchEvent(new Event('switch'));
+		await wrapper.vm.$nextTick();
+		for (const id of ['uiElement-general-group', 'uiElement-transform-group']) {
+			expect(image.head.contains(document.getElementById(id))).toBe(true);
+		}
+		for (const id of [
+			'uiElement-events-group',
+			'uiElement-scripts-group',
+			'uiElement-parameter-pane'
+		]) {
+			expect(image.tail.contains(document.getElementById(id))).toBe(true);
+		}
+		wrapper.unmount();
+		manager.remove();
+	});
 });

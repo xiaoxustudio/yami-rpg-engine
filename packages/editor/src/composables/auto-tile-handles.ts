@@ -28,7 +28,8 @@ export interface AutoTileListHandle {
 	read(): unknown;
 	write(value: unknown): void;
 	reload(): HTMLElement;
-	appendElement(element: HTMLElement): void;
+	appendItem(item: { value: unknown; text: string }): void;
+	updateItem(index: number, patch: { text?: string }): void;
 	update(): void;
 	clear(): HTMLElement;
 	on(

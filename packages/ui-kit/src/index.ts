@@ -20,6 +20,7 @@ export { default as YMTextBox } from './components/basic/YMTextBox/YMTextBox.vue
 export { default as YMNumberBox } from './components/basic/YMNumberBox/YMNumberBox.vue';
 export { default as YMTextArea } from './components/basic/YMTextArea/YMTextArea.vue';
 export { default as YMCommonList } from './components/basic/YMCommonList/YMCommonList.vue';
+export type { CommonListItem } from './components/basic/YMCommonList/common-list-core';
 export { default as YMScrollBar } from './components/basic/YMScrollBar/YMScrollBar.vue';
 export { default as YMSelectBox } from './components/basic/YMSelectBox/YMSelectBox.vue';
 export { default as YMColorBox } from './components/basic/YMColorBox/YMColorBox.vue';
@@ -29,19 +30,12 @@ export { default as YMTextAreaVar } from './components/basic/YMTextAreaVar/YMTex
 export { default as YMSelectVar } from './components/basic/YMSelectVar/YMSelectVar.vue';
 export { default as YMFileVar } from './components/basic/YMFileVar/YMFileVar.vue';
 export { default as YMMenuList } from './components/basic/YMMenuList/YMMenuList.vue';
-export {
-	createMenuApi,
-	createMenuListElement,
-	type MenuApi,
-	type MenuItem,
-	type MenuOptions
-} from './components/basic/YMMenuList/menu-api';
+export type { MenuApi, MenuItem, MenuOptions } from './components/basic/YMMenuList/menu-api';
 export { default as YMTreeList } from './components/basic/YMTreeList/YMTreeList.vue';
 export type { TreeItem } from './components/basic/YMTreeList/tree-core';
 export type { TreeRowClassChange } from './components/basic/YMTreeList/tree-render';
 export { type ControlPair } from './utils/control-pair';
 export {
-	createTreeListElement,
 	createTreeListHandle,
 	treeListHandleOf,
 	treeListPrototype,
@@ -62,22 +56,13 @@ export {
 	type TreeListHost
 } from './components/basic/YMTreeList/tree-api';
 export { default as YMSelectList } from './components/basic/YMSelectList/YMSelectList.vue';
-export {
-	createSelectListApi,
-	createSelectListElement,
-	type SelectListApi,
-	type SelectListApiOptions,
-	type SelectItem,
-	type SelectTarget
-} from './components/basic/YMSelectList/select-list-api';
+export type { SelectItem, SelectTarget } from './components/basic/YMSelectList/select-list-api';
 export { default as YMMarqueeArea } from './components/business/YMMarqueeArea/YMMarqueeArea.vue';
 export { default as YMDragAndDropHint } from './components/business/YMDragAndDropHint/YMDragAndDropHint.vue';
-export {
-	attachDragAndDropHintApi,
-	createDragAndDropHintElement,
-	type DragAndDropHintApi,
-	type DragAndDropHintCoords,
-	type DragAndDropHintPair
+export type {
+	DragAndDropHintApi,
+	DragAndDropHintCoords,
+	DragAndDropHintPair
 } from './components/business/YMDragAndDropHint/drag-and-drop-hint-api';
 export { default as YMTitleBar } from './components/business/YMTitleBar/YMTitleBar.vue';
 export { default as YMWindowFrame } from './components/business/YMWindowFrame/YMWindowFrame.vue';
@@ -96,7 +81,6 @@ export type { ManifestEntry } from './components/business/YMParameterPane/manife
 export { default as YMCommandList } from './components/business/YMCommandList/YMCommandList.vue';
 export {
 	createCommandListApi,
-	createCommandListElement,
 	rebindCommandListApi,
 	commandListPrototype,
 	commandListStatics,
@@ -106,103 +90,15 @@ export {
 } from './components/business/YMCommandList/command-api';
 export { default as YMCustomBox } from './components/business/YMCustomBox/YMCustomBox.vue';
 export {
-	createCustomBoxElement,
-	type CustomBoxApi,
 	type CustomBoxApiOptions,
 	type CustomBoxParseResult
-} from './components/business/YMCustomBox/custom-box-api';
+} from './components/business/YMCustomBox/custom-box-types';
+export type { PageManagerApi } from './components/basic/YMPageManager/page-manager-api';
+export { defVar, defVarForPlugin } from './components/basic/YMNumberVar/variable-defaults';
 export {
-	createCheckBoxElement,
-	type CheckBoxApi,
-	type CheckBoxApiOptions
-} from './components/basic/YMCheckBox/check-box-api';
-export {
-	createColorBoxElement,
-	type ColorBoxApi,
-	type ColorBoxApiOptions
-} from './components/basic/YMColorBox/color-box-api';
-export {
-	createRadioBoxElement,
-	type RadioBoxApi,
-	type RadioBoxApiOptions
-} from './components/basic/YMRadioBox/radio-box-api';
-export {
-	createDetailBoxElement,
-	type DetailBoxApi
-} from './components/basic/YMDetailBox/detail-box-api';
-export {
-	createDetailSummaryElement,
-	type DetailSummaryApi
-} from './components/basic/YMDetailSummary/detail-summary-api';
-export {
-	createPageManagerElement,
-	type PageManagerApi
-} from './components/basic/YMPageManager/page-manager-api';
-export {
-	createToastManagerElement,
-	type ToastManagerApi,
-	type ToastManagerHandle
-} from './components/basic/YMToastManager/toast-api';
-export {
-	createNumberBoxElement,
-	type HistoryInputElement,
-	type NumberBoxApi,
-	type NumberBoxApiOptions
-} from './components/basic/YMNumberBox/number-box-api';
-export {
-	createTextAreaElement,
-	type HistoryTextAreaElement,
-	type TextAreaApi,
-	type TextAreaApiOptions
-} from './components/basic/YMTextArea/text-area-api';
-export { createNavBarElement, type NavBarApi } from './components/basic/YMNavBar/nav-bar-api';
-export {
-	createNumberVarElement,
-	defVar,
-	defVarForPlugin,
-	type NumberVarApi,
-	type NumberVarApiOptions
-} from './components/basic/YMNumberVar/number-var-api';
-export {
-	createSelectVarElement,
-	type SelectVarApi,
-	type SelectVarApiOptions
-} from './components/basic/YMSelectVar/select-var-api';
-export {
-	createStringVarElement,
-	type StringVarApi,
-	type StringVarApiOptions
-} from './components/basic/YMStringVar/string-var-api';
-export {
-	createFileVarElement,
-	type FileVarApi,
-	type FileVarApiOptions
-} from './components/basic/YMFileVar/file-var-api';
-export {
-	createTextAreaVarElement,
-	type TextAreaVarApi,
-	type TextAreaVarApiOptions
-} from './components/basic/YMTextAreaVar/textarea-var-api';
-export {
-	createKeyboardBoxElement,
-	type KeyboardBoxApi,
-	type KeyboardBoxApiOptions
-} from './components/basic/YMKeyboardBox/keyboard-box-api';
-export {
-	createScrollBarElement,
-	type ScrollBarApi,
-	type ScrollBarApiOptions
-} from './components/basic/YMScrollBar/scroll-bar-api';
-export {
-	createSelectBoxElement,
-	type SelectBoxApi,
-	type SelectBoxApiOptions
-} from './components/basic/YMSelectBox/select-box-api';
-export {
-	createTextBoxElement,
 	type TextBoxApi,
 	type TextBoxApiOptions
-} from './components/basic/YMTextBox/text-box-api';
+} from './components/basic/YMTextBox/text-box-core';
 export { default as ThemeProvider } from './theme/ThemeProvider.vue';
 export { ThemeKey, defaultTheme } from './theme/theme';
 export type { Theme } from './theme/theme';
@@ -215,7 +111,14 @@ export {
 } from './composables/useMenuService';
 export { WordList, type WordListShape } from './composables/useWordList';
 
-export { HistoryTimer, NumberHistory, TextHistory, CommandHistory } from './utils/history';
+export {
+	HistoryTimer,
+	NumberHistory,
+	TextHistory,
+	CommandHistory,
+	type HistoryInputElement,
+	type HistoryTextAreaElement
+} from './utils/history';
 export { elementDataOf, elementDataValueOf, getElementData } from './utils/element-data';
 export * from './utils/payload-event';
 export type { HistoryOperation, IEditableHistory, ICapacityHistory } from './utils/history';
@@ -250,7 +153,6 @@ export {
 	setElementCapabilities,
 	type ElementCapabilities
 } from './utils/element-capabilities';
-export { getElementApi, setElementApi, type ElementApi } from './utils/element-apis';
 export { isInitialized, markInitialized } from './utils/init-flag';
 export type { YamiElement, YamiElementApi, YamiListElement } from './utils/element-contract';
 export { getListConfig, type ListConfig } from './utils/list-config';
@@ -318,7 +220,5 @@ export type {
 	PathHost,
 	PathLiteHost,
 	ReferenceHost,
-	TextBoxFactory,
-	TextBoxHost,
 	WindowHost
 } from './components/business/file-browser/host';

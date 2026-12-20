@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 interface Props {
 	id?: string;
@@ -10,8 +10,10 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { id: '' });
 
 const root = ref<HTMLElement | null>(null);
-
-let canvas: HTMLCanvasElement | null = null;
+const canvasRef = ref<HTMLCanvasElement | null>(null);
+const canvasVisible = ref(false);
+const canvasWidth = ref(0);
+const canvasHeight = ref(0);
 let dataValue: [number, number, number, number] | null = null;
 
 const read = (): [number, number, number, number] | null => dataValue;
@@ -21,21 +23,14 @@ const write = (tint: [number, number, number, number]): void => {
 	update();
 };
 
-const update = (): void => {
-	const element = root.value;
-	if (!element || !dataValue) return;
-	let cv = canvas;
-	if (!cv) {
-		cv = document.createElement('canvas');
-		cv.width = parseInt(String(props.width ?? element.getAttribute('width') ?? '0'));
-		cv.height = parseInt(String(props.height ?? element.getAttribute('height') ?? '0'));
-		const ctx = cv.getContext('2d') as
-			| (CanvasRenderingContext2D & { gradient?: CanvasGradient })
-			| null;
-		if (!ctx) return;
-		(cv as HTMLCanvasElement & { context: CanvasRenderingContext2D }).context = ctx;
-		element.appendChild((canvas = cv));
-	}
+const draw = (): void => {
+	const cv = canvasRef.value;
+	if (!cv || !dataValue) return;
+	const ctx = cv.getContext('2d') as
+		| (CanvasRenderingContext2D & { gradient?: CanvasGradient })
+		| null;
+	if (!ctx) return;
+	(cv as HTMLCanvasElement & { context: CanvasRenderingContext2D }).context = ctx;
 
 	const { context, width, height } = cv as HTMLCanvasElement & {
 		context: CanvasRenderingContext2D & { gradient?: CanvasGradient };
@@ -100,11 +95,24 @@ const update = (): void => {
 	}
 };
 
-const clear = (): void => {
-	if (canvas && root.value) {
-		root.value.removeChild(canvas);
-		canvas = null;
+const update = (): void => {
+	const element = root.value;
+	if (!element || !dataValue) return;
+	if (!canvasVisible.value) {
+		canvasWidth.value = parseInt(String(props.width ?? element.getAttribute('width') ?? '0'));
+		canvasHeight.value = parseInt(
+			String(props.height ?? element.getAttribute('height') ?? '0')
+		);
+		canvasVisible.value = true;
+		void nextTick(draw);
+		return;
 	}
+	draw();
+};
+
+const clear = (): void => {
+	canvasVisible.value = false;
+	canvasRef.value = null;
 };
 
 defineExpose({ read, write, update, clear, root });
@@ -118,7 +126,9 @@ defineExpose({ read, write, update, clear, root });
 		:id="props.id"
 		:width="props.width"
 		:height="props.height"
-	/>
+	>
+		<canvas v-if="canvasVisible" ref="canvasRef" :width="canvasWidth" :height="canvasHeight" />
+	</div>
 </template>
 
 <style module lang="scss">

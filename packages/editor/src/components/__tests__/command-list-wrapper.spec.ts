@@ -1,14 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { setElementApi } from '@yami/ui-kit';
 import CommandList from '../common/CommandList.vue';
 
-/**
- * 包装层转发的优先级：**元素原型方法**（`createCommandListApi` 用 setPrototypeOf 装到元素上）
- * → 旁表 api 兜底。实例 expose 只有 `root`，直接调实例方法会静默 no-op，
- * 事件编辑器「执行内容」空白就是那条路径。
- */
 const mountWithRoot = (root: HTMLElement) => {
 	const stub = defineComponent({
 		setup(_props, { expose }) {
@@ -44,17 +38,5 @@ describe('CommandList 包装层', () => {
 		vm.resize();
 		expect(calls).toEqual([[{ id: 1 }]]);
 		expect(resized).toBe(1);
-	});
-
-	it('元素上没有该方法时退回旁表 api', () => {
-		const root = document.createElement('div');
-		const write = vi.fn();
-		const read = vi.fn(() => [{ id: 2 }]);
-		setElementApi(root, { write, read });
-		const vm = mountWithRoot(root);
-
-		vm.write([{ id: 2 }]);
-		expect(write).toHaveBeenCalledWith([{ id: 2 }]);
-		expect(vm.read()).toEqual([{ id: 2 }]);
 	});
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import { elementDataValueOf, YMCommonList } from '@yami/ui-kit';
 import { AutoTile } from '@app/palette/auto-tile.ts';
 import type { AutoTileListHandle } from '@app/composables/auto-tile-handles';
@@ -35,6 +36,7 @@ describe('AutoTile 列表项 Vue 渲染（common-item 回归保护）', () => {
 		];
 		AutoTile.nodeIndex = 0;
 		AutoTile.createNodeItems();
+		await nextTick();
 		const items = element.querySelectorAll('.common-item');
 		expect(items.length).toBe(3);
 		expect(items[0].textContent).toBe('#0');
@@ -49,6 +51,7 @@ describe('AutoTile 列表项 Vue 渲染（common-item 回归保护）', () => {
 		AutoTile.frames = [0, 0x0102, 0x0302];
 		AutoTile.frameIndex = 0;
 		AutoTile.createFrameItems();
+		await nextTick();
 		const items = element.querySelectorAll('.common-item');
 		expect(items.length).toBe(3);
 		expect(items[0].textContent).toBe('#0: 0,0');

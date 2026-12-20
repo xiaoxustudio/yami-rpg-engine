@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import {
+	commandListStatics,
 	createCommandListApi,
 	type CommandListApiOptions,
-	type CommandRowDescriptor
+	type CommandRowDescriptor,
+	type CommandTextView
 } from './command-api';
 
 interface Props {
@@ -20,7 +22,20 @@ interface CommandListRootElement extends HTMLElement {
 	pointerup: EventListener;
 	windowVariableChange: EventListener;
 	getRowModel: () => { rows: CommandRowDescriptor[] };
+	computeTextIndent: (indent: number) => string;
+	elements?: {
+		count: number;
+		[i: number]: (HTMLElement & { dataIndent?: number; dataKey?: boolean }) | undefined;
+	};
 	bindRowElement: (element: HTMLElement, index: number) => void;
+}
+
+interface CommandTextElement extends HTMLElement {
+	varSpace?: string;
+	varType?: string;
+	varKey?: string;
+	varId?: string;
+	currentType?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -29,16 +44,109 @@ const props = withDefaults(defineProps<Props>(), {
 
 const root = ref<HTMLElement | null>(null);
 
-const rows = shallowRef<CommandRowDescriptor[]>([]);
+interface CommandRenderRow extends CommandRowDescriptor {
+	lineMargins: string[];
+	lineClasses: string[][];
+}
+
+const rows = shallowRef<CommandRenderRow[]>([]);
+const tooltipBound = new WeakSet<HTMLElement>();
+const hover = ref<{ start: number; end: number; indent: number } | null>(null);
+
+function hoverRow(index: number): void {
+	const el = root.value as CommandListRootElement | null;
+	const list = el?.elements;
+	if (!list) return;
+	const count = list.count;
+	if (count === 0) return;
+	let start = Math.min(Math.max(index, 0), count - 1);
+	let end = start;
+	let indent = Infinity;
+	for (let i = start; i <= end; i++) {
+		const element = list[i];
+		if (!element) continue;
+		if (element.dataIndent !== undefined && element.dataIndent < indent) {
+			indent = element.dataIndent;
+		}
+	}
+	for (let i = start; i >= 0; i--) {
+		const element = list[i];
+		if (element && element.dataIndent === indent && element.dataKey === true) {
+			start = i;
+			break;
+		}
+	}
+	for (let i = end + 1; i < count; i++) {
+		const element = list[i];
+		if (
+			element &&
+			(element.dataIndent! < indent ||
+				(element.dataIndent === indent && element.dataKey === true))
+		) {
+			end = i - 1;
+			break;
+		}
+	}
+	hover.value = indent === Infinity ? null : { start, end, indent };
+}
+
+function clearHover(): void {
+	hover.value = null;
+}
+
+function isHovered(row: CommandRenderRow, indent: number): boolean {
+	const state = hover.value;
+	return (
+		state !== null &&
+		row.index >= state.start &&
+		row.index <= state.end &&
+		state.indent === indent &&
+		row.indent >= indent
+	);
+}
+
+function computeLineClasses(rows: CommandRenderRow[]): string[][][] {
+	const classes = rows.map((row) => Array.from({ length: row.indent + 1 }, () => [] as string[]));
+	let nextIndent = Infinity;
+	for (let i = rows.length - 1; i >= 0; i--) {
+		const row = rows[i];
+		const indent = row.indent;
+		const lineClasses = classes[i];
+		const deepest = lineClasses[indent];
+		if (deepest !== undefined) {
+			if (row.hasDataItem) {
+				if (row.fold) deepest.push('line-start');
+				else if (row.mark === 'footer') deepest.push('line-end');
+				else if (row.mark !== 'option') deepest.push('line-hide');
+			} else {
+				deepest.push('line-hide');
+			}
+		}
+		for (let level = 0; level < indent; level++) {
+			const line = lineClasses[level];
+			if (line === undefined) continue;
+			if (!row.hasDataItem) continue;
+			if (nextIndent !== Infinity && nextIndent >= level) continue;
+			line.push('line-end');
+		}
+		if (row.hasDataItem) nextIndent = indent;
+	}
+	return classes;
+}
 
 function refreshRows(): void {
 	const el = root.value as CommandListRootElement | null;
 	if (!el?.getRowModel) return;
-	rows.value = el.getRowModel().rows;
-	const rendered = el.querySelectorAll('.command-item');
-	rows.value.forEach((row, i) => {
-		const element = rendered[i];
-		if (element instanceof HTMLElement) el.bindRowElement(element, row.index);
+	rows.value = el.getRowModel().rows.map((row) => {
+		const renderRow = row as CommandRenderRow;
+		renderRow.lineMargins = Array.from({ length: row.indent + 1 }, (_, indent) =>
+			el.computeTextIndent(indent)
+		);
+		return renderRow;
+	});
+	const lineClasses = computeLineClasses(rows.value);
+	rows.value.forEach((row, index) => {
+		row.lineClasses = lineClasses[index];
 	});
 	void nextTick().then(() => {
 		const node = root.value as CommandListRootElement | null;
@@ -46,17 +154,45 @@ function refreshRows(): void {
 		const list = node.querySelectorAll('.command-item');
 		rows.value.forEach((row, i) => {
 			const element = list[i];
-			if (element instanceof HTMLElement) node.bindRowElement(element, row.index);
+			if (element instanceof HTMLElement) bindTemplateRow(node, element, row.index);
 		});
 		(node as { updateLineClasses?: () => void }).updateLineClasses?.();
 	});
 }
 
 /** `:ref` 回写桥：把模板挂出的行交给 api（挂数据 + fold 把手 + 既有的 updateCommandElement） */
-function bindRow(row: CommandRowDescriptor, target: unknown): void {
+function bindTemplateRow(host: CommandListRootElement, target: HTMLElement, index: number): void {
+	(target as HTMLElement & { templateRow?: boolean }).templateRow = true;
+	host.bindRowElement(target, index);
+}
+
+function bindRow(row: CommandRenderRow, target: unknown): void {
 	const el = root.value as CommandListRootElement | null;
 	if (!(target instanceof HTMLElement) || !el?.bindRowElement) return;
-	el.bindRowElement(target, row.index);
+	bindTemplateRow(el, target, row.index);
+}
+
+function bindText(view: CommandTextView, target: unknown): void {
+	if (!(target instanceof HTMLElement)) return;
+	const text = target as CommandTextElement;
+	text.varSpace = view.varSpace;
+	text.varType = view.varType;
+	text.varKey = view.varKey;
+	text.varId = view.varId;
+	text.currentType = view.varType ?? '';
+	if (view.tooltip && !tooltipBound.has(target)) {
+		tooltipBound.add(target);
+		props.options?.setTooltip?.(target, view.tooltip);
+	}
+}
+
+function textPointerEnter(view: CommandTextView): void {
+	if (!view.varSpace) return;
+	commandListStatics.textPointerenter.call(view as never);
+}
+
+function textPointerLeave(): void {
+	commandListStatics.textPointerleave();
 }
 
 defineExpose({
@@ -94,9 +230,38 @@ onBeforeUnmount(() => {
 			:key="row.key"
 			:ref="(el) => bindRow(row, el)"
 			class="command-item"
-			:class="{ selected: row.selected, disabled: row.disabled }"
+			@mouseenter="hoverRow(row.index)"
+			@mouseleave="clearHover"
+			:class="[
+				row.mark,
+				{ selected: row.selected, disabled: row.disabled, folded: row.folded }
+			]"
 			:style="{ marginTop: `${row.marginTop}px`, marginBottom: `${row.marginBottom}px` }"
-		/>
+		>
+			<span
+				v-for="(margin, indent) in row.lineMargins"
+				:key="indent"
+				class="command-line"
+				:class="[...(row.lineClasses?.[indent] ?? []), { hover: isHovered(row, indent) }]"
+				:data-indent="indent"
+				:style="{ marginLeft: margin }"
+			/>
+			<span v-if="row.dataKey" class="command-mark-major">&gt;</span>
+			<span v-else class="command-mark-minor">:</span>
+			<span v-if="row.fold" class="command-fold" />
+			<div
+				v-for="(view, textIndex) in row.textViews"
+				:key="textIndex"
+				:ref="(el) => bindText(view, el)"
+				class="command-text"
+				:class="view.classes"
+				:data-name="view.name"
+				@pointerenter="textPointerEnter(view)"
+				@pointerleave="textPointerLeave"
+			>
+				{{ view.text }}
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -339,6 +504,10 @@ onBeforeUnmount(() => {
 :global(:where(.command-list.alt > .command-item.global-event > .file)) {
 	font-weight: bold;
 	color: var(--command-color-audio) !important;
+}
+
+:global(:where(.command-item.folded))::after {
+	content: ' ......';
 }
 
 :global(:where(.command-fold)) {

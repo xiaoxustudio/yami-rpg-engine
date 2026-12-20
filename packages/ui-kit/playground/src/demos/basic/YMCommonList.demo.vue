@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, onMounted, ref, render } from 'vue';
+import { onMounted, ref } from 'vue';
 import { YMCommonList, YMMenuList, YMButton, type MenuItem } from '@ui-kit';
 interface DemoItem {
 	id: number;
@@ -8,13 +8,6 @@ interface DemoItem {
 
 interface CommonListApi extends HTMLElement {
 	[k: string]: unknown;
-	read(): unknown;
-	write(value: unknown): void;
-	reload(): HTMLElement;
-	appendElement(element: HTMLElement): void;
-	update(): void;
-	select(element: HTMLElement): void;
-	clear(): HTMLElement;
 	on(
 		type: string,
 		listener: (event: Event) => void,
@@ -33,20 +26,12 @@ const selected = ref('(none)');
 const popupInfo = ref('(right-click an item)');
 const lastAction = ref('(none)');
 
-const buildItem = (item: DemoItem): HTMLElement => {
-	const host = document.createElement('div');
-	render(h('div', { class: 'common-item', '.dataValue': item }, item.label), host);
-	const el = host.firstElementChild as HTMLElement;
-	host.removeChild(el);
-	return el;
-};
-
 const fill = (): void => {
 	const list = listRef.value;
 	if (!list) return;
 	list.reload();
 	for (const item of items) {
-		list.appendElement(buildItem(item));
+		list.appendItem({ value: item, text: item.label });
 	}
 	list.update();
 };
@@ -140,8 +125,8 @@ const selectRandom = (): void => {
 	const list = listRef.value;
 	const root = list?.root;
 	if (!list || !root) return;
-	const element = root.children[Math.floor(Math.random() * root.children.length)] as HTMLElement;
-	list.select(element);
+	const index = Math.floor(Math.random() * items.length);
+	list.select(index);
 };
 
 const clearList = (): void => {

@@ -163,22 +163,10 @@ watch(
 	(val) => (val ? disable() : enable())
 );
 
-type TextAreaHost = HTMLElement & {
-	input: HTMLTextAreaElement | null;
-	read: typeof read;
-	write: typeof write;
-	insert: typeof insert;
-	enable: typeof enable;
-	disable: typeof disable;
-	getFocus: typeof getFocus;
-	on: typeof on;
-};
-
 onMounted(() => {
 	const el = root.value;
 	const input = inputEl.value;
 	if (!el || !input) return;
-	(el as TextAreaHost).input = input;
 	write(props.modelValue);
 	if (props.disabled) disable();
 });

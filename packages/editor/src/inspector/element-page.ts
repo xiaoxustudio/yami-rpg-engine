@@ -40,21 +40,6 @@ const elOf = (id: string): YamiElement | null => elementOf(controlOf(id)) as Yam
 const elsOf = (ids: string[]): YamiElement[] =>
 	ids.map((id) => elOf(id)).filter((el): el is YamiElement => el != null);
 
-/** 共享分组（事件 / 脚本 / 参数）只写在 uiImage 页模板里；切到其它 UI 页时要靠 pageSwitch 搬过去。 */
-const UI_ELEMENT_PAGE_TYPES = new Set([
-	'uiImage',
-	'uiText',
-	'uiTextBox',
-	'uiDialogBox',
-	'uiProgressBar',
-	'uiButton',
-	'uiAnimation',
-	'uiVideo',
-	'uiWindow',
-	'uiContainer',
-	'uiReference'
-]);
-
 {
 	interface UIElementShape {
 		owner: UIOwnerShape;
@@ -62,11 +47,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		synchronous: boolean;
 		nameBox: YamiElement | null;
 		pointerEvents: YamiElement | null;
-		generalGroup: YamiElement | null;
-		transformGroup: YamiElement | null;
-		eventsGroup: YamiElement | null;
-		scriptsGroup: YamiElement | null;
-		parameterPane: YamiElement | null;
 		initialize: (() => void) | null;
 		createTransform: (() => UIElementTransform) | null;
 		lockSizeInputs: (() => void) | null;
@@ -74,7 +54,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		open: ((node: UIElementData) => void) | null;
 		close: (() => void) | null;
 		update: ((node: UIElementData, key: string, value: unknown) => void) | null;
-		pageSwitch: ((event: Event & { value?: string }) => void) | null;
 		alignmentClick: ((event: Event) => void) | null;
 		bindLists: (() => void) | null;
 		_elementInitialized?: boolean;
@@ -97,11 +76,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		synchronous: false,
 		nameBox: null,
 		pointerEvents: null,
-		generalGroup: null,
-		transformGroup: null,
-		eventsGroup: null,
-		scriptsGroup: null,
-		parameterPane: null,
 		bindLists: null,
 		initialize: null,
 		createTransform: null,
@@ -110,7 +84,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		open: null,
 		close: null,
 		update: null,
-		pageSwitch: null,
 		alignmentClick: null
 	};
 
@@ -120,11 +93,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		this._elementInitialized = true;
 		this.nameBox = elOf('uiElement-name');
 		this.pointerEvents = elOf('uiElement-pointerEvents');
-		this.generalGroup = elOf('uiElement-general-group');
-		this.transformGroup = elOf('uiElement-transform-group');
-		this.eventsGroup = elOf('uiElement-events-group');
-		this.scriptsGroup = elOf('uiElement-scripts-group');
-		this.parameterPane = elOf('uiElement-parameter-pane');
 		controlOf('uiElement-pointerEvents')?.loadItems?.([
 			{ name: 'Enabled', value: 'enabled' },
 			{ name: 'Disabled', value: 'disabled' },
@@ -133,14 +101,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 
 		this.bindLists!();
 
-		on(Inspector.manager, 'switch', this.pageSwitch!);
-		// 首次选中 UI 元素时，`Inspector.open` 的 `manager.switch(type)` 往往早于这里注册监听；
-		// 只等下一次 switch 的话，共享分组会留在 uiImage 页里 —— 表现就是「事件栏不出现，
-		// 先点父级再点回来才出现」。按当前页补搬一次，与 switch 事件的顺序解耦。
-		const currentType = Inspector.type;
-		if (typeof currentType === 'string' && UI_ELEMENT_PAGE_TYPES.has(currentType)) {
-			this.pageSwitch!({ value: currentType } as Event & { value?: string });
-		}
 		const alignElements = $('.uiElement-transform-align');
 		alignElements.forEach((el) => on(el, 'click', this.alignmentClick!));
 		const otherElements = elsOf([
@@ -316,21 +276,6 @@ const UI_ELEMENT_PAGE_TYPES = new Set([
 		}
 		getUIStore().requestRendering();
 	};
-
-	UIElement.pageSwitch = function (this: typeof UIElement, event: Event & { value?: string }) {
-		if (!event.value || !UI_ELEMENT_PAGE_TYPES.has(event.value)) return;
-		const page = Inspector.manager?.active;
-		if (!(page instanceof HTMLElement)) return;
-		const { transformGroup, generalGroup, eventsGroup, scriptsGroup, parameterPane } = this;
-		if (!transformGroup || !generalGroup || !eventsGroup || !scriptsGroup || !parameterPane) {
-			return;
-		}
-		page.insertBefore(transformGroup, page.firstChild);
-		page.insertBefore(generalGroup, page.firstChild);
-		page.appendChild(eventsGroup);
-		page.appendChild(scriptsGroup);
-		page.appendChild(parameterPane);
-	}.bind(UIElement);
 
 	UIElement.alignmentClick = function (this: HTMLElement, _event: Event) {
 		let x;

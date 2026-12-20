@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMSelectVar from '../YMSelectVar.vue';
-import type { SelectVarApi } from '../select-var-api';
+type SelectVarApi = InstanceType<typeof YMSelectVar>;
 
 const items = [
 	{ value: 'a', name: 'Alpha' },
@@ -50,11 +50,15 @@ describe('YMSelectVar', () => {
 		expect(wrapper.classes()).toContain('variable');
 	});
 
-	it('exposes bridge functions on root element', () => {
+	it('exposes bridge functions on component instance only', () => {
 		const wrapper = mount(YMSelectVar, { props: { items, modelValue: 'a' } });
-		const el = wrapper.element as unknown as SelectVarApi;
-		expect(typeof el.read).toBe('function');
-		expect(typeof el.write).toBe('function');
-		expect(typeof el.switch).toBe('function');
+		const el = wrapper.element as unknown as Record<string, unknown>;
+		const vm = wrapper.vm as unknown as Record<string, unknown>;
+		expect(el.read).toBeUndefined();
+		expect(el.write).toBeUndefined();
+		expect(el.switch).toBeUndefined();
+		expect(typeof vm.read).toBe('function');
+		expect(typeof vm.write).toBe('function');
+		expect(typeof vm.switch).toBe('function');
 	});
 });

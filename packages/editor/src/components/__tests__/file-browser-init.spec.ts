@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { getElementApi, type TextBoxApi } from '@yami/ui-kit';
 import FileBrowser from '@app/components/file-browser/FileBrowser.vue';
 import { getBrowserStore } from '@app/stores/browser';
 
@@ -54,35 +52,5 @@ describe('FileBrowser 初始化事件注册（时序回归保护）', () => {
 		wrapper.unmount();
 		container.remove();
 		page.remove();
-	});
-
-	it('重命名文本框工厂返回带 TextBoxApi 的 Vue TextBox 根元素', async () => {
-		let factory: (() => HTMLElement | null) | null = null;
-		const StubBrowser = defineComponent({
-			name: 'YMFileBrowser',
-			props: { createTextBox: { type: Function, default: null } },
-			setup(props) {
-				factory = props.createTextBox as (() => HTMLElement | null) | null;
-				return () => h('div');
-			}
-		});
-		const wrapper = mount(FileBrowser, {
-			props: { id: 'project-browser' },
-			global: { stubs: { YMFileBrowser: StubBrowser } }
-		});
-		await nextTick();
-		expect(typeof factory).toBe('function');
-		const root = factory!();
-		expect(root).toBeTruthy();
-		expect(root!.classList.contains('text-box')).toBe(true);
-		await nextTick();
-		const api = getElementApi<TextBoxApi>(root);
-		expect(api).toBeTruthy();
-		expect(api!.input).toBeInstanceOf(HTMLInputElement);
-		api!.write('renamed');
-		expect(api!.read()).toBe('renamed');
-		api!.setMaxLength(12);
-		expect(api!.input?.maxLength).toBe(12);
-		wrapper.unmount();
 	});
 });

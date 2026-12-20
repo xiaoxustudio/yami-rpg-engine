@@ -1,5 +1,4 @@
 import { h, render } from 'vue';
-import type { ControlPair } from '../../../utils/control-pair';
 import { type YamiElementApi } from '../../../utils/element-contract';
 import { elementDataOf } from '../../../utils/element-data';
 import { getListConfig } from '../../../utils/list-config';
@@ -77,10 +76,6 @@ const rowTargetOf = (target: EventTarget | null | undefined): NodeElement | null
 	if (element.closest('.tree-node-extras') !== null) return null;
 	return (element.closest('.node-item') as NodeElement | null) ?? null;
 };
-
-/** 拖拽指示器（`DragAndDropHintApi` 本身就是 HTMLElement）的元素数据：`target` 指向当前命中行 */
-const hintData = (el: unknown): { target: HTMLElement | null } =>
-	elementDataOf<{ target: HTMLElement | null }>(el);
 
 const renderStateOf = (list: TreeListHost | null | undefined): TreeRenderState | undefined =>
 	list?.renderState;
@@ -1550,7 +1545,6 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 				const element = seek(event.target, '.node-item');
 				const hint = show(dragging.hint!.root);
 				const hintApi = dragging.hint!.api;
-				const hintState = hintData(hint);
 				if (hasClass(element, 'node-item')) {
 					const sItem = rowData(dragging.target).item;
 					const dItem = rowData(element).item!;
@@ -1573,31 +1567,31 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 							: 'after';
 					switch (position) {
 						case 'into':
-							if (hintState.target !== element || hintApi.position !== position) {
+							if (hintApi.target !== element || hintApi.position !== position) {
 								const r = hintApi.measure(element);
-								hintState.target = element;
+								hintApi.target = element;
 								hintApi.position = position;
 								hintApi.moveDown().set(r);
 								this.syncRenderRows();
 							}
 							break;
 						case 'before':
-							if (hintState.target !== element || hintApi.position !== position) {
+							if (hintApi.target !== element || hintApi.position !== position) {
 								const r = hintApi.measure(element);
 								r.top -= 1;
 								r.height = 2;
-								hintState.target = element;
+								hintApi.target = element;
 								hintApi.position = position;
 								hintApi.moveUp().set(r);
 								this.syncRenderRows();
 							}
 							break;
 						case 'after':
-							if (hintState.target !== element || hintApi.position !== position) {
+							if (hintApi.target !== element || hintApi.position !== position) {
 								const r = hintApi.measure(element);
 								r.top += r.height - 1;
 								r.height = 2;
-								hintState.target = element;
+								hintApi.target = element;
 								hintApi.position = position;
 								hintApi.moveUp().set(r);
 								this.syncRenderRows();
@@ -1612,12 +1606,12 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 						lastRow === undefined ? undefined : state.rowElements.get(lastRow.key);
 					if (
 						element !== undefined &&
-						(hintState.target !== element || hintApi.position !== 'append')
+						(hintApi.target !== element || hintApi.position !== 'append')
 					) {
 						const r = hintApi.measure(element);
 						r.top += r.height - 1;
 						r.height = 2;
-						hintState.target = element;
+						hintApi.target = element;
 						hintApi.position = 'append';
 						hintApi.moveUp().set(r);
 						this.syncRenderRows();
@@ -1634,10 +1628,9 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 			event.stopPropagation();
 			const hint = dragging.hint!.root;
 			const hintApi = dragging.hint!.api;
-			const hintState = hintData(hint);
 			if (!hasClass(hint, 'hidden')) {
 				const sItem = rowData(dragging.target).item!;
-				const dItem = rowData(hintState.target).item!;
+				const dItem = rowData(hintApi.target).item!;
 				if (hintApi.position !== 'append' && this.contain(sItem, dItem)) {
 					return;
 				}
@@ -1653,7 +1646,7 @@ export const treeListPrototype: Record<string, (this: TreeListHost, ...args: nev
 						const state = renderStateOf(this) as TreeRenderState;
 						const rows = state.rows.value;
 						const index = rows.findIndex(
-							(row) => state.rowElements.get(row.key) === hintState.target
+							(row) => state.rowElements.get(row.key) === hintApi.target
 						);
 						const next = rows[index + 1]?.item;
 						if (next) {
@@ -1813,7 +1806,7 @@ export function createTreeListHandle(
 		const draggingHint = listOwnerData.dragging?.hint;
 		const hintItem =
 			draggingHint?.api.position === 'into'
-				? (rowDataOrUndefined(hintData(draggingHint.root).target)?.item ?? null)
+				? (rowDataOrUndefined(draggingHint.api.target)?.item ?? null)
 				: null;
 		const rows =
 			overrideRows !== undefined
@@ -1966,8 +1959,3 @@ export function createTreeListHandle(
 }
 
 /** 造一棵树列表：返回 `{ root, api }`，元素只作 DOM，句柄在 `api` 上。 */
-export function createTreeListElement(options?: TreeListApiOptions): ControlPair<TreeListHost> {
-	const element = document.createElement('div');
-	element.classList.add('tree-list');
-	return { root: element, api: createTreeListHandle(element, options) };
-}

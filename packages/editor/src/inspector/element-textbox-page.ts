@@ -10,9 +10,9 @@ import { UIOwner } from './ui-owner.ts';
 		update: ((node: UITextBoxData, key: string, value: unknown) => void) | null;
 		[k: string]: unknown;
 	}
-	interface NumberBoxHostElement extends HTMLElement {
-		input?: HTMLElement;
-		decimals?: number;
+	interface NumberBoxHostElement {
+		inputEl?: HTMLInputElement | null;
+		setDecimals?: (value: number) => void;
 	}
 	interface UITextBoxData {
 		type: string;
@@ -82,12 +82,12 @@ import { UIOwner } from './ui-owner.ts';
 		if (this.target !== node) {
 			this.target = node;
 
-			const number = uiTextBoxPageNodes
-				.pickHandle('number')
-				?.element() as NumberBoxHostElement;
-			(number.input! as HTMLInputElement).min = node.min;
-			(number.input! as HTMLInputElement).max = node.max;
-			number.decimals = node.decimals;
+			const number = uiTextBoxPageNodes.getTarget('number') as NumberBoxHostElement | null;
+			if (number?.inputEl) {
+				number.inputEl.min = node.min;
+				number.inputEl.max = node.max;
+			}
+			number?.setDecimals?.(node.decimals);
 			Inspector.uiElement.open(node);
 
 			inspectorPageSync.uiTextBox.get()?.sync();
@@ -141,20 +141,20 @@ import { UIOwner } from './ui-owner.ts';
 				if (node[key] !== value) {
 					(node as Record<string, unknown>)[key] = value;
 					node.instances.setProperty(key, value);
-					const numberEl = uiTextBoxPageNodes.pickHandle('number')?.element() as
-						| (NumberBoxHostElement & { input?: Record<string, unknown> })
-						| null;
-					if (numberEl?.input) numberEl.input[key] = value;
+					const numberEl = uiTextBoxPageNodes.getTarget(
+						'number'
+					) as NumberBoxHostElement | null;
+					if (numberEl?.inputEl) numberEl.inputEl[key as 'min' | 'max'] = value as string;
 				}
 				break;
 			case 'decimals':
 				if (node.decimals !== value) {
 					node.decimals = value as number;
 					node.instances.setProperty(key, value);
-					const decimalsEl = uiTextBoxPageNodes
-						.pickHandle('number')
-						?.element() as NumberBoxHostElement | null;
-					if (decimalsEl) decimalsEl.decimals = value as number;
+					const decimalsEl = uiTextBoxPageNodes.getTarget(
+						'number'
+					) as NumberBoxHostElement | null;
+					decimalsEl?.setDecimals?.(value as number);
 				}
 				break;
 		}

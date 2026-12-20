@@ -1,4 +1,5 @@
 <template>
+	<div class="uiElement-shared-head" />
 	<DetailBox open>
 		<DetailSummary>{{
 			t('components.uiReference-properties-grid.label') || 'Reference Properties'
@@ -26,6 +27,7 @@
 			></CheckBox>
 		</div>
 	</DetailBox>
+	<div class="uiElement-shared-tail" />
 </template>
 
 <script setup lang="ts">

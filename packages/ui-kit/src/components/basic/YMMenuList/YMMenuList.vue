@@ -40,7 +40,7 @@ defineExpose({
 onMounted(() => {
 	const el = root.value;
 	if (!el) return;
-	menu = createMenuApi(el);
+	menu = createMenuApi(el, { host: true });
 });
 
 onBeforeUnmount(() => {

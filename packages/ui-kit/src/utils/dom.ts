@@ -1,5 +1,4 @@
 import { elementDataOf, elementDataValueOf } from './element-data';
-import { getElementApi } from './element-apis';
 
 export const clamp = (value: number, min: number, max: number): number =>
 	Math.min(Math.max(value, min), max);
@@ -88,10 +87,6 @@ export const read = (
 	if (el && 'read' in el && typeof el.read === 'function') {
 		return el.read();
 	}
-	const api = getElementApi<{ read?: () => unknown }>(el);
-	if (typeof api?.read === 'function') {
-		return api.read();
-	}
 	return elementDataValueOf(el);
 };
 
@@ -101,11 +96,6 @@ export const write = (
 ): void => {
 	if (el && 'write' in el && typeof el.write === 'function') {
 		el.write(value);
-		return;
-	}
-	const api = getElementApi<{ write?: (value: unknown) => void }>(el);
-	if (typeof api?.write === 'function') {
-		api.write(value);
 		return;
 	}
 	if (el === null || el === undefined || typeof el !== 'object') return;

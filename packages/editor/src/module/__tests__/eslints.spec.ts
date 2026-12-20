@@ -92,7 +92,7 @@ describe('eslints updateCommandElement Vue 渲染（command-mark-major / command
 		expect(element.children[1]).toBe(element.pre);
 	});
 
-	it('重复更新时 command-mark-major 移除重建、command-line 行为与原实现一致', () => {
+	it('重复更新时 command-mark-major 复用、command-line 行为与原实现一致', () => {
 		const element = createElement(2);
 		const fakeThis = createFakeThis();
 		updateCommandElement.call(fakeThis, element);
@@ -102,7 +102,7 @@ describe('eslints updateCommandElement Vue 渲染（command-mark-major / command
 		updateCommandElement.call(fakeThis, element);
 
 		expect(element.querySelectorAll('.command-mark-major').length).toBe(1);
-		expect(element.pre).not.toBe(oldPre);
+		expect(element.pre).toBe(oldPre);
 		expect(element.lines.length).toBe(2);
 		element.lines.forEach((line, i) => {
 			expect(line.classList.contains('command-line')).toBe(true);
@@ -111,7 +111,7 @@ describe('eslints updateCommandElement Vue 渲染（command-mark-major / command
 		expect(oldLines.every((line) => line.parentNode === element)).toBe(true);
 		expect(element.children[0]).toBe(element.lines[0]);
 		expect(element.children[1]).toBe(element.lines[1]);
-		expect(element.children[2]).toBe(element.pre);
+		expect(element.children[element.children.length - 1]).toBe(element.pre);
 	});
 });
 

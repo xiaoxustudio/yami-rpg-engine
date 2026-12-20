@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import YMSelectBox from '../YMSelectBox/YMSelectBox.vue';
-import { elementDataOf } from '../../../utils/element-data';
 
 interface Props {
 	id?: string;
@@ -26,21 +25,6 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const selectRef = ref<InstanceType<typeof YMSelectBox> | null>(null);
-
-interface SelectVarApi extends HTMLElement {
-	mode?: 'constant' | 'variable';
-	read: () => unknown;
-	write: (value: unknown) => void;
-	switch: (target?: 'constant' | 'variable') => void;
-	enable: () => void;
-	disable: () => void;
-	getFocus: (modeArg?: string) => HTMLElement | null | undefined;
-	on: (
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	) => void;
-}
 
 const mode = ref<'constant' | 'variable'>('constant');
 // oxlint-disable-next-line no-explicit-any
@@ -83,7 +67,6 @@ const switchMode = (target?: 'constant' | 'variable'): void => {
 		if (el) {
 			el.classList.remove(mode.value);
 			el.classList.add(target);
-			elementDataOf<SelectVarApi>(el).mode = target;
 		}
 		mode.value = target;
 		if (target === 'constant') {
@@ -199,14 +182,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	el.tabIndex = 0;
-	(el as SelectVarApi).read = read;
-	(el as SelectVarApi).write = write;
-	(el as SelectVarApi).switch = switchMode;
-	(el as SelectVarApi).enable = enable;
-	(el as SelectVarApi).disable = disable;
-	(el as SelectVarApi).getFocus = getFocus;
-	(el as SelectVarApi).on = on;
-	elementDataOf<SelectVarApi>(el).mode = mode.value;
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

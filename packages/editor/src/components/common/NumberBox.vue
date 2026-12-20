@@ -62,6 +62,7 @@ const ym = ref<{
 	enable(): void;
 	disable(): void;
 	getFocus(mode?: string): void;
+	setDecimals(value: number): void;
 	on(
 		type: string,
 		listener: (event: Event) => void,
@@ -95,12 +96,15 @@ const onFocus = (event: FocusEvent): void => emit('focus', event);
 
 const onBlur = (event: FocusEvent): void => emit('blur', event);
 
+const setDecimals = (value: number): void => ym.value?.setDecimals(value);
+
 defineExpose({
 	read,
 	write,
 	enable,
 	disable,
 	getFocus,
+	setDecimals,
 	on,
 	inputEl: input,
 	setRelatedVisible,

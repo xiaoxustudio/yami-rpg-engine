@@ -73,6 +73,9 @@ function devElectronEnv() {
 export default defineConfig({
 	root: '.',
 	base: './',
+	define: {
+		__VUE_PROD_DEVTOOLS__: true
+	},
 
 	plugins: [
 		vue(),

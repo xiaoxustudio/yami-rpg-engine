@@ -170,6 +170,34 @@ describe('YMCommandList', () => {
 		expect(el.textContent).toContain('showText');
 	});
 
+	it('模板行上的文件标识符参与变量检查并解析文件名', async () => {
+		const options = makeOptions({
+			dataLookup: {
+				attribute: () => undefined,
+				enumString: () => undefined,
+				gameLocalReplace: (text) => text,
+				guidMap: () => ({ evt1: { file: { basename: '真实事件' } } }),
+				scenePresets: () => ({}),
+				uiPresets: () => ({})
+			}
+		});
+		options.command!.parse = () => [
+			{ color: 'normal', text: '调用: ' },
+			{ textId: 'file-string-evt1' },
+			{ color: 'file' },
+			{ text: 'placeholder' },
+			{ color: 'restore' }
+		];
+		const el = await mountCommandList<CommandListElement>(options);
+		mockHeight(el);
+		el.write([makeCommand('callEvent')]);
+		await nextTick();
+		(el as unknown as { checkVariables(): void }).checkVariables();
+		const text = el.querySelector('.command-text.file-identifier') as HTMLElement | null;
+		expect(text?.textContent).toBe('真实事件');
+		expect(text?.classList.contains('invalid')).toBe(false);
+	});
+
 	it('select highlights items', async () => {
 		const el = await mountCommandList<CommandListElement>(makeOptions());
 		mockHeight(el);

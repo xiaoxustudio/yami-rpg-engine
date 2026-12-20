@@ -69,7 +69,7 @@ describe('YMFileBodyPane', () => {
 		expect(typeof vm.on).toBe('function');
 	});
 
-	it('select adds selected class to context element', () => {
+	it('select stores selection without directly mutating row DOM classes', () => {
 		const { vm } = mountPane();
 		const file = new FileItem('/a/ev', 'ev');
 		const item = document.createElement('div');
@@ -77,19 +77,15 @@ describe('YMFileBodyPane', () => {
 		file.context.element = item;
 		vm.select(file as never);
 		expect(vm.getSelections()).toEqual([file]);
-		expect(item.classList.contains('selected')).toBe(true);
+		expect(item.classList.contains('selected')).toBe(false);
 	});
 
-	it('unselect removes selected class', () => {
+	it('unselect clears selection state', () => {
 		const { vm } = mountPane();
 		const file = new FileItem('/a/ev', 'ev');
-		const item = document.createElement('div');
-		item.classList.add('file-body-item');
-		file.context.element = item;
 		vm.select(file as never);
 		vm.unselect();
 		expect(vm.getSelections()).toEqual([]);
-		expect(item.classList.contains('selected')).toBe(false);
 	});
 
 	it('on enables select event dispatch', () => {

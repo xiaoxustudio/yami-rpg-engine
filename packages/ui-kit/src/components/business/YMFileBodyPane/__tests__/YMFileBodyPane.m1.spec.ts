@@ -41,13 +41,7 @@ class FolderItem {
 	}
 }
 
-interface BodyContent extends HTMLElement {
-	countPerLine?: number;
-	itemSize?: number;
-	itemWidth?: number;
-	visibleLines?: number;
-	range?: Uint32Array;
-}
+type BodyContent = HTMLElement;
 
 const makeLinks = (display = 'normal') => ({
 	browser: { display, filters: null, searchResults: [], backToParentFolder: vi.fn() },
@@ -146,20 +140,21 @@ describe('YMFileBodyPane（行为金标准：行渲染/选区/度量/尺寸）',
 	});
 
 	it('网格度量：列表视图（viewIndex=0）算出每行数量/可见行数/行高', async () => {
-		const { vm, content } = mountBody();
+		const { vm } = mountBody();
 		await renderItems(vm, items(3), 0);
-		expect(content.countPerLine).toBeGreaterThan(0);
-		expect(content.visibleLines).toBeGreaterThan(0);
-		expect(content.itemSize).toBeGreaterThan(0);
+		const metrics = vm.getGridMetrics();
+		expect(metrics.countPerLine).toBeGreaterThan(0);
+		expect(metrics.visibleLines).toBeGreaterThan(0);
+		expect(metrics.itemSize).toBeGreaterThan(0);
 	});
 
 	it('网格度量：网格视图（viewIndex=2）与列表视图的每行数量不同', async () => {
-		const { vm: listVm, content: listContent } = mountBody();
+		const { vm: listVm } = mountBody();
 		await renderItems(listVm, items(3), 0);
-		const { vm: gridVm, content: gridContent } = mountBody();
+		const { vm: gridVm } = mountBody();
 		await renderItems(gridVm, items(3), 2);
-		expect(listContent.countPerLine).toBeGreaterThan(0);
-		expect(gridContent.countPerLine).not.toBe(listContent.countPerLine);
+		expect(listVm.getGridMetrics().countPerLine).toBeGreaterThan(0);
+		expect(gridVm.getGridMetrics().countPerLine).not.toBe(listVm.getGridMetrics().countPerLine);
 	});
 
 	it('updateContentSize：内容元素拿到滚动区尺寸（宽或高被写上）', async () => {
@@ -202,14 +197,14 @@ describe('YMFileBodyPane（行为金标准：行渲染/选区/度量/尺寸）',
 	});
 
 	it('窗口迁移：列表视图滚动后可见区（content.range）随之右移', async () => {
-		const { el, vm, content } = mountBody();
+		const { el, vm } = mountBody();
 		await renderItems(vm, items(80), 0);
-		const before = Array.from(content.range ?? []);
+		const before = vm.getVisibleRange();
 		Object.defineProperty(el, 'scrollLeft', { value: 600, configurable: true, writable: true });
 		el.scrollTop = 0;
 		vm.resize();
 		await nextTick();
-		const after = Array.from(content.range ?? []);
+		const after = vm.getVisibleRange();
 		expect(after[0]).toBeGreaterThan(before[0]);
 	});
 
@@ -233,14 +228,14 @@ describe('YMFileBodyPane（行为金标准：行渲染/选区/度量/尺寸）',
 	});
 
 	it('网格视图：窗口迁移按 scrollTop 计算（与列表视图的轴不同）', async () => {
-		const { el, vm, content } = mountBody();
+		const { el, vm } = mountBody();
 		await renderItems(vm, items(80), 2);
-		const before = Array.from(content.range ?? []);
+		const before = vm.getVisibleRange();
 		Object.defineProperty(el, 'scrollTop', { value: 400, configurable: true, writable: true });
 		Object.defineProperty(el, 'scrollLeft', { value: 0, configurable: true, writable: true });
 		vm.resize();
 		await nextTick();
-		const after = Array.from(content.range ?? []);
+		const after = vm.getVisibleRange();
 		expect(after[0]).toBeGreaterThanOrEqual(before[0]);
 	});
 

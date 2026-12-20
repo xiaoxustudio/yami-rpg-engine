@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import YMNumberBox from '../YMNumberBox/YMNumberBox.vue';
-import { elementDataOf } from '../../../utils/element-data';
 
 interface Props {
 	id?: string;
@@ -32,21 +31,6 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const numBoxRef = ref<InstanceType<typeof YMNumberBox> | null>(null);
-
-interface NumberVarApi extends HTMLElement {
-	mode?: 'constant' | 'variable';
-	read: () => unknown;
-	write: (value: unknown) => void;
-	switch: (target?: 'constant' | 'variable') => void;
-	enable: () => void;
-	disable: () => void;
-	getFocus: (modeArg?: string) => HTMLElement | null | undefined;
-	on: (
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	) => void;
-}
 
 const mode = ref<'constant' | 'variable'>('constant');
 const numValue = ref(0);
@@ -103,7 +87,6 @@ const switchMode = (target?: 'constant' | 'variable'): void => {
 		if (el) {
 			el.classList.remove(mode.value);
 			el.classList.add(target);
-			elementDataOf<NumberVarApi>(el).mode = target;
 		}
 		mode.value = target;
 		if (target === 'constant') {
@@ -233,7 +216,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	el.tabIndex = 0;
-	elementDataOf<NumberVarApi>(el).mode = mode.value;
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

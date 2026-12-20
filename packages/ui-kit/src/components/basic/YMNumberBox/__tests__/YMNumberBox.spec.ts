@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMNumberBox from '../YMNumberBox.vue';
-import type { NumberBoxApi } from '../number-box-api';
+type NumberBoxApi = InstanceType<typeof YMNumberBox>;
 
 describe('YMNumberBox', () => {
 	it('read/write roundtrip with clamp', () => {
@@ -39,17 +39,24 @@ describe('YMNumberBox', () => {
 		expect(vm.read()).toBe(0);
 	});
 
-	it('exposes bridge functions and decimals property', () => {
+	it('exposes bridge functions on instance and root stays plain DOM', () => {
 		const wrapper = mount(YMNumberBox);
-		const vm = wrapper.vm as unknown as NumberBoxApi & { decimals: number };
-		const el = wrapper.element as unknown as NumberBoxApi & { decimals: number };
+		const vm = wrapper.vm as unknown as {
+			read(): number;
+			write(value: unknown): void;
+			input?: HTMLInputElement | null;
+			setDecimals(v: number): void;
+			getDecimals(): number;
+		};
+		const el = wrapper.element as unknown as Record<string, unknown>;
 		expect(typeof vm.read).toBe('function');
 		expect(typeof vm.write).toBe('function');
 		expect(vm.input!.tagName).toBe('INPUT');
-		// 方法只在实例上：元素是纯 DOM（decimals 仍是元素数据）
 		expect(typeof el.read).toBe('undefined');
-		el.decimals = 3;
-		expect(el.decimals).toBe(3);
+		expect(el.input).toBeUndefined();
+		expect(el.decimals).toBeUndefined();
+		vm.setDecimals(3);
+		expect(vm.getDecimals()).toBe(3);
 	});
 
 	it('wheel on focused input steps value without bubbling to parent', () => {

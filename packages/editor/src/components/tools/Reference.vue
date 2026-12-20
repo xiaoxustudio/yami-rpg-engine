@@ -16,8 +16,7 @@ import {
 	resetReference,
 	type ReferenceApi
 } from '@app/composables/tool-window-bridges';
-import { h, onMounted, onUnmounted, ref, type VNode } from 'vue';
-import { renderDetached } from '@app/utils/dom';
+import { onMounted, onUnmounted, ref } from 'vue';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import CommonList from '@app/components/common/CommonList.vue';
@@ -35,21 +34,12 @@ const updateItems = (items: ReferenceItem[]): void => {
 	if (!list) return;
 	list.reload();
 	for (const item of items) {
-		const nodes: Array<string | VNode> = [item.text];
-		if ('count' in item && item.count !== undefined && item.count > 1) {
-			nodes.push(h('div', { class: 'reference-count text' }, String(item.count)));
-		}
-		const element = renderDetached(
-			h(
-				'div',
-				{
-					'.dataValue': item,
-					class: { 'common-item': true, 'reference-comment': item.type === 'comment' }
-				},
-				nodes
-			)
-		);
-		list.appendElement(element);
+		list.appendItem({
+			value: item,
+			text: item.text,
+			count: item.count,
+			comment: item.type === 'comment'
+		});
 	}
 	list.update();
 };

@@ -276,22 +276,12 @@ watch(
 );
 
 function initializeApi(): void {
-	const el = root.value as (HTMLElement & { [k: string]: unknown }) | null;
+	const el = root.value;
 	const text = infoEl.value;
 	if (!el || !text || isInitialized(el)) return;
 
 	info = text;
 
-	Object.defineProperty(el, 'dataValue', {
-		configurable: true,
-		get: () => state.dataValue,
-		set: (value: unknown) => {
-			state.dataValue = value;
-		}
-	});
-
-	el.writeEventEnabled = false;
-	el.inputEventEnabled = false;
 	markInitialized(el);
 
 	write(props.modelValue);

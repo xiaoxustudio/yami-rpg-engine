@@ -12,7 +12,7 @@ import { getUIStore } from '@app/stores/ui';
 import { Animation } from '@app/animation/animation-window.ts';
 import { AudioManager } from '@app/audio/audio-manager.ts';
 import { Menu } from '@app/components/menu-list.ts';
-import { elementDataOf, treeRowCount, treeRowItemAt } from '@yami/ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 import { Data } from '@app/data/data-object.ts';
 import { Directory } from '@app/file/directory-object.ts';
 import { FileItem } from '@app/services/file-system/file-item.ts';
@@ -498,17 +498,9 @@ Title.loadFromProject = function (this: TitleShape, project: EditorProjectShape)
 	tabBar.update();
 
 	if (activeTab) {
-		const count = treeRowCount(tabBar);
-		for (let i = 0; i < count; i++) {
-			const context = treeRowItemAt<TitleTabItem>(tabBar, i);
-			if (context?.meta.guid === activeTab) {
-				return tabBar.select(context);
-			}
-		}
-		if (count !== 0) {
-			const context = treeRowItemAt<TitleTabItem>(tabBar, 0);
-			if (context) return tabBar.select(context);
-		}
+		const target = items.find((item) => item.meta.guid === activeTab);
+		if (target) return tabBar.select(target);
+		if (items.length !== 0) return tabBar.select(items[0]);
 	}
 	Layout.manager.switch('directory');
 };

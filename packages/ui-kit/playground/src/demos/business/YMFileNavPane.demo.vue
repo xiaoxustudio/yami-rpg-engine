@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { YMButton, YMFileNavPane, createTextBoxElement } from '@ui-kit';
+import { YMButton, YMFileNavPane } from '@ui-kit';
 
 interface FileItemContext {
 	element?: HTMLElement;
@@ -108,8 +108,6 @@ const pathUtil = {
 	dirname: (p: string) => p.slice(0, p.lastIndexOf('/'))
 };
 
-const createTextBox = () => createTextBoxElement().root;
-
 const init = () => {
 	const wrap = navWrap.value as (HTMLElement & { directory?: unknown }) | null;
 	if (!wrap) return;
@@ -149,8 +147,7 @@ onMounted(() => {
 	<section class="demo">
 		<h2>YMFileNavPane</h2>
 		<p class="desc">
-			文件夹导航树：load(folder) 载入并选中，点击 folder-mark 展开/折叠，双击展开，F2
-			重命名（需 createTextBox）。
+			文件夹导航树：load(folder) 载入并选中，点击 folder-mark 展开/折叠，双击展开，F2 重命名。
 		</p>
 		<div class="row">
 			<YMButton variant="primary" @click="loadActors">Load /assets/Actors</YMButton>
@@ -167,7 +164,6 @@ onMounted(() => {
 				:file-system="fileSystem"
 				:path-util="pathUtil"
 				:menu-state="() => ''"
-				:create-text-box="createTextBox"
 			/>
 		</div>
 	</section>

@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import {
-	YMSelectBox,
-	createSelectListElement,
-	type SelectItem,
-	type SelectListApi,
-	type SelectTarget
-} from '@ui-kit';
+import { ref } from 'vue';
+import { YMSelectBox, YMSelectList, type SelectItem, type SelectTarget } from '@ui-kit';
 
 const items: SelectItem[] = [
 	{ value: 'fire', name: '火焰', tip: '红莲业火' },
@@ -21,27 +15,12 @@ const items: SelectItem[] = [
 
 const selected = ref('fire');
 const targetBox = ref<{ root: HTMLElement | null } | null>(null);
-const listHost = ref<HTMLElement | null>(null);
-
-let list: SelectListApi | null = null;
-
-onMounted(() => {
-	// 工厂交回 `{ root, api }`：元素只作 DOM（append 用 root），能力（createItems/open/close）在 api 上
-	const pair = createSelectListElement();
-	list = pair.api;
-	list.createItems(items);
-	listHost.value?.appendChild(pair.root);
-});
-
-onBeforeUnmount(() => {
-	list?.close();
-	list = null;
-});
+const listRef = ref<InstanceType<typeof YMSelectList> | null>(null);
 
 const openList = (): void => {
 	const target = targetBox.value?.root;
-	if (!target || !list) return;
-	list.open(target as SelectTarget);
+	if (!target || !listRef.value) return;
+	listRef.value.open(target as SelectTarget);
 };
 </script>
 
@@ -60,7 +39,7 @@ const openList = (): void => {
 			</div>
 			<span class="hint">点击/回车打开浮动列表, 当前: {{ selected }}</span>
 		</div>
-		<div ref="listHost" class="list-host" />
+		<YMSelectList ref="listRef" />
 	</section>
 </template>
 
@@ -77,11 +56,6 @@ const openList = (): void => {
 
 .box {
 	width: 180px;
-}
-
-.list-host {
-	position: fixed;
-	pointer-events: none;
 }
 
 .hint {

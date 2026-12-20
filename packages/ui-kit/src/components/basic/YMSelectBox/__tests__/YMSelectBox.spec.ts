@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMSelectBox from '../YMSelectBox.vue';
-import { getElementApi } from '../../../../utils/element-apis';
-import type { SelectBoxApi } from '../select-box-api';
+type SelectBoxApi = InstanceType<typeof YMSelectBox>;
 
 type SelectBoxVm = Pick<
 	SelectBoxApi,
@@ -23,15 +22,13 @@ describe('YMSelectBox', () => {
 		expect(wrapper.find('.select-box-text').text()).toBe('Beta');
 	});
 
-	it('元素旁表登记 api：选择列表按元素就能拿到 input/write（真实选择链路）', async () => {
+	it('选择列表通过元素数据里的 input 回调提交值', async () => {
 		const wrapper = mount(YMSelectBox, { props: { items } });
-		const el = wrapper.element as unknown as HTMLElement;
-		const api = getElementApi<{ input?: (v: unknown) => void; read?: () => unknown }>(el);
-
-		expect(typeof api?.input).toBe('function');
-		api!.input!('b');
+		const vm = wrapper.vm as unknown as SelectBoxVm;
+		expect(typeof vm.input).toBe('function');
+		vm.input('b');
 		await wrapper.vm.$nextTick();
-		expect(api!.read!()).toBe('b');
+		expect(vm.read()).toBe('b');
 		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b']);
 	});
 

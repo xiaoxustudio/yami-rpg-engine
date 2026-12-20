@@ -1,5 +1,5 @@
 import { render, type VNode } from 'vue';
-import { createPayloadEvent, getElementApi } from '@yami/ui-kit';
+import { createPayloadEvent } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 import { append, remove } from '@app/utils/array';
 import { controlApiOfElement } from './control-instance';
@@ -203,8 +203,7 @@ export const getElementReader = function (prefix: string) {
 			console.warn(`[reader] element not found: #${prefix}-${suffix}`);
 			return undefined;
 		}
-		const api =
-			getElementApi<{ read?: () => unknown }>(element) ?? controlApiOfElement(element);
+		const api = controlApiOfElement(element);
 		if (typeof api?.read === 'function') return api.read();
 		return typeof element.read === 'function' ? element.read() : undefined;
 	};
@@ -224,9 +223,7 @@ export const getElementWriter = function (prefix: string, bindingObject?: Record
 			console.warn(`[writer] element not found: #${prefix}-${suffix}`);
 			return;
 		}
-		const api =
-			getElementApi<{ write?: (value: unknown) => void }>(element) ??
-			controlApiOfElement(element);
+		const api = controlApiOfElement(element);
 		if (typeof api?.write === 'function') {
 			api.write(value);
 		} else if (typeof element.write === 'function') {

@@ -17,7 +17,8 @@ import {
 	dispatchResizeEvent
 } from '@app/utils/element-utils.ts';
 import {
-	createDragAndDropHintElement as createDragAndDropHint,
+	YMDragAndDropHint,
+	type DragAndDropHintApi,
 	type DragAndDropHintPair,
 	type PageManagerApi
 } from '@yami/ui-kit';
@@ -93,6 +94,17 @@ type LayoutDragLocation = {
 	target: HTMLElement;
 	direction: string;
 };
+
+function createDragAndDropHint(): DragAndDropHintPair {
+	const vnode = h(YMDragAndDropHint);
+	const root = renderDetached(vnode);
+	const exposed = (
+		vnode as VNode & { component?: { exposed?: { api?: DragAndDropHintApi | null } } }
+	).component?.exposed;
+	const api = exposed?.api;
+	if (!api) throw new Error('DragAndDropHint api unavailable');
+	return { root, api };
+}
 
 type LayoutDragEvent = DragEvent & {
 	group: HTMLElement | null;
@@ -275,26 +287,7 @@ const hostedValues = (root: Element | null): string[] => {
 const orderLeafHostChildren = (leaf: LayoutGroupElement): void => {
 	const { nav, manager, tabs } = leaf;
 	if (nav === undefined || manager === undefined || tabs === undefined) return;
-	for (const tab of tabs) {
-		for (const child of Array.from(nav.children)) {
-			if (
-				hasClass(child, 'nav-item') &&
-				(child as HTMLElement).getAttribute('value') === tab
-			) {
-				nav.appendChild(child);
-				break;
-			}
-		}
-		for (const child of Array.from(manager.children)) {
-			if (
-				hasClass(child, 'page-frame') &&
-				(child as HTMLElement).getAttribute('value') === tab
-			) {
-				manager.appendChild(child);
-				break;
-			}
-		}
-	}
+	getLayoutStore().setTabOrder(tabs);
 };
 
 /**
@@ -340,25 +333,12 @@ const applyTabDropWithin = (
 	item: LayoutItemElement,
 	trigger: HTMLElement
 ): void => {
-	const { nav, manager } = group;
+	const { nav } = group;
 	const value = item.getAttribute('value') ?? '';
 	const anchor = hasClass(trigger, 'nav-item') ? trigger.getAttribute('value') : null;
 	const tabs = moveTabWithin(group.tabs ?? navTabsOf(nav), value, anchor);
 	group.tabs = tabs;
-	for (const tab of tabs) {
-		for (const child of Array.from(nav.children)) {
-			if (hasClass(child, 'nav-item') && child.getAttribute('value') === tab) {
-				nav.appendChild(child);
-				break;
-			}
-		}
-		for (const child of Array.from(manager.children)) {
-			if (hasClass(child, 'page-frame') && child.getAttribute('value') === tab) {
-				manager.appendChild(child);
-				break;
-			}
-		}
-	}
+	getLayoutStore().setTabOrder(tabs);
 	const page = itemPages.get(item as HTMLElement);
 	if (page) {
 		(page as HTMLElement & { width: unknown; height: unknown }).width = null;
@@ -771,6 +751,7 @@ Layout.updateGroupTabs = function (group: LayoutGroupElement) {
 		tabs.push((item as HTMLElement).getAttribute('value')!);
 	}
 	group.tabs = tabs;
+	getLayoutStore().setTabOrder(tabs);
 	syncLayoutMirror(this.manager?.active as HTMLElement | null | undefined);
 };
 

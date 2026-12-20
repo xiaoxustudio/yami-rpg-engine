@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue';
-import {
-	YMFileBrowser,
-	YMMenuList,
-	createTextBoxElement,
-	type MenuItem,
-	type MenuOptions
-} from '@ui-kit';
+import { YMFileBrowser, YMMenuList, type MenuItem, type MenuOptions } from '@ui-kit';
 
 interface FileItemContext {
 	element?: HTMLElement & { file: FolderItem | FileItem };
@@ -168,8 +162,6 @@ const menuPopup = (options: MenuOptions, items: MenuItem[]): void => {
 	menuRef.value?.popup(options, items);
 };
 
-const createTextBox = () => createTextBoxElement().root;
-
 type BrowserNode = HTMLElement & {
 	directory?: unknown;
 	nav?: { load?(...folders: unknown[]): void; selections: unknown[] };
@@ -219,7 +211,6 @@ onMounted(() => {
 				:path-util="pathUtil"
 				:localize="localize"
 				:file-classes="{ FileItem, FolderItem }"
-				:create-text-box="createTextBox"
 			/>
 		</div>
 		<YMMenuList ref="menuRef" />

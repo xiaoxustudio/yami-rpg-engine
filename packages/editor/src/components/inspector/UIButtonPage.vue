@@ -1,7 +1,9 @@
 <template>
+	<div class="uiElement-shared-head" />
 	<UIButtonImageSection />
 	<UIButtonContentSection />
 	<UIButtonSoundSection />
+	<div class="uiElement-shared-tail" />
 </template>
 
 <script setup lang="ts">

@@ -1,4 +1,5 @@
 <template>
+	<div class="uiElement-shared-head" />
 	<DetailBox open>
 		<DetailSummary>{{
 			t('components.uiAnimation-properties-grid.label') || 'Animation Properties'
@@ -90,6 +91,7 @@
 			</div>
 		</div>
 	</DetailBox>
+	<div class="uiElement-shared-tail" />
 </template>
 
 <script setup lang="ts">

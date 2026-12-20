@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMCommandList, getElementApi } from '@yami/ui-kit';
+import { YMCommandList } from '@yami/ui-kit';
 import { commandListOptions } from '@app/components/command-list';
 import {
 	applyCommandListInstanceOverride,
@@ -34,15 +34,7 @@ const method = (name: string) => {
 			| (HTMLElement & Record<string, (...a: unknown[]) => unknown>)
 			| null;
 		const elFn = el?.[name];
-		if (typeof elFn === 'function') {
-			return elFn.apply(el, args);
-		}
-		const api = (el ? getElementApi(el) : null) as Record<
-			string,
-			(...a: unknown[]) => unknown
-		> | null;
-		const apiFn = api?.[name];
-		return typeof apiFn === 'function' ? apiFn.apply(api, args) : undefined;
+		return typeof elFn === 'function' ? elFn.apply(el, args) : undefined;
 	};
 };
 

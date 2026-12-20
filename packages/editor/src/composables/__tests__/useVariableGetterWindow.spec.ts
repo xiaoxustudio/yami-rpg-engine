@@ -6,7 +6,7 @@ import { useVariableGetterWindow } from '@app/composables/useVariableGetterWindo
 import { Window } from '@app/tools/window-object.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
-import { getElementApi } from '@yami/ui-kit';
+import { elementDataOf } from '@yami/ui-kit';
 
 vi.mock('@app/stores/local', () => ({
 	useLocalStore: () => ({ syncState: vi.fn() }),
@@ -84,6 +84,23 @@ describe('useVariableGetterWindow（变量访问器窗口 composable：form 状�
 		wrapper.unmount();
 	});
 
+	it('类型控件切换会触发 write 监听并重填属性键列表', async () => {
+		const wrapper = mount(VariableGetterWindow, { attachTo: document.body });
+		await wrapper.vm.$nextTick();
+		const variableGetter = useVariableGetterWindow();
+		const getAttributeItems = vi.fn(() => [{ name: 'HP', value: 'hp' }]);
+		Attribute.getAttributeItems = getAttributeItems as never;
+		variableGetter.open(makeTarget(() => ({ type: 'local', key: '' })) as never, {
+			filter: 'number'
+		});
+		const typeEl = document.getElementById('variableGetter-type')!;
+		const event = new Event('write') as Event & { value: string };
+		event.value = 'actor';
+		typeEl.dispatchEvent(event);
+		expect(getAttributeItems).toHaveBeenCalledWith('actor', 'number');
+		wrapper.unmount();
+	});
+
 	it('窗口2（递归叠加）分支：filter object 限制类型集合并解析 element 数据', async () => {
 		const wrapper = mount(VariableGetterWindow, { attachTo: document.body });
 		await wrapper.vm.$nextTick();
@@ -121,8 +138,8 @@ describe('useVariableGetterWindow（变量访问器窗口 composable：form 状�
 		// preset 属性在对象属性条件下不按 object 过滤，否则 number 属性（魔法值）会被过滤掉
 		expect(getAttributeItems).toHaveBeenCalledWith('actor', '');
 		const typeEl = document.getElementById('variableGetter-type');
-		const typeApi = getElementApi<{ dataItems?: Array<{ value: string }> }>(typeEl);
-		expect(typeApi?.dataItems?.some((item) => item.value === 'actor')).toBe(true);
+		const typeData = elementDataOf<{ dataItems?: Array<{ value: string }> }>(typeEl!);
+		expect(typeData.dataItems?.some((item) => item.value === 'actor')).toBe(true);
 		wrapper.unmount();
 	});
 

@@ -45,10 +45,10 @@ describe('低频工具窗口表单桥接（表单读写型回归保护）', () =
 		RenameController.open('hello', callback);
 		await wrapper.vm.$nextTick();
 		expect(Window.open).toHaveBeenCalledWith('rename');
-		const input = document.getElementById('rename-name') as HTMLElement & {
-			input?: HTMLInputElement;
-		};
-		expect(input?.input?.value).toBe('hello');
+		const input = document
+			.getElementById('rename-name')
+			?.querySelector('input') as HTMLInputElement | null;
+		expect(input?.value).toBe('hello');
 		await wrapper.find('input').setValue('world');
 		await wrapper.vm.$nextTick();
 		clickConfirm('rename');
@@ -67,10 +67,10 @@ describe('低频工具窗口表单桥接（表单读写型回归保护）', () =
 		SetKeyController.open('w', callback);
 		await wrapper.vm.$nextTick();
 		expect(Window.open).toHaveBeenCalledWith('setKey');
-		const input = document.getElementById('setKey-key') as HTMLElement & {
-			input?: HTMLInputElement;
-		};
-		expect(input?.input?.value).toBe('w');
+		const input = document
+			.getElementById('setKey-key')
+			?.querySelector('input') as HTMLInputElement | null;
+		expect(input?.value).toBe('w');
 		await wrapper.find('input').setValue('a');
 		await wrapper.vm.$nextTick();
 		clickConfirm('setKey');

@@ -1,10 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createCommandListElement, type CommandListApiOptions } from '../command-api';
+import { createCommandListApi, type CommandListApiOptions } from '../command-api';
 import { deriveCommandRows } from '../command-render';
 
 /**
  * 派生层（`deriveCommandRows`）与 api 实际建出的行序列的一致边界。
  */
+const createCommandListElement = (options: CommandListApiOptions) => {
+	const el = document.createElement('div');
+	el.className = 'command-list';
+	createCommandListApi(el, options);
+	return el;
+};
+
 const build = (
 	parse: (item: Record<string, unknown>) => unknown[],
 	data: unknown[]

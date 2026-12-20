@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
-import { elementDataOf } from '../../../utils/element-data';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { getListConfig } from '../../../utils/list-config';
 import {
-	addClass,
 	attachDoubleclick,
 	clamp,
 	cmdOrCtrlKey,
@@ -13,7 +11,6 @@ import {
 	isInContent,
 	macRedoKey,
 	read as readElement,
-	removeClass,
 	getRelativeCoords,
 	relate
 } from '../../../utils/dom';
@@ -200,6 +197,33 @@ const api = {} as ParamListElement;
 
 const dragActive = ref(false);
 
+interface ParamRowSegment {
+	content: string;
+	class?: string;
+}
+
+interface ParamRow {
+	key: number;
+	index: number;
+	kind: 'single' | 'pair';
+	text?: string;
+	first?: ParamRowSegment;
+	second?: ParamRowSegment;
+	classes: string[];
+	item: ParamDataItem | null;
+	element?: HTMLElement;
+}
+
+const rows = shallowRef<ParamRow[]>([]);
+const range = ref({ start: 0, end: 0 });
+const headFoot = ref({ marginTop: 0, marginBottom: 0 });
+const viewVersion = ref(0);
+let rowKeySeq = 0;
+
+const bump = (): void => {
+	viewVersion.value++;
+};
+
 const state = {
 	object: null,
 	type: null as string | null,
@@ -313,163 +337,112 @@ const write = (data: (ParamDataItem | null)[]): void => {
 	self.history!.reset();
 };
 
+const toSegment = (value: unknown): ParamRowSegment => {
+	if (typeof value === 'string') return { content: value };
+	if (value instanceof HTMLElement) return { content: value.textContent ?? '' };
+	const item = value as { content?: unknown; class?: string } | null;
+	return {
+		content: item?.content == null ? '' : String(item.content),
+		class: item?.class
+	};
+};
+
+const buildRow = (item: ParamDataItem | null, index: number, parsed: unknown): ParamRow => {
+	const base = { key: ++rowKeySeq, index, item };
+	if (typeof parsed === 'string') {
+		return { ...base, kind: 'single', text: parsed, classes: ['one-column'] };
+	}
+	if (parsed instanceof HTMLElement) {
+		return {
+			...base,
+			kind: 'single',
+			text: parsed.textContent ?? '',
+			classes: ['one-column']
+		};
+	}
+	if (Array.isArray(parsed)) {
+		const [first, second] = parsed as [unknown, unknown];
+		return {
+			...base,
+			kind: 'pair',
+			first: toSegment(first),
+			second: toSegment(second),
+			classes: []
+		};
+	}
+	const result = parsed as { content?: unknown; class?: string } | null;
+	const classes = ['one-column'];
+	if (result?.class) classes.push(result.class);
+	return {
+		...base,
+		kind: 'single',
+		text: result?.content == null ? '' : String(result.content),
+		classes
+	};
+};
+
+const syncElements = (): void => {
+	const elements = api.elements;
+	const list = rows.value;
+	elements.length = 0;
+	for (const row of list) elements.push(row as unknown as ParamItemElement);
+	elements.count = list.length;
+};
+
 const update = (): void => {
 	const self = api;
 	const { data } = self;
 	if (!data) return;
-	const { elements } = self;
-	elements.start = -1;
-	elements.count = 0;
-
 	const object = self.object!;
 	const length = data.length;
+	const next: ParamRow[] = [];
 	for (let i = 0; i < length; i++) {
 		const item = data[i];
-		const result = object.parse(item, data, i);
-		switch (typeof result) {
-			case 'string': {
-				const li = document.createElement('div') as ParamItemElement;
-				addClass(li, 'param-item');
-				addClass(li, 'one-column');
-				Object.defineProperty(li, 'dataValue', {
-					configurable: true,
-					get: () => i
-				});
-				Object.defineProperty(li, 'dataItem', {
-					configurable: true,
-					get: () => item
-				});
-				li.textContent = result;
-				elements[elements.count++] = li;
-				continue;
-			}
-			case 'object': {
-				const li = document.createElement('div') as ParamItemElement;
-				addClass(li, 'param-item');
-				Object.defineProperty(li, 'dataValue', {
-					configurable: true,
-					get: () => i
-				});
-				Object.defineProperty(li, 'dataItem', {
-					configurable: true,
-					get: () => item
-				});
-				elements[elements.count++] = li;
-				if (!Array.isArray(result)) {
-					addClass(li, 'one-column');
-					li.textContent = result.content!;
-					if (result.class) {
-						addClass(li, result.class);
-					}
-					continue;
-				}
-
-				const [result0, result1] = result;
-				if (result0 instanceof HTMLElement) {
-					li.appendChild(result0);
-				} else if (result0 instanceof Object) {
-					const text0 = document.createElement('div');
-					addClass(text0, 'text-0-of-2');
-					text0.textContent = result0.content!;
-					if (result0.class) {
-						addClass(text0, result0.class);
-					}
-					li.appendChild(text0);
-				} else {
-					const text0 = document.createElement('div');
-					addClass(text0, 'text-0-of-2');
-					text0.textContent = result0;
-					li.appendChild(text0);
-				}
-
-				if (result1 instanceof HTMLElement) {
-					li.appendChild(result1);
-				} else if (result1 instanceof Object) {
-					const text1 = document.createElement('div');
-					addClass(text1, 'text-1-of-2');
-					text1.textContent = result1.content!;
-					if (result1.class) {
-						addClass(text1, result1.class);
-					}
-					li.appendChild(text1);
-				} else {
-					const text1 = document.createElement('div');
-					addClass(text1, 'text-1-of-2');
-					text1.textContent = result1;
-					li.appendChild(text1);
-				}
-				continue;
-			}
-		}
+		next.push(buildRow(item, i, object.parse(item, data, i)));
 	}
-
-	const li = document.createElement('div') as ParamItemElement;
-	const unit = length === 1 ? 'item' : 'items';
-	addClass(li, 'param-item');
-	addClass(li, 'weak');
-	Object.defineProperty(li, 'dataValue', {
-		configurable: true,
-		get: () => length
+	next.push({
+		key: ++rowKeySeq,
+		index: length,
+		kind: 'single',
+		text: `${length} ${length === 1 ? 'item' : 'items'}`,
+		classes: ['weak'],
+		item: null
 	});
-	Object.defineProperty(li, 'dataItem', {
-		configurable: true,
-		get: () => null
-	});
-	li.textContent = `${length} ${unit}`;
-	elements[elements.count++] = li;
-
-	clearElements(elements.count);
-
+	rows.value = next;
+	syncElements();
+	const elements = self.elements;
+	elements.start = -1;
+	elements.end = -1;
+	elements.head = null;
+	elements.foot = null;
 	updateFlexibleHeight();
-
 	object.update?.(self);
-
 	resize();
-
 	reconcileSelection();
+	bump();
 };
 
 const resize = (): void => {
 	const self = api;
-	const st = el!.scrollTop;
-	const ch = el!.clientHeight;
-	const elements = self.elements;
-	const count = elements.count;
+	const host = el;
+	if (!host) return;
+	const ch = host.clientHeight;
+	const count = rows.value.length;
 	if (ch === 0) return;
 	if (count === 0) {
-		el!.textContent = '';
+		range.value = { start: 0, end: 0 };
+		updateHeadAndFoot();
 		return;
 	}
-	const range = core.computeVisibleRange(st, ch, count);
-	if (elements.start !== range.start || elements.end !== range.end) {
-		elements.start = range.start;
-		elements.end = range.end;
-		updateHeadAndFoot();
-		const versionId = elements.versionId++;
-		for (let i = range.start; i < range.end; i++) {
-			const element = elements[i];
-			elementDataOf<{ versionId?: number }>(element).versionId = versionId;
-			updateOnResize(element);
-		}
-		const nodes = el!.childNodes;
-		const last = nodes.length - 1;
-		for (let i = last; i >= 0; i--) {
-			const element = nodes[i];
-			if (elementDataOf<{ versionId?: number }>(element).versionId !== versionId) {
-				element.remove();
-			}
-		}
-		if (elements.foot && !elements.foot.parentNode) {
-			el!.appendChild(elements.foot);
-		}
-		for (let i = range.end - 2; i >= range.start; i--) {
-			const element = elements[i];
-			if (element.parentNode === null) {
-				const next = elements[i + 1];
-				el!.insertBefore(element, next);
-			}
-		}
+	const nextRange = core.computeVisibleRange(host.scrollTop, ch, count);
+	if (range.value.start !== nextRange.start || range.value.end !== nextRange.end) {
+		range.value = nextRange;
+		const elements = self.elements;
+		elements.start = nextRange.start;
+		elements.end = nextRange.end;
+		elements.versionId++;
 	}
+	updateHeadAndFoot();
 };
 
 const updateFlexibleHeight = (): void => {
@@ -502,54 +475,51 @@ const updateFlexibleHeight = (): void => {
 
 const updateHeadAndFoot = (): void => {
 	const self = api;
-	if (self.elements.head) {
-		self.elements.head.style.marginTop = '';
+	const count = rows.value.length;
+	const { start, end } = range.value;
+	if (count === 0 || end <= start) {
+		headFoot.value = { marginTop: 0, marginBottom: 0 };
 		self.elements.head = null;
-	}
-	if (self.elements.foot) {
-		self.elements.foot.style.marginBottom = '';
 		self.elements.foot = null;
+		return;
 	}
-	const { count, start, end } = self.elements;
-	if (count !== 0) {
-		const margins = core.computeHeadAndFootMargins(
-			count,
-			start,
-			end,
-			!!getListConfig(self).padded
-		);
-		self.elements.head = self.elements[start];
-		self.elements.head!.style.marginTop = `${margins.marginTop}px`;
-		self.elements.foot = self.elements[end - 1];
-		self.elements.foot!.style.marginBottom = `${margins.marginBottom}px`;
-	}
+	headFoot.value = core.computeHeadAndFootMargins(
+		count,
+		start,
+		end,
+		!!getListConfig(self).padded
+	);
+	self.elements.head = rows.value[start] as unknown as HTMLElement | null;
+	self.elements.foot = rows.value[end - 1] as unknown as HTMLElement | null;
 };
 
 const updateOnResize = (_element?: ParamItemElement): void => {};
 
 const select = (start: number, end: number = start): void => {
 	const self = api;
-	const elements = self.elements;
-	const range = core.resolveSelectionRange(start, end, elements.count, (index) => {
-		return !!elements[index]?.dataItem;
+	const count = self.elements.count;
+	const resolved = core.resolveSelectionRange(start, end, count, (index) => {
+		return !!rows.value[index]?.item;
 	});
 
 	unselect();
 
-	if (range === null) {
+	if (resolved === null) {
 		self.start = null;
 		self.end = null;
 		self.origin = null;
 		self.active = null;
+		bump();
 		return;
 	}
 
-	self.start = range.start;
-	self.end = range.end;
-	self.origin = range.start;
-	self.active = range.start;
+	self.start = resolved.start;
+	self.end = resolved.end;
+	self.origin = resolved.start;
+	self.active = resolved.start;
 
 	reselect();
+	bump();
 };
 
 const selectMultiple = (active: number): void => {
@@ -569,16 +539,9 @@ const selectAll = (): void => {
 const unselect = (): void => {
 	const self = api;
 	if (self.start !== null) {
-		const { selections } = self;
-		const { count } = selections;
-		for (let i = 0; i < count; i++) {
-			removeClass(selections[i], 'selected');
-			selections[i] = undefined;
-		}
-		selections.count = 0;
-		if (count > 256) {
-			selections.length = 0;
-		}
+		self.selections.count = 0;
+		self.selections.length = 0;
+		bump();
 	}
 };
 
@@ -586,17 +549,16 @@ const reselect = (): void => {
 	const self = api;
 	if (self.focusing && self.start !== null) {
 		const { selections } = self;
-		const elements = self.elements;
 		const start = self.start;
-		const end = self.end;
+		const end = self.end ?? start;
 		let count = 0;
-		for (let i = start; i <= end!; i++) {
-			const element = elements[i];
-			if (!element) continue; // 行可能已被重建/越界，跳过而不是往 selections 里塞 undefined
-			selections[count++] = element;
-			addClass(element, 'selected');
+		for (let i = start; i <= end; i++) {
+			const row = rows.value[i];
+			if (!row) continue;
+			selections[count++] = row as unknown as ParamItemElement;
 		}
 		selections.count = count;
+		bump();
 	}
 };
 
@@ -711,10 +673,9 @@ const insert = (): void => {
 const edit = (): void => {
 	const self = api;
 	if (self.start !== null) {
-		const elements = self.elements;
-		const element = elements[self.start];
-		if (!element) return;
-		self.inserting = element.dataItem === null;
+		const row = rows.value[self.start];
+		if (!row) return;
+		self.inserting = row.item === null;
 		switch (self.inserting) {
 			case true:
 				self.object!.target = self;
@@ -886,7 +847,8 @@ const clearElements = (start: number): void => {
 const clear = (): HTMLElement => {
 	const self = api;
 	unselect();
-	el!.textContent = '';
+	rows.value = [];
+	range.value = { start: 0, end: 0 };
 	self.start = null;
 	self.data = null;
 	self.end = null;
@@ -895,7 +857,10 @@ const clear = (): HTMLElement => {
 	self.elements.count = 0;
 	self.elements.start = -1;
 	self.elements.end = -1;
+	self.elements.head = null;
+	self.elements.foot = null;
 	updateHeadAndFoot();
+	bump();
 	return el!;
 };
 
@@ -903,6 +868,7 @@ const listFocus = (_event: Event): void => {
 	const self = api;
 	if (!self.focusing) {
 		self.focusing = true;
+		bump();
 		if (self.start !== null) reselect();
 		else select(0);
 	}
@@ -928,6 +894,7 @@ const listBlur = (_event: Event): void => {
 			}
 		}
 		self.focusing = false;
+		bump();
 		unselect();
 	}
 };
@@ -1012,57 +979,41 @@ const pointerdown = (event: PointerEvent): void => {
 	if (self.dragging) {
 		return;
 	}
+	const resolveIndex = (target: EventTarget | null): number | undefined => {
+		if (target === el) {
+			if (el && isInContent(el, event)) return self.elements.count - 1;
+			return undefined;
+		}
+		const element = target as HTMLElement | null;
+		const row = element?.closest?.('.param-item') as HTMLElement | null;
+		if (!row || !el?.contains(row)) return undefined;
+		const index = readElement(row);
+		return typeof index === 'number' ? index : undefined;
+	};
+	const index = resolveIndex(event.target);
+	if (index === undefined || index < 0) return;
+	const row = rows.value[index];
+	if (!row) return;
 	switch (event.button) {
 		case 0: {
-			let index: number | undefined;
-			let element = event.target as HTMLElement;
-			if (element === el) {
-				if (isInContent(el!, event)) {
-					index = self.elements.count - 1;
-				}
+			if (event.shiftKey && self.start !== null) {
+				selectMultiple(index);
 			} else {
-				element = element.closest('.param-item') as HTMLElement;
-				if (element?.classList.contains('param-item')) {
-					index = readElement(element) as number;
-				}
+				select(index);
 			}
-			if (index !== undefined && index >= 0) {
-				element = self.elements[index];
-				if (!element) break;
-				if (event.shiftKey && self.start !== null) {
-					selectMultiple(index);
-				} else {
-					select(index);
-				}
-				self.dragging = event;
-				(event as DragEventState).mode = 'select';
-				(event as DragEventState).itemIndex = index;
-				(event as DragEventState).itemHeight = element.clientHeight;
-				dragActive.value = true;
-				self.scrollListener.addScrollListener('vertical', 2, true, () => {
-					windowPointermove((event as DragEventState).latest!);
-				});
-			}
+			self.dragging = event;
+			(event as DragEventState).mode = 'select';
+			(event as DragEventState).itemIndex = index;
+			(event as DragEventState).itemHeight = row.element?.clientHeight ?? 20;
+			dragActive.value = true;
+			self.scrollListener.addScrollListener('vertical', 2, true, () => {
+				windowPointermove((event as DragEventState).latest!);
+			});
 			break;
 		}
 		case 2: {
-			let index: number | undefined;
-			let element = event.target as HTMLElement;
-			if (element === el) {
-				if (isInContent(el!, event)) {
-					index = self.elements.count - 1;
-				}
-			} else {
-				element = element.closest('.param-item') as HTMLElement;
-				if (element?.classList.contains('param-item')) {
-					index = readElement(element) as number;
-				}
-			}
-			if (index !== undefined && index >= 0) {
-				const element = self.elements[index];
-				if (!hasClass(element, 'selected')) {
-					select(index);
-				}
+			if (!isSelected(index)) {
+				select(index);
 			}
 			break;
 		}
@@ -1077,10 +1028,9 @@ const pointerup = (event: PointerEvent): void => {
 	switch (event.button) {
 		case 2:
 			if (self.start !== null && document.activeElement === el) {
-				const elements = self.elements;
-				const element = elements[self.start];
-				const valid = !!element?.dataItem;
-				const editable = !!element && self.start === self.end;
+				const row = rows.value[self.start];
+				const valid = !!row?.item;
+				const editable = !!row && self.start === self.end;
 				const pastable = !!getClipboard()?.has(self.type!);
 				const allSelectable = (self.data?.length ?? 0) > 0;
 				const undoable = self.history!.canUndo();
@@ -1264,7 +1214,7 @@ defineExpose(api);
  * 根元素上的 `change`（内层控件冒泡上来的原生 change）：读当前值并转发为组件事件。
  */
 const onSelfChange = (): void => {
-	const value = readElement(el!);
+	const value = api.data;
 	emit('change', value);
 	emit('update:modelValue', value);
 };
@@ -1371,6 +1321,46 @@ onMounted(() => {
 		{ immediate: true }
 	);
 });
+const visibleRows = computed<ParamRow[]>(() =>
+	rows.value.slice(range.value.start, range.value.end)
+);
+
+const isSelected = (index: number): boolean => {
+	const self = api;
+	const start = self.start;
+	const end = self.end;
+	return Boolean(
+		self.focusing && start !== null && end !== null && index >= start && index <= end
+	);
+};
+
+const rowClasses = (row: ParamRow): unknown[] => {
+	void viewVersion.value;
+	return [...row.classes, { selected: isSelected(row.index) }];
+};
+
+const rowStyle = (row: ParamRow): Record<string, string> => {
+	const style: Record<string, string> = {};
+	const { start, end } = range.value;
+	if (end > start) {
+		if (row.index === start) style.marginTop = `${headFoot.value.marginTop}px`;
+		if (row.index === end - 1) style.marginBottom = `${headFoot.value.marginBottom}px`;
+	}
+	return style;
+};
+
+const bindRow = (row: ParamRow, target: unknown): void => {
+	if (!(target instanceof HTMLElement)) return;
+	row.element = target;
+	Object.defineProperty(target, 'dataValue', {
+		configurable: true,
+		get: () => row.index
+	});
+	Object.defineProperty(target, 'dataItem', {
+		configurable: true,
+		get: () => row.item
+	});
+};
 </script>
 
 <template>
@@ -1386,7 +1376,22 @@ onMounted(() => {
 		@pointerdown="pointerdown"
 		@pointerup="pointerup"
 		@change="onSelfChange"
-	/>
+	>
+		<div
+			v-for="row in visibleRows"
+			:key="row.key"
+			class="param-item"
+			:class="rowClasses(row)"
+			:style="rowStyle(row)"
+			:ref="(target) => bindRow(row, target)"
+		>
+			<template v-if="row.kind === 'single'">{{ row.text }}</template>
+			<template v-else>
+				<div class="text-0-of-2" :class="row.first?.class">{{ row.first?.content }}</div>
+				<div class="text-1-of-2" :class="row.second?.class">{{ row.second?.content }}</div>
+			</template>
+		</div>
+	</div>
 </template>
 
 <style module lang="scss">

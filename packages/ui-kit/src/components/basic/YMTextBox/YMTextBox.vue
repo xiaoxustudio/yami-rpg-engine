@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { elementDataOf } from '../../../utils/element-data';
 import { isInitialized, markInitialized } from '../../../utils/init-flag';
 import { createTextBoxCore } from './text-box-core';
 
@@ -31,10 +30,6 @@ const closeButtonEl = ref<HTMLElement | null>(null);
 const closeButtonDisplay = ref('none');
 
 type TextBoxApi = HTMLElement & {
-	lastText?: string;
-	hiddenNodes?: HTMLElement[];
-	closeButton?: HTMLElement | null;
-	input?: HTMLInputElement;
 	history?: { reset(): void };
 	read?(): string;
 	write?(value: string): void;
@@ -79,18 +74,19 @@ const {
 	deleteInputContent
 } = core;
 
+const closeButtonActive = ref(false);
+const keydownFilterActive = ref(false);
+
 const write = (value: string): void => {
 	const el = inputEl.value;
 	if (!el) return;
 	el.value = value;
 	(el as TextBoxApi).history?.reset();
+	if (closeButtonActive.value) updateCloseButton();
 };
 const updateCloseButton = (): void => {
 	closeButtonDisplay.value = read() !== '' ? '' : 'none';
 };
-
-const closeButtonActive = ref(false);
-const keydownFilterActive = ref(false);
 
 /**
  * 根元素上的 `keydown`：**合并自两个 opt-in 方法**。
@@ -135,16 +131,8 @@ function onRootInput(): void {
 }
 
 const addCloseButton = (): void => {
-	const el = root.value;
-	const closeButton = closeButtonEl.value;
-	if (!el || !closeButton) return;
-	const baseWrite = write;
-	(el as TextBoxApi).write = (value: string): void => {
-		baseWrite(value);
-		updateCloseButton();
-	};
+	if (!closeButtonEl.value) return;
 	closeButtonActive.value = true;
-	(el as TextBoxApi).closeButton = closeButton;
 	closeButtonDisplay.value = 'none';
 };
 
@@ -250,9 +238,6 @@ function initializeApi(): void {
 	const el = root.value;
 	const input = inputEl.value;
 	if (!el || !input || isInitialized(el)) return;
-	elementDataOf<TextBoxApi>(el).lastText = '';
-	elementDataOf<TextBoxApi>(el).hiddenNodes = [];
-	(el as TextBoxApi).input = input;
 	write(props.modelValue);
 	if (props.disabled) disable();
 	markInitialized(el);

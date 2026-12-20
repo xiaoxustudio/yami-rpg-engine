@@ -7,7 +7,12 @@
 				class="page-frame"
 				:id="frame.id"
 				:value="frame.value"
-			></div>
+			>
+				<template v-if="frame.value === 'uiContainer'">
+					<div class="uiElement-shared-head" />
+					<div class="uiElement-shared-tail" />
+				</template>
+			</div>
 		</PageManager>
 	</div>
 </template>

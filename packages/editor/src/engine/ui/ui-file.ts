@@ -68,6 +68,18 @@ const open = function (this: UIShape, context: UIContextShape) {
 	// 上一次打开可能失败在半路（例如页面未挂载导致 resize 抛错）：此时 context 已写入，
 	// 但 nodes 还是 null。只有「同一个 context 且已经加载出节点」才算已打开。
 	if (this.context === context && this.nodes !== null) {
+		rebindUiNodes.call(this);
+		const body = this.body;
+		if (body) {
+			show(body);
+			if (GL.canvas.parentNode !== body) body.insertBefore(GL.canvas, body.firstChild);
+			this.resize?.();
+			this.list?.updateHead?.();
+			this.list?.update?.();
+			UIEngine.updateCamera?.call(this);
+			UIEngine.requestRendering?.call(this);
+			scheduleResizeWhenMeasured(this);
+		}
 		return;
 	}
 	this.save!();

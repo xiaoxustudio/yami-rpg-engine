@@ -30,7 +30,6 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, type PropType, onMounted, ref } from 'vue';
 import { addClass, hasClass, rect, removeClass, focusWithOptions } from '../../../utils/dom';
-import { elementDataOf } from '../../../utils/element-data';
 import YMTextBox from '../../basic/YMTextBox/YMTextBox.vue';
 import YMSliderBox from '../../basic/YMSliderBox/YMSliderBox.vue';
 import { createFileHeadPaneCore, type AddressNode, type FileItem } from './file-head-pane-core';
@@ -49,6 +48,8 @@ interface MenuItem {
 	click?: (this: MenuItem) => void;
 	enabled?: boolean;
 }
+
+const addressArrowData = new WeakMap<HTMLElement, { folders: FileItem[]; target?: FileItem }>();
 
 /**
  * 外层 `YMFileBrowser` 交下来的显式句柄表（nav/head/body 都是组件实例）。
@@ -152,12 +153,9 @@ const onAddressPointerup = (event: Event): void => {
 			break;
 		case 'FILE-HEAD-ADDRESS-ARROW': {
 			const MAX_MENU_ITEMS = 32;
-			const addressData = elementDataOf<{
-				folders?: FileItem[];
-				target?: FileItem;
-			}>(element);
-			const folders = addressData.folders ?? [];
-			const target = addressData.target;
+			const addressData = addressArrowData.get(element);
+			const folders = addressData?.folders ?? [];
+			const target = addressData?.target;
 			const elementRect = rect(element);
 			const length = Math.min(folders.length, MAX_MENU_ITEMS);
 			const menuItems = Array.from<MenuItem>({ length });
@@ -208,15 +206,18 @@ const AddressPart = defineComponent({
 	setup(props) {
 		const root = ref<HTMLElement | null>(null);
 		onMounted(() => {
-			const element = root.value as {
-				file?: FileItem;
-				disabled?: boolean;
-			};
+			const element = root.value as
+				| (HTMLElement & {
+						file?: FileItem;
+						disabled?: boolean;
+				  })
+				| null;
 			if (!element) return;
 			element.file = props.node.file;
-			const data = elementDataOf<{ folders?: FileItem[]; target?: FileItem }>(element);
-			data.folders = props.node.folders;
-			data.target = props.node.target;
+			addressArrowData.set(element, {
+				folders: props.node.folders ?? [],
+				target: props.node.target
+			});
 			element.disabled = props.node.disabled === true;
 		});
 		return () =>

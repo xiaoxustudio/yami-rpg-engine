@@ -37,7 +37,6 @@ function mountPane() {
 			fileSystemApi: {} as never,
 			pathUtil: { dirname: (p: string) => p.split('/').slice(0, -1).join('/') } as never,
 			fileClasses: { FileItem: class FileItem {}, FolderItem: class FolderItem {} },
-			createTextBox: () => null,
 			setIconClip: () => {},
 			menuState: () => 'closed'
 		},

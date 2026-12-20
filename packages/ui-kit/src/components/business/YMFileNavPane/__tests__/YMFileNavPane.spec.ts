@@ -76,26 +76,28 @@ describe('YMFileNavPane', () => {
 		wrapper.unmount();
 	});
 
-	it('load renders folder items from parent directory', () => {
+	it('load renders folder items from parent directory', async () => {
 		const { wrapper, vm, el } = mountPane();
 		const folderA = makeFile('A');
 		const folderB = makeFile('B');
 		feedDirectory(el, [folderA, folderB]);
 		mockHeight(el);
 		vm.load(folderA as never);
+		await nextTick();
 		const items = Array.from(el.querySelectorAll('.file-nav-item'));
 		expect(items.length).toBeGreaterThan(0);
 		expect(items[0].textContent).toContain('A');
 		wrapper.unmount();
 	});
 
-	it('select adds selected class and getSelections returns files', () => {
+	it('select adds selected class and getSelections returns files', async () => {
 		const { wrapper, vm, el } = mountPane();
 		const folderA = makeFile('A');
 		feedDirectory(el, [folderA]);
 		mockHeight(el);
 		vm.load(folderA as never);
 		vm.select(folderA as never);
+		await nextTick();
 		expect(vm.getSelections()).toEqual([folderA]);
 		const item = el.querySelector('.file-nav-item') as HTMLElement;
 		expect(item.classList.contains('selected')).toBe(true);
@@ -132,6 +134,7 @@ describe('YMFileNavPane 的卸载清理', () => {
 		mockHeight(el);
 		vm.load(folderA as never);
 		vm.select(folderA as never, folderB as never);
+		await nextTick();
 		pressItemWithCmdOrCtrl(el);
 		await nextTick();
 
@@ -173,6 +176,7 @@ describe('YMFileNavPane 的 pending-press 通道', () => {
 		mockHeight(el);
 		vm.load(folderA as never);
 		vm.select(folderA as never, folderB as never);
+		await nextTick();
 
 		const items = Array.from(el.querySelectorAll('.file-nav-item')) as HTMLElement[];
 		expect(items.length).toBeGreaterThan(1);

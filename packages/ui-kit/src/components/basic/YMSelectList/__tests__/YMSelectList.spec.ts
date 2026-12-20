@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import YMSelectList from '../YMSelectList.vue';
-import { createSelectListApi } from '../select-list-api';
-import type { SelectListApi } from '../select-list-api';
 import { elementDataOf } from '../../../../utils/element-data';
-import { getElementApi } from '../../../../utils/element-apis';
-
-const mockHeight = (el: HTMLElement): void => {
-	Object.defineProperty(el, 'clientHeight', { value: 200, configurable: true });
-	Object.defineProperty(el, 'innerHeight', { value: 200, configurable: true });
-	Object.defineProperty(el, 'clientWidth', { value: 200, configurable: true });
-};
 
 const makeTarget = (
 	value = 'b'
@@ -45,77 +37,80 @@ const makeTarget = (
 };
 
 describe('YMSelectList', () => {
-	it('open renders items and positions', () => {
+	it('open renders items and positions', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
-		const target = makeTarget();
-		vm.open(target);
+		vm.open(makeTarget());
+		await nextTick();
 		const el = wrapper.element;
 		expect(el.classList.contains('select-list')).toBe(true);
-		expect(document.body.contains(el)).toBe(true);
-		const labels = Array.from(el.querySelectorAll('.select-item')).map(
-			(n) => (n as HTMLElement).textContent
+		expect(wrapper.isVisible()).toBe(true);
+		const labels = Array.from(el.querySelectorAll('.select-item')).map((n) =>
+			(n as HTMLElement).textContent?.trim()
 		);
 		expect(labels).toEqual(['Alpha', 'Beta', 'Gamma']);
 		expect(el.style.left).toBe('10px');
 		expect(el.style.top).toBe('120px');
 		expect(el.style.zIndex).not.toBe('');
 		vm.close();
+		await nextTick();
+		expect(wrapper.isVisible()).toBe(false);
 	});
 
-	it('open selects current value', () => {
+	it('open selects current value', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
-		const target = makeTarget('b');
-		vm.open(target);
+		vm.open(makeTarget('b'));
+		await nextTick();
 		const items = Array.from(wrapper.element.querySelectorAll('.select-item')) as HTMLElement[];
 		expect(items[1].classList.contains('selected')).toBe(true);
 		expect(vm.read()).toBe('b');
 		vm.close();
 	});
 
-	it('write selects matching item', () => {
+	it('write selects matching item', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		vm.open(makeTarget('a'));
+		await nextTick();
 		vm.write('c');
+		await nextTick();
 		const items = Array.from(wrapper.element.querySelectorAll('.select-item')) as HTMLElement[];
 		expect(items[2].classList.contains('selected')).toBe(true);
 		expect(vm.read()).toBe('c');
 		vm.close();
 	});
 
-	it('keyboard Enter commits value to target', () => {
+	it('keyboard Enter commits value to target', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		const target = makeTarget('a');
 		let inputted = null;
 		target.input = (v: unknown) => (inputted = v);
 		vm.open(target);
+		await nextTick();
 		vm.write('b');
 		window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
 		expect(inputted).toBe('b');
-		expect(document.body.contains(wrapper.element)).toBe(false);
+		await nextTick();
+		expect(wrapper.isVisible()).toBe(false);
 	});
 
-	it('Escape closes', () => {
+	it('Escape closes', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		vm.open(makeTarget());
+		await nextTick();
 		window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
-		expect(document.body.contains(wrapper.element)).toBe(false);
+		await nextTick();
+		expect(wrapper.isVisible()).toBe(false);
 	});
 
-	it('arrow keys navigate selection', () => {
+	it('arrow keys navigate selection', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		vm.open(makeTarget('a'));
+		await nextTick();
 		window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }));
 		expect(vm.read()).toBe('b');
 		window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', bubbles: true }));
@@ -123,46 +118,51 @@ describe('YMSelectList', () => {
 		vm.close();
 	});
 
-	it('pointerdown on item commits and closes', () => {
+	it('pointerdown on item commits and closes', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		const target = makeTarget('a');
 		let inputted = null;
 		target.input = (v: unknown) => (inputted = v);
 		vm.open(target);
+		await nextTick();
 		const items = Array.from(wrapper.element.querySelectorAll('.select-item')) as HTMLElement[];
 		items[1].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
 		expect(inputted).toBe('b');
-		expect(document.body.contains(wrapper.element)).toBe(false);
+		await nextTick();
+		expect(wrapper.isVisible()).toBe(false);
 	});
 
-	it('external pointerdown closes', () => {
+	it('external pointerdown closes', async () => {
 		const wrapper = mount(YMSelectList, { attachTo: document.body });
 		const vm = wrapper.vm as unknown as Record<string, any>;
-		mockHeight(wrapper.element);
 		vm.open(makeTarget());
+		await nextTick();
 		const outside = document.createElement('div');
 		document.body.appendChild(outside);
 		outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
-		expect(document.body.contains(wrapper.element)).toBe(false);
+		await nextTick();
+		expect(wrapper.isVisible()).toBe(false);
 		outside.remove();
 	});
 
-	it('createItems renders with tooltip injection', () => {
+	it('createItems renders with tooltip injection', async () => {
 		let tipReceived = null;
-		const host = document.createElement('div');
-		document.body.appendChild(host);
-		mockHeight(host);
-		createSelectListApi(host, {
-			setTooltip: (el: HTMLElement, tip: string) => (tipReceived = tip)
+		const wrapper = mount(YMSelectList, {
+			attachTo: document.body,
+			props: {
+				setTooltip: (el: HTMLElement, tip: string) => {
+					el.title = '';
+					tipReceived = tip;
+				}
+			}
 		});
-		const api = getElementApi<SelectListApi>(host)!;
-		api.createItems([{ value: 'x', name: 'X', tip: 'x tip' }]);
-		api.resize();
-		expect(host.querySelector('.select-item')?.textContent).toBe('X');
-		expect(tipReceived).toBe('x tip');
-		host.remove();
+		const vm = wrapper.vm as unknown as Record<string, any>;
+		vm.open(makeTarget());
+		await nextTick();
+		expect(wrapper.element.querySelector('.select-item')?.textContent?.trim()).toBe('Alpha');
+		expect(tipReceived).toBe('beta tip');
+		vm.close();
 	});
 
 	it('exposes api through component instance', () => {

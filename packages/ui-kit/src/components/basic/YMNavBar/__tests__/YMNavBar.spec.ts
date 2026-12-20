@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMNavBar from '../YMNavBar.vue';
-import type { NavBarApi } from '../nav-bar-api';
+type NavBarApi = {
+	root: HTMLElement | null;
+	read(): unknown;
+	write(value: unknown): void;
+	unselect(): void;
+	on(type: string, listener: (event: Event) => void): void;
+};
 
 const mountNav = () =>
 	mount(YMNavBar, {

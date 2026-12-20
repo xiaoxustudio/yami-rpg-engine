@@ -1,24 +1,40 @@
-import {
-	createSelectListApi,
-	createSelectListElement,
-	type ControlPair,
-	type SelectListApi
-} from '@yami/ui-kit';
-import { setTooltip } from '@app/utils/element-utils.ts';
+import type { SelectTarget } from '@yami/ui-kit';
 
-export function attachSelectListApi(el: HTMLElement): void {
-	createSelectListApi(el, { setTooltip });
+interface SelectListManager {
+	open(target: SelectTarget): void;
+	close(): void;
+	read(): unknown;
+	write(value: unknown): void;
+	readonly target: SelectTarget | null;
 }
 
-export function createSelectList(): ControlPair<SelectListApi> {
-	return createSelectListElement({ setTooltip });
+let manager: SelectListManager | null = null;
+let pendingTarget: SelectTarget | null = null;
+
+export function registerSelectListManager(next: SelectListManager | null): void {
+	manager = next;
+	if (!manager || !pendingTarget) return;
+	const target = pendingTarget;
+	pendingTarget = null;
+	manager.open(target);
 }
 
-/**
- * 进程内唯一的选择器窗口。
- *
- * 它是工厂件：能力在 ui-kit 旁表里（元素只作 key），消费方（`Select.open(...)`）按方法用，
- * 所以这里导出**表对象**而不是元素 —— 元素上没有 `open/close`。
- */
-const selectListPair = createSelectList();
-export const Select: SelectListApi = selectListPair.api;
+export const Select = {
+	get target(): HTMLElement | null {
+		return manager?.target ?? null;
+	},
+	open(target: HTMLElement): void {
+		const typed = target as SelectTarget;
+		if (manager) manager.open(typed);
+		else pendingTarget = typed;
+	},
+	close(): void {
+		manager?.close();
+	},
+	read(): unknown {
+		return manager?.read();
+	},
+	write(value: unknown): void {
+		manager?.write(value);
+	}
+};

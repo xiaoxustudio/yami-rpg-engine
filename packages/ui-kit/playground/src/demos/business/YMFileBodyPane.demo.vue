@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { YMButton, YMFileBodyPane, createTextBoxElement } from '@ui-kit';
+import { YMButton, YMFileBodyPane } from '@ui-kit';
 
 interface FileItemContext {
 	element?: HTMLElement & { file: FolderItem | FileItem; nameBox?: HTMLElement };
@@ -204,8 +204,6 @@ const pathUtil = {
 
 const localize = { createGetter: () => () => '' };
 
-const createTextBox = () => createTextBoxElement().root;
-
 onMounted(() => {
 	bodyRef.value?.setViewIndex(0);
 	refresh();
@@ -237,7 +235,6 @@ onMounted(() => {
 				:path-util="pathUtil"
 				:file-classes="{ FileItem, FolderItem }"
 				:localize="localize"
-				:create-text-box="createTextBox"
 			/>
 		</div>
 	</section>

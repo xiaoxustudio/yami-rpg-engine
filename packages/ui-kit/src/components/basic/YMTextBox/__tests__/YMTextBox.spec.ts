@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMTextBox from '../YMTextBox.vue';
-import type { TextBoxApi } from '../text-box-api';
+import type { TextBoxApi } from '../text-box-core';
 
 describe('YMTextBox', () => {
 	it('read/write roundtrip', () => {
@@ -57,6 +57,7 @@ describe('YMTextBox', () => {
 		expect(typeof vm.write).toBe('function');
 		expect(typeof vm.getFocus).toBe('function');
 		expect(vm.input!.tagName).toBe('INPUT');
+		expect((wrapper.element as unknown as Record<string, unknown>).input).toBeUndefined();
 	});
 
 	it('deleteInputContent invokes execCommand delete', async () => {

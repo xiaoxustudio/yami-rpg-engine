@@ -1,12 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getElementApi, setElementApi } from '../../../../utils/element-apis';
-import type { TextBoxApi } from '../../../basic/YMTextBox/text-box-api';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	CLIPBOARD_DEFAULTS,
 	createIconClipHost,
-	createTextBoxHost,
 	DATA_DEFAULTS,
-	DEFAULT_TEXT_BOX_MAX_LENGTH,
 	DIRECTORY_READ_DEFAULTS,
 	DIRECTORY_WRITE_DEFAULTS,
 	EDITOR_DEFAULTS,
@@ -17,65 +13,6 @@ import {
 	REFERENCE_DEFAULTS,
 	WINDOW_DEFAULTS
 } from '../host';
-
-const makeTextBoxApi = () => {
-	return {
-		lastText: '',
-		hiddenNodes: [],
-		read: () => 'leaf',
-		write: () => {},
-		setMaxLength: vi.fn(),
-		fitContent: vi.fn(),
-		getFocus: vi.fn(),
-		input: undefined as HTMLInputElement | undefined
-	} as unknown as TextBoxApi;
-};
-
-describe('createTextBoxHost（工厂 → 元素 → 旁表能力）', () => {
-	beforeEach(() => {
-		vi.restoreAllMocks();
-	});
-
-	it('没有工厂时 create() 返回 null，api() 对空元素返回 null', () => {
-		const host = createTextBoxHost();
-		expect(host.create()).toBeNull();
-		expect(host.api(null)).toBeNull();
-	});
-
-	it('create() 返回工厂元素，并从旁表把 setMaxLength 调到默认值', () => {
-		const el = document.createElement('div');
-		const api = makeTextBoxApi();
-		setElementApi(el, api);
-
-		const host = createTextBoxHost(() => el);
-		expect(host.create()).toBe(el);
-		expect(api.setMaxLength).toHaveBeenCalledWith(DEFAULT_TEXT_BOX_MAX_LENGTH);
-	});
-
-	it('create() 支持自定义 maxLength（nav/body 都是 64，宿主可覆盖）', () => {
-		const el = document.createElement('div');
-		const api = makeTextBoxApi();
-		setElementApi(el, api);
-
-		createTextBoxHost(() => el, { maxLength: 12 }).create();
-		expect(api.setMaxLength).toHaveBeenCalledWith(12);
-	});
-
-	it('api() 按元素懒解析：元素必须先经工厂登记旁表', () => {
-		const registered = document.createElement('div');
-		const api = makeTextBoxApi();
-		setElementApi(registered, api);
-		const host = createTextBoxHost(() => registered);
-
-		expect(host.api(registered)).toBe(api);
-		expect(host.api(document.createElement('div'))).toBeNull();
-	});
-
-	it('工厂返回 null 时 create() 不抛错', () => {
-		const host = createTextBoxHost(() => null);
-		expect(host.create()).toBeNull();
-	});
-});
 
 describe('createIconClipHost（可选宿主钩子 → no-op）', () => {
 	it('宿主没接时是 no-op', () => {
@@ -139,10 +76,5 @@ describe('宿主默认实现（withDefaults 复用）', () => {
 		expect(REFERENCE_DEFAULTS.findRelated('guid')).toBeNull();
 		expect(GL_DEFAULTS.maxTexSize).toBe(0);
 		expect(EDITOR_DEFAULTS.config.dialogs).toEqual({});
-	});
-
-	it('默认实现不往旁表登记任何东西（api 只由真实工厂登记）', () => {
-		const el = document.createElement('div');
-		expect(getElementApi(el)).toBeNull();
 	});
 });

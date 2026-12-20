@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMKeyboardBox from '../YMKeyboardBox.vue';
-import type { KeyboardBoxApi } from '../keyboard-box-api';
+type KeyboardBoxApi = InstanceType<typeof YMKeyboardBox>;
 
 type KeyboardBoxVm = Pick<
 	KeyboardBoxApi,
@@ -21,7 +21,7 @@ describe('YMKeyboardBox', () => {
 		const wrapper = mount(YMKeyboardBox);
 		const vm = wrapper.vm as unknown as KeyboardBoxVm;
 		const events: unknown[] = [];
-		vm.on('input', (e: Event & { value: unknown }) => events.push(e.value));
+		vm.on('input', (e: Event) => events.push((e as Event & { value: unknown }).value));
 		vm.inputCode(42);
 		await wrapper.vm.$nextTick();
 		expect(events).toEqual([42]);

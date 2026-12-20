@@ -1,4 +1,4 @@
-import { getElementApi, type TextBoxApi } from '@yami/ui-kit';
+import type { TextBoxApi } from '@yami/ui-kit';
 import { controlApiOfElement } from './control-instance';
 
 /**
@@ -9,7 +9,7 @@ import { controlApiOfElement } from './control-instance';
  */
 export function textBoxApiOf(el: unknown): TextBoxApi | null {
 	if (el instanceof HTMLElement) {
-		return getElementApi<TextBoxApi>(el) ?? (controlApiOfElement(el) as TextBoxApi | null);
+		return controlApiOfElement(el) as TextBoxApi | null;
 	}
 	if (el && typeof (el as Partial<TextBoxApi>).addCloseButton === 'function') {
 		return el as TextBoxApi;

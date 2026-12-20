@@ -44,6 +44,13 @@ export const useLayoutStore = defineStore('layout', () => {
 
 	const pageTargets = shallowReactive<Record<string, HTMLElement | null>>({});
 	const tabTargets = shallowReactive<Record<string, HTMLElement | null>>({});
+	const tabOrder = shallowReactive<Record<string, number>>({});
+
+	function setTabOrder(tabs: readonly string[]): void {
+		for (let i = 0; i < tabs.length; i++) {
+			tabOrder[tabs[i]] = i;
+		}
+	}
 
 	const makeTargets = (record: Record<string, HTMLElement | null>) => ({
 		set(entries: Record<string, HTMLElement>): void {
@@ -253,6 +260,8 @@ export const useLayoutStore = defineStore('layout', () => {
 	}
 
 	return {
+		tabOrder,
+		setTabOrder,
 		dragging,
 		resizing,
 		focusableSelector,

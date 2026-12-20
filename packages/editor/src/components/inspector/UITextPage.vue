@@ -1,4 +1,5 @@
 <template>
+	<div class="uiElement-shared-head" />
 	<DetailBox open>
 		<DetailSummary>{{
 			t('components.uiText-properties-grid.label') || 'Text Properties'
@@ -8,6 +9,7 @@
 			<UITextEffectSection />
 		</div>
 	</DetailBox>
+	<div class="uiElement-shared-tail" />
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,7 @@
+import { h } from 'vue';
 import { css, rect } from '../../../utils/dom';
+import { renderDetached } from '../../../utils/detached';
 import type { ControlPair } from '../../../utils/control-pair';
-import { elementDataOf } from '../../../utils/element-data';
-import { setElementApi } from '../../../utils/element-apis';
 export interface DragAndDropHintCoords {
 	left: number;
 	top: number;
@@ -26,10 +26,6 @@ export interface DragAndDropHintApi {
 /** 拖拽提示 = 元素（DOM）+ api（坐标与操作）。 */
 export type DragAndDropHintPair = ControlPair<DragAndDropHintApi>;
 
-/** `target` 住在元素数据（WeakMap）里。 */
-const hintData = (el: unknown): { target: HTMLElement | null } =>
-	elementDataOf<{ target: HTMLElement | null }>(el);
-
 export function attachDragAndDropHintApi(el: HTMLElement): DragAndDropHintApi {
 	const hint = el;
 	const api = {} as DragAndDropHintApi;
@@ -39,7 +35,8 @@ export function attachDragAndDropHintApi(el: HTMLElement): DragAndDropHintApi {
 		width: 0,
 		height: 0,
 		upper: false,
-		position: null as string | null
+		position: null as string | null,
+		target: null as HTMLElement | null
 	};
 
 	Object.defineProperties(api, {
@@ -80,9 +77,9 @@ export function attachDragAndDropHintApi(el: HTMLElement): DragAndDropHintApi {
 			}
 		},
 		target: {
-			get: () => hintData(hint).target,
+			get: () => state.target,
 			set: (value: HTMLElement | null) => {
-				hintData(hint).target = value;
+				state.target = value;
 			}
 		}
 	});
@@ -141,13 +138,10 @@ export function attachDragAndDropHintApi(el: HTMLElement): DragAndDropHintApi {
 		}
 	};
 
-	setElementApi(hint, api);
-
 	return api;
 }
 
 export function createDragAndDropHintElement(): DragAndDropHintPair {
-	const el = document.createElement('div');
-	el.classList.add('drag-and-drop-hint');
+	const el = renderDetached(h('div', { class: 'drag-and-drop-hint' }));
 	return { root: el, api: attachDragAndDropHintApi(el) };
 }

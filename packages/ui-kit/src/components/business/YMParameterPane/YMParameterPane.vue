@@ -146,13 +146,11 @@ const emit = defineEmits<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
-const headPadRef = ref<HTMLElement | null>(null);
 const viewBlocks = shallowRef<ViewBlock[]>([]);
 const renderVersion = ref(0);
 
 const paneState = {
 	scriptList: null as ParamScriptListElement | null,
-	headPad: null as HTMLElement | null,
 	metas: [] as ManifestEntry[],
 	wraps: [] as DetailModel[],
 	detailBoxes: [] as DetailModel[],
@@ -169,7 +167,6 @@ const paneState = {
 
 const paneStateFields = [
 	'scriptList',
-	'headPad',
 	'metas',
 	'wraps',
 	'detailBoxes',
@@ -200,7 +197,6 @@ interface ParameterPaneApi {
 	bind: typeof bind;
 	rewrite: typeof rewrite;
 	update: typeof update;
-	appendHeadPad: typeof appendHeadPad;
 	updateParamDisplay: typeof updateParamDisplay;
 	clear: typeof clear;
 	on: typeof on;
@@ -689,11 +685,6 @@ const onControlInput = (row: ViewRow, value: unknown): void => onControlEvent(ro
 const onControlChange = (row: ViewRow, value: unknown): void =>
 	onControlEvent(row, 'change', value);
 
-const appendHeadPad = (): void => {
-	const pad = headPadRef.value;
-	if (pad && el) el.appendChild(pad);
-};
-
 const windowLocalize = (_event: Event): void => {
 	const self = api;
 	for (const { langMap } of self.metas) {
@@ -734,7 +725,6 @@ onMounted(() => {
 	api.root = host;
 	attachStateAccessors(api);
 	api.scriptList = null;
-	api.headPad = headPadRef.value;
 	api.metas = [];
 	api.wraps = [];
 	api.detailBoxes = [];
@@ -760,7 +750,6 @@ onMounted(() => {
 		bind,
 		rewrite,
 		update,
-		appendHeadPad,
 		updateParamDisplay,
 		clear,
 		on,
@@ -945,7 +934,6 @@ defineExpose(api);
 				</div>
 			</YMDetailBox>
 		</template>
-		<div ref="headPadRef" style="display: none"></div>
 	</div>
 </template>
 

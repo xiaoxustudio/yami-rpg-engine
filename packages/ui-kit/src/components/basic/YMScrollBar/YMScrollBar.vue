@@ -247,9 +247,14 @@ const windowPointermove = (event: PointerEvent): void => {
 					const denom =
 						element.clientWidth > 0 ? element.clientWidth : target.clientWidth;
 					if (denom > 0) {
-						target.scrollLeft =
+						const next =
 							dragging.scrollLeft +
 							((event.clientX - dragging.clientX) * target.scrollWidth) / denom;
+						if (next !== target.scrollLeft) {
+							target.scrollLeft = next;
+							updateHorizontalBar();
+							target.dispatchEvent(new Event('userscroll'));
+						}
 					}
 					break;
 				}
@@ -257,9 +262,14 @@ const windowPointermove = (event: PointerEvent): void => {
 					const denom =
 						element.clientHeight > 0 ? element.clientHeight : target.clientHeight;
 					if (denom > 0) {
-						target.scrollTop =
+						const next =
 							dragging.scrollTop +
 							((event.clientY - dragging.clientY) * target.scrollHeight) / denom;
+						if (next !== target.scrollTop) {
+							target.scrollTop = next;
+							updateVerticalBar();
+							target.dispatchEvent(new Event('userscroll'));
+						}
 					}
 					break;
 				}

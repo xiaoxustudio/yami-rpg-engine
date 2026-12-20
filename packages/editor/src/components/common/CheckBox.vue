@@ -133,19 +133,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	setElementCapabilities(el, { enable, disable });
-	Object.defineProperty(el, 'dataValue', {
-		configurable: true,
-		get: () => state.dataValue,
-		set: (value: boolean) => {
-			state.dataValue = !!value;
-		}
-	});
-	Object.defineProperty(el, 'relations', {
-		get: () => state.relations,
-		set: (value: unknown[]) => {
-			state.relations = value;
-		}
-	});
 	if (props.modelValue) write(true);
 	if (props.disabled) disable();
 });

@@ -249,6 +249,7 @@ describe('YMFileBodyPane', () => {
 		expect(row).not.toBe(null);
 
 		row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+		await nextTick();
 		expect(vm.activeFile).toBe(row.file);
 		expect(typeof vm.pressing).toBe('function');
 
@@ -258,6 +259,7 @@ describe('YMFileBodyPane', () => {
 
 		expect(row.classList.contains('selected')).toBe(true);
 		vm.deactivateFile();
+		await nextTick();
 		expect(vm.activeFile).toBe(null);
 		expect(row.classList.contains('selected')).toBe(false);
 

@@ -1,4 +1,4 @@
-import { createPageManagerElement, type PageManagerApi } from '@yami/ui-kit';
+import type { PageManagerApi } from '@yami/ui-kit';
 import {
 	Layout,
 	setItemPage,
@@ -76,9 +76,72 @@ const createPageFrame = (value: string): HTMLElement => {
 	return frame;
 };
 
+const createTestPageManager = (): PageManagerApi => {
+	const el = document.createElement('div') as unknown as PageManagerApi;
+	let index: string | null = null;
+	let active: HTMLElement | null = null;
+	let switchEventEnabled = false;
+	el.switch = (value: string | null): void => {
+		let target: HTMLElement | null = null;
+		if (value !== null) {
+			for (const child of Array.from(el.children)) {
+				if (
+					child.classList.contains('page-frame') &&
+					child.getAttribute('value') === value
+				) {
+					target = child as HTMLElement;
+					break;
+				}
+			}
+		}
+		for (const child of Array.from(el.children)) {
+			if (!child.classList.contains('page-frame')) continue;
+			child.classList.toggle('visible', child === target);
+		}
+		const last = index;
+		if (last === value && active === target) return;
+		index = value;
+		active = target;
+		if (last !== value && switchEventEnabled) {
+			el.dispatchEvent(new Event('switch'));
+		}
+	};
+	el.on = (
+		type: string,
+		listener: (event: Event) => void,
+		options?: boolean | AddEventListenerOptions
+	): void => {
+		el.addEventListener(type, listener, options);
+		if (type === 'switch') switchEventEnabled = true;
+	};
+	Object.defineProperty(el, 'index', {
+		get: () => index,
+		set: (value: string | null) => {
+			index = value;
+		},
+		configurable: true
+	});
+	Object.defineProperty(el, 'active', {
+		get: () => active,
+		set: (value: HTMLElement | null) => {
+			active = value;
+		},
+		configurable: true
+	});
+	Object.defineProperty(el, 'switchEventEnabled', {
+		get: () => switchEventEnabled,
+		set: (value: boolean) => {
+			switchEventEnabled = value;
+		},
+		configurable: true
+	});
+	return el;
+};
+
 export function buildLayoutFixture(values: readonly string[] = [...TAB_VALUES]): LayoutFixture {
 	document.body.innerHTML = '';
-	const workspace = createPageManagerElement();
+	const workspace = createTestPageManager();
+	workspace.className = 'page-manager';
 	workspace.id = 'workspace-page-manager';
 	const directory = createPageFrame('directory');
 	const scene = createPageFrame('scene');
@@ -219,15 +282,28 @@ export const collectLeaves = (group: Element): LayoutLeaf[] => {
 	return leaves;
 };
 
-export const navValues = (nav: HTMLElement): string[] =>
-	Array.from(nav.children)
-		.filter((child) => child.classList.contains('nav-item'))
-		.map((child) => child.getAttribute('value')!);
+const orderedValues = (host: HTMLElement, className: string): string[] => {
+	const children = Array.from(host.children).filter((child) =>
+		child.classList.contains(className)
+	);
+	const tabs = (host.parentElement as (HTMLElement & { tabs?: string[] }) | null)?.tabs;
+	if (!Array.isArray(tabs) || tabs.length === 0) {
+		return children.map((child) => child.getAttribute('value')!);
+	}
+	return children
+		.map((child, index) => ({
+			value: child.getAttribute('value')!,
+			index,
+			order: tabs.indexOf(child.getAttribute('value')!)
+		}))
+		.sort((a, b) => (a.order === -1 ? a.index : a.order) - (b.order === -1 ? b.index : b.order))
+		.map((item) => item.value);
+};
+
+export const navValues = (nav: HTMLElement): string[] => orderedValues(nav, 'nav-item');
 
 export const managerValues = (manager: HTMLElement): string[] =>
-	Array.from(manager.children)
-		.filter((child) => child.classList.contains('page-frame'))
-		.map((child) => child.getAttribute('value')!);
+	orderedValues(manager, 'page-frame');
 
 export const selectedOf = (nav: HTMLElement): string | null =>
 	nav.querySelector('.nav-item.selected')?.getAttribute('value') ?? null;

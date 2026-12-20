@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import YMTextBox from '../YMTextBox/YMTextBox.vue';
-import { elementDataOf } from '../../../utils/element-data';
 
 interface Props {
 	id?: string;
@@ -22,21 +21,6 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const strBoxRef = ref<InstanceType<typeof YMTextBox> | null>(null);
-
-interface StringVarApi extends HTMLElement {
-	mode?: 'constant' | 'variable';
-	read: () => unknown;
-	write: (value: unknown) => void;
-	switch: (target?: 'constant' | 'variable') => void;
-	enable: () => void;
-	disable: () => void;
-	getFocus: (modeArg?: string) => HTMLElement | null | undefined;
-	on: (
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	) => void;
-}
 
 const mode = ref<'constant' | 'variable'>('constant');
 const strValue = ref('');
@@ -83,7 +67,6 @@ const switchMode = (target?: 'constant' | 'variable'): void => {
 		if (el) {
 			el.classList.remove(mode.value);
 			el.classList.add(target);
-			elementDataOf<StringVarApi>(el).mode = target;
 		}
 		mode.value = target;
 		if (target === 'constant') {
@@ -213,14 +196,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	el.tabIndex = 0;
-	(el as StringVarApi).read = read;
-	(el as StringVarApi).write = write;
-	(el as StringVarApi).switch = switchMode;
-	(el as StringVarApi).enable = enable;
-	(el as StringVarApi).disable = disable;
-	(el as StringVarApi).getFocus = getFocus;
-	(el as StringVarApi).on = on;
-	elementDataOf<StringVarApi>(el).mode = mode.value;
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

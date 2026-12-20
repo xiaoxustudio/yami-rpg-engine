@@ -18,7 +18,23 @@
 				:class="{ 'file-item': !row.isFolder, selected: row.selected }"
 				:style="row.style"
 			>
-				<span class="file-body-name">{{ row.name }}</span>
+				<span :ref="(target) => bindIcon(row, target)" class="file-body-icon" />
+				<span v-show="renaming?.index !== row.index" class="file-body-name">{{
+					row.name
+				}}</span>
+				<div v-if="renaming?.index === row.index" class="file-body-text-box">
+					<input
+						:ref="bindRenameInput"
+						class="file-body-text-box-input"
+						:value="renaming.value"
+						maxlength="64"
+						@input="onRenameInput"
+						@keydown="onRenameKeydown"
+						@beforeinput="onRenameBeforeInput"
+						@select.stop
+						@blur="onRenameBlur"
+					/>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -26,7 +42,7 @@
 
 <script setup lang="ts">
 import {
-	h,
+	nextTick,
 	ref,
 	shallowRef,
 	computed,
@@ -38,16 +54,13 @@ import {
 	addClass,
 	hasClass,
 	hasScrollBar,
-	hide,
 	isInContent,
 	rect,
 	removeClass,
-	show,
 	attachDoubleclick,
 	focusWithOptions
 } from '../../../utils/dom';
 import { useEventListener } from '../../../composables/useEventListener';
-import { elementDataOf } from '../../../utils/element-data';
 import type {
 	ClipboardHost,
 	DataHost,
@@ -65,13 +78,11 @@ import type {
 	LocalizeHost,
 	PathHost,
 	ReferenceHost,
-	TextBoxFactory,
 	WindowHost
 } from '../file-browser/host';
 import {
 	CLIPBOARD_DEFAULTS,
 	createIconClipHost,
-	createTextBoxHost,
 	DATA_DEFAULTS,
 	DIRECTORY_WRITE_DEFAULTS,
 	EDITOR_DEFAULTS,
@@ -82,7 +93,6 @@ import {
 	REFERENCE_DEFAULTS,
 	WINDOW_DEFAULTS
 } from '../file-browser/host';
-import { renderDetached } from '../../../utils/detached';
 import { createFileBodyCore, type GridMetrics } from './file-body-core';
 import {
 	buildFileBodyWindowRows,
@@ -98,8 +108,6 @@ import {
 } from './file-body-render';
 
 const core = createFileBodyCore();
-
-const renderElement = (vnode: ReturnType<typeof h>): HTMLElement => renderDetached(vnode);
 
 type FileBodyEvent = Event & {
 	value?: unknown;
@@ -132,19 +140,6 @@ interface FileBrowserLinks {
 	head?: { view?: { write?(index: number): void } } | null;
 }
 
-type FileBodyContentApi = HTMLElement & {
-	range?: Uint32Array;
-	count?: number;
-	cpl?: number;
-	countPerLine?: number;
-	normalCountPerLine?: number;
-	scrollCountPerLine?: number;
-	scrollCount?: number;
-	itemSize?: number;
-	itemWidth?: number;
-	visibleLines?: number;
-};
-
 /**
  * body 的根元素只需要 **DOM 语义**（滚动、测量、派发原生事件、`file.getContext(node)`）。
  * 能力与状态一律走 `defineExpose`，元素上不再挂方法/`selections`/`links`。
@@ -152,10 +147,9 @@ type FileBodyContentApi = HTMLElement & {
 type FileBodyPaneApi = HTMLElement;
 
 /** 内容元素上的元素数据（`count` 仍在 DATA_FIELDS 内） */
-const contentData = (el: unknown): { count?: number } => elementDataOf<{ count?: number }>(el);
+let contentCount = -1;
 
 /** 行元素上的元素数据（`changed` 仍在 DATA_FIELDS 内） */
-const rowData = (el: unknown): { changed?: boolean } => elementDataOf<{ changed?: boolean }>(el);
 
 interface Props {
 	links: FileBrowserLinks;
@@ -173,8 +167,6 @@ interface Props {
 	/** 条目构造器：`instanceof` / `stat.bigint` / `addOversizeImagePaths` 都依赖它，不传则组件不可用 */
 	fileClasses: FileClassesHost;
 	setIconClip?: IconClipHost;
-	/** 工厂交回纯 DOM；能力经旁表（`createTextBoxHost` 统一取）。 */
-	createTextBox?: TextBoxFactory;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -189,12 +181,9 @@ const props = withDefaults(defineProps<Props>(), {
 	directoryApi: () => DIRECTORY_WRITE_DEFAULTS,
 	fileSystemApi: () => FILE_SYSTEM_DEFAULTS,
 	pathUtil: () => PATH_DEFAULTS,
-	setIconClip: () => {},
-	createTextBox: () => null
+	setIconClip: () => {}
 });
 
-/** 文本框宿主：工厂 → 元素 → 旁表能力（`setMaxLength` 在 create 时就绪，之后按元素懒解析） */
-const textBoxHost = createTextBoxHost(props.createTextBox);
 /** 图标裁剪：宿主没接就是 no-op，调用点不再写 `?.` */
 const iconClip = createIconClipHost(props.setIconClip);
 
@@ -257,6 +246,20 @@ let elements: (FileNodeItemApi | undefined)[] & {
 	end: number;
 	cpl: number;
 };
+const gridMetrics = {
+	normalCountPerLine: 0,
+	scrollCountPerLine: 0,
+	scrollCount: 0,
+	itemSize: 0,
+	itemWidth: 0,
+	visibleLines: 0
+};
+let gridCpl = -1;
+const gridRange = new Uint32Array(2);
+const gridCountPerLine = (): number =>
+	elements.count < gridMetrics.scrollCount
+		? gridMetrics.normalCountPerLine
+		: gridMetrics.scrollCountPerLine;
 let activeFile: FileNode | null = null;
 let flatFiles: FileNode[] = [];
 let selections: FileNode[] = [];
@@ -265,7 +268,8 @@ let openEventEnabled = false;
 let selectEventEnabled = false;
 let unselectEventEnabled = false;
 let popupEventEnabled = false;
-let textBox: HTMLElement | null = null;
+const renaming = ref<{ index: number; value: string } | null>(null);
+const renameInput = ref<HTMLInputElement | null>(null);
 let resizeObserver: ResizeObserver | null = null;
 
 const altHintActive = ref(false);
@@ -320,7 +324,7 @@ function updateViewMode(): void {
 		const node = el.value as FileBodyPaneApi;
 		if (mode === 'list') addClass(node, 'horizontal');
 		else removeClass(node, 'horizontal');
-		const content = contentEl.value as FileBodyContentApi;
+		const content = contentEl.value as HTMLElement;
 		removeClass(content, viewMode!);
 		addClass(content, mode!);
 		resetContentStyle();
@@ -378,6 +382,17 @@ const visibleRows = computed<FileBodyRowDescriptor[]>(() => rowModel.value.rows)
  * （`elements[]` 与 `file.context.element`），并沿用既有 `updateOnResize`
  * 生成图标、名称与拖拽属性——这三块的实现没有改动。
  */
+const iconRows = new WeakMap<HTMLElement, FileNode>();
+
+function bindIcon(row: FileBodyRowDescriptor, target: unknown): void {
+	if (!(target instanceof HTMLElement)) return;
+	const file = flatFiles[row.index];
+	if (!file) return;
+	if (iconRows.get(target) === file) return;
+	iconRows.set(target, file);
+	applyIcon(file, target);
+}
+
 function bindRowElement(
 	row: FileBodyRowDescriptor,
 	target: Element | ComponentPublicInstance | null
@@ -392,9 +407,11 @@ function bindRowElement(
 	node.file = file;
 	node.context = context;
 	context.element = node;
-	rowData(node).changed = true;
 	elements[row.index] = node;
-	updateOnResize(node);
+	const icon = node.querySelector('.file-body-icon');
+	if (icon instanceof HTMLElement) node.fileIcon = icon;
+	if (file instanceof FileItem) updateFileElement(node);
+	else if (file instanceof FolderItem) updateFolderElement(node);
 }
 
 /**
@@ -403,16 +420,14 @@ function bindRowElement(
  * 而改名走"模型 → 模板"，没有 `updateFileElement` 直接写 DOM 的兜底。
  */
 function rebuildRowDescriptors(start: number, end: number, cpl: number): void {
-	const content = contentEl.value as FileBodyContentApi;
-	const { countPerLine, itemSize, itemWidth } = content;
 	const rows = buildFileBodyWindowRows({
 		files: flatFiles,
 		start,
 		end,
 		viewMode: viewMode as FileBodyViewMode,
-		countPerLine: countPerLine!,
-		itemWidth: itemWidth!,
-		itemSize: itemSize!,
+		countPerLine: gridCountPerLine(),
+		itemWidth: gridMetrics.itemWidth,
+		itemSize: gridMetrics.itemSize,
 		nameOf: (file) =>
 			file instanceof FileItem ? ((file as { basename?: string }).basename ?? '') : file.name,
 		isFolderOf: (file) => !(file instanceof FileItem),
@@ -435,7 +450,7 @@ function resize(): void {
 	if (ch === 0) return;
 	const [start, end] = computeStartAndEnd();
 	updateContentSize();
-	const cpl = (contentEl.value as FileBodyContentApi).countPerLine!;
+	const cpl = gridCountPerLine();
 	if (els.start !== start || els.end !== end || els.cpl !== cpl) {
 		els.start = start;
 		els.end = end;
@@ -450,36 +465,48 @@ function getRowModel(): FileBodyRowModel {
 	return cloneRowModel(rowModel.value);
 }
 
+function getGridMetrics(): { countPerLine: number; visibleLines: number; itemSize: number } {
+	return {
+		countPerLine: gridCountPerLine(),
+		visibleLines: gridMetrics.visibleLines,
+		itemSize: gridMetrics.itemSize
+	};
+}
+
+function getVisibleRange(): number[] {
+	return Array.from(gridRange);
+}
+
 /** 只刷新行描述里的选中态。 */
+function isRowSelected(file: FileNode): boolean {
+	return selections.includes(file) || activeFile === file;
+}
+
 function refreshRowSelection(): void {
 	const rows = rowModel.value.rows;
 	if (rows.length === 0) return;
 	const next: FileBodyRowDescriptor[] = [];
 	for (const row of rows) {
-		const element = elements[row.index] as FileNodeItemApi | undefined;
-		next.push(
-			element === undefined ? row : { ...row, selected: hasClass(element, 'selected') }
-		);
+		const file = flatFiles[row.index];
+		next.push(file === undefined ? row : { ...row, selected: isRowSelected(file) });
 	}
 	rowModel.value = { ...rowModel.value, rows: next };
 }
 
 function applyGridMetrics(metrics: GridMetrics): void {
-	const content = contentEl.value as FileBodyContentApi;
-	content.itemSize = metrics.itemSize;
-	content.itemWidth = metrics.itemWidth;
-	content.visibleLines = metrics.visibleLines;
-	content.normalCountPerLine = metrics.normalCountPerLine;
-	content.scrollCountPerLine = metrics.scrollCountPerLine;
-	content.scrollCount = metrics.scrollCount;
+	gridMetrics.itemSize = metrics.itemSize;
+	gridMetrics.itemWidth = metrics.itemWidth;
+	gridMetrics.visibleLines = metrics.visibleLines;
+	gridMetrics.normalCountPerLine = metrics.normalCountPerLine;
+	gridMetrics.scrollCountPerLine = metrics.scrollCountPerLine;
+	gridMetrics.scrollCount = metrics.scrollCount;
 }
 
 function computeGridProperties(): void {
 	const node = el.value as FileBodyPaneApi;
 	const nodeRect = rect(node);
 	if (nodeRect.width <= 0) return;
-	const content = contentEl.value as FileBodyContentApi;
-	contentData(content).count = -1;
+	contentCount = -1;
 	elements.start = -1;
 	elements.end = -1;
 	if (!VIEW_MODE_BY_INDEX.includes(viewMode as FileBodyViewMode)) return;
@@ -493,36 +520,33 @@ function computeGridProperties(): void {
 
 function computeStartAndEnd(): Uint32Array {
 	const node = el.value as FileBodyPaneApi;
-	const content = contentEl.value as FileBodyContentApi;
-	const range = content.range!;
 	const count = elements.count;
 	const scroll =
 		viewMode === 'list' ? Math.max(node.scrollLeft - 4, 0) : Math.max(node.scrollTop - 4, 0);
-	const { countPerLine, itemSize, visibleLines } = content;
 	const { start, end } = core.computeVisibleRange(
 		scroll,
 		count,
-		countPerLine!,
-		itemSize!,
-		visibleLines!
+		gridCountPerLine(),
+		gridMetrics.itemSize,
+		gridMetrics.visibleLines
 	);
-	range[0] = start;
-	range[1] = end;
-	return range;
+	gridRange[0] = start;
+	gridRange[1] = end;
+	return gridRange;
 }
 
 function updateContentSize(): void {
 	const node = el.value as FileBodyPaneApi;
-	const content = contentEl.value as FileBodyContentApi;
-	const data = contentData(content);
+	const content = contentEl.value as HTMLElement;
 	const count = elements.count;
-	const cpl = content.countPerLine;
-	if (node.clientHeight !== 0 && (data.count !== count || content.cpl !== cpl)) {
-		data.count = count;
-		content.cpl = cpl;
-		const { style, countPerLine, itemSize } = content;
-		const lines = Math.ceil(count / countPerLine!);
-		const length = Math.max(lines * itemSize! - FILE_GRID_GAP, 0) + FILE_GRID_PADDING * 2;
+	const cpl = gridCountPerLine();
+	if (node.clientHeight !== 0 && (contentCount !== count || gridCpl !== cpl)) {
+		contentCount = count;
+		gridCpl = cpl;
+		const { style } = content;
+		const lines = Math.ceil(count / gridCountPerLine());
+		const length =
+			Math.max(lines * gridMetrics.itemSize - FILE_GRID_GAP, 0) + FILE_GRID_PADDING * 2;
 		if (viewMode === 'list') {
 			style.width = `${length}px`;
 		} else {
@@ -532,15 +556,15 @@ function updateContentSize(): void {
 }
 
 function updateContentOffset(): void {
-	const content = contentEl.value as FileBodyContentApi;
+	const content = contentEl.value as HTMLElement;
 	const { style } = content;
 	style.paddingLeft = '';
 	style.paddingTop = '';
 }
 function resetContentStyle(): void {
-	const content = contentEl.value as FileBodyContentApi;
-	contentData(content).count = -1;
-	content.cpl = -1;
+	const content = contentEl.value as HTMLElement;
+	contentCount = -1;
+	gridCpl = -1;
 	const { style } = content;
 	switch (viewMode) {
 		case 'list':
@@ -551,22 +575,6 @@ function resetContentStyle(): void {
 			style.height = '';
 			style.paddingTop = '';
 			break;
-	}
-}
-
-function updateOnResize(element: FileNodeItemApi): void {
-	const data = rowData(element);
-	if (data.changed) {
-		data.changed = false;
-		const { file } = element;
-		if (file instanceof FileItem) {
-			updateFileElement(element);
-			return;
-		}
-		if (file instanceof FolderItem) {
-			updateFolderElement(element);
-			return;
-		}
 	}
 }
 
@@ -581,24 +589,13 @@ function createFlatItems(dir: FileNode[]): void {
 }
 
 function updateFolderElement(element: FileNodeItemApi): void {
-	if (!element.nameBox) {
-		const nameBox = element.querySelector('.file-body-name') as HTMLElement | null;
-		const fileIcon = renderElement(h('span', { class: ['file-body-icon', 'icon-folder'] }));
-		if (nameBox) {
-			element.insertBefore(fileIcon, nameBox);
-			element.nameBox = nameBox;
-		} else {
-			element.appendChild(fileIcon);
-
-			const created = renderElement(h('span', { class: 'file-body-name' }));
-			created.textContent = element.file.name;
-			element.appendChild(created);
-			element.nameBox = created;
-		}
-
-		element.draggable = true;
-		element.fileIcon = fileIcon;
-	}
+	const nameBox =
+		element.nameBox ?? (element.querySelector('.file-body-name') as HTMLElement | null);
+	if (!element.nameBox && nameBox) element.nameBox = nameBox;
+	const icon =
+		element.fileIcon ?? (element.querySelector('.file-body-icon') as HTMLElement | null);
+	if (!element.fileIcon && icon) element.fileIcon = icon;
+	element.draggable = true;
 }
 
 function updateFileElement(element: FileNodeItemApi): void {
@@ -606,32 +603,29 @@ function updateFileElement(element: FileNodeItemApi): void {
 	const nameBox =
 		element.nameBox ?? (element.querySelector('.file-body-name') as HTMLElement | null);
 	if (!element.nameBox && nameBox) element.nameBox = nameBox;
-	if (!element.fileIcon) {
-		const fileIcon = createIcon(file);
-		if (nameBox) element.insertBefore(fileIcon, nameBox);
-		else element.appendChild(fileIcon);
-		if (!nameBox) {
-			const created = renderElement(h('span', { class: 'file-body-name' }));
-			created.textContent = file.basename ?? file.name;
-			element.appendChild(created);
-			element.nameBox = created;
-		}
-
-		element.draggable = true;
-		element.fileIcon = fileIcon;
-
-		const { selections: sels } = { selections };
-		if (sels.length !== 0 && sels.includes(file)) {
-			addClass(element, 'selected');
+	const icon =
+		element.fileIcon ?? (element.querySelector('.file-body-icon') as HTMLElement | null);
+	if (icon) {
+		element.fileIcon = icon;
+		if (iconRows.get(icon) !== file) {
+			iconRows.set(icon, file);
+			applyIcon(file, icon);
 		}
 	}
-	if (element.fileIcon!.isImageChanged?.()) {
-		updateIcon(file);
+	element.draggable = true;
+	if (element.fileIcon?.isImageChanged?.()) {
+		applyIcon(file, element.fileIcon);
 	}
 }
 
-function createIcon(file: FileNode): HTMLElement {
-	const icon = renderElement(h('span', { class: 'file-body-icon' }));
+function applyIcon(file: FileNode, icon: HTMLElement): void {
+	icon.className = 'file-body-icon';
+	icon.textContent = '';
+	icon.removeAttribute('style');
+	if (file instanceof FolderItem) {
+		addClass(icon, 'icon-folder');
+		return;
+	}
 	switch (file.type) {
 		case 'actor': {
 			// `data` 是宿主自有载荷（`unknown`），图标读取处按 ui-kit 认识的形状收窄
@@ -738,17 +732,6 @@ function createIcon(file: FileNode): HTMLElement {
 			icon.textContent = (file.extname ?? '').slice(1);
 			break;
 	}
-	return icon;
-}
-
-function updateIcon(file: FileNode): void {
-	const node = el.value as FileBodyPaneApi;
-	const { element } = file.getContext(node);
-	if (element?.fileIcon) {
-		const icon = createIcon(file);
-		element.replaceChild(icon, element.fileIcon);
-		element.fileIcon = icon;
-	}
 }
 
 /**
@@ -772,19 +755,11 @@ function activateCurrentFile(file: FileNode): void {
 }
 
 function activateFile(file: FileNode): void {
-	const node = el.value as FileBodyPaneApi;
 	if (file instanceof FolderItem) {
 		return select(file);
 	}
 	activeFile = file;
-	if (!selections.includes(file)) {
-		const context = file.getContext(node);
-		addClass(context.element!, 'selected');
-		for (const f of selections) {
-			const c = f.getContext(node);
-			if (c.element) removeClass(c.element, 'selected');
-		}
-	}
+	refreshRowSelection();
 	pendingPress = { element: null, commit: () => selectActiveFile() };
 	pressing = onPendingPointerup;
 	pressingActive.value = true;
@@ -804,16 +779,8 @@ function selectActiveFile(): void {
  */
 function deactivateFile(): void {
 	if (activeFile instanceof FileItem) {
-		const node = el.value as FileBodyPaneApi;
-		if (!selections.includes(activeFile!)) {
-			const context = activeFile!.getContext(node);
-			if (context.element) removeClass(context.element, 'selected');
-			for (const file of selections) {
-				const fileContext = file.getContext(node);
-				if (fileContext.element) addClass(fileContext.element, 'selected');
-			}
-		}
 		activeFile = null;
+		refreshRowSelection();
 	}
 }
 
@@ -821,10 +788,6 @@ function select(...files: FileNode[]): void {
 	const node = el.value as FileBodyPaneApi;
 	unselect();
 	selections = files;
-	for (const file of files) {
-		const context = file.getContext(node);
-		if (context.element) addClass(context.element, 'selected');
-	}
 	refreshRowSelection();
 	if (selectEventEnabled) {
 		const select = new Event('select') as FileBodyEvent;
@@ -845,15 +808,7 @@ function unselect(): void {
 	const node = el.value as FileBodyPaneApi;
 	const files = selections;
 	if (files.length !== 0) {
-		// 元素只作 DOM，`input` 在旁表里
-		textBoxHost.api(textBox)?.input?.blur?.();
-		for (const file of files) {
-			const context = file.getContext(node);
-			const element = context.element;
-			if (element !== undefined) {
-				removeClass(element, 'selected');
-			}
-		}
+		renameInput.value?.blur();
 		selections = [];
 		refreshRowSelection();
 		if (unselectEventEnabled) {
@@ -892,11 +847,10 @@ function selectRelativeInGridMode(direction: 'prev' | 'next' | 'prev-line' | 'ne
 				end = Math.max(end, idx);
 			}
 		}
-		const { countPerLine } = contentEl.value as FileBodyContentApi;
 		const index = core.computeNavigationIndex(
 			direction,
 			count,
-			countPerLine!,
+			gridCountPerLine(),
 			start !== Infinity,
 			start,
 			end
@@ -919,8 +873,8 @@ function scrollToSelectionInGridMode(mode: string = 'active'): void {
 		const count = els.count;
 		for (let i = 0; i < count; i++) {
 			if (els[i]!.file === selection) {
-				const size = (contentEl.value as FileBodyContentApi).itemSize!;
-				const apl = (contentEl.value as FileBodyContentApi).countPerLine!;
+				const size = gridMetrics.itemSize;
+				const apl = gridCountPerLine();
 				const pos = Math.floor(i / apl) * size;
 				const PADDING = 4;
 				const GAP = 2;
@@ -1154,32 +1108,85 @@ function deleteFiles(): void {
 	);
 }
 
-function rename(file: FileNode): void {
-	const node = el.value as FileBodyPaneApi;
-	const box = textBox;
-	if (
-		document.activeElement === contentEl.value &&
-		file !== Directory?.assets &&
-		!box?.parentNode
-	) {
-		if (!box) return;
-		const context = file.getContext(node);
-		const element = context.element;
-		if (element && element.parentNode) {
-			hide(element.nameBox);
-			element.appendChild(box);
-			const api = textBoxHost.api(box);
-			api?.write(file.basename ?? file.name);
-			api?.getFocus('all');
-			switch (viewMode) {
-				case 'list':
-					api?.fitContent();
-					break;
-				default:
-					box.style.width = '';
-					break;
-			}
+function bindRenameInput(target: unknown): void {
+	renameInput.value = target instanceof HTMLInputElement ? target : null;
+}
+
+function onRenameInput(event: Event): void {
+	if (!renaming.value) return;
+	renaming.value.value = (event.target as HTMLInputElement).value;
+}
+
+function onRenameBeforeInput(event: InputEvent): void {
+	if (event.inputType === 'insertText' && typeof event.data === 'string') {
+		if (/[\\/:*?"<>|]/.test(event.data)) {
+			event.preventDefault();
+			event.stopPropagation();
 		}
+	}
+}
+
+function onRenameKeydown(event: KeyboardEvent): void {
+	event.stopPropagation();
+	switch (event.code) {
+		case 'Enter':
+		case 'NumpadEnter':
+		case 'Escape': {
+			renameInput.value?.blur();
+			const content = contentEl.value;
+			if (content) focusWithOptions(content, { preventScroll: true });
+			break;
+		}
+	}
+}
+
+function onRenameBlur(): void {
+	const state = renaming.value;
+	if (!state) return;
+	renaming.value = null;
+	renameInput.value = null;
+	const file = flatFiles[state.index];
+	if (!file) return;
+	const name = state.value.trim();
+	if (!name) return;
+	let filename = name;
+	if (file instanceof FileItem) {
+		const guid = file.meta?.guid;
+		if (typeof guid === 'string') {
+			filename += '.' + guid;
+		}
+		filename += file.extname ?? '';
+	}
+	if (filename === file.name) return;
+	const dir = Path?.dirname(file.path) ?? '';
+	const path = File?.path(`${dir}/${filename}`) ?? `${dir}/${filename}`;
+	FSP?.stat(path, FolderItem?.bigint)
+		.then((stats: FileNodeStats) => {
+			if (stats.ino === file.stats!.ino) {
+				throw new Error('same file');
+			}
+		})
+		.catch((_error: unknown) => {
+			return FSP?.rename(File?.path(file.path) ?? file.path, path).then(() => {
+				return Directory?.update();
+			});
+		});
+}
+
+function rename(file: FileNode): void {
+	const content = contentEl.value;
+	if (
+		document.activeElement === content &&
+		file !== Directory?.assets &&
+		renaming.value === null
+	) {
+		const index = flatFiles.indexOf(file);
+		if (index < 0) return;
+		renaming.value = { index, value: file.basename ?? file.name };
+		void nextTick(() => {
+			renameInput.value?.focus();
+			renameInput.value?.select();
+		});
 	}
 }
 
@@ -1443,7 +1450,7 @@ function pointerdown(event: PointerEvent): void {
 		case 0:
 		case 2: {
 			let element = event.target as HTMLElement;
-			const content = contentEl.value as FileBodyContentApi;
+			const content = contentEl.value as HTMLElement;
 			if (event.button === 2) {
 				focusWithOptions(content, { preventScroll: true });
 			}
@@ -1510,7 +1517,7 @@ function pointerdown(event: PointerEvent): void {
 							return;
 						}
 					}
-					if (!hasClass(element, 'selected')) {
+					if (!isRowSelected((element as FileNodeItemApi).file)) {
 						switch (event.button) {
 							case 0:
 								activateCurrentFile((element as FileNodeItemApi).file);
@@ -1556,7 +1563,7 @@ function pointerdown(event: PointerEvent): void {
 
 function pointerup(event: PointerEvent): void {
 	const node = el.value as FileBodyPaneApi;
-	const content = contentEl.value as FileBodyContentApi;
+	const content = contentEl.value as HTMLElement;
 	switch (event.button) {
 		case 0:
 			if (document.activeElement === content && timer.target === event.target) {
@@ -1636,85 +1643,6 @@ function windowPointermove(event: PointerEvent): void {
 	}
 }
 
-function createTextBox(): HTMLElement | null {
-	const tb = textBoxHost.create();
-	if (!tb) return null;
-	const tbApi = textBoxHost.api(tb);
-	addClass(tb, 'file-body-text-box');
-	if (tbApi?.input) addClass(tbApi.input, 'file-body-text-box-input');
-
-	tb.addEventListener('keydown', function (this: HTMLElement, event: KeyboardEvent) {
-		event.stopPropagation();
-		switch (event.code) {
-			case 'Enter':
-			case 'NumpadEnter':
-			case 'Escape': {
-				const item = this.parentNode as HTMLElement;
-				const content = item.parentNode as HTMLElement;
-				(tbApi?.input as HTMLInputElement | undefined)?.blur();
-				focusWithOptions(content, { preventScroll: true });
-				break;
-			}
-		}
-	});
-
-	tb.addEventListener('beforeinput', function (event: InputEvent) {
-		if (event.inputType === 'insertText' && typeof event.data === 'string') {
-			const regexp = /[\\/:*?"<>|]/;
-			if (regexp.test(event.data)) {
-				event.preventDefault();
-				event.stopPropagation();
-			}
-		}
-	});
-
-	tb.addEventListener('input', function (this: HTMLElement, _event: Event) {
-		if (this.style.width !== '') {
-			textBoxHost.api(this)?.fitContent();
-		}
-	});
-
-	tb.addEventListener('select', function (event: Event) {
-		event.stopPropagation();
-	});
-
-	tbApi?.input?.addEventListener('blur', function () {
-		/* 文本框挂在行元素上：行元素带 `file` / `nameBox`（`elements[]` 簿记的形状） */
-		const item = tb.parentNode as HTMLElement & { file: FileNode; nameBox: HTMLElement };
-		const file = item.file;
-		const name = (textBoxHost.api(tb)?.read() ?? '').trim();
-		let filename = name;
-		tb.remove();
-		show(item.nameBox);
-		if (!name) return;
-		if (file instanceof FileItem) {
-			const guid = file.meta?.guid;
-			if (typeof guid === 'string') {
-				filename += '.' + guid;
-			}
-			filename += file.extname ?? '';
-		}
-		if (filename !== file.name) {
-			const dir = Path?.dirname(file.path) ?? '';
-			const path = File?.path(`${dir}/${filename}`) ?? `${dir}/${filename}`;
-			FSP?.stat(path, FolderItem?.bigint)
-				.then((stats: FileNodeStats) => {
-					if (stats.ino === file.stats!.ino) {
-						throw new Error('same file');
-					}
-				})
-				.catch((_error: unknown) => {
-					return FSP?.rename(File?.path(file.path) ?? file.path, path).then(() => {
-						item.nameBox.textContent = name;
-						return Directory?.update();
-					});
-				});
-		}
-	});
-
-	return tb;
-}
-
 function on(
 	type: string,
 	listener: (event: Event) => void,
@@ -1772,7 +1700,6 @@ const scrollResize = (): void => {
 
 onMounted(() => {
 	const node = el.value as FileBodyPaneApi;
-	const content = contentEl.value as FileBodyContentApi;
 
 	timerCallback = () => {
 		const files = selections;
@@ -1795,17 +1722,6 @@ onMounted(() => {
 		end: -1,
 		cpl: -1
 	});
-
-	content.range = new Uint32Array(2);
-	Object.defineProperty(content, 'countPerLine', {
-		get: function (this: FileBodyContentApi) {
-			// 这两个计数位由 `computeGridProperties` 写入；未算过时按 0 处理（原实现把 this 放宽成任意类型）
-			const scrollCount = this.scrollCount ?? 0;
-			return elements.count < scrollCount ? this.normalCountPerLine : this.scrollCountPerLine;
-		}
-	});
-
-	textBox = createTextBox();
 
 	attachDoubleclick(node, doubleclick);
 
@@ -1843,6 +1759,8 @@ defineExpose({
 	updateFiles,
 	resize,
 	getRowModel,
+	getGridMetrics,
+	getVisibleRange,
 	computeGridProperties,
 	updateContentSize,
 	updateContentOffset,
@@ -1886,7 +1804,7 @@ defineExpose({
 		return viewIndex;
 	},
 	get textBox() {
-		return textBox;
+		return renameInput.value;
 	},
 	get pressing() {
 		return pressing;

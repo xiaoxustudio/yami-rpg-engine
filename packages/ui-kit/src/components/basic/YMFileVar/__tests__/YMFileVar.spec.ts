@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMFileVar from '../YMFileVar.vue';
-import type { FileVarApi } from '../file-var-api';
-import { elementDataOf } from '../../../../utils/element-data';
+type FileVarApi = InstanceType<typeof YMFileVar>;
 
 describe('YMFileVar', () => {
 	it('write string switches to constant and stores value', () => {
@@ -67,7 +66,7 @@ describe('YMFileVar', () => {
 		expect(typeof vm.write).toBe('function');
 		expect(typeof vm.switch).toBe('function');
 		const el = wrapper.element as unknown as FileVarApi;
-		expect(elementDataOf<FileVarApi>(el).mode).toBe('constant');
+		expect(wrapper.classes()).toContain('constant');
 		expect(typeof (el as unknown as { read?: unknown }).read).toBe('undefined');
 	});
 

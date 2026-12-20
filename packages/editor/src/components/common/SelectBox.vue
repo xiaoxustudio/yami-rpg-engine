@@ -94,6 +94,11 @@ const ym = ref<{
 	toggleRelatedElements(): void;
 	enableElement(element: unknown): void;
 	disableElement(element: unknown): void;
+	on(
+		type: string,
+		listener: (event: Event) => void,
+		options?: boolean | AddEventListenerOptions
+	): void;
 } | null>(null);
 const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const focus = (): void => root.value?.focus();
@@ -214,6 +219,12 @@ const onWrite = (value: unknown): void => emit('write', value);
 
 const onChange = (value: unknown): void => emit('change', value);
 
+const on = (
+	type: string,
+	listener: (event: Event) => void,
+	options?: boolean | AddEventListenerOptions
+): void => ym.value?.on(type, listener, options);
+
 defineExpose({
 	read,
 	write,
@@ -238,6 +249,7 @@ defineExpose({
 	disableElement,
 	focus,
 	setRelatedVisible,
+	on,
 	root
 });
 

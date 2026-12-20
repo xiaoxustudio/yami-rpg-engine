@@ -1,5 +1,5 @@
 import { EventBus } from '@app/utils/event-bus.ts';
-import { addClass, on, removeClass } from '@app/utils/element-utils.ts';
+import { on } from '@app/utils/element-utils.ts';
 import { CommandList } from '@app/components/command-list.ts';
 import { h } from 'vue';
 import { renderDetached } from '@app/utils/dom';
@@ -28,9 +28,6 @@ interface CommandListShape {
 	[i: number]: CommandItemElement & { fold?: boolean; mark?: string; buffer?: unknown };
 }
 
-/** 行首标记的类名（由 `applyCommandListInstanceOverride` 的 update 处理器算到 `elements[i].mark`）。 */
-const MARK_CLASSES = ['header', 'item', 'option', 'footer'] as const;
-
 interface CommandLineRow {
 	classList: DOMTokenList;
 	lines?: (HTMLElement & { mark?: string })[];
@@ -51,28 +48,41 @@ export function updateCommandElement(
 ): unknown {
 	const ret = _origUpdateCommandElement?.call(this, element);
 
-	element.querySelectorAll('.command-mark-major').forEach((e: Element) => {
-		e.remove();
-	});
-
 	element.querySelectorAll('.command-mark-minor').forEach((e: Element) => {
 		e.remove();
 	});
 
-	const pre = renderDetached(h('span', { class: 'command-mark-major' }));
-	element.insertBefore(pre, element.firstElementChild);
+	let pre = element.querySelector('.command-mark-major') as HTMLElement | null;
+	if (pre === null) {
+		pre = renderDetached(h('span', { class: 'command-mark-major' }));
+		element.insertBefore(pre, element.firstElementChild);
+	} else if (pre.textContent !== '') {
+		pre.textContent = '';
+	}
 	element.pre = pre;
 
-	element.lines = [];
-	for (let i = element.dataIndent; i >= 0; i--) {
-		const line = renderDetached(
-			h('span', {
-				class: 'command-line',
-				style: { marginLeft: this.computeTextIndent!(i) }
-			})
-		);
-		element.insertBefore(line, element.firstElementChild);
-		element.lines[i] = line;
+	const templateLines = Array.from(element.children).filter(
+		(child): child is HTMLElement =>
+			child.classList.contains('command-line') && child.hasAttribute('data-indent')
+	);
+	if (templateLines.length !== 0) {
+		element.lines = [];
+		for (const line of templateLines) {
+			const index = Number(line.getAttribute('data-indent'));
+			if (Number.isInteger(index) && index >= 0) element.lines[index] = line;
+		}
+	} else {
+		element.lines = [];
+		for (let i = element.dataIndent; i >= 0; i--) {
+			const line = renderDetached(
+				h('span', {
+					class: 'command-line',
+					style: { marginLeft: this.computeTextIndent!(i) }
+				})
+			);
+			element.insertBefore(line, element.firstElementChild);
+			element.lines[i] = line;
+		}
 	}
 
 	const list = (this as { elements?: CommandListShape }).elements as CommandListShape;
@@ -90,7 +100,8 @@ export function updateCommandElement(
 					indent = element.dataIndent;
 				}
 				const needNode = element.lines?.[indent];
-				if (needNode && needNode.mark !== 'header') needNode.classList.add('hover');
+				if (needNode && !needNode.hasAttribute('data-indent') && needNode.mark !== 'header')
+					needNode.classList.add('hover');
 			}
 		});
 		on(element, 'mouseleave', function () {
@@ -106,7 +117,8 @@ export function updateCommandElement(
 					indent = element.dataIndent;
 				}
 				const needNode = element.lines?.[indent];
-				if (needNode && needNode.mark !== 'header') needNode.classList.remove('hover');
+				if (needNode && !needNode.hasAttribute('data-indent') && needNode.mark !== 'header')
+					needNode.classList.remove('hover');
 			}
 		});
 		element.eventBinding = true;
@@ -132,7 +144,7 @@ function applyLineClasses(list: CommandLineRows): void {
 		const d = e.dataIndent ?? -1;
 		const isReal = e.dataItem != null;
 		const deepest = e.lines[d];
-		if (deepest) {
+		if (deepest && !deepest.hasAttribute('data-indent')) {
 			deepest.classList.remove('line-start', 'line-end', 'line-hide');
 			if (isReal) {
 				if (e.fold) {
@@ -148,7 +160,7 @@ function applyLineClasses(list: CommandLineRows): void {
 		}
 		for (let indent = 0; indent < d; indent++) {
 			const line = e.lines[indent];
-			if (!line) continue;
+			if (!line || line.hasAttribute('data-indent')) continue;
 			line.classList.remove('line-start', 'line-end', 'line-hide');
 			if (!isReal) continue;
 			if (nextIndent !== Infinity && nextIndent >= indent) {
@@ -197,19 +209,6 @@ function resize(this: { elements: CommandListShape } & HTMLElement, ...args: unk
 function updateLineClasses(this: HTMLElement & { elements: CommandListShape }): void {
 	const rendered = renderedRowsOf(this);
 	if (!rendered) return;
-	const list = this.elements;
-	const start = Math.max(list.start ?? 0, 0);
-	for (let i = 0; i < rendered.count; i++) {
-		const row = rendered[i];
-		const source = list[start + i];
-		for (const mark of MARK_CLASSES) removeClass(row, mark);
-		if (!source?.mark) {
-			row.mark = undefined;
-			continue;
-		}
-		row.mark = source.mark;
-		addClass(row, source.mark);
-	}
 	applyLineClasses(rendered);
 }
 
@@ -315,14 +314,8 @@ export function applyCommandListInstanceOverride(
 		}
 		applyLineClasses(list);
 		const rendered = renderedRowsOf(this);
-		if (rendered) {
-			for (let i = 0; i < rendered.count; i++) {
-				const row = rendered[i];
-				const source = list[i];
-				if (source?.mark) row.classList.add(source.mark);
-			}
-			applyLineClasses(rendered);
-		}
+		if (rendered) applyLineClasses(rendered);
+		this.dispatchEvent(new Event('rowmodel'));
 	});
 }
 

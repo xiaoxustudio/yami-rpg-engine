@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { elementDataOf } from '../../../utils/element-data';
 
 interface MarqueeSaveData {
 	x: number;
@@ -105,7 +104,6 @@ onMounted(() => {
 	element.resize = resize;
 	element.clear = clear;
 	element.select = select;
-	elementDataOf<{ selection: HTMLElement | null }>(element).selection = selection.value;
 	for (const key of [
 		'x',
 		'y',

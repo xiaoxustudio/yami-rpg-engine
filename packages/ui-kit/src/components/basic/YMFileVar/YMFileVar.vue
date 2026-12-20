@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { elementDataOf } from '../../../utils/element-data';
 
 interface Props {
 	id?: string;
@@ -63,7 +62,6 @@ const switchMode = (target?: 'constant' | 'variable'): void => {
 		if (el) {
 			el.classList.remove(mode.value);
 			el.classList.add(target);
-			elementDataOf<{ mode?: 'constant' | 'variable' }>(el).mode = target;
 		}
 		mode.value = target;
 		if (focus) {
@@ -177,7 +175,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	el.tabIndex = 0;
-	elementDataOf<{ mode?: 'constant' | 'variable' }>(el).mode = mode.value;
 	if (props.modelValue !== null && props.modelValue !== undefined) {
 		write(props.modelValue);
 	}

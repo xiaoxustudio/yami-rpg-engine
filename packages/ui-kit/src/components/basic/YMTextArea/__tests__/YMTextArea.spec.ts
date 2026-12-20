@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMTextArea from '../YMTextArea.vue';
-import type { TextAreaApi } from '../text-area-api';
+type TextAreaApi = InstanceType<typeof YMTextArea>;
 
 describe('YMTextArea', () => {
 	it('read/write roundtrip', () => {
@@ -43,6 +43,7 @@ describe('YMTextArea', () => {
 		expect(typeof vm.read).toBe('function');
 		expect(typeof vm.write).toBe('function');
 		expect(vm.input!.tagName).toBe('TEXTAREA');
+		expect((wrapper.element as unknown as Record<string, unknown>).input).toBeUndefined();
 	});
 
 	it('syncs with external modelValue', async () => {

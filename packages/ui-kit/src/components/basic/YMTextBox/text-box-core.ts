@@ -1,5 +1,31 @@
 import { clamp } from '../../../utils/dom';
 
+export interface TextBoxApiOptions {
+	id?: string;
+	modelValue?: string;
+	disabled?: boolean;
+}
+
+export interface TextBoxApi {
+	input?: HTMLInputElement;
+	lastText: string;
+	hiddenNodes: HTMLElement[];
+	read(...args: unknown[]): string;
+	write(...args: unknown[]): void;
+	insert(...args: unknown[]): void;
+	enable(...args: unknown[]): void;
+	disable(...args: unknown[]): void;
+	focus(...args: unknown[]): void;
+	getFocus(...args: unknown[]): unknown;
+	setPlaceholder(...args: unknown[]): void;
+	setMaxLength(...args: unknown[]): void;
+	fitContent(...args: unknown[]): void;
+	deleteInputContent(...args: unknown[]): void;
+	addCloseButton(...args: unknown[]): void;
+	addKeydownFilter(fn: (event: KeyboardEvent) => boolean): void;
+	on(...args: unknown[]): void;
+}
+
 export interface TextBoxCoreAccess {
 	getRoot: () => HTMLElement | null;
 	getInput: () => HTMLInputElement | null;

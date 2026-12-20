@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import YMNumberVar from '../YMNumberVar.vue';
-import type { NumberVarApi } from '../number-var-api';
-import { elementDataOf } from '../../../../utils/element-data';
+type NumberVarApi = InstanceType<typeof YMNumberVar>;
 
 describe('YMNumberVar', () => {
 	it('write number switches to constant and stores value', () => {
@@ -67,7 +66,7 @@ describe('YMNumberVar', () => {
 		expect(typeof vm.write).toBe('function');
 		expect(typeof vm.switch).toBe('function');
 		expect(typeof (wrapper.element as unknown as NumberVarApi).read).toBe('undefined');
-		expect(elementDataOf<NumberVarApi>(wrapper.element).mode).toBe('constant');
+		expect(wrapper.classes()).toContain('constant');
 	});
 
 	it('disable adds disabled class', () => {

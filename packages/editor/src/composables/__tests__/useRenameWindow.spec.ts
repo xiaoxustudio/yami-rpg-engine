@@ -13,8 +13,8 @@ vi.mock('@app/stores/local', () => ({
 const getFrame = (id: string): HTMLElement => document.getElementById(id) as HTMLElement;
 
 const getInputValue = (id: string): string => {
-	const el = document.getElementById(id) as HTMLElement & { input?: HTMLInputElement };
-	return el?.input?.value ?? '';
+	const input = document.getElementById(id)?.querySelector('input') as HTMLInputElement | null;
+	return input?.value ?? '';
 };
 
 describe('useRenameWindow（重命名窗口 composable：form 状态 + open/confirm/closed）', () => {

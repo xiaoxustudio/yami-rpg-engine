@@ -1,3 +1,5 @@
+import { h, type VNodeChild } from 'vue';
+import { renderDetached } from '../../../utils/detached';
 import { elementDataOf } from '../../../utils/element-data';
 import { getWindowFramesLength } from '../../../utils/dom';
 import { Timer as MenuTimer } from '../../../utils/timer';
@@ -55,8 +57,6 @@ export interface MenuApi {
 
 type MenuItemElement = HTMLElement & {
 	dataValue?: MenuItem;
-	label?: HTMLElement;
-	accelerator?: HTMLElement;
 };
 
 interface MenuItemData {
@@ -65,7 +65,13 @@ interface MenuItemData {
 
 const menuItemData = (el: unknown): MenuItemData => elementDataOf<MenuItemData>(el);
 
-export function createMenuApi(el: HTMLElement): MenuApi {
+export interface MenuApiOptions {
+	host?: boolean;
+}
+
+export function createMenuApi(el: HTMLElement, options?: MenuApiOptions): MenuApi {
+	const host = options?.host === true;
+	if (host) el.style.display = 'none';
 	const menu = {
 		el,
 		state: 'closed',
@@ -116,7 +122,8 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 		for (let i = 0; i < items.length; i++) {
 			el.appendChild(createItem(items[i]));
 		}
-		document.body.appendChild(el);
+		if (host) el.style.display = 'block';
+		else document.body.appendChild(el);
 		computeMenuWidth();
 		const { width, height } = rect(el);
 		const dpx = 1 / window.devicePixelRatio;
@@ -140,12 +147,13 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 	function computeMenuWidth(): void {
 		let labelWidth = 0;
 		let acceleratorWidth = 0;
-		for (const li of el.childNodes) {
-			const { label, accelerator } = li as MenuItemElement;
-			if (label !== undefined) {
+		for (const li of el.children) {
+			const label = li.querySelector('.menu-label') as HTMLElement | null;
+			const accelerator = li.querySelector('.menu-accelerator') as HTMLElement | null;
+			if (label !== null) {
 				labelWidth = Math.max(labelWidth, label.offsetWidth);
 			}
-			if (accelerator !== undefined) {
+			if (accelerator !== null) {
 				acceleratorWidth = Math.max(acceleratorWidth, accelerator.offsetWidth);
 			}
 		}
@@ -167,7 +175,12 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 			menu.dataItems = null;
 			menu.parent = null;
 			menu.buttonPressed = false;
-			document.body.removeChild(clear());
+			if (host) {
+				clear();
+				el.style.display = 'none';
+			} else {
+				document.body.removeChild(clear());
+			}
 			offWindow('blur', menu.windowBlur);
 			offWindow('pointerdown', menu.windowPointerdown);
 			offWindow('pointerup', menu.windowPointerup);
@@ -184,54 +197,46 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 	}
 
 	function createItem(item: MenuItem): HTMLElement {
-		switch (item.type) {
-			case 'separator': {
-				const separator = document.createElement('div');
-				separator.classList.add('menu-separator');
-				return separator;
-			}
-			default: {
-				const li = document.createElement('div');
-				li.classList.add('menu-item');
-				menuItemData(li).dataValue = item;
-				if (item.enabled === false) {
-					li.classList.add('disabled');
-				}
-				if (item.checked === true) {
-					const mark = document.createElement('div');
-					mark.classList.add('menu-checked');
-					mark.textContent = '\u2713';
-					li.appendChild(mark);
-				}
-				if (item.icon !== undefined) {
-					li.appendChild(item.icon!);
-				}
-				if (item.label !== undefined) {
-					const label = document.createElement('div');
-					label.classList.add('menu-label');
-					label.textContent = item.label;
-					(li as MenuItemElement).label = label;
-					li.appendChild(label);
-				}
-				if (item.accelerator !== undefined) {
-					const accelerator = document.createElement('div');
-					accelerator.classList.add('menu-accelerator');
-					accelerator.textContent = item.accelerator;
-					(li as MenuItemElement).accelerator = accelerator;
-					li.appendChild(accelerator);
-				}
-				if (item.style !== undefined) {
-					li.classList.add(item.style);
-				}
-				if (item.submenu !== undefined) {
-					const subMark = document.createElement('div');
-					subMark.classList.add('menu-sub-mark');
-					subMark.textContent = '>';
-					li.appendChild(subMark);
-				}
-				return li;
-			}
+		if (item.type === 'separator') {
+			return renderDetached(h('div', { class: 'menu-separator' }));
 		}
+		let iconHost: HTMLElement | null = null;
+		const children: VNodeChild[] = [];
+		if (item.checked === true) {
+			children.push(h('div', { class: 'menu-checked' }, '\u2713'));
+		}
+		if (item.icon !== undefined) {
+			children.push(
+				h('div', {
+					ref: (target: unknown) => {
+						iconHost = target instanceof HTMLElement ? target : null;
+					}
+				})
+			);
+		}
+		if (item.label !== undefined) {
+			children.push(h('div', { class: 'menu-label' }, item.label));
+		}
+		if (item.accelerator !== undefined) {
+			children.push(h('div', { class: 'menu-accelerator' }, item.accelerator));
+		}
+		if (item.submenu !== undefined) {
+			children.push(h('div', { class: 'menu-sub-mark' }, '>'));
+		}
+		const li = renderDetached(
+			h(
+				'div',
+				{
+					class: ['menu-item', item.style, { disabled: item.enabled === false }]
+				},
+				children
+			)
+		) as MenuItemElement;
+		if (iconHost !== null && item.icon !== undefined) {
+			(iconHost as HTMLElement).replaceWith(item.icon);
+		}
+		menuItemData(li).dataValue = item;
+		return li;
 	}
 
 	function select(element: HTMLElement): void {
@@ -303,8 +308,7 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 									x = r.left - width;
 								}
 								menu.submenu?.close();
-								const subEl = document.createElement('div');
-								subEl.classList.add('menu-list');
+								const subEl = renderDetached(h('div', { class: 'menu-list' }));
 								menu.submenu = createMenuApi(subEl);
 								menu.submenu.parentMenuItem = element;
 								menu.submenu.popup(
@@ -508,11 +512,4 @@ export function createMenuApi(el: HTMLElement): MenuApi {
 		pointerenter
 	});
 	return menu;
-}
-
-export function createMenuListElement(): HTMLElement {
-	const el = document.createElement('div');
-	el.classList.add('menu-list');
-	createMenuApi(el);
-	return el;
 }

@@ -24,24 +24,6 @@ const emit = defineEmits<{
 	open: [];
 }>();
 
-type ColorBoxApi = HTMLElement & {
-	dataValue?: string;
-	foreground?: HTMLElement | null;
-	inputEventEnabled?: boolean;
-	read(): string;
-	write(color: string): void;
-	input(color: string): void;
-	enable(): void;
-	disable(): void;
-	on(
-		type: string,
-		listener: (event: Event) => void,
-		options?: boolean | AddEventListenerOptions
-	): void;
-	keydown(event: KeyboardEvent): void;
-	mouseclick(event: Event): void;
-};
-
 const root = ref<HTMLElement | null>(null);
 const foreground = ref<HTMLElement | null>(null);
 
@@ -187,15 +169,6 @@ onMounted(() => {
 	const el = root.value;
 	if (!el) return;
 	el.tabIndex = 0;
-	Object.defineProperty(el, 'dataValue', {
-		configurable: true,
-		get: () => dataValue,
-		set: (value: string) => {
-			dataValue = value;
-		}
-	});
-	(el as ColorBoxApi).foreground = foreground.value;
-	(el as ColorBoxApi).inputEventEnabled = false;
 	write(props.modelValue);
 	if (props.disabled) disable();
 });

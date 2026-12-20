@@ -4,6 +4,14 @@ import { dispatchChangeEvent } from './dom';
 
 export type HistoryOperation = 'undo' | 'redo';
 
+export interface HistoryInputElement extends HTMLInputElement {
+	history: { reset(): void };
+}
+
+export interface HistoryTextAreaElement extends HTMLTextAreaElement {
+	history: { reset(): void };
+}
+
 export interface IEditableHistory {
 	stack: unknown[];
 	index: number;

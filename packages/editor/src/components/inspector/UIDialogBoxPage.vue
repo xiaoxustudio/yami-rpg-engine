@@ -1,4 +1,5 @@
 <template>
+	<div class="uiElement-shared-head" />
 	<DetailBox open>
 		<DetailSummary>{{
 			t('components.uiDialogBox-properties-grid.label') || 'DialogBox Properties'
@@ -8,6 +9,7 @@
 			<UIDialogBoxEffectSection />
 		</div>
 	</DetailBox>
+	<div class="uiElement-shared-tail" />
 </template>
 
 <script setup lang="ts">

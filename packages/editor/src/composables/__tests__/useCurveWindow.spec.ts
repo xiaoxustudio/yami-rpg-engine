@@ -8,7 +8,6 @@ import { Animation } from '@app/animation/animation-window.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Easing } from '@app/data/transition-window.ts';
 import { Timer } from '@app/utils/timer';
-import { setElementApi } from '@yami/ui-kit';
 import { read } from '@app/utils/element-utils';
 
 vi.mock('@app/utils/css', async (importOriginal) => ({
@@ -116,7 +115,15 @@ const createListControl = () => {
 			getList().classList.toggle('hidden', !visible);
 		})
 	};
-	setElementApi(getList(), control);
+	const listEl = getList() as HTMLElement & { __vueParentComponent?: unknown };
+	Object.defineProperty(listEl, '__vueParentComponent', {
+		configurable: true,
+		value: {
+			exposed: { root: listEl, ...control },
+			parent: null,
+			type: { name: 'TestListControl' }
+		}
+	});
 	listControl = control;
 	return control;
 };

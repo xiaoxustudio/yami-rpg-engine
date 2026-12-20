@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { elementDataOf } from '../../../utils/element-data';
 import { addClass, removeClass, hasClass, hide, show, rect } from '../../../utils/dom';
 import {
@@ -18,11 +18,6 @@ interface TabDraggingEvent {
 	offsetX: number;
 	mode?: 'close' | 'popup';
 	relate?(event: PointerEvent): boolean;
-}
-
-interface TabElement extends HTMLElement {
-	item: TabItem;
-	text: HTMLElement;
 }
 
 interface TabDragTarget extends HTMLElement {
@@ -90,33 +85,51 @@ const emit = defineEmits<{
 const root = ref<HTMLElement | null>(null);
 
 const gestureActive = ref(false);
+const tabs = shallowRef<TabItem[]>([]);
+const selectedItem = shallowRef<TabItem | undefined>(undefined);
 
 let selectionIndex = 0;
+const tabKeys = new WeakMap<TabItem, number>();
+let tabKeySeq = 0;
+
+const tabKey = (item: TabItem): number => {
+	let key = tabKeys.get(item);
+	if (key === undefined) {
+		key = ++tabKeySeq;
+		tabKeys.set(item, key);
+	}
+	return key;
+};
+
+const bindTab = (item: TabItem, target: unknown): void => {
+	if (!(target instanceof HTMLElement)) return;
+	const text = target.querySelector('.tab-text') as HTMLElement | null;
+	(target as HTMLElement & { text?: HTMLElement | null }).text = text;
+	tabData(target).item = item;
+	item.tab = target;
+};
+
+const dataItems = (el: TabBarElement | null): TabItem[] => (el?.data ?? []) as TabItem[];
 
 const read = (): TabItem | undefined => {
 	const el = root.value as TabBarElement | null;
-	if (!el) return undefined;
-	const item = el.querySelector('.selected') as HTMLElement | null;
-	return item ? tabData(item).item : undefined;
+	const item = selectedItem.value;
+	if (!el || item === undefined || !dataItems(el).includes(item)) return undefined;
+	return item;
 };
 
 const write = (value: TabItem | undefined): void => {
 	const el = root.value as TabBarElement | null;
 	if (!el) return;
-	const items = el.childNodes;
-	const length = items.length;
-	if (length !== 0) {
+	const items = dataItems(el);
+	if (items.length !== 0) {
 		unselect();
-		let target: HTMLElement | undefined;
-		for (let i = 0; i < length; i++) {
-			if (tabData(items[i]).item === value) {
-				selectionIndex = i;
-				target = items[i] as HTMLElement;
-				break;
-			}
-		}
-		if (target !== undefined) {
-			addClass(target, 'selected');
+		const index = items.indexOf(value as TabItem);
+		let target: TabItem | undefined;
+		if (index !== -1) {
+			selectionIndex = index;
+			target = value as TabItem;
+			selectedItem.value = target;
 		}
 		if (el.writeEventEnabled) {
 			const writeEvent = createPayloadEvent('write', {} as { value?: TabItem | undefined });
@@ -131,27 +144,7 @@ const update = (): void => {
 	const el = root.value as TabBarElement | null;
 	if (!el) return;
 	clear();
-	for (const item of el.data!) {
-		let tab = item.tab;
-		if (tab === undefined) {
-			tab = item.tab = document.createElement('div');
-			addClass(tab, 'tab-item');
-			const text = document.createElement('div');
-			addClass(text, 'tab-text');
-			text.textContent = parseTabName(item);
-			(tab as HTMLElement & { draggable: boolean }).draggable = true;
-			tabData(tab).item = item;
-			(tab as TabElement & { text: HTMLElement }).text = text;
-			tab.appendChild(text);
-			if (item.type !== 'directory') {
-				const mark = document.createElement('div');
-				addClass(mark, 'tab-close');
-				mark.textContent = '\u2716';
-				tab.appendChild(mark);
-			}
-		}
-		el.appendChild(tab);
-	}
+	tabs.value = dataItems(el).slice();
 };
 
 const parseTabName = (item: TabItem): string => core.parseTabName(item);
@@ -171,12 +164,7 @@ const select = (item: TabItem): void => {
 };
 
 const unselect = (): void => {
-	const el = root.value as TabBarElement | null;
-	if (!el) return;
-	const item = el.querySelector('.selected') as HTMLElement | null;
-	if (item) {
-		removeClass(item, 'selected');
-	}
+	selectedItem.value = undefined;
 };
 
 const insert = (item: TabItem): void => {
@@ -265,21 +253,12 @@ const closeTabsToTheRight = (item: TabItem): void => {
 const find = (meta: TabItemMeta): TabItem | undefined => {
 	const el = root.value as TabBarElement | null;
 	if (!el) return undefined;
-	// oxlint-disable-next-line no-explicit-any
-	for (const node of el.childNodes as NodeListOf<any>) {
-		const nodeItem = tabData(node).item;
-		if (nodeItem && nodeItem.meta === meta) {
-			return nodeItem;
-		}
-	}
-	return undefined;
+	return dataItems(el).find((item) => item.meta === meta);
 };
 
 const clear = (): void => {
-	const el = root.value as TabBarElement | null;
-	if (!el) return;
 	unselect();
-	el.textContent = '';
+	tabs.value = [];
 };
 
 const on = (
@@ -470,9 +449,8 @@ const dragover = (event: DragEvent): void => {
 				break;
 		}
 	} else {
-		const elements = el.childNodes;
-		const index = elements.length - 1;
-		const last = elements[index] as HTMLElement;
+		const elements = el.querySelectorAll<HTMLElement>('.tab-item');
+		const last = elements[elements.length - 1];
 		if (last === dragging.target) {
 			hide(hint);
 			return;
@@ -506,10 +484,7 @@ const drop = (event: DragEvent): void => {
 		if (dIndex !== null) {
 			selectionIndex = dIndex;
 			update();
-			const selectedEl = el.childNodes[selectionIndex] as HTMLElement | undefined;
-			if (selectedEl) {
-				addClass(selectedEl, 'selected');
-			}
+			selectedItem.value = items[selectionIndex];
 		}
 	}
 	dragend();
@@ -623,7 +598,20 @@ onBeforeUnmount(() => {
 		@dragleave="dragleave"
 		@drop="drop"
 		@dragend="dragend"
-	/>
+	>
+		<div
+			v-for="item in tabs"
+			:key="tabKey(item)"
+			class="tab-item"
+			:class="{ selected: item === selectedItem }"
+			:ref="(el) => bindTab(item, el)"
+			:data-tab="item.meta?.guid ?? ''"
+			draggable="true"
+		>
+			<div class="tab-text">{{ parseTabName(item) }}</div>
+			<div v-if="item.type !== 'directory'" class="tab-close">&#x2716;</div>
+		</div>
+	</div>
 </template>
 
 <style module lang="scss">

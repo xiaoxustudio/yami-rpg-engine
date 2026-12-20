@@ -6,7 +6,6 @@
 		:file-system="childFileSystem"
 		:path-util="childPathUtil"
 		:menu-state="childMenuState"
-		:create-text-box="childCreateTextBox"
 	/>
 	<YMFileHeadPane
 		ref="headEl"
@@ -30,7 +29,6 @@
 		:path-util="props.pathUtil"
 		:file-classes="props.fileClasses"
 		:set-icon-clip="props.setIconClip"
-		:create-text-box="props.createTextBox"
 	/>
 </template>
 
@@ -109,7 +107,6 @@ import type {
 	PathHost,
 	PathLiteHost,
 	ReferenceHost,
-	TextBoxFactory,
 	WindowHost
 } from '../file-browser/host';
 import {
@@ -136,8 +133,6 @@ interface Props {
 	/** 条目构造器：`instanceof` 判断与 `stat.bigint` 都依赖它，不传则浏览器不可用 */
 	fileClasses: FileClassesHost;
 	menuState?: () => string;
-	/** 工厂交回纯 DOM；能力经旁表（`createTextBoxHost` 统一取） */
-	createTextBox?: TextBoxFactory;
 	dataApi?: DataHost;
 	windowApi?: WindowHost;
 	glApi?: GlHost;
@@ -156,7 +151,6 @@ const props = withDefaults(defineProps<Props>(), {
 	pathUtil: () => PATH_DEFAULTS,
 	localize: () => LOCALIZE_DEFAULTS,
 	menuState: () => '',
-	createTextBox: () => null,
 	dataApi: () => DATA_DEFAULTS,
 	windowApi: () => WINDOW_DEFAULTS,
 	glApi: () => GL_DEFAULTS,
@@ -198,7 +192,6 @@ const childFileSystem: FileSystemLiteHost = {
 };
 const childPathUtil: PathLiteHost = { dirname: (p) => Path.dirname(p) };
 const childMenuState = () => props.menuState?.() ?? '';
-const childCreateTextBox = props.createTextBox;
 
 let display: 'normal' | 'search' = 'normal';
 let keyword: RegExp | null = null;

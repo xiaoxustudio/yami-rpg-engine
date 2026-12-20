@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPageManagerElement } from '@yami/ui-kit';
 
 vi.unmock('@app/inspector/element-page.ts');
 
@@ -152,8 +151,12 @@ describe('UIElement.open 与「控件尚未登记」', () => {
 		inspectorPageSync.uiImage.reset(pageSync);
 	});
 
-	it('首次 open 前已经 switch 过：initialize 会把事件/脚本/参数分组搬进当前页', () => {
-		const manager = createPageManagerElement();
+	it('共享分组改由 Vue Teleport 挂载，initialize 不再搬运页面 DOM', () => {
+		const manager = document.createElement('div') as unknown as HTMLElement & {
+			switch(value: string | null): void;
+		};
+		manager.className = 'page-manager';
+		manager.switch = () => {};
 		const imagePage = document.createElement('div');
 		imagePage.className = 'page-frame';
 		imagePage.setAttribute('value', 'uiImage');
@@ -172,11 +175,6 @@ describe('UIElement.open 与「控件尚未登记」', () => {
 
 		controls['uiElement-name'] = makeEl() as never;
 		controls['uiElement-pointerEvents'] = makeEl() as never;
-		controls['uiElement-general-group'] = generalGroup as never;
-		controls['uiElement-transform-group'] = transformGroup as never;
-		controls['uiElement-events-group'] = eventsGroup as never;
-		controls['uiElement-scripts-group'] = scriptsGroup as never;
-		controls['uiElement-parameter-pane'] = parameterPane as never;
 		controls['uiElement-events'] = makeEl() as never;
 		controls['uiElement-scripts'] = makeEl() as never;
 
@@ -185,14 +183,14 @@ describe('UIElement.open 与「控件尚未登记」', () => {
 		Inspector.uiElement.target = null;
 		Inspector.uiElement._openRetry = undefined;
 
-		// 真机顺序：`Inspector.open` 先 manager.switch(type)，这时 UIElement 还没注册 switch 监听
 		manager.switch('uiWindow');
 		Inspector.type = 'uiWindow';
 
 		Inspector.uiElement.open(openNode('enabled'));
 
-		expect(windowPage.contains(eventsGroup)).toBe(true);
-		expect(windowPage.contains(scriptsGroup)).toBe(true);
-		expect(windowPage.contains(parameterPane)).toBe(true);
+		expect(eventsGroup.parentElement).toBe(imagePage);
+		expect(scriptsGroup.parentElement).toBe(imagePage);
+		expect(parameterPane.parentElement).toBe(imagePage);
+		expect(windowPage.contains(eventsGroup)).toBe(false);
 	});
 });

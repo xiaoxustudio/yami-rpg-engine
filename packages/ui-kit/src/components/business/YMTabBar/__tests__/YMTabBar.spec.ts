@@ -34,7 +34,7 @@ interface TabBarElement extends HTMLElement {
 const listData = (el: unknown): { dragging: unknown } => elementDataOf<{ dragging: unknown }>(el);
 
 describe('YMTabBar', () => {
-	it('mounts and exposes api', () => {
+	it('mounts and exposes api', async () => {
 		const wrapper = mount(YMTabBar);
 		expect(wrapper.element.classList.contains('tab-bar')).toBe(true);
 		const el = wrapper.element as unknown as TabBarElement;
@@ -58,12 +58,13 @@ describe('YMTabBar', () => {
 		}
 	});
 
-	it('update renders tabs with close marks', () => {
+	it('update renders tabs with close marks', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const texts = Array.from(el.querySelectorAll('.tab-text')).map(
 			(n) => (n as HTMLElement).textContent
 		);
@@ -72,37 +73,41 @@ describe('YMTabBar', () => {
 		expect(el.querySelectorAll('.tab-close').length).toBe(2);
 	});
 
-	it('write selects matching tab and dispatches event', () => {
+	it('write selects matching tab and dispatches event', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		let written = null;
 		el.on('write', (e: Event & { value: unknown }) => (written = e.value));
 		el.write(data[1]);
+		await nextTick();
 		expect(el.querySelectorAll('.tab-item')[1].classList.contains('selected')).toBe(true);
 		expect(written).toBe(data[1]);
 	});
 
-	it('select dispatches select event', () => {
+	it('select dispatches select event', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		let selected = null;
 		el.on('select', (e: Event & { value: unknown }) => (selected = e.value));
 		el.select(data[0]);
 		expect(selected).toBe(data[0]);
 	});
 
-	it('insert adds tab after selection', () => {
+	it('insert adds tab after selection', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		el.select(data[1]);
 		const node = { icon: 'C', name: 'Gamma', type: 'file', meta: 'm4' };
 		el.insert(node);
@@ -110,12 +115,13 @@ describe('YMTabBar', () => {
 		expect(data.indexOf(node)).toBe(2);
 	});
 
-	it('close removes tab and selects neighbor', () => {
+	it('close removes tab and selects neighbor', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		el.select(data[1]);
 		let closed = null;
 		el.on('closed', (e: Event & { closedItems: unknown }) => (closed = e.closedItems));
@@ -127,36 +133,39 @@ describe('YMTabBar', () => {
 		expect(el.read()).toBe(dir);
 	});
 
-	it('closeByProperty closes matching tab', () => {
+	it('closeByProperty closes matching tab', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const beta = data[1];
 		el.closeByProperty('meta', 'm2');
 		expect(data).not.toContain(beta);
 	});
 
-	it('closeOtherTabs keeps only target and dirItem', () => {
+	it('closeOtherTabs keeps only target and dirItem', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.dirItem = data[2];
 		el.update();
+		await nextTick();
 		const alpha = data[0];
 		const dir = data[2];
 		el.closeOtherTabs(alpha);
 		expect(data).toEqual([alpha, dir]);
 	});
 
-	it('find locates tab by meta', () => {
+	it('find locates tab by meta', async () => {
 		const wrapper = mount(YMTabBar);
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		expect(el.find('m2')).toBe(data[1]);
 		expect(el.find('none')).toBe(undefined);
 	});
@@ -167,6 +176,7 @@ describe('YMTabBar', () => {
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
 		const closeMark = tab.querySelector('.tab-close') as HTMLElement;
 		closeMark.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
@@ -178,23 +188,26 @@ describe('YMTabBar', () => {
 		expect(listData(el).dragging).toBe(null);
 	});
 
-	it('pointerdown on tab selects it', () => {
+	it('pointerdown on tab selects it', async () => {
 		const wrapper = mount(YMTabBar, { attachTo: document.body });
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[2] as HTMLElement;
 		tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+		await nextTick();
 		expect(tab.classList.contains('selected')).toBe(true);
 	});
 
-	it('close 拖动期间再次 pointerdown：dragend 不因 hint 为 null 而中断', () => {
+	it('close 拖动期间再次 pointerdown：dragend 不因 hint 为 null 而中断', async () => {
 		const wrapper = mount(YMTabBar, { attachTo: document.body });
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
 		const closeMark = tab.querySelector('.tab-close') as HTMLElement;
 		closeMark.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
@@ -209,6 +222,7 @@ describe('YMTabBar', () => {
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		let popped: unknown = 'unset';
 		el.on('popup', (e: Event & { value: unknown }) => (popped = e.value));
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
@@ -228,6 +242,7 @@ describe('YMTabBar', () => {
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
 		const closeMark = tab.querySelector('.tab-close') as HTMLElement;
 		closeMark.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
@@ -238,12 +253,13 @@ describe('YMTabBar', () => {
 		expect(listData(el).dragging).toBe(null);
 	});
 
-	it('拖拽途中卸载：组件子树之外的 hint 被显式回收', () => {
+	it('拖拽途中卸载：组件子树之外的 hint 被显式回收', async () => {
 		const wrapper = mount(YMTabBar, { attachTo: document.body });
 		const el = wrapper.element as unknown as TabBarElement;
 		const data = makeData();
 		el.data = data;
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
 		tab.dispatchEvent(new Event('dragstart', { bubbles: true }));
 		expect(listData(el).dragging).toBeTruthy();
@@ -260,6 +276,7 @@ describe('YMTabBar', () => {
 		const el = wrapper.element as unknown as TabBarElement;
 		el.data = makeData();
 		el.update();
+		await nextTick();
 		const tab = el.querySelectorAll('.tab-item')[0] as HTMLElement;
 		const closeMark = tab.querySelector('.tab-close') as HTMLElement;
 		closeMark.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));

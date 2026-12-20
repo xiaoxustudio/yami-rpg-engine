@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { addScrollbars } from '@app/utils/element-utils';
-import { elementDataOf } from '@yami/ui-kit';
 import type { YamiElement } from '@app/types/element-api';
 
 describe('addScrollbars 集成（9.45-9.48 回归保护）', () => {
-	it('creates horizontal/vertical scroll bars bound to target', () => {
+	it('creates horizontal/vertical scroll bars bound to target', async () => {
 		const target = document.createElement('div');
 		target.style.cssText = 'width:200px;height:200px;overflow:auto;position:relative;';
 		const content = document.createElement('div');
@@ -25,12 +25,10 @@ describe('addScrollbars 集成（9.45-9.48 回归保护）', () => {
 		const vBar = parent.querySelector('.scroll-bar.vertical');
 		expect(hBar).toBeTruthy();
 		expect(vBar).toBeTruthy();
-		expect(elementDataOf<{ target?: HTMLElement | null }>(hBar).target).toBe(target);
-		expect(elementDataOf<{ target?: HTMLElement | null }>(vBar).target).toBe(target);
 
 		let userscrollCount = 0;
 		target?.addEventListener?.('userscroll', () => userscrollCount++);
-		const thumb = elementDataOf<{ thumb?: HTMLElement }>(vBar).thumb;
+		const thumb = vBar?.querySelector('.scroll-thumb');
 		const fire = (el: EventTarget, type: string, props: PointerEventInit) => {
 			const ev = new PointerEvent(type, {
 				bubbles: true,
@@ -43,6 +41,7 @@ describe('addScrollbars 集成（9.45-9.48 回归保护）', () => {
 			return ev;
 		};
 		fire(thumb!, 'pointerdown', { clientX: 15, clientY: 20 });
+		await nextTick();
 		fire(window, 'pointermove', { clientX: 15, clientY: 80, pointerId: 1 });
 		expect(target.scrollTop).toBeGreaterThan(0);
 		expect(userscrollCount).toBeGreaterThan(0);

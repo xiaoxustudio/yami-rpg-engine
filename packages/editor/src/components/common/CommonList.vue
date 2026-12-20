@@ -25,12 +25,13 @@ const ym = ref<{
 	read(): unknown;
 	write(value: unknown): void;
 	reload(): HTMLElement;
-	appendElement(element: HTMLElement): void;
+	appendItem(item: { value: unknown; text: string; count?: number; comment?: boolean }): void;
+	updateItem(index: number, patch: { text?: string; count?: number; comment?: boolean }): void;
 	update(): void;
 	resize(): void;
 	updateHeadAndFoot(): void;
 	updateOnResize(element?: HTMLElement): void;
-	select(element: HTMLElement): void;
+	select(index: number): void;
 	unselect(): void;
 	scrollToItem(index: number): void;
 	selectRelative(direction: 'up' | 'down'): void;
@@ -47,12 +48,21 @@ const root = computed<HTMLElement | null>(() => ym.value?.root ?? null);
 const read = (): unknown => ym.value?.read();
 const write = (value: unknown): void => ym.value?.write(value);
 const reload = (): HTMLElement => ym.value?.reload() as HTMLElement;
-const appendElement = (element: HTMLElement): void => ym.value?.appendElement(element);
+const appendItem = (item: {
+	value: unknown;
+	text: string;
+	count?: number;
+	comment?: boolean;
+}): void => ym.value?.appendItem(item);
+const updateItem = (
+	index: number,
+	patch: { text?: string; count?: number; comment?: boolean }
+): void => ym.value?.updateItem(index, patch);
 const update = (): void => ym.value?.update();
 const resize = (): void => ym.value?.resize();
 const updateHeadAndFoot = (): void => ym.value?.updateHeadAndFoot();
 const updateOnResize = (element?: HTMLElement): void => ym.value?.updateOnResize(element);
-const select = (element: HTMLElement): void => ym.value?.select(element);
+const select = (index: number): void => ym.value?.select(index);
 const unselect = (): void => ym.value?.unselect();
 const scrollToItem = (index: number): void => ym.value?.scrollToItem(index);
 const selectRelative = (direction: 'up' | 'down'): void => ym.value?.selectRelative(direction);
@@ -68,7 +78,8 @@ defineExpose({
 	read,
 	write,
 	reload,
-	appendElement,
+	appendItem,
+	updateItem,
 	update,
 	resize,
 	updateHeadAndFoot,

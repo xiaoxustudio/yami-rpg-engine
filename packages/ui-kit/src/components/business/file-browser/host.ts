@@ -4,7 +4,7 @@
  * 迁移口径（2026-11 起，`YMFileNavPane` / `YMFileBodyPane` 的 text box 已按此收口）：
  *
  *   1. **元素只作 DOM**：不往元素上挂 `write/read/getFocus/fitContent/...`；
- *   2. **能力统一经旁表**：`setElementApi(el, api)` 登记，`getElementApi<T>(el)` 取；
+ *   2. **能力统一经 Vue 组件实例 expose**：通过 `controlApiOfElement` 从根元素反查组件 API；
  *   3. **工厂只返回元素**：`() => HTMLElement | null`（不是 `{root, api}` 对，也不是元素自带方法）；
  *   4. 宿主注入的对象（目录 / 文件系统 / 窗口 / GL / 剪贴板 …）在这里**有名字、有签名**，
  *      组件 props 不再用 `any` 把契约抹平。
@@ -12,8 +12,6 @@
  * 本文件只放「类型 + 纯适配器」：没有 DOM 状态、不持有元素引用，因此任何时刻都能安全构造。
  * 组件的 `withDefaults(defineProps<…>())` 直接复用下面的 `*_DEFAULTS`，默认值与类型同源。
  */
-import type { TextBoxApi } from '../../basic/YMTextBox/text-box-api';
-import { getElementApi } from '../../../utils/element-apis';
 
 /* =====================================================================================
  * 1. 文件模型（自 `YMFileBodyPane.vue` 内部声明提升；组件内仍以 FileBodyFile 等旧名别名引用）
@@ -265,44 +263,6 @@ export interface EditorHost {
 /* =====================================================================================
  * 3. 元素能力适配：工厂 → 元素 → 旁表 API
  * ===================================================================================== */
-
-/** 元素工厂：只交回 DOM（现有用法：`createTextBoxElement().root`、editor 的 `textBoxFactory`） */
-export type TextBoxFactory = () => HTMLElement | null;
-
-/** 文本框默认最大长度（现有用法：nav / body 都写死 64） */
-export const DEFAULT_TEXT_BOX_MAX_LENGTH = 64;
-
-/**
- * 文本框宿主适配器。
- *
- * 它把「工厂 + 旁表」这两件事收成一个对象：
- *   - `create()`：调工厂拿到元素，立即从旁表取 `TextBoxApi` 并 `setMaxLength`（能力已就绪）；
- *   - `api(el)`：按元素取能力，**懒解析**——元素被移动/重插都不影响，旁表是 WeakMap。
- *
- * 生命周期：工厂每次调用产出一个**新元素**（是一次性输入框），宿主不缓存元素；
- * 元素从 DOM 移除后由 WeakMap 自动回收，没有 dispose 步骤。
- */
-export interface TextBoxHost {
-	create(): HTMLElement | null;
-	api(el: HTMLElement | null): TextBoxApi | null;
-}
-
-export function createTextBoxHost(
-	factory?: TextBoxFactory,
-	options: { maxLength?: number } = {}
-): TextBoxHost {
-	const maxLength = options.maxLength ?? DEFAULT_TEXT_BOX_MAX_LENGTH;
-	const api = (el: HTMLElement | null): TextBoxApi | null => getElementApi<TextBoxApi>(el);
-	return {
-		create() {
-			const el = factory?.() ?? null;
-			if (!el) return null;
-			api(el)?.setMaxLength(maxLength);
-			return el;
-		},
-		api
-	};
-}
 
 /**
  * 图标裁剪钩子（现有用法：`props.setIconClip?.(icon, path, cx, cy, cw, ch)`）。

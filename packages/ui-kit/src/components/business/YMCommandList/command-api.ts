@@ -95,6 +95,7 @@ type CommandContent = {
 
 type CommandItemElement = HTMLElement & {
 	rowKey?: string;
+	mark?: string;
 	dataValue?: number;
 	contents: CommandContent[] | null;
 	dataKey: boolean;
@@ -106,7 +107,6 @@ type CommandItemElement = HTMLElement & {
 	enabled?: boolean;
 	fold?: HTMLElement;
 	folded?: boolean;
-	ellipsis?: HTMLElement | null;
 	scriptLineText?: string;
 };
 
@@ -225,7 +225,7 @@ export interface CommandListApiOptions {
 /** 按变量文本的 `name`（`local-number-speed` 这类 id）在**已渲染**的行里找文本元素 */
 const findVariableTexts = (...ids: string[]): HTMLElement[] =>
 	Array.from(document.querySelectorAll<HTMLElement>('.command-text')).filter((el) =>
-		ids.includes((el as { name?: string }).name ?? '')
+		ids.includes(el.dataset.name ?? '')
 	);
 
 export const commandListStatics = {
@@ -480,12 +480,27 @@ function refreshRowsAfterSelection(list: {
 	dispatchUpdateEvent(list as never);
 }
 
+export interface CommandTextView {
+	text: string;
+	classes: string[];
+	name?: string;
+	varSpace?: string;
+	varType?: string;
+	varKey?: string;
+	varId?: string;
+	tooltip?: string;
+}
+
 export interface CommandRowDescriptor {
 	key: string;
 	index: number;
 	indent: number;
 	folded: boolean;
 	dataKey: boolean;
+	mark?: string;
+	hasDataItem: boolean;
+	textViews: CommandTextView[];
+	viewClass?: string;
 	selected: boolean;
 	disabled: boolean;
 	contents: CommandContent[];
@@ -600,6 +615,77 @@ function commandVisibleRange(list: {
 	return { start, end: Math.min(start + length, count) };
 }
 
+function buildTextViews(contents: CommandContent[]): CommandTextView[] {
+	const views: CommandTextView[] = [];
+	for (const content of contents) {
+		if (content.text === undefined) continue;
+		const classes: string[] = [];
+		if (content.color !== undefined) classes.push(content.color);
+		let name: string | undefined;
+		let varSpace: string | undefined;
+		let varType: string | undefined;
+		let varKey: string | undefined;
+		let varId: string | undefined;
+		if (content.textId) {
+			let id = content.textId;
+			const i = id.indexOf('-');
+			const j = id.indexOf('-', i + 1);
+			varSpace = id.slice(0, i);
+			varType = id.slice(i + 1, j);
+			varKey = id.slice(j + 1);
+			switch (varSpace) {
+				case 'local':
+					classes.push('local-variable-identifier');
+					break;
+				case 'global':
+					classes.push('global-variable-identifier');
+					break;
+				case 'attribute':
+				case 'enum': {
+					const string = varKey;
+					const k = string.lastIndexOf('-');
+					varKey = string.slice(0, k);
+					varId = string.slice(k + 1);
+					classes.push(`${varSpace}-identifier`);
+					id = id.slice(0, id.lastIndexOf('-'));
+					break;
+				}
+				case 'file':
+					classes.push('file-identifier');
+					break;
+				case 'scene':
+					classes.push('scene-identifier');
+					break;
+				case 'ui':
+					classes.push('ui-identifier');
+					break;
+			}
+			name = id;
+			classes.push(`${varType}-type`, 'command-text-identifier');
+		}
+		if (content.tooltip) classes.push('plugin-link');
+		if (content.class) classes.push(content.class);
+		views.push({
+			text: content.text,
+			classes,
+			name,
+			varSpace,
+			varType,
+			varKey,
+			varId,
+			tooltip: content.tooltip
+		});
+	}
+	return views;
+}
+
+function rowViewClassOf(contents: CommandContent[]): string | undefined {
+	for (const content of contents) {
+		if (content.class?.startsWith('parent:')) return content.class.slice('parent:'.length);
+	}
+	return undefined;
+}
+
 /** 从 `elements[]` 重建行模型（在 `update`/`resize` 之后调用） */
 function rebuildCommandRowModel(
 	list: { elements: CommandElementsView },
@@ -627,6 +713,10 @@ function rebuildCommandRowModel(
 			indent: element.dataIndent,
 			folded: element.folded === true,
 			dataKey: element.dataKey === true,
+			mark: (element as CommandItemElement & { mark?: string }).mark,
+			hasDataItem: element.dataItem != null,
+			textViews: buildTextViews(element.contents ?? []),
+			viewClass: rowViewClassOf(element.contents ?? []),
 			selected: hasSelection && i >= selection.start! && i <= selection.end!,
 			disabled: element.classList.contains('disabled'),
 			contents: element.contents ?? [],
@@ -757,9 +847,16 @@ export const commandListPrototype: Record<
 		this.resize();
 	},
 
-	getRowModel: function (): CommandRowModel {
+	getRowModel: function (this: CommandListHost): CommandRowModel {
 		const rows: CommandRowDescriptor[] = [];
-		for (const row of commandRowModel.rows) rows.push({ ...row });
+		for (const row of commandRowModel.rows) {
+			const element = this.elements[row.index] as CommandItemElement | undefined;
+			rows.push({
+				...row,
+				mark: element?.mark,
+				hasDataItem: element?.dataItem != null
+			});
+		}
 		return {
 			start: commandRowModel.start,
 			end: commandRowModel.end,
@@ -820,7 +917,15 @@ export const commandListPrototype: Record<
 		}
 		elData.renderedSignature = signature;
 		for (const child of Array.from(node.children)) {
-			if (!child.classList.contains('command-fold')) child.remove();
+			if (
+				!child.classList.contains('command-fold') &&
+				!child.classList.contains('command-line') &&
+				!child.classList.contains('command-mark-major') &&
+				!child.classList.contains('command-mark-minor') &&
+				!child.classList.contains('command-text')
+			) {
+				child.remove();
+			}
 		}
 		this.updateCommandElement(node);
 		const scriptLineText = source.scriptLineText;
@@ -1197,16 +1302,10 @@ export const commandListPrototype: Record<
 		const options = this.__options;
 		element.style.textIndent = this.computeTextIndent(rowOf(element).indent);
 
-		if (rowOf(element).dataKey) {
-			const mark = renderElement(h('span', { class: 'command-mark-major' }));
-			addClass(mark, 'command-mark-major');
-			mark.textContent = '>';
-			element.insertBefore(mark, element.firstElementChild);
-		} else {
-			const mark = renderElement(h('span', { class: 'command-mark-minor' }));
-			addClass(mark, 'command-mark-minor');
-			mark.textContent = ':';
-			element.insertBefore(mark, element.firstElementChild);
+		if ((element as CommandItemElement & { templateRow?: boolean }).templateRow) {
+			element.contents = null;
+			this.updateCommandElementFold(element);
+			return;
 		}
 
 		for (const content of element.contents!) {
@@ -1313,20 +1412,7 @@ export const commandListPrototype: Record<
 			const folded = !!command.folded;
 			if (element.folded !== folded) {
 				element.folded = folded;
-				if (folded) {
-					element.fold.textContent = '+';
-					if (!element.ellipsis) {
-						element.ellipsis = renderDetachedDiv('command-text');
-						element.ellipsis.textContent = ' ......';
-						element.appendChild(element.ellipsis!);
-					}
-				} else {
-					element.fold.textContent = '-';
-					if (element.ellipsis) {
-						element.ellipsis.remove();
-						element.ellipsis = null;
-					}
-				}
+				element.fold.textContent = folded ? '+' : '-';
 			}
 		}
 	},
@@ -2022,7 +2108,6 @@ export const commandListPrototype: Record<
 		const textOf = (element: CommandItemElement): string => {
 			let text = '';
 			for (const node of element.children) {
-				if (node === element.ellipsis) continue;
 				if (hasClass(node, 'command-fold')) continue;
 				if (hasClass(node, 'command-mark-major') || hasClass(node, 'command-mark-minor')) {
 					continue;
@@ -2050,7 +2135,6 @@ export const commandListPrototype: Record<
 					if (child === element.fold) continue;
 					child.remove();
 				}
-				element.ellipsis = null;
 				element.contents = contents;
 			} else {
 				text = textOf(element);
@@ -3360,21 +3444,6 @@ export function rebindCommandListApi(el: HTMLElement): HTMLElement {
 	bindCommandListOwnMembers(list);
 	attachCommandListListeners(list);
 	return el;
-}
-
-/**
- * 返回类型是 `HTMLElement & CommandListElementApi`。
- *
- * 刻意不留成裸 `HTMLElement`：**"元素上有哪些方法"只有 `CommandListElementApi` 一份定义**，
- * 拼错方法名在编译期就会报错（裸 `HTMLElement` 会让用例里的 `as HTMLElement & { … }` 断言
- * 变得"不可比"，TS2352）。需要额外形状的调用方请用 `as unknown as <形状>` 显式跨越。
- */
-export function createCommandListElement(
-	options: CommandListApiOptions = {}
-): HTMLElement & CommandListElementApi {
-	const el = renderDetachedDiv('command-list');
-	createCommandListApi(el, options);
-	return el as HTMLElement & CommandListElementApi;
 }
 
 /**

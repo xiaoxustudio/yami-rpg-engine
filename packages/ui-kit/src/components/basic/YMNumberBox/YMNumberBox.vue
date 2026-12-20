@@ -79,17 +79,20 @@ const measureText = (text: string, font: string): { width: number } => {
 	return context.measureText(text);
 };
 
-type NumberBoxHost = HTMLElement & {
-	input: HTMLInputElement | null;
-	read: typeof read;
-	write: typeof write;
-	enable: typeof enable;
-	disable: typeof disable;
-	getFocus: typeof getFocus;
-	on: typeof on;
-};
-
-defineExpose({ read, write, enable, disable, getFocus, on, input: inputEl, root });
+defineExpose({
+	read,
+	write,
+	enable,
+	disable,
+	getFocus,
+	on,
+	input: inputEl,
+	setDecimals: (value: number): void => {
+		decimalPlaces = Number(value);
+	},
+	getDecimals: (): number => decimalPlaces,
+	root
+});
 
 watch(
 	() => props.modelValue,
@@ -127,13 +130,6 @@ onMounted(() => {
 	}
 	input.addEventListener('wheel', (event) => inputWheel(event, decimalPlaces), {
 		passive: false
-	});
-	(el as NumberBoxHost).input = input;
-	Object.defineProperty(el, 'decimals', {
-		get: (): number => decimalPlaces,
-		set: (value: number): void => {
-			decimalPlaces = Number(value);
-		}
 	});
 	write(props.modelValue);
 	if (props.disabled) disable();

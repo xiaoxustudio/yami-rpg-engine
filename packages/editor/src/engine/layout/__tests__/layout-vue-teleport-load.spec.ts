@@ -107,10 +107,23 @@ const leavesOf = (
 	return out;
 };
 
-const valuesOf = (container: HTMLElement, cls: string): string[] =>
-	Array.from(container.children)
-		.filter((child) => child.classList.contains(cls))
-		.map((child) => child.getAttribute('value')!);
+const valuesOf = (container: HTMLElement, cls: string): string[] => {
+	const children = Array.from(container.children).filter((child) =>
+		child.classList.contains(cls)
+	);
+	const tabs = (container.parentElement as (HTMLElement & { tabs?: string[] }) | null)?.tabs;
+	if (!Array.isArray(tabs) || tabs.length === 0) {
+		return children.map((child) => child.getAttribute('value')!);
+	}
+	return children
+		.map((child, index) => ({
+			value: child.getAttribute('value')!,
+			index,
+			order: tabs.indexOf(child.getAttribute('value')!)
+		}))
+		.sort((a, b) => (a.order === -1 ? a.index : a.order) - (b.order === -1 ? b.index : b.order))
+		.map((item) => item.value);
+};
 
 const selectedOf = (nav: HTMLElement): string | null =>
 	nav.querySelector('.nav-item.selected')?.getAttribute('value') ?? null;

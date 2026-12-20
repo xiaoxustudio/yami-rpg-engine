@@ -72,7 +72,7 @@ describe('YMColorBox', () => {
 		expect(typeof vm.write).toBe('function');
 		expect(typeof vm.on).toBe('function');
 		const el = wrapper.element as unknown as ColorBoxRootEl;
-		expect(el.foreground.tagName).toBe('DIV');
+		expect(el.querySelector('.color-box-foreground')?.tagName).toBe('DIV');
 		expect(typeof (el as unknown as Record<string, unknown>).read).toBe('undefined');
 	});
 
