@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMParamList from '../YMParamList.vue';
-import { getListConfig } from '../../../../utils/list-config';
-import { ParamListHistory } from '../param-history';
+import YMParamList from '@ui-kit/components/business/YMParamList/YMParamList.vue';
+import { getListConfig } from '@ui-kit/utils/list-config';
+import { ParamListHistory } from '@ui-kit/components/business/YMParamList/param-history';
 
 const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });

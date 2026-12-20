@@ -3,8 +3,8 @@ import {
 	clearElementSlots,
 	computeRowMargins,
 	computeVisibleRange
-} from '../../../../utils/common-list';
-import { createParamListCore } from '../param-list-core';
+} from '@ui-kit/utils/common-list';
+import { createParamListCore } from '@ui-kit/components/business/YMParamList/param-list-core';
 
 const core = createParamListCore();
 

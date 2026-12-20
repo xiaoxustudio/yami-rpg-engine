@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMTreeList from '../YMTreeList.vue';
-import { treeListHandleOf } from '../tree-api';
+import YMTreeList from '@ui-kit/components/basic/YMTreeList/YMTreeList.vue';
+import { treeListHandleOf } from '@ui-kit/components/basic/YMTreeList/tree-api';
 
 interface Item {
 	id: string;

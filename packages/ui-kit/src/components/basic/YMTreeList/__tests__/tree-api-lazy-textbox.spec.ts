@@ -12,7 +12,7 @@ describe('treeListStatics.textBox 惰性创建', () => {
 		vi.resetModules();
 		const spy = vi.spyOn(document, 'createElement');
 		try {
-			const mod = await import('../tree-api');
+			const mod = await import('@ui-kit/components/basic/YMTreeList/tree-api');
 			expect(boxesIn(spy).length, 'import 阶段不应创建重命名文本框').toBe(0);
 
 			const first = mod.treeListStatics.textBox;

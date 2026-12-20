@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMSelectList from '../YMSelectList.vue';
-import { elementDataOf } from '../../../../utils/element-data';
+import YMSelectList from '@ui-kit/components/basic/YMSelectList/YMSelectList.vue';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 describe('YMSelectList scroll to selection', () => {
 	it('open scrolls the selected far item into view', async () => {

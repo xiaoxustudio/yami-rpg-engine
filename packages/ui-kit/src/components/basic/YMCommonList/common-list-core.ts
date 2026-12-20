@@ -1,11 +1,11 @@
-import { elementDataValueOf } from '../../../utils/element-data';
-import { clamp } from '../../../utils/dom';
+import { elementDataValueOf } from '@ui-kit/utils/element-data';
+import { clamp } from '@ui-kit/utils/dom';
 import {
 	ROW_HEIGHT,
 	clearElementSlots,
 	computeRowMargins,
 	computeVisibleRange
-} from '../../../utils/common-list';
+} from '@ui-kit/utils/common-list';
 
 /** own 属性优先（组件自装访问器、普通对象夹具），否则读元素数据——见 `elementDataValueOf`。 */
 const itemDataValue = (item: { dataValue?: unknown }): unknown => elementDataValueOf(item);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMCustomBox from '../YMCustomBox.vue';
+import YMCustomBox from '@ui-kit/components/business/YMCustomBox/YMCustomBox.vue';
 
 type CustomBoxVm = {
 	write(value: unknown): void;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTabBarCore, type TabItem } from '../tab-bar-core';
+import { createTabBarCore, type TabItem } from '@ui-kit/components/business/YMTabBar/tab-bar-core';
 
 const core = createTabBarCore();
 

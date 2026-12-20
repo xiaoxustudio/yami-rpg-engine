@@ -8,9 +8,10 @@ export default defineConfig({
 	root: resolve(__dirname, '.'),
 	plugins: [vue()],
 	resolve: {
-		alias: {
-			'@ui-kit': resolve(__dirname, '../src/index.ts')
-		}
+		alias: [
+			{ find: /^@ui-kit$/, replacement: resolve(__dirname, '../src/index.ts') },
+			{ find: /^@ui-kit\/(.*)$/, replacement: resolve(__dirname, '../src/$1') }
+		]
 	},
 	css: {
 		preprocessorOptions: {

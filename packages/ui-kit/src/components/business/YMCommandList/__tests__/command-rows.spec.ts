@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMCommandList from '../YMCommandList.vue';
-import type { CommandListApiOptions, CommandRowText } from '../command-api';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
+import type {
+	CommandListApiOptions,
+	CommandRowText
+} from '@ui-kit/components/business/YMCommandList/command-api';
 
 interface ListElement extends HTMLElement {
 	write(data: unknown): void;

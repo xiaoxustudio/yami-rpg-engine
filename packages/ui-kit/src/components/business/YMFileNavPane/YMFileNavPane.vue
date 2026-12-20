@@ -43,12 +43,12 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, onMounted, onBeforeUnmount } from 'vue';
-import { hasClass, hasScrollBar, rect, attachDoubleclick } from '../../../utils/dom';
+import { hasClass, hasScrollBar, rect, attachDoubleclick } from '@ui-kit/utils/dom';
 import {
 	computeRowMargins,
 	computeVisibleRange,
 	type VisibleRange
-} from '../../../utils/common-list';
+} from '@ui-kit/utils/common-list';
 import {
 	PATH_LITE_DEFAULTS,
 	FILE_SYSTEM_LITE_DEFAULTS,
@@ -56,10 +56,10 @@ import {
 	type PathLiteHost,
 	type FileSystemLiteHost,
 	type DirectoryNavHost
-} from '../file-browser/host';
+} from '@ui-kit/components/business/file-browser/host';
 import { createFileNavCore } from './file-nav-pane-core';
-import { createPayloadEvent } from '../../../utils/payload-event';
-import { useEventListener } from '../../../composables/useEventListener';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 const core = createFileNavCore();
 

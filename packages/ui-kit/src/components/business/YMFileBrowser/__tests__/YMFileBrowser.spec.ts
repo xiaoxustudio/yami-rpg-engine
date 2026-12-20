@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMFileBrowser from '../YMFileBrowser.vue';
-import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '../../file-browser/host';
+import YMFileBrowser from '@ui-kit/components/business/YMFileBrowser/YMFileBrowser.vue';
+import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '@ui-kit/components/business/file-browser/host';
 class FileItem {
 	path: string;
 	name: string;

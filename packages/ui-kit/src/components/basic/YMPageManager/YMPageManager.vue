@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { dispatchResizeEvent } from '../../../utils/dom';
-import { createPayloadEvent } from '../../../utils/payload-event';
+import { dispatchResizeEvent } from '@ui-kit/utils/dom';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 
 interface Props {
 	id?: string;

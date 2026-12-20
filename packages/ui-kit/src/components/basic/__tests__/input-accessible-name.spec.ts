@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMTextBox from '../YMTextBox/YMTextBox.vue';
-import YMTextArea from '../YMTextArea/YMTextArea.vue';
-import YMNumberBox from '../YMNumberBox/YMNumberBox.vue';
-import YMSliderBox from '../YMSliderBox/YMSliderBox.vue';
-import YMKeyboardBox from '../YMKeyboardBox/YMKeyboardBox.vue';
-import YMGamepadBox from '../YMGamepadBox/YMGamepadBox.vue';
-import YMSelectBox from '../YMSelectBox/YMSelectBox.vue';
-import YMColorBox from '../YMColorBox/YMColorBox.vue';
+import YMTextBox from '@ui-kit/components/basic/YMTextBox/YMTextBox.vue';
+import YMTextArea from '@ui-kit/components/basic/YMTextArea/YMTextArea.vue';
+import YMNumberBox from '@ui-kit/components/basic/YMNumberBox/YMNumberBox.vue';
+import YMSliderBox from '@ui-kit/components/basic/YMSliderBox/YMSliderBox.vue';
+import YMKeyboardBox from '@ui-kit/components/basic/YMKeyboardBox/YMKeyboardBox.vue';
+import YMGamepadBox from '@ui-kit/components/basic/YMGamepadBox/YMGamepadBox.vue';
+import YMSelectBox from '@ui-kit/components/basic/YMSelectBox/YMSelectBox.vue';
+import YMColorBox from '@ui-kit/components/basic/YMColorBox/YMColorBox.vue';
 
 const cases = [
 	{ name: 'YMTextBox', component: YMTextBox, control: 'input' },

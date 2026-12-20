@@ -29,11 +29,11 @@
 
 <script setup lang="ts">
 import { computed, defineComponent, h, type PropType, onMounted, ref } from 'vue';
-import { addClass, hasClass, rect, removeClass, focusWithOptions } from '../../../utils/dom';
-import YMTextBox from '../../basic/YMTextBox/YMTextBox.vue';
-import YMSliderBox from '../../basic/YMSliderBox/YMSliderBox.vue';
+import { addClass, hasClass, rect, removeClass, focusWithOptions } from '@ui-kit/utils/dom';
+import YMTextBox from '@ui-kit/components/basic/YMTextBox/YMTextBox.vue';
+import YMSliderBox from '@ui-kit/components/basic/YMSliderBox/YMSliderBox.vue';
 import { createFileHeadPaneCore, type AddressNode, type FileItem } from './file-head-pane-core';
-import { useEventListener } from '../../../composables/useEventListener';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 interface MenuOptions {
 	x: number;

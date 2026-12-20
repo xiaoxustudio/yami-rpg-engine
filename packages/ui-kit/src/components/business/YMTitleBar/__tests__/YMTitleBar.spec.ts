@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMTitleBar from '../YMTitleBar.vue';
-import { clearWindowHandle, setWindowHandle } from '../../../../utils/window-handles';
+import YMTitleBar from '@ui-kit/components/business/YMTitleBar/YMTitleBar.vue';
+import { clearWindowHandle, setWindowHandle } from '@ui-kit/utils/window-handles';
 
 type FrameElement = HTMLElement & { maximize: () => void; unmaximize: () => void };
 

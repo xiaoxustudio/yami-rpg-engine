@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMMenuList from '../YMMenuList.vue';
-import type { MenuApi } from '../menu-api';
+import YMMenuList from '@ui-kit/components/basic/YMMenuList/YMMenuList.vue';
+import type { MenuApi } from '@ui-kit/components/basic/YMMenuList/menu-api';
 
 const items = [
 	{ label: 'Open', accelerator: 'Ctrl+O', click: () => {} },

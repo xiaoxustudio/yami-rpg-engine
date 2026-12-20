@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFileBodyPane from '../YMFileBodyPane.vue';
-import { readPayload } from '../../../../utils/payload-event';
+import YMFileBodyPane from '@ui-kit/components/business/YMFileBodyPane/YMFileBodyPane.vue';
+import { readPayload } from '@ui-kit/utils/payload-event';
 
 type BodyApi = InstanceType<typeof YMFileBodyPane>;
 

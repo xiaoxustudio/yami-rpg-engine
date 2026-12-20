@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createTreeCore, type TreeItem, type TreeShapeNode } from '../tree-core';
+import {
+	createTreeCore,
+	type TreeItem,
+	type TreeShapeNode
+} from '@ui-kit/components/basic/YMTreeList/tree-core';
 
 const core = createTreeCore();
 

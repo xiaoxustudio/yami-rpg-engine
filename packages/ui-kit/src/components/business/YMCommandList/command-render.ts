@@ -1,4 +1,4 @@
-import { ROW_HEIGHT } from '../../../utils/common-list';
+import { ROW_HEIGHT } from '@ui-kit/utils/common-list';
 
 export interface CommandRenderCommand {
 	id?: string;

@@ -15,7 +15,7 @@ import {
 	rowKeyOf,
 	type CommandRenderCommand,
 	type ScrollToSelectionContext
-} from '../command-render';
+} from '@ui-kit/components/business/YMCommandList/command-render';
 
 /**
  * 只验证「命令树 → 可见行」的纯数据推导。

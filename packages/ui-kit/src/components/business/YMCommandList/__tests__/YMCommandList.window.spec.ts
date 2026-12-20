@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { type CommandListApiOptions } from '../command-api';
-import YMCommandList from '../YMCommandList.vue';
+import { type CommandListApiOptions } from '@ui-kit/components/business/YMCommandList/command-api';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
 
 /**
  * **可见窗口真的只渲染窗口**（虚拟滚动的承重测试）。

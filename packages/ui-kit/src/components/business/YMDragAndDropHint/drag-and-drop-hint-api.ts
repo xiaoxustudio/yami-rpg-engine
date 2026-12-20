@@ -1,7 +1,7 @@
 import { h } from 'vue';
-import { css, rect } from '../../../utils/dom';
-import { renderDetached } from '../../../utils/detached';
-import type { ControlPair } from '../../../utils/control-pair';
+import { css, rect } from '@ui-kit/utils/dom';
+import { renderDetached } from '@ui-kit/utils/detached';
+import type { ControlPair } from '@ui-kit/utils/control-pair';
 export interface DragAndDropHintCoords {
 	left: number;
 	top: number;

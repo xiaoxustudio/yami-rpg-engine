@@ -1,4 +1,4 @@
-import { clamp } from '../../../utils/dom';
+import { clamp } from '@ui-kit/utils/dom';
 
 export interface TextBoxApiOptions {
 	id?: string;

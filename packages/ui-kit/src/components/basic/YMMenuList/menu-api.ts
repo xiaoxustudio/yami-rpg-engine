@@ -1,8 +1,8 @@
 import { h, type VNodeChild } from 'vue';
-import { renderDetached } from '../../../utils/detached';
-import { elementDataOf } from '../../../utils/element-data';
-import { getWindowFramesLength } from '../../../utils/dom';
-import { Timer as MenuTimer } from '../../../utils/timer';
+import { renderDetached } from '@ui-kit/utils/detached';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { getWindowFramesLength } from '@ui-kit/utils/dom';
+import { Timer as MenuTimer } from '@ui-kit/utils/timer';
 export interface MenuItem {
 	type?: string;
 	label?: string;

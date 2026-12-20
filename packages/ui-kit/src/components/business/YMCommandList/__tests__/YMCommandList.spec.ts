@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { elementDataOf } from '../../../../utils/element-data';
-import YMCommandList from '../YMCommandList.vue';
-import { type CommandListApiOptions, type CommandListElementApi } from '../command-api';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
+import {
+	type CommandListApiOptions,
+	type CommandListElementApi
+} from '@ui-kit/components/business/YMCommandList/command-api';
 
 interface CommandListElement extends HTMLElement {
 	[k: string]: unknown;

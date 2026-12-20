@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMTabBar from '../YMTabBar.vue';
-import { elementDataOf } from '../../../../utils/element-data';
+import YMTabBar from '@ui-kit/components/business/YMTabBar/YMTabBar.vue';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 const makeData = (): { icon: string; name: string; type: string; meta: string }[] => [
 	{ icon: 'A', name: 'Alpha', type: 'file', meta: 'm1' },

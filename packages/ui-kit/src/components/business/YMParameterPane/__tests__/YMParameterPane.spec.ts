@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
-import YMParameterPane from '../YMParameterPane.vue';
-import { elementDataOf } from '../../../../utils/element-data';
-import { createPayloadEvent } from '../../../../utils/payload-event';
+import YMParameterPane from '@ui-kit/components/business/YMParameterPane/YMParameterPane.vue';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 
 const MockControl = defineComponent({
 	name: 'MockControl',

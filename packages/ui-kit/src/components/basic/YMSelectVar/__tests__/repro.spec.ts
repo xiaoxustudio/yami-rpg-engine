@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMSelectVar from '../YMSelectVar.vue';
-import YMSelectBox from '../../YMSelectBox/YMSelectBox.vue';
+import YMSelectVar from '@ui-kit/components/basic/YMSelectVar/YMSelectVar.vue';
+import YMSelectBox from '@ui-kit/components/basic/YMSelectBox/YMSelectBox.vue';
 
 const items = [
 	{ value: 'hp', name: 'HP' },

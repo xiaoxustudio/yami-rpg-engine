@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import YMWindowFrame from '../YMWindowFrame/YMWindowFrame.vue';
-import YMTitleBar from '../YMTitleBar/YMTitleBar.vue';
-import YMStringVar from '../../basic/YMStringVar/YMStringVar.vue';
+import YMWindowFrame from '@ui-kit/components/business/YMWindowFrame/YMWindowFrame.vue';
+import YMTitleBar from '@ui-kit/components/business/YMTitleBar/YMTitleBar.vue';
+import YMStringVar from '@ui-kit/components/basic/YMStringVar/YMStringVar.vue';
 
 interface Props {
 	keyValue?: string | { key: string };

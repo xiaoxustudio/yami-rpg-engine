@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { treeListHandleOf } from '../tree-api';
+import { treeListHandleOf } from '@ui-kit/components/basic/YMTreeList/tree-api';
 
 /** 元素只作 DOM；列表方法在句柄上。 */
 const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import YMTreeList from '../YMTreeList.vue';
-import { treeListStatics, treeRowCount, treeRowElement } from '../tree-api';
-import { getListConfig } from '../../../../utils/list-config';
+import YMTreeList from '@ui-kit/components/basic/YMTreeList/YMTreeList.vue';
+import {
+	treeListStatics,
+	treeRowCount,
+	treeRowElement
+} from '@ui-kit/components/basic/YMTreeList/tree-api';
+import { getListConfig } from '@ui-kit/utils/list-config';
 
 const mockHeight = (el: HTMLElement): void => {
 	Object.defineProperty(el, 'clientHeight', { value: 400, configurable: true });

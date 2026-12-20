@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMCommandList from '../YMCommandList.vue';
-import type { CommandListApiOptions, CommandListElementApi } from '../command-api';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
+import type {
+	CommandListApiOptions,
+	CommandListElementApi
+} from '@ui-kit/components/business/YMCommandList/command-api';
 
 /**
  * 命中问题：滚动重建可见行后，折叠把手（`+` / `-`）会丢。

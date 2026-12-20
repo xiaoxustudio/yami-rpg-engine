@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { attachDoubleclick, getRelativeCoords, isInContent } from '../dom';
+import { attachDoubleclick, getRelativeCoords, isInContent } from '@ui-kit/utils/dom';
 
 /**
  * `attachDoubleclick` 现在返回 `detach()`：命令列表原地热更要精确移除旧监听，

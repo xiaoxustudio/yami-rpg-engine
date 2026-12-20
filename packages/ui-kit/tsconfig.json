@@ -23,7 +23,8 @@
 		"forceConsistentCasingInFileNames": true,
 		"types": [],
 		"paths": {
-			"@ui-kit": ["./src/index.ts"]
+			"@ui-kit": ["./src/index.ts"],
+			"@ui-kit/*": ["./src/*"]
 		}
 	},
 	"include": [

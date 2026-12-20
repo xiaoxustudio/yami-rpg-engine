@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMSetKey from '../YMSetKey.vue';
+import YMSetKey from '@ui-kit/components/business/YMSetKey/YMSetKey.vue';
 
 describe('YMSetKey', () => {
 	it('renders label, title and input value', () => {

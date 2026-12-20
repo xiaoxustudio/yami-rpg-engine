@@ -5,6 +5,18 @@ import { fileURLToPath } from 'url';
 export default defineConfig({
 	base: './',
 	plugins: [vue()],
+	resolve: {
+		alias: [
+			{
+				find: /^@ui-kit$/,
+				replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url))
+			},
+			{
+				find: /^@ui-kit\/(.*)$/,
+				replacement: fileURLToPath(new URL('./src/$1', import.meta.url))
+			}
+		]
+	},
 	css: {
 		preprocessorOptions: {
 			scss: {

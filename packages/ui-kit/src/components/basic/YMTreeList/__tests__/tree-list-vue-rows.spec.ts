@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { treeListHandleOf } from '../tree-api';
+import { treeListHandleOf } from '@ui-kit/components/basic/YMTreeList/tree-api';
 
 /** 元素只作 DOM；列表方法在句柄上。 */
 const api = (el: HTMLElement) => treeListHandleOf(el)!;
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import YMTreeList from '../YMTreeList.vue';
+import YMTreeList from '@ui-kit/components/basic/YMTreeList/YMTreeList.vue';
 import {
 	treeItemOf,
 	treeRowCount,
 	treeRowElement,
 	setTreeItemClass,
 	setTreeItemText
-} from '../tree-api';
-import { elementDataOf } from '../../../../utils/element-data';
+} from '@ui-kit/components/basic/YMTreeList/tree-api';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 interface TreeData {
 	id: string;

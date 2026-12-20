@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, shallowRef, type Component } from 'vue';
-import { dispatchChangeEvent, dispatchUpdateEvent, read } from '../../../utils/dom';
-import YMDetailBox from '../../basic/YMDetailBox/YMDetailBox.vue';
-import YMDetailSummary from '../../basic/YMDetailSummary/YMDetailSummary.vue';
+import { dispatchChangeEvent, dispatchUpdateEvent, read } from '@ui-kit/utils/dom';
+import YMDetailBox from '@ui-kit/components/basic/YMDetailBox/YMDetailBox.vue';
+import YMDetailSummary from '@ui-kit/components/basic/YMDetailSummary/YMDetailSummary.vue';
 import { createParamPaneCore, type ParamDef } from './param-pane-core';
-import { useEventListener } from '../../../composables/useEventListener';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 import type { ManifestEntry } from './manifest-entry';
-import type { ParamControlSpec, ParamControlTag } from '../type-registry';
-import { readPayload } from '../../../utils/payload-event';
+import type { ParamControlSpec, ParamControlTag } from '@ui-kit/components/business/type-registry';
+import { readPayload } from '@ui-kit/utils/payload-event';
 
 const core = createParamPaneCore();
 

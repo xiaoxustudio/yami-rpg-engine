@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearWindowHandle, getWindowHandle, setWindowHandle } from '../window-handles';
+import { clearWindowHandle, getWindowHandle, setWindowHandle } from '@ui-kit/utils/window-handles';
 
 describe('window-handles（按窗口 id 的能力句柄表）', () => {
 	it('set 后能按 id 取回，clear 只清自己那一份', () => {

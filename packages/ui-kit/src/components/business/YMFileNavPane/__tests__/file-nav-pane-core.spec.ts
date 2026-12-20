@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFileNavCore } from '../file-nav-pane-core';
+import { createFileNavCore } from '@ui-kit/components/business/YMFileNavPane/file-nav-pane-core';
 
 const core = createFileNavCore();
 

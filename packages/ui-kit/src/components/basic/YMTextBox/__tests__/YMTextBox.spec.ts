@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMTextBox from '../YMTextBox.vue';
-import type { TextBoxApi } from '../text-box-core';
+import YMTextBox from '@ui-kit/components/basic/YMTextBox/YMTextBox.vue';
+import type { TextBoxApi } from '@ui-kit/components/basic/YMTextBox/text-box-core';
 
 describe('YMTextBox', () => {
 	it('read/write roundtrip', () => {

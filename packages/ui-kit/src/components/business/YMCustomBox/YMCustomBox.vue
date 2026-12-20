@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
-import { isInitialized, markInitialized } from '../../../utils/init-flag';
-import { addClass, dispatchChangeEvent, removeClass } from '../../../utils/dom';
-import { createPayloadEvent } from '../../../utils/payload-event';
+import { isInitialized, markInitialized } from '@ui-kit/utils/init-flag';
+import { addClass, dispatchChangeEvent, removeClass } from '@ui-kit/utils/dom';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 
 interface ParseResult {
 	text: string;

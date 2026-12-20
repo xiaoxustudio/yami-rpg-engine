@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getListConfig } from '../list-config';
+import { getListConfig } from '@ui-kit/utils/list-config';
 
 describe('getListConfig 注册表', () => {
 	it('首次调用创建配置并共享 creators 数组', () => {

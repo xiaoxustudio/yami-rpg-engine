@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import YMTextArea from '../YMTextArea/YMTextArea.vue';
+import YMTextArea from '@ui-kit/components/basic/YMTextArea/YMTextArea.vue';
 
 interface Props {
 	id?: string;

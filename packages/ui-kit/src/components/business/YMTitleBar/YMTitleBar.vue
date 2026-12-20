@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { clamp, hasClass, rect, rasterize, relate } from '../../../utils/dom';
-import { useEventListener } from '../../../composables/useEventListener';
-import { getWindowHandle } from '../../../utils/window-handles';
+import { clamp, hasClass, rect, rasterize, relate } from '@ui-kit/utils/dom';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
+import { getWindowHandle } from '@ui-kit/utils/window-handles';
 
 function getWindow(): { close(id?: string): void } | undefined {
 	const host: Window = window;

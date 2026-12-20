@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createTreeRenderState, flattenRows, type TreeRenderState } from '../tree-render';
+import {
+	createTreeRenderState,
+	flattenRows,
+	type TreeRenderState
+} from '@ui-kit/components/basic/YMTreeList/tree-render';
 
 type RawNode = { name: string; parent?: unknown; expanded?: boolean; children?: RawNode[] };
 

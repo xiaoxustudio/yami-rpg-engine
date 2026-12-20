@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFileBrowser from '../YMFileBrowser/YMFileBrowser.vue';
-import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '../file-browser/host';
+import YMFileBrowser from '@ui-kit/components/business/YMFileBrowser/YMFileBrowser.vue';
+import { FILE_SYSTEM_DEFAULTS, PATH_DEFAULTS } from '@ui-kit/components/business/file-browser/host';
 
 function makeProps(extra: Record<string, unknown> = {}) {
 	return {

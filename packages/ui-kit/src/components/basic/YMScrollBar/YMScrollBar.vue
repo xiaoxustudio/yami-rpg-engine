@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { rect, relate, roundTo } from '../../../utils/dom';
-import { useEventListener } from '../../../composables/useEventListener';
+import { rect, relate, roundTo } from '@ui-kit/utils/dom';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 interface Props {
 	id?: string;

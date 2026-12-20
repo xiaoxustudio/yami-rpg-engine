@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFormButtons from '../YMFormButtons.vue';
+import YMFormButtons from '@ui-kit/components/basic/YMFormButtons/YMFormButtons.vue';
 
 describe('YMFormButtons', () => {
 	it('confirm/apply/cancel 按钮点击后事件冒泡到父级', async () => {

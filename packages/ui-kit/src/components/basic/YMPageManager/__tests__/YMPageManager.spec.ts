@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMPageManager from '../YMPageManager.vue';
-import type { PageManagerApi } from '../page-manager-api';
+import YMPageManager from '@ui-kit/components/basic/YMPageManager/YMPageManager.vue';
+import type { PageManagerApi } from '@ui-kit/components/basic/YMPageManager/page-manager-api';
 
 describe('YMPageManager', () => {
 	const mountWithPages = () =>

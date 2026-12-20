@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMFileBodyPane from '../YMFileBodyPane.vue';
+import YMFileBodyPane from '@ui-kit/components/business/YMFileBodyPane/YMFileBodyPane.vue';
 
 class FileItem {
 	path: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMRequestKeyValue from '../YMRequestKeyValue.vue';
+import YMRequestKeyValue from '@ui-kit/components/business/YMRequestKeyValue/YMRequestKeyValue.vue';
 
 describe('YMRequestKeyValue', () => {
 	it('renders title and both var inputs', () => {

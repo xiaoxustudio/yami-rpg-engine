@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMMarqueeArea from '../YMMarqueeArea.vue';
+import YMMarqueeArea from '@ui-kit/components/business/YMMarqueeArea/YMMarqueeArea.vue';
 
 interface MarqueeElement extends HTMLElement {
 	[k: string]: unknown;

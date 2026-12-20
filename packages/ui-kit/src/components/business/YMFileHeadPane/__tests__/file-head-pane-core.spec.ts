@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createFileHeadPaneCore, type AddressNode, type FileItem } from '../file-head-pane-core';
+import {
+	createFileHeadPaneCore,
+	type AddressNode,
+	type FileItem
+} from '@ui-kit/components/business/YMFileHeadPane/file-head-pane-core';
 
 const core = createFileHeadPaneCore();
 

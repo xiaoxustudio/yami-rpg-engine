@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { isInitialized, markInitialized } from '../../../utils/init-flag';
+import { isInitialized, markInitialized } from '@ui-kit/utils/init-flag';
 import { createTextBoxCore } from './text-box-core';
 
 interface Props {

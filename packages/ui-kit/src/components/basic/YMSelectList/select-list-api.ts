@@ -1,4 +1,4 @@
-import { elementDataOf, elementDataValueOf } from '../../../utils/element-data';
+import { elementDataOf, elementDataValueOf } from '@ui-kit/utils/element-data';
 
 export interface SelectItem {
 	value: unknown;

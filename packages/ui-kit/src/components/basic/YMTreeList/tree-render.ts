@@ -8,8 +8,8 @@ import {
 	type ShallowRef
 } from 'vue';
 import type { NodeElement, TreeItem } from './tree-core';
-import { elementDataOf } from '../../../utils/element-data';
-import { ROW_HEIGHT, computeVisibleRange } from '../../../utils/common-list';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { ROW_HEIGHT, computeVisibleRange } from '@ui-kit/utils/common-list';
 
 export { ROW_HEIGHT };
 

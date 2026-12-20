@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import YMFileBodyPane from '../YMFileBodyPane.vue';
+import YMFileBodyPane from '@ui-kit/components/business/YMFileBodyPane/YMFileBodyPane.vue';
 
 type BodyApi = InstanceType<typeof YMFileBodyPane>;
-import { deriveFileRows } from '../file-body-render';
+import { deriveFileRows } from '@ui-kit/components/business/YMFileBodyPane/file-body-render';
 
 class FileItem {
 	path: string;

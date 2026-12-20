@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPayloadEvent, readPayload } from '../payload-event';
+import { createPayloadEvent, readPayload } from '@ui-kit/utils/payload-event';
 
 describe('payload-event（载荷事件）', () => {
 	it('createPayloadEvent：事件类型正确，载荷字段可读', () => {

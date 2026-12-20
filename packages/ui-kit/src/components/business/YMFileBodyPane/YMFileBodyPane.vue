@@ -59,8 +59,8 @@ import {
 	removeClass,
 	attachDoubleclick,
 	focusWithOptions
-} from '../../../utils/dom';
-import { useEventListener } from '../../../composables/useEventListener';
+} from '@ui-kit/utils/dom';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 import type {
 	ClipboardHost,
 	DataHost,
@@ -79,7 +79,7 @@ import type {
 	PathHost,
 	ReferenceHost,
 	WindowHost
-} from '../file-browser/host';
+} from '@ui-kit/components/business/file-browser/host';
 import {
 	CLIPBOARD_DEFAULTS,
 	createIconClipHost,
@@ -92,7 +92,7 @@ import {
 	PATH_DEFAULTS,
 	REFERENCE_DEFAULTS,
 	WINDOW_DEFAULTS
-} from '../file-browser/host';
+} from '@ui-kit/components/business/file-browser/host';
 import { createFileBodyCore, type GridMetrics } from './file-body-core';
 import {
 	buildFileBodyWindowRows,

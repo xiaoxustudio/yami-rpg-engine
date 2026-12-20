@@ -12,7 +12,7 @@ import {
 	PATH_DEFAULTS,
 	REFERENCE_DEFAULTS,
 	WINDOW_DEFAULTS
-} from '../host';
+} from '@ui-kit/components/business/file-browser/host';
 
 describe('createIconClipHost（可选宿主钩子 → no-op）', () => {
 	it('宿主没接时是 no-op', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createRadioProxy, radioProxyMap, RadioProxy } from '../radio-proxy';
-import type { RadioProxyElement } from '../radio-proxy';
-import { elementDataOf } from '../element-data';
+import { createRadioProxy, radioProxyMap, RadioProxy } from '@ui-kit/utils/radio-proxy';
+import type { RadioProxyElement } from '@ui-kit/utils/radio-proxy';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 function makeProxy(id: string, value: unknown = null) {
 	const el = createRadioProxy() as unknown as RadioProxyElement;

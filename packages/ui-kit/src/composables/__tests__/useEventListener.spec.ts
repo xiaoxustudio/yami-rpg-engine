@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
-import { useEventListener } from '../useEventListener';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 const Host = defineComponent({
 	props: {

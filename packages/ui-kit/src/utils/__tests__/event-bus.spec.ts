@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { EventBus } from '../event-bus';
+import { EventBus } from '@ui-kit/utils/event-bus';
 
 describe('EventBus', () => {
 	beforeEach(() => {

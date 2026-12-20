@@ -8,15 +8,15 @@ import {
 	rect,
 	rasterize,
 	focusWithOptions
-} from '../../../utils/dom';
+} from '@ui-kit/utils/dom';
 import {
 	clearWindowHandle,
 	setWindowHandle,
 	type WindowHandle
-} from '../../../utils/window-handles';
-import { useEventListener } from '../../../composables/useEventListener';
-import { WINDOW_LOCALIZE_KEY, type WindowLocalizeAdapter } from '../../../utils/localize-event';
-import YMFormButtons from '../../basic/YMFormButtons/YMFormButtons.vue';
+} from '@ui-kit/utils/window-handles';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
+import { WINDOW_LOCALIZE_KEY, type WindowLocalizeAdapter } from '@ui-kit/utils/localize-event';
+import YMFormButtons from '@ui-kit/components/basic/YMFormButtons/YMFormButtons.vue';
 
 interface WindowFrameHost {
 	positionMode?: string;

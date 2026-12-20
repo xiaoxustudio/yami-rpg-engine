@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMSetQuantity from '../YMSetQuantity.vue';
+import YMSetQuantity from '@ui-kit/components/business/YMSetQuantity/YMSetQuantity.vue';
 
 describe('YMSetQuantity', () => {
 	it('renders label, title and number input value', () => {

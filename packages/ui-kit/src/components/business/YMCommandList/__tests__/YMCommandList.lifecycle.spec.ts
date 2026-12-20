@@ -5,9 +5,9 @@ import {
 	attachRowData,
 	type CommandListApiOptions,
 	type CommandListElementApi
-} from '../command-api';
-import { elementDataOf } from '../../../../utils/element-data';
-import YMCommandList from '../YMCommandList.vue';
+} from '@ui-kit/components/business/YMCommandList/command-api';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
 
 interface ListElement extends HTMLElement {
 	[k: string]: unknown;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMZoom from '../YMZoom.vue';
+import YMZoom from '@ui-kit/components/business/YMZoom/YMZoom.vue';
 
 describe('YMZoom', () => {
 	it('renders label, title and input value', () => {

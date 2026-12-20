@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import YMWindowFrame from '../YMWindowFrame/YMWindowFrame.vue';
-import YMTitleBar from '../YMTitleBar/YMTitleBar.vue';
-import YMTextBox from '../../basic/YMTextBox/YMTextBox.vue';
+import YMWindowFrame from '@ui-kit/components/business/YMWindowFrame/YMWindowFrame.vue';
+import YMTitleBar from '@ui-kit/components/business/YMTitleBar/YMTitleBar.vue';
+import YMTextBox from '@ui-kit/components/basic/YMTextBox/YMTextBox.vue';
 
 interface Props {
 	id?: string;

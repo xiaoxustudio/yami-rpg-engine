@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import YMFileBrowser from '../YMFileBrowser/YMFileBrowser.vue';
-import YMFileNavPane from '../YMFileNavPane/YMFileNavPane.vue';
-import YMFileBodyPane from '../YMFileBodyPane/YMFileBodyPane.vue';
+import YMFileBrowser from '@ui-kit/components/business/YMFileBrowser/YMFileBrowser.vue';
+import YMFileNavPane from '@ui-kit/components/business/YMFileNavPane/YMFileNavPane.vue';
+import YMFileBodyPane from '@ui-kit/components/business/YMFileBodyPane/YMFileBodyPane.vue';
 
 let inoSeq = 0;
 

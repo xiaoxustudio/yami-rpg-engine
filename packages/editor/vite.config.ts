@@ -24,7 +24,8 @@ const uiKitAliases: Record<string, string> = useUiKitDist
 	? {}
 	: {
 			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.scss'),
-			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts')
+			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts'),
+			'@ui-kit': fileToPath('../ui-kit/src')
 		};
 
 function newestMtime(dir: string): number {

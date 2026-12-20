@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { elementDataOf } from '../../../utils/element-data';
-import { addClass, removeClass, hasClass, hide, show, rect } from '../../../utils/dom';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { addClass, removeClass, hasClass, hide, show, rect } from '@ui-kit/utils/dom';
 import {
 	createDragAndDropHintElement,
 	type DragAndDropHintPair
-} from '../YMDragAndDropHint/drag-and-drop-hint-api';
+} from '@ui-kit/components/business/YMDragAndDropHint/drag-and-drop-hint-api';
 import { createTabBarCore, type TabItem, type TabItemMeta } from './tab-bar-core';
-import { createPayloadEvent } from '../../../utils/payload-event';
-import { useEventListener } from '../../../composables/useEventListener';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 const core = createTabBarCore();
 

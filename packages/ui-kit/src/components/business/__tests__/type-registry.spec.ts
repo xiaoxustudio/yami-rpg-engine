@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createTypeRegistry } from '../type-registry';
+import { createTypeRegistry } from '@ui-kit/components/business/type-registry';
 
 function makeDataSource() {
 	return {

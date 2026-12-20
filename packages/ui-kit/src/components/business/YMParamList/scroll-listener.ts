@@ -1,4 +1,4 @@
-import { rect } from '../../../utils/dom';
+import { rect } from '@ui-kit/utils/dom';
 
 export interface ScrollListenerApi {
 	addScrollListener(mode: string, speed: number, shift: boolean, updater?: () => void): void;

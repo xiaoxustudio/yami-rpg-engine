@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue';
-import { clamp, getWindowFramesLength, rect } from '../../../utils/dom';
-import { ROW_HEIGHT } from '../../../utils/common-list';
-import { useEventListener } from '../../../composables/useEventListener';
+import { clamp, getWindowFramesLength, rect } from '@ui-kit/utils/dom';
+import { ROW_HEIGHT } from '@ui-kit/utils/common-list';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 import {
 	commitTargetInput,
 	targetItems,

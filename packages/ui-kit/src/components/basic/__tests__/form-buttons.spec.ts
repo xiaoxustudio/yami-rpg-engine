@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFormButtons from '../YMFormButtons/YMFormButtons.vue';
+import YMFormButtons from '@ui-kit/components/basic/YMFormButtons/YMFormButtons.vue';
 
 describe('YMFormButtons', () => {
 	it('renders confirm/cancel buttons with id prefix', () => {

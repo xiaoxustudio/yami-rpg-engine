@@ -86,12 +86,12 @@ interface OsDragEvent {
 }
 
 import { ref, onMounted, nextTick } from 'vue';
-import { useEventListener } from '../../../composables/useEventListener';
-import { hideDragImage, addClass, hasClass, removeClass } from '../../../utils/dom';
-import type { MenuItem, MenuOptions } from '../../basic/YMMenuList/menu-api';
-import YMFileNavPane from '../YMFileNavPane/YMFileNavPane.vue';
-import YMFileHeadPane from '../YMFileHeadPane/YMFileHeadPane.vue';
-import YMFileBodyPane from '../YMFileBodyPane/YMFileBodyPane.vue';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
+import { hideDragImage, addClass, hasClass, removeClass } from '@ui-kit/utils/dom';
+import type { MenuItem, MenuOptions } from '@ui-kit/components/basic/YMMenuList/menu-api';
+import YMFileNavPane from '@ui-kit/components/business/YMFileNavPane/YMFileNavPane.vue';
+import YMFileHeadPane from '@ui-kit/components/business/YMFileHeadPane/YMFileHeadPane.vue';
+import YMFileBodyPane from '@ui-kit/components/business/YMFileBodyPane/YMFileBodyPane.vue';
 import type {
 	ClipboardHost,
 	DataHost,
@@ -108,7 +108,7 @@ import type {
 	PathLiteHost,
 	ReferenceHost,
 	WindowHost
-} from '../file-browser/host';
+} from '@ui-kit/components/business/file-browser/host';
 import {
 	CLIPBOARD_DEFAULTS,
 	DATA_DEFAULTS,
@@ -120,7 +120,7 @@ import {
 	PATH_DEFAULTS,
 	REFERENCE_DEFAULTS,
 	WINDOW_DEFAULTS
-} from '../file-browser/host';
+} from '@ui-kit/components/business/file-browser/host';
 
 interface Props {
 	id?: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMKeyboardBox from '../YMKeyboardBox.vue';
+import YMKeyboardBox from '@ui-kit/components/basic/YMKeyboardBox/YMKeyboardBox.vue';
 type KeyboardBoxApi = InstanceType<typeof YMKeyboardBox>;
 
 type KeyboardBoxVm = Pick<

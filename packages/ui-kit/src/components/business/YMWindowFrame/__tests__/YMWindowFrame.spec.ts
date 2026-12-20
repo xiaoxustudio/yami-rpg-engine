@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMWindowFrame from '../YMWindowFrame.vue';
+import YMWindowFrame from '@ui-kit/components/business/YMWindowFrame/YMWindowFrame.vue';
 
 const mockWindow = (): {
 	frames: {

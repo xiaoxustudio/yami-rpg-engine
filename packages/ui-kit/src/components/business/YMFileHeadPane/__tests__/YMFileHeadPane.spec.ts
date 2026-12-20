@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMFileHeadPane from '../YMFileHeadPane.vue';
+import YMFileHeadPane from '@ui-kit/components/business/YMFileHeadPane/YMFileHeadPane.vue';
 
 type HeadApi = InstanceType<typeof YMFileHeadPane>;
 

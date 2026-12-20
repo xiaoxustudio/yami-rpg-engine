@@ -5,9 +5,9 @@ import {
 	type CommandListApiOptions,
 	type CommandRowModel,
 	type CommandListElementApi
-} from '../command-api';
-import YMCommandList from '../YMCommandList.vue';
-import { rowKeyOf } from '../command-render';
+} from '@ui-kit/components/business/YMCommandList/command-api';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
+import { rowKeyOf } from '@ui-kit/components/business/YMCommandList/command-render';
 
 interface ListElement extends HTMLElement {
 	[k: string]: unknown;

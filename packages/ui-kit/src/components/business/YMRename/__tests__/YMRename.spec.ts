@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMRename from '../YMRename.vue';
+import YMRename from '@ui-kit/components/business/YMRename/YMRename.vue';
 
 describe('YMRename', () => {
 	it('renders label, title and input value', () => {

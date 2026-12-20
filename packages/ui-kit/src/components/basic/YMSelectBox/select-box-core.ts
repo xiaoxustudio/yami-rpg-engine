@@ -1,9 +1,9 @@
-import { elementDataOf } from '../../../utils/element-data';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 import {
 	disableElement as disableElementCapability,
 	enableElement as enableElementCapability
-} from '../../../utils/element-capabilities';
-import { createPayloadEvent } from '../../../utils/payload-event';
+} from '@ui-kit/utils/element-capabilities';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 export interface SelectItem {
 	value: unknown;
 	name?: string;

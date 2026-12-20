@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createCommandListApi, type CommandListApiOptions } from '../command-api';
-import { deriveCommandRows } from '../command-render';
+import {
+	createCommandListApi,
+	type CommandListApiOptions
+} from '@ui-kit/components/business/YMCommandList/command-api';
+import { deriveCommandRows } from '@ui-kit/components/business/YMCommandList/command-render';
 
 /**
  * 派生层（`deriveCommandRows`）与 api 实际建出的行序列的一致边界。

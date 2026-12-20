@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import YMNumberBox from '../YMNumberBox/YMNumberBox.vue';
+import YMNumberBox from '@ui-kit/components/basic/YMNumberBox/YMNumberBox.vue';
 
 interface Props {
 	id?: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createTreeListHandle } from '../tree-api';
-import { getListConfig } from '../../../../utils/list-config';
+import { createTreeListHandle } from '@ui-kit/components/basic/YMTreeList/tree-api';
+import { getListConfig } from '@ui-kit/utils/list-config';
 
 type Item = {
 	name: string;

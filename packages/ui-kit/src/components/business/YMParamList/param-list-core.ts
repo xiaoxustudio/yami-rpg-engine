@@ -1,10 +1,10 @@
-import { clamp } from '../../../utils/dom';
+import { clamp } from '@ui-kit/utils/dom';
 import {
 	ROW_HEIGHT,
 	clearElementSlots,
 	computeRowMargins,
 	computeVisibleRange
-} from '../../../utils/common-list';
+} from '@ui-kit/utils/common-list';
 
 export type ParamDataItem = { enabled?: boolean };
 

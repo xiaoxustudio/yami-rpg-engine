@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { setElementCapabilities } from '../../../utils/element-capabilities';
+import { setElementCapabilities } from '@ui-kit/utils/element-capabilities';
 
 interface Props {
 	id?: string;

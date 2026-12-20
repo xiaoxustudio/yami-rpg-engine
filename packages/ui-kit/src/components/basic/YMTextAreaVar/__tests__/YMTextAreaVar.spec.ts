@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMTextAreaVar from '../YMTextAreaVar.vue';
+import YMTextAreaVar from '@ui-kit/components/basic/YMTextAreaVar/YMTextAreaVar.vue';
 type TextAreaVarApi = InstanceType<typeof YMTextAreaVar>;
 
 describe('YMTextAreaVar', () => {

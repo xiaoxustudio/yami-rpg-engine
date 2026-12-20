@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMFileNavPane from '../YMFileNavPane.vue';
+import YMFileNavPane from '@ui-kit/components/business/YMFileNavPane/YMFileNavPane.vue';
 
 type NavApi = InstanceType<typeof YMFileNavPane>;
 

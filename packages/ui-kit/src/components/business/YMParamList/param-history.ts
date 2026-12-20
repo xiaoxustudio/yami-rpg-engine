@@ -1,4 +1,4 @@
-import { dispatchChangeEvent } from '../../../utils/dom';
+import { dispatchChangeEvent } from '@ui-kit/utils/dom';
 
 interface ParamListLike {
 	data: unknown;

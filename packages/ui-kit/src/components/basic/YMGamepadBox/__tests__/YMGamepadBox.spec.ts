@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMGamepadBox from '../YMGamepadBox.vue';
+import YMGamepadBox from '@ui-kit/components/basic/YMGamepadBox/YMGamepadBox.vue';
 
 interface GamepadBoxElement extends HTMLElement {
 	[k: string]: unknown;

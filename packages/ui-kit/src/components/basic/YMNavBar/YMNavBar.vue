@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { parseNumberOrString } from '../../../utils/dom';
-import { createPayloadEvent } from '../../../utils/payload-event';
+import { parseNumberOrString } from '@ui-kit/utils/dom';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 
 interface Props {
 	id?: string;

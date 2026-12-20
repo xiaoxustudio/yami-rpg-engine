@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMArrayListString from '../YMArrayListString.vue';
+import YMArrayListString from '@ui-kit/components/business/YMArrayListString/YMArrayListString.vue';
 
 describe('YMArrayListString', () => {
 	it('renders title and string value', () => {

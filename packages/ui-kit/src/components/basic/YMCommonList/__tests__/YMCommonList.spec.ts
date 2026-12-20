@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMCommonList from '../YMCommonList.vue';
+import YMCommonList from '@ui-kit/components/basic/YMCommonList/YMCommonList.vue';
 
 interface CommonListTestApi {
 	[k: string]: unknown;

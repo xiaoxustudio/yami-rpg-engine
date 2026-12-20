@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMSettingsNav from '../YMSettingsNav.vue';
+import YMSettingsNav from '@ui-kit/components/business/YMSettingsNav/YMSettingsNav.vue';
 
 const groups = [
 	{

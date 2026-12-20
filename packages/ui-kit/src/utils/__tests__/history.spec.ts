@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HistoryTimer, NumberHistory, TextHistory, CommandHistory } from '../history';
+import { HistoryTimer, NumberHistory, TextHistory, CommandHistory } from '@ui-kit/utils/history';
 
 beforeEach(() => {
 	document.execCommand = vi.fn() as unknown as typeof document.execCommand;

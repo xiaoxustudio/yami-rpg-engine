@@ -4,7 +4,7 @@ import {
 	type CommandData,
 	type CommandRow,
 	type CommandRowList
-} from '../command-core';
+} from '@ui-kit/components/business/YMCommandList/command-core';
 
 const core = createCommandCore();
 

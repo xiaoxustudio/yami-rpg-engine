@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFileVar from '../YMFileVar.vue';
+import YMFileVar from '@ui-kit/components/basic/YMFileVar/YMFileVar.vue';
 type FileVarApi = InstanceType<typeof YMFileVar>;
 
 describe('YMFileVar', () => {

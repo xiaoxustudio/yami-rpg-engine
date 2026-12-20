@@ -1,5 +1,5 @@
 import { h } from 'vue';
-import { writeClipboardText } from '../../../utils/clipboard';
+import { writeClipboardText } from '@ui-kit/utils/clipboard';
 import {
 	relate,
 	addClass,
@@ -17,14 +17,17 @@ import {
 	rect,
 	removeClass,
 	getRelativeCoords
-} from '../../../utils/dom';
-import { commonListClearElements, commonListUpdateHeadAndFoot } from '../../../utils/common-list';
-import { attachScrollListener, type ScrollListenerApi } from '../YMParamList/scroll-listener';
-import { renderDetached, renderDetachedDiv } from '../../../utils/detached';
+} from '@ui-kit/utils/dom';
+import { commonListClearElements, commonListUpdateHeadAndFoot } from '@ui-kit/utils/common-list';
+import {
+	attachScrollListener,
+	type ScrollListenerApi
+} from '@ui-kit/components/business/YMParamList/scroll-listener';
+import { renderDetached, renderDetachedDiv } from '@ui-kit/utils/detached';
 import { createCommandCore } from './command-core';
 import * as commandRender from './command-render';
-import { elementDataOf } from '../../../utils/element-data';
-import { getListConfig } from '../../../utils/list-config';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { getListConfig } from '@ui-kit/utils/list-config';
 
 const commandCore = createCommandCore();
 

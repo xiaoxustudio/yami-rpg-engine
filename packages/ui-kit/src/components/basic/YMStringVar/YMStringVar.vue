@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import YMTextBox from '../YMTextBox/YMTextBox.vue';
+import YMTextBox from '@ui-kit/components/basic/YMTextBox/YMTextBox.vue';
 
 interface Props {
 	id?: string;

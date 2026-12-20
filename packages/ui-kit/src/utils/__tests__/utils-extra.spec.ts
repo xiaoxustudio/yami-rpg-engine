@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { INTRGBA, CSSRGBA } from '../color';
-import { TreeDataContext } from '../tree-data-context';
-import { createScrollListener } from '../scroll-listener';
+import { INTRGBA, CSSRGBA } from '@ui-kit/utils/color';
+import { TreeDataContext } from '@ui-kit/utils/tree-data-context';
+import { createScrollListener } from '@ui-kit/utils/scroll-listener';
 
 describe('color-utils', () => {
 	it('INTRGBA packs hex to int (little-endian)', () => {

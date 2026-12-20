@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { createPayloadEvent } from '../../../utils/payload-event';
-import { useEventListener } from '../../../composables/useEventListener';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 interface Props {
 	id?: string;

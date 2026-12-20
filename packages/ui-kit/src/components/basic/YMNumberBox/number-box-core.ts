@@ -1,4 +1,4 @@
-import { clamp, roundTo } from '../../../utils/dom';
+import { clamp, roundTo } from '@ui-kit/utils/dom';
 
 export interface NumberBoxCoreAccess {
 	getRoot: () => HTMLElement | null;

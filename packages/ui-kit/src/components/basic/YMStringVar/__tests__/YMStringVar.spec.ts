@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMStringVar from '../YMStringVar.vue';
+import YMStringVar from '@ui-kit/components/basic/YMStringVar/YMStringVar.vue';
 type StringVarApi = InstanceType<typeof YMStringVar>;
 
 describe('YMStringVar', () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMDragAndDropHint from '../YMDragAndDropHint.vue';
-import { createDragAndDropHintElement } from '../drag-and-drop-hint-api';
-import type { DragAndDropHintApi } from '../drag-and-drop-hint-api';
+import YMDragAndDropHint from '@ui-kit/components/business/YMDragAndDropHint/YMDragAndDropHint.vue';
+import { createDragAndDropHintElement } from '@ui-kit/components/business/YMDragAndDropHint/drag-and-drop-hint-api';
+import type { DragAndDropHintApi } from '@ui-kit/components/business/YMDragAndDropHint/drag-and-drop-hint-api';
 
 describe('YMDragAndDropHint', () => {
 	it('mounts with api on element', () => {

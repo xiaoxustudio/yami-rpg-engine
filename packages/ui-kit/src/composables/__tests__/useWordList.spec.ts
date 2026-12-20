@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WordList } from '../useWordList';
+import { WordList } from '@ui-kit/composables/useWordList';
 
 describe('WordList', () => {
 	it('pushes non-empty strings and reports length', () => {

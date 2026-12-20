@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useEventListener } from '../../../composables/useEventListener';
-import { elementDataOf } from '../../../utils/element-data';
-import { isInitialized, markInitialized } from '../../../utils/init-flag';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { isInitialized, markInitialized } from '@ui-kit/utils/init-flag';
 import {
 	createSelectBoxCore,
 	type RelationEntry,

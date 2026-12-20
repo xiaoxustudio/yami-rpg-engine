@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import YMSelectBox from '../YMSelectBox/YMSelectBox.vue';
+import YMSelectBox from '@ui-kit/components/basic/YMSelectBox/YMSelectBox.vue';
 
 interface Props {
 	id?: string;

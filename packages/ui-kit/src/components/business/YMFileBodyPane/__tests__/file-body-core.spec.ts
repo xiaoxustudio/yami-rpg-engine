@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFileBodyCore } from '../file-body-core';
+import { createFileBodyCore } from '@ui-kit/components/business/YMFileBodyPane/file-body-core';
 
 const core = createFileBodyCore();
 

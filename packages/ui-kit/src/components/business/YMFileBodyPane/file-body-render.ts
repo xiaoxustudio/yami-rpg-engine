@@ -1,5 +1,5 @@
 import type { FileBodyCore, GridMetrics } from './file-body-core';
-import { ROW_HEIGHT } from '../../../utils/common-list';
+import { ROW_HEIGHT } from '@ui-kit/utils/common-list';
 
 export type FileBodyViewMode = 'list' | 'small' | 'medium' | 'large' | 'huge';
 

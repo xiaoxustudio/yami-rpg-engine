@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createParamPaneCore, type ParamDef } from '../param-pane-core';
+import {
+	createParamPaneCore,
+	type ParamDef
+} from '@ui-kit/components/business/YMParameterPane/param-pane-core';
 
 const core = createParamPaneCore();
 

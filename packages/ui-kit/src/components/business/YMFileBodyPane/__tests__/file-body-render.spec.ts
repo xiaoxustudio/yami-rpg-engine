@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFileBodyCore } from '../file-body-core';
+import { createFileBodyCore } from '@ui-kit/components/business/YMFileBodyPane/file-body-core';
 import {
 	buildFileBodyWindowRows,
 	cloneRowModel,
@@ -15,7 +15,7 @@ import {
 	TILE_SIZE_BY_VIEW_MODE,
 	viewModeOfIndex,
 	VIEW_MODE_BY_INDEX
-} from '../file-body-render';
+} from '@ui-kit/components/business/YMFileBodyPane/file-body-render';
 
 const core = createFileBodyCore();
 

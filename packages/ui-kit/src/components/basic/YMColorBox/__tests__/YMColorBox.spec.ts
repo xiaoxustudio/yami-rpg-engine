@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMColorBox from '../YMColorBox.vue';
+import YMColorBox from '@ui-kit/components/basic/YMColorBox/YMColorBox.vue';
 
 type ColorBoxVm = {
 	read(): string;

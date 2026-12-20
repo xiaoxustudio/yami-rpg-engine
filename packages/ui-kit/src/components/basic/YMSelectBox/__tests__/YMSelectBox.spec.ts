@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMSelectBox from '../YMSelectBox.vue';
+import YMSelectBox from '@ui-kit/components/basic/YMSelectBox/YMSelectBox.vue';
 type SelectBoxApi = InstanceType<typeof YMSelectBox>;
 
 type SelectBoxVm = Pick<

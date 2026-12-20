@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { escapeHtml } from '../../../utils/dom';
+import { escapeHtml } from '@ui-kit/utils/dom';
 
 interface Props {
 	message?: string;

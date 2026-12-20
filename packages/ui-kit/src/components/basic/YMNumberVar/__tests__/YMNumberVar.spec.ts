@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMNumberVar from '../YMNumberVar.vue';
+import YMNumberVar from '@ui-kit/components/basic/YMNumberVar/YMNumberVar.vue';
 type NumberVarApi = InstanceType<typeof YMNumberVar>;
 
 describe('YMNumberVar', () => {

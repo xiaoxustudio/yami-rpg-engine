@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { attachRowData, type CommandListApiOptions } from '../command-api';
-import YMCommandList from '../YMCommandList.vue';
-import { elementDataOf } from '../../../../utils/element-data';
+import {
+	attachRowData,
+	type CommandListApiOptions
+} from '@ui-kit/components/business/YMCommandList/command-api';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 /**
  * `attachRowData` 的数据挂载入口回归：挂载后的字段读取必须与 api 自己建出来的行一致。

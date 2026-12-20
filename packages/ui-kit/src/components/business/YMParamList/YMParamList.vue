@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
-import { getListConfig } from '../../../utils/list-config';
+import { getListConfig } from '@ui-kit/utils/list-config';
 import {
 	attachDoubleclick,
 	clamp,
@@ -13,11 +13,11 @@ import {
 	read as readElement,
 	getRelativeCoords,
 	relate
-} from '../../../utils/dom';
+} from '@ui-kit/utils/dom';
 import { ParamListHistory } from './param-history';
 import { createParamListCore, type ParamDataItem } from './param-list-core';
 import { attachScrollListener, type ScrollListenerApi } from './scroll-listener';
-import { useEventListener } from '../../../composables/useEventListener';
+import { useEventListener } from '@ui-kit/composables/useEventListener';
 
 const core = createParamListCore();
 

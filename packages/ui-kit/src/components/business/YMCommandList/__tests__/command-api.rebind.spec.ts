@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMCommandList from '../YMCommandList.vue';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
 import {
 	commandListPrototype,
 	rebindCommandListApi,
 	type CommandListApiOptions
-} from '../command-api';
-import { elementDataOf } from '../../../../utils/element-data';
+} from '@ui-kit/components/business/YMCommandList/command-api';
+import { elementDataOf } from '@ui-kit/utils/element-data';
 
 /**
  * 原地热更的地基：`rebindCommandListApi` 必须

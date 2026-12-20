@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import YMWindowFrame from '../YMWindowFrame/YMWindowFrame.vue';
-import YMTitleBar from '../YMTitleBar/YMTitleBar.vue';
+import YMWindowFrame from '@ui-kit/components/business/YMWindowFrame/YMWindowFrame.vue';
+import YMTitleBar from '@ui-kit/components/business/YMTitleBar/YMTitleBar.vue';
 
 export interface ConfirmationItem {
 	label?: string;

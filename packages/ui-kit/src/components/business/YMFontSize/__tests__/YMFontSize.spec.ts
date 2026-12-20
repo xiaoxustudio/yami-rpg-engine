@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMFontSize from '../YMFontSize.vue';
+import YMFontSize from '@ui-kit/components/business/YMFontSize/YMFontSize.vue';
 
 describe('YMFontSize', () => {
 	it('renders label, title and input value', () => {

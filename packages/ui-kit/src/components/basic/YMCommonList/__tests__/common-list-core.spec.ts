@@ -3,8 +3,8 @@ import {
 	clearElementSlots,
 	computeRowMargins,
 	computeVisibleRange
-} from '../../../../utils/common-list';
-import { createCommonListCore } from '../common-list-core';
+} from '@ui-kit/utils/common-list';
+import { createCommonListCore } from '@ui-kit/components/basic/YMCommonList/common-list-core';
 
 const core = createCommonListCore();
 

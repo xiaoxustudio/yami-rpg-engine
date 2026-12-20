@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml } from '../dom';
+import { escapeHtml } from '@ui-kit/utils/dom';
 
 describe('escapeHtml', () => {
 	it('转义 HTML 元字符', () => {

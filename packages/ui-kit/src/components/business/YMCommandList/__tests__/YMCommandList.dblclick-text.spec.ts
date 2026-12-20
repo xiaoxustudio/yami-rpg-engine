@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMCommandList from '../YMCommandList.vue';
+import YMCommandList from '@ui-kit/components/business/YMCommandList/YMCommandList.vue';
 
 /** 回归：双击指令行的文本也要能打开指令窗口。 */
 const makeOptions = (edit: (list: unknown, command: unknown) => void) => ({

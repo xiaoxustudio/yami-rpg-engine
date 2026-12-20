@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMConfirmation from '../YMConfirmation.vue';
+import YMConfirmation from '@ui-kit/components/business/YMConfirmation/YMConfirmation.vue';
 
 describe('YMConfirmation', () => {
 	it('renders message and item labels', () => {

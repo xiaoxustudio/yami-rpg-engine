@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import YMScrollBar from '../YMScrollBar.vue';
+import YMScrollBar from '@ui-kit/components/basic/YMScrollBar/YMScrollBar.vue';
 type ScrollBarApi = InstanceType<typeof YMScrollBar>;
 
 describe('YMScrollBar', () => {

@@ -1,5 +1,5 @@
-import { clamp } from '../../../utils/dom';
-import { ROW_HEIGHT } from '../../../utils/common-list';
+import { clamp } from '@ui-kit/utils/dom';
+import { ROW_HEIGHT } from '@ui-kit/utils/common-list';
 
 export type NavDirection = 'up' | 'down';
 

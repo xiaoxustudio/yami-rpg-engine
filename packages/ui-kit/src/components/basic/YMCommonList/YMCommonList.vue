@@ -5,7 +5,7 @@ import {
 	type CommonListItem,
 	type RelativeDirection
 } from './common-list-core';
-import { createPayloadEvent } from '../../../utils/payload-event';
+import { createPayloadEvent } from '@ui-kit/utils/payload-event';
 
 interface CommonListRow {
 	key: number;

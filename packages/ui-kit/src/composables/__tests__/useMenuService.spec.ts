@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { MENU_SERVICE_KEY, provideMenuService, useMenuService } from '../useMenuService';
+import {
+	MENU_SERVICE_KEY,
+	provideMenuService,
+	useMenuService
+} from '@ui-kit/composables/useMenuService';
 
 const Consumer = defineComponent({
 	setup() {

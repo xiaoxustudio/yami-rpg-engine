@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import YMNumberBox from '../YMNumberBox.vue';
+import YMNumberBox from '@ui-kit/components/basic/YMNumberBox/YMNumberBox.vue';
 type NumberBoxApi = InstanceType<typeof YMNumberBox>;
 
 describe('YMNumberBox', () => {

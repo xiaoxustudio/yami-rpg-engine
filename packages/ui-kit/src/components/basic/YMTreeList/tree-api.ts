@@ -1,7 +1,7 @@
 import { h, render } from 'vue';
-import { type YamiElementApi } from '../../../utils/element-contract';
-import { elementDataOf } from '../../../utils/element-data';
-import { getListConfig } from '../../../utils/list-config';
+import { type YamiElementApi } from '@ui-kit/utils/element-contract';
+import { elementDataOf } from '@ui-kit/utils/element-data';
+import { getListConfig } from '@ui-kit/utils/list-config';
 import {
 	hideDragImage,
 	clamp,
@@ -17,13 +17,13 @@ import {
 	dispatchChangeEvent,
 	dispatchUpdateEvent,
 	attachDoubleclick
-} from '../../../utils/dom';
-import { Timer } from '../../../utils/timer';
-import { type CommonListLike, commonListUpdateHeadAndFoot } from '../../../utils/common-list';
+} from '@ui-kit/utils/dom';
+import { Timer } from '@ui-kit/utils/timer';
+import { type CommonListLike, commonListUpdateHeadAndFoot } from '@ui-kit/utils/common-list';
 import {
 	createDragAndDropHintElement,
 	type DragAndDropHintPair
-} from '../../business/YMDragAndDropHint/drag-and-drop-hint-api';
+} from '@ui-kit/components/business/YMDragAndDropHint/drag-and-drop-hint-api';
 import { createTreeCore, type NodeElement, type TreeItem, type TreeShapeNode } from './tree-core';
 import {
 	createTreeRenderState,

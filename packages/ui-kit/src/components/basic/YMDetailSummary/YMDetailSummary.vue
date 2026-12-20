@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { DetailBoxKey, type DetailBoxContext } from '../YMDetailBox/context';
+import { DetailBoxKey, type DetailBoxContext } from '@ui-kit/components/basic/YMDetailBox/context';
 
 interface Props {
 	id?: string;
