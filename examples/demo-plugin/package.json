@@ -124,6 +124,25 @@
 							}
 						]
 					}
+				],
+				"icons": [
+					{
+						"id": "demo.hello.icon",
+						"title": "Demo",
+						"glyph": "★"
+					}
+				],
+				"themes": [
+					{
+						"id": "demo.hello.ocean",
+						"title": "Demo Ocean",
+						"kind": "dark",
+						"tokens": {
+							"--ym-color-primary": "#2e8bc0",
+							"--ym-color-primary-hover": "#3a9bd0",
+							"--ym-color-selected": "#2e8bc0"
+						}
+					}
 				]
 			}
 		}

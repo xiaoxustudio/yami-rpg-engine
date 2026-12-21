@@ -328,6 +328,11 @@ async function main() {
 				{ timeoutMs: 20000 }
 			);
 			assert(output, '内置命令执行后没有产生输出（懒激活或命令执行失败）');
+			const statusItem = await cdp.waitFor(
+				`(() => { const bar = document.querySelector('.yami-status-bar'); return !!(bar && /扩展宿主就绪|Extension host ready/.test(bar.textContent || '')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(statusItem, '状态栏没有渲染内置插件的 statusBar 贡献');
 
 			const openedViewsTab = await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));

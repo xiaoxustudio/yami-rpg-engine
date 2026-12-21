@@ -56,12 +56,33 @@ const manifest: PluginManifest = {
 				command: 'yami.builtin.about',
 				title: 'Extension Host Info'
 			}
+		],
+		icons: [{ id: 'yami.builtin.icon.about', title: 'Extension host', glyph: 'ℹ' }],
+		themes: [
+			{
+				id: 'yami.builtin.amber',
+				title: 'Amber',
+				kind: 'dark',
+				tokens: {
+					'--ym-color-primary': '#c97b2e',
+					'--ym-color-primary-hover': '#e08c3a',
+					'--ym-color-selected': '#c97b2e'
+				}
+			}
 		]
 	}
 };
 
 const definition = definePlugin({
 	activate(ctx) {
+		ctx.i18n.addMessages('zh-CN', {
+			status: '扩展宿主就绪',
+			statusTooltip: '运行扩展宿主信息命令'
+		});
+		ctx.i18n.addMessages('en-US', {
+			status: 'Extension host ready',
+			statusTooltip: 'Run the extension host info command'
+		});
 		builtinBridge.info = ctx.core.info;
 		ctx.views.register({
 			id: 'yami.builtin.welcome',
@@ -89,6 +110,15 @@ const definition = definePlugin({
 			}
 		});
 		builtinBridge.runDemoCommand = () => ctx.commands.execute('yami.builtin.about');
+		ctx.statusBar.contribute({
+			id: 'yami.builtin.status',
+			position: 'right',
+			icon: 'yami.builtin.icon.about',
+			text: ctx.i18n.t('status'),
+			tooltip: ctx.i18n.t('statusTooltip'),
+			command: 'yami.builtin.about',
+			order: 10
+		});
 	},
 	deactivate() {
 		builtinBridge.info = null;

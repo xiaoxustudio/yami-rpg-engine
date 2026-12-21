@@ -155,6 +155,13 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	await host.fireActivationEvent('onStartup');
 	const { installKeybindings } = await import('./keybinding-bridge');
 	installKeybindings(host);
+	const { attachStatusBarBridge } = await import('./status-bridge');
+	attachStatusBarBridge(host);
+	const { attachThemeBridge } = await import('./theme-bridge');
+	attachThemeBridge(host);
+	const { attachIconBridge } = await import('./icon-bridge');
+	attachIconBridge(host);
+	window.dispatchEvent(new CustomEvent('yami:plugin-host-ready'));
 	return host;
 }
 

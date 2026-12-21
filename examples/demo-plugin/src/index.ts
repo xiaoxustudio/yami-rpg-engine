@@ -7,13 +7,15 @@ export default definePlugin({
 			greet: '打个招呼',
 			refresh: '刷新',
 			noProject: '当前没有打开项目',
-			loading: '正在激活插件…'
+			loading: '正在激活插件…',
+			statusTooltip: '运行 Demo 问候命令'
 		});
 		ctx.i18n.addMessages('en-US', {
 			greet: 'Greet',
 			refresh: 'Refresh',
 			noProject: 'No project open',
-			loading: 'Activating plugin…'
+			loading: 'Activating plugin…',
+			statusTooltip: 'Run demo greet command'
 		});
 
 		const readSettings = (): DemoSettings => ctx.settings.get<DemoSettings>('demo.hello');
@@ -24,11 +26,23 @@ export default definePlugin({
 			const repeat = Math.min(Math.max(settings.repeat ?? 1, 1), 5);
 			return Array.from({ length: repeat }, () => `${greeting}${suffix}`).join(' ');
 		};
+		function contributeStatus(): void {
+			ctx.statusBar.contribute({
+				id: 'demo.hello.status',
+				position: 'left',
+				icon: 'demo.hello.icon',
+				text: demoState.message,
+				tooltip: ctx.i18n.t('statusTooltip'),
+				command: 'demo.hello.greet',
+				order: 5
+			});
+		}
 		const sync = (): void => {
 			demoState.info = ctx.core.info;
 			demoState.summary = ctx.core.project.summary();
 			demoState.settings = { ...readSettings() };
 			demoState.message = buildMessage();
+			contributeStatus();
 		};
 
 		demoState.labels = {

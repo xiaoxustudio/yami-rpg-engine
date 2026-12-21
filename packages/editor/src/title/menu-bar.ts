@@ -37,6 +37,11 @@ import { Palette } from '@app/palette/palette.ts';
 import { Particle } from '@app/particle/particle-window.ts';
 import { PluginManager } from '@app/plugin/plugin.ts';
 import { appendPluginMenuItems } from '@app/plugins/menu-bridge';
+import {
+	applyPluginTheme,
+	getActivePluginThemeId,
+	getPluginThemeEntries
+} from '@app/plugins/theme-bridge';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Title } from './title-bar.ts';
 import { Color } from '@app/tools/color-picker-window.ts';
@@ -396,6 +401,8 @@ Menubar.popupViewMenu = function (this: typeof Menubar, target: HTMLElement) {
 		const isAnimationOpen = Scene.showAnimation;
 		const isDarkTheme = hasClass(document.documentElement, 'dark');
 		const isLightTheme = !isDarkTheme;
+		const activePluginTheme = getActivePluginThemeId();
+		const pluginThemes = getPluginThemeEntries();
 		const get = (key: string) => t('menuView.' + key);
 		Menu.popup!(
 			{
@@ -518,18 +525,25 @@ Menubar.popupViewMenu = function (this: typeof Menubar, target: HTMLElement) {
 						submenu: [
 							{
 								label: get('theme.light'),
-								checked: isLightTheme,
+								checked: !activePluginTheme && isLightTheme,
 								click: () => {
 									Title.switchTheme!('light');
 								}
 							},
 							{
 								label: get('theme.dark'),
-								checked: isDarkTheme,
+								checked: !activePluginTheme && isDarkTheme,
 								click: () => {
 									Title.switchTheme!('dark');
 								}
-							}
+							},
+							...pluginThemes.map((theme) => ({
+								label: theme.title,
+								checked: activePluginTheme === theme.id,
+								click: () => {
+									applyPluginTheme(theme.id);
+								}
+							}))
 						]
 					},
 					{

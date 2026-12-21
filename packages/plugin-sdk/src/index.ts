@@ -181,6 +181,14 @@ export interface StatusBarContribution {
 	[key: string]: unknown;
 }
 
+export interface IconContribution {
+	id: string;
+	title?: string;
+	glyph?: string;
+	svg?: string;
+	[key: string]: unknown;
+}
+
 export interface InspectorField {
 	type: string;
 	id?: string;
@@ -254,6 +262,7 @@ export interface ExtensionPointMap {
 	views: ViewContribution;
 	menus: MenuContribution;
 	statusBar: StatusBarContribution;
+	icons: IconContribution;
 	'inspector.fields': InspectorField;
 	'inspector.sections': InspectorSectionContribution;
 	settings: SettingsContribution;
@@ -279,6 +288,7 @@ export const EXTENSION_POINTS: readonly ExtensionPointId[] = [
 	'views',
 	'menus',
 	'statusBar',
+	'icons',
 	'inspector.fields',
 	'inspector.sections',
 	'settings',
