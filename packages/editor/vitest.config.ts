@@ -1,9 +1,29 @@
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'path';
 
+const editorVersion =
+	(JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version?: string })
+		.version ?? '0.0.0';
+
+const virtualDevPlugins = {
+	name: 'vitest-yami-dev-plugins',
+	resolveId(id: string): string | null {
+		return id === 'virtual:yami-dev-plugins' ? '\0virtual:yami-dev-plugins' : null;
+	},
+	load(id: string): string | null {
+		return id === '\0virtual:yami-dev-plugins'
+			? 'export const devPlugins = [];\nexport default devPlugins;'
+			: null;
+	}
+};
+
 export default defineConfig({
-	plugins: [vue()],
+	plugins: [vue(), virtualDevPlugins],
+	define: {
+		__YAMI_EDITOR_VERSION__: JSON.stringify(editorVersion)
+	},
 	css: {
 		preprocessorOptions: {
 			scss: {
@@ -15,7 +35,10 @@ export default defineConfig({
 		alias: {
 			'@app': resolve(__dirname, 'src'),
 			'@yami/ui-kit': resolve(__dirname, '../ui-kit/src/index.ts'),
-			'@ui-kit': resolve(__dirname, '../ui-kit/src')
+			'@ui-kit': resolve(__dirname, '../ui-kit/src'),
+			'@yami/plugin-sdk/vue': resolve(__dirname, '../plugin-sdk/src/vue.ts'),
+			'@yami/plugin-sdk': resolve(__dirname, '../plugin-sdk/src/index.ts'),
+			'@yami/plugin-host': resolve(__dirname, '../plugin-host/src/index.ts')
 		}
 	},
 	test: {

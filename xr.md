@@ -36,6 +36,9 @@ ui-kit（独立包的通用 / 业务组件）
 | -------------------------- | ------------------------------------------------------------------------ |
 | `packages/editor`          | 编辑器应用（Electron 主进程 + 渲染进程），主产物（`2D Game Editor`）      |
 | `packages/ui-kit`          | 跨项目通用组件库（纯 Vue 契约，CSS Module + design tokens）               |
+| `packages/plugin-sdk`      | 扩展插件 SDK（manifest / 扩展点契约 / Scope，无框架依赖）                   |
+| `packages/plugin-host`     | 扩展宿主内核（生命周期 / 依赖 / 热重载 / 注册表 / 设置 / 能力门面）         |
+| `packages/plugin-cli`      | 插件工程 CLI 与 Vite 预设（dev / build / verify，共享依赖外置）            |
 | `packages/template-arpg`   | ARPG TS 游戏项目模板（多语言）                                            |
 | `packages/export-electron` | Player 应用壳子包（electron-vite），游戏部署 / 导出用                     |
 | `packages/script`          | 脚本骨架模板                                                             |
@@ -65,6 +68,10 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 ├── scripts/                            # 门禁与工具（text-integrity / workflows-check …）
 └── .github/workflows/ci.yml            # CI：门禁 / 测试 / 构建 三个 job
 ```
+
+### 1.3.1 扩展插件平台（2026-12）
+
+编辑器内置可插拔扩展宿主：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli`。插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR（Vue SFC 组件 HMR + 入口自接受边界触发的插件级热重载）。编辑器侧入口为菜单「窗口 → 扩展」（`components/tools/Extensions.vue`），示例工程见 `examples/demo-plugin`。完整契约、集成范围与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。
 
 ---
 

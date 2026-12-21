@@ -82,6 +82,17 @@ pnpm debug:template --inspect
 
 您可在目录下的`extension`文件夹中添加浏览器插件，软件会自行扫描并添加
 
+## 扩展插件（Extension）
+
+编辑器内置可插拔扩展宿主（`@yami/plugin-sdk` + `@yami/plugin-host`）：插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR。
+
+```shell
+# 启动编辑器并挂载示例插件（改插件源码即热更新）；菜单「窗口 → 扩展」查看
+node packages/plugin-cli/bin/yami-plugin.mjs dev --dir examples/demo-plugin
+```
+
+示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)，架构、契约与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。
+
 ## 自行更新资源
 
 1. 在 https://github.com/xiaoxustudio/yami-rpg-engine/releases 中将需要更新的资源包下载下来

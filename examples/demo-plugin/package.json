@@ -1,0 +1,97 @@
+{
+	"name": "yami-plugin-demo",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Yami 编辑器示例扩展插件（独立前端工程）",
+	"scripts": {
+		"dev": "node ../../packages/plugin-cli/bin/yami-plugin.mjs dev",
+		"build": "node ../../packages/plugin-cli/bin/yami-plugin.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/yami-plugin.mjs verify"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 1,
+			"id": "demo.hello",
+			"displayName": "Demo: Hello Yami",
+			"description": "示例扩展插件：贡献一个面板、一条命令、一个字段渲染器和一组设置；用于验证插件工程、懒激活与 HMR。",
+			"author": "Yami",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^1.0.0"
+			},
+			"permissions": ["project:read"],
+			"activationEvents": ["onView:demo.hello.panel", "onCommand:demo.hello.greet"],
+			"devEntry": "./src/index.ts",
+			"entries": {
+				"editor": "./dist/editor.js"
+			},
+			"contributes": {
+				"commands": [
+					{
+						"id": "demo.hello.greet",
+						"title": "Demo: Say Hello",
+						"category": "Demo",
+						"description": "按当前设置拼出一句问候并弹出通知"
+					}
+				],
+				"views": [
+					{
+						"id": "demo.hello.panel",
+						"title": "Hello Panel",
+						"location": "panel",
+						"description": "由独立前端工程贡献的可渲染视图"
+					}
+				],
+				"inspector.fields": [
+					{
+						"type": "demo-tone",
+						"title": "Demo Tone"
+					}
+				],
+				"settings": [
+					{
+						"id": "demo.hello",
+						"title": "Demo Settings",
+						"description": "验证 schema 驱动表单与持久化",
+						"scope": "profile",
+						"schema": {
+							"type": "object",
+							"properties": {
+								"greeting": {
+									"type": "string",
+									"title": "Greeting",
+									"default": "Hello",
+									"placeholder": "Hello"
+								},
+								"repeat": {
+									"type": "number",
+									"title": "Repeat",
+									"default": 2,
+									"minimum": 1,
+									"maximum": 5
+								},
+								"loud": {
+									"type": "boolean",
+									"title": "Shout",
+									"default": false
+								},
+								"style": {
+									"type": "select",
+									"title": "Style",
+									"default": "plain",
+									"options": [
+										{ "label": "Plain", "value": "plain" },
+										{ "label": "Fancy", "value": "fancy" }
+									]
+								}
+							}
+						}
+					}
+				]
+			}
+		}
+	}
+}

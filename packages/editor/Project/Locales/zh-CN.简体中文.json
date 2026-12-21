@@ -385,6 +385,7 @@
 			"easing": "过渡",
 			"team": "队伍",
 			"plugin": "插件",
+			"extensions": "扩展",
 			"command": "指令",
 			"run": "运行"
 		},

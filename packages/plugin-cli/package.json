@@ -1,0 +1,13 @@
+{
+	"name": "@yami/plugin-cli",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 插件工程 CLI 与 Vite 预设：build / verify / dev，共享依赖外置与 manifest 生成",
+	"bin": {
+		"yami-plugin": "./bin/yami-plugin.mjs"
+	},
+	"type": "module",
+	"exports": {
+		".": "./src/preset.mjs"
+	}
+}

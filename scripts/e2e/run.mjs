@@ -269,6 +269,63 @@ async function main() {
 			return 'editors-ready';
 		});
 
+		await step('扩展宿主窗口：懒激活内置插件、执行命令并渲染视图', async () => {
+			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
+			const listed = await cdp.waitFor(
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Yami Built-in')); })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '扩展窗口没有列出内置插件 Yami Built-in');
+
+			const openedCommandTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedCommandTab, '扩展窗口找不到命令页签');
+			const commandRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('yami.builtin.about'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(commandRowReady, '命令页没有列出 yami.builtin.about');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('yami.builtin.about'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.extensions-output pre'); return !!(pre && pre.textContent.includes('"pluginApi"')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '内置命令执行后没有产生输出（懒激活或命令执行失败）');
+
+			const openedViewsTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedViewsTab, '扩展窗口找不到视图页签');
+			const viewRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('yami.builtin.welcome'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(viewRowReady, '视图页没有列出 yami.builtin.welcome');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('yami.builtin.welcome'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const viewTitle = await cdp.waitFor(
+				`(() => { const title = document.querySelector('.extensions-stage .builtin-welcome-title'); return title ? (title.textContent || '').trim() : false; })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(viewTitle, '欢迎视图没有渲染出 .builtin-welcome-title');
+			await cdp.evaluate(`window.Window.close('extensions'); true`);
+			return `command=ok + view「${viewTitle}」`;
+		});
+
 		/**
 		 * 懒挂载窗口：首次打开时控件 API 才接线，这是本仓 2026-10 反复出事的点。
 		 * 断言「窗口开了 + 控件真的挂上了」——只断言 `.open` 类名会被空壳骗过。

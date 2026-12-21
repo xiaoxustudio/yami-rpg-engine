@@ -27,6 +27,7 @@ export const toolWindowLoaders: Record<string, () => Promise<{ default: Componen
 	'event-search-string': () => import('../components/tools/EventSearchString.vue'),
 	'export-apk': () => import('../components/tools/ExportApk.vue'),
 	exportLanguage: () => import('../components/tools/ExportLanguage.vue'),
+	extensions: () => import('../components/tools/Extensions.vue'),
 	'fileActor-equipment': () => import('../components/tools/FileActorEquipment.vue'),
 	'fileActor-inventory-goods': () => import('../components/tools/FileActorInventoryGoods.vue'),
 	'fileActor-skill': () => import('../components/tools/FileActorSkill.vue'),

@@ -614,6 +614,12 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 					}
 				},
 				{
+					label: get('extensions'),
+					click: () => {
+						Window.openWith!('extensions');
+					}
+				},
+				{
 					label: get('command'),
 					accelerator: 'F10',
 					enabled: open,

@@ -385,6 +385,7 @@
 			"easing": "Easing",
 			"team": "Team",
 			"plugin": "Plugin",
+			"extensions": "Extensions",
 			"command": "Command",
 			"run": "Run"
 		},

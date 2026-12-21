@@ -7,8 +7,9 @@ import { copyStaticAssets } from './vite/plugins/copy-static-assets.mts';
 import { sourcemapStub, localFileProxy } from './vite/plugins/dev-middleware.mts';
 import { lazyMonacoFix } from './vite/plugins/lazy-monaco-fix.mts';
 import { hmrKernelReload } from './vite/plugins/hmr-kernel-reload.mts';
+import { yamiDevPlugins } from './vite/plugins/yami-dev-plugins.mts';
 import { fileURLToPath } from 'url';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 function fileToPath(src: string) {
@@ -16,6 +17,10 @@ function fileToPath(src: string) {
 }
 
 const isServe = process.env.VITE_SERVE === 'true';
+const editorPkg = JSON.parse(readFileSync(fileToPath('package.json'), 'utf8')) as {
+	version?: string;
+};
+const editorVersion = editorPkg.version ?? '0.0.0';
 const projectDir = process.env.VITE_PROJECT_DIR || 'Project';
 const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 const devServerPort = Number(process.env.VITE_DEV_SERVER_PORT || 5173);
@@ -75,7 +80,8 @@ export default defineConfig({
 	root: '.',
 	base: './',
 	define: {
-		__VUE_PROD_DEVTOOLS__: true
+		__VUE_PROD_DEVTOOLS__: true,
+		__YAMI_EDITOR_VERSION__: JSON.stringify(editorVersion)
 	},
 
 	plugins: [
@@ -90,6 +96,7 @@ export default defineConfig({
 			enabled: isServe && process.env.VITE_UI_KIT !== 'dist',
 			watchDirs: [fileToPath('../ui-kit/src')]
 		}),
+		yamiDevPlugins(),
 		electron({
 			vite: {
 				build: {
@@ -246,8 +253,12 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@app': fileToPath('src'),
+			'@yami/plugin-sdk/vue': fileToPath('../plugin-sdk/src/vue.ts'),
+			'@yami/plugin-sdk': fileToPath('../plugin-sdk/src/index.ts'),
+			'@yami/plugin-host': fileToPath('../plugin-host/src/index.ts'),
 			...uiKitAliases
-		}
+		},
+		dedupe: ['vue', 'pinia', 'vue-i18n']
 	},
 
 	publicDir: false,
