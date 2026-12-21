@@ -62,7 +62,12 @@
 			"command-palette-hint": "↑↓ to select · Enter to run · Esc to close",
 			"command-palette-running": "Running…",
 			"custom-field-missing": "Field renderer \"{type}\" is unavailable. Enable the plugin that provides it.",
-			"inspector-body": "Extension sections contributed by plugins appear here"
+			"inspector-body": "Extension sections contributed by plugins appear here",
+			"dock": "Dock to Layout",
+			"dock-failed": "No active layout page to dock into (open a project first)",
+			"docked": "Docked to layout",
+			"view-plugin-disabled": "The owning plugin is disabled. Enable it to restore this view.",
+			"view-plugin-missing": "The owning plugin is no longer available"
 		}
 	}
 }

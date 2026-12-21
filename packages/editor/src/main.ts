@@ -75,7 +75,26 @@ window.addEventListener('unhandledrejection', (event) => {
 window.addEventListener('vite:ws:connect', reloadAfterReconnect);
 window.addEventListener('online', reloadAfterReconnect);
 
+interface VueDebugInstance {
+	type?: { name?: string; __name?: string; __file?: string } | null;
+	parent?: VueDebugInstance | null;
+}
+
+function describeVueInstance(instance: unknown): string {
+	const current = instance as VueDebugInstance | null | undefined;
+	if (!current) return 'null';
+	const type = current.type;
+	const name = type?.__name ?? type?.name ?? type?.__file ?? 'Anonymous';
+	return current.parent ? `${name} < ${describeVueInstance(current.parent)}` : name;
+}
+
 const app = createApp(App);
+app.config.errorHandler = (error, instance, info) => {
+	const name = describeVueInstance(instance);
+	const message = error instanceof Error ? error.message : String(error);
+	const stack = error instanceof Error && error.stack ? `\n${error.stack}` : '';
+	console.error(`[vue] ${name} · ${info}: ${message}${stack}`);
+};
 app.use(pinia);
 app.use(initYamiI18n({ autoLoad: true }));
 app.provide(WINDOW_LOCALIZE_KEY, windowLocalizeAdapter);

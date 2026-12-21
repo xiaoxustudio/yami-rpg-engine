@@ -62,7 +62,12 @@
 			"command-palette-hint": "↑↓ 选择 · Enter 运行 · Esc 关闭",
 			"command-palette-running": "运行中…",
 			"custom-field-missing": "未找到字段渲染器「{type}」，请启用提供该渲染器的插件",
-			"inspector-body": "当前对象的扩展信息由插件注入"
+			"inspector-body": "当前对象的扩展信息由插件注入",
+			"dock": "停靠到布局",
+			"dock-failed": "当前页面没有可用布局（请先打开工程）",
+			"docked": "已停靠到布局",
+			"view-plugin-disabled": "所属插件已停用，启用后恢复视图",
+			"view-plugin-missing": "所属插件已不存在"
 		}
 	}
 }

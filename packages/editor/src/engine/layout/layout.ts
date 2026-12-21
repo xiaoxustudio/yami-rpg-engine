@@ -60,7 +60,7 @@ export function awaitVueLayoutLoad(): Promise<void> {
 	return lastVueSchemeLoad ?? Promise.resolve();
 }
 
-interface LayoutScheme {
+export interface LayoutScheme {
 	end: number;
 	split?: string;
 	children?: LayoutScheme[];
@@ -1380,6 +1380,78 @@ Layout.rebuildVueLayoutFromDom = async function (
 	pageSchemes.set(page, scheme);
 
 	await mountSchemeIntoPage(page, scheme, activateTab);
+};
+
+Layout.addTabToActivePage = async function (
+	this: typeof Layout,
+	tab: string,
+	anchorTab?: string
+): Promise<boolean> {
+	const manager = this.manager as PageManagerApi | null;
+	const page = manager?.active as HTMLElement | null | undefined;
+	if (!manager || !page) return false;
+	const root = layoutRootOf(page) as LayoutGroupElement | null;
+	if (root === null) return false;
+	const leaves = collectLeafHosts(root);
+	const leaf =
+		(anchorTab ? leaves.find((entry) => (entry.tabs ?? []).includes(anchorTab)) : undefined) ??
+		leaves.find((entry) => (entry.tabs ?? []).includes('inspector')) ??
+		leaves[leaves.length - 1];
+	if (!leaf || !leaf.nav || !leaf.manager) return false;
+	const tabs = leaf.tabs ?? (leaf.tabs = navTabsOf(leaf.nav));
+	if (tabs.includes(tab)) {
+		write(leaf.nav, tab);
+		return true;
+	}
+	const store = getLayoutStore();
+	store.tabTargets[tab] = leaf.nav;
+	store.pageTargets[tab] = leaf.manager as unknown as HTMLElement;
+	tabs.push(tab);
+	await nextTick();
+	await nextTick();
+	leaf.tabs = navTabsOf(leaf.nav);
+	store.tabOrder[tab] = leaf.tabs.length - 1;
+	write(leaf.nav, tab);
+	this.updateGroups!(true);
+	const key = page.getAttribute('value') ?? String(manager.index ?? '');
+	const scheme = toLayoutScheme(deserializeGroupElement(root));
+	(this.layout ??= {} as Record<string, LayoutScheme>)[key] = scheme;
+	pageSchemes.set(page, scheme);
+	syncLayoutMirror(page);
+	requestAnimationFrame(() => this.updateGroups!(true));
+	return true;
+};
+
+Layout.removeTabFromActivePage = async function (
+	this: typeof Layout,
+	tab: string
+): Promise<boolean> {
+	const manager = this.manager as PageManagerApi | null;
+	const page = manager?.active as HTMLElement | null | undefined;
+	if (!manager || !page) return false;
+	const root = layoutRootOf(page) as LayoutGroupElement | null;
+	if (root === null) return false;
+	const leaves = collectLeafHosts(root);
+	const leaf = leaves.find((entry) => (entry.tabs ?? []).includes(tab));
+	if (!leaf || !leaf.nav || !leaf.manager) return false;
+	if (navTabsOf(leaf.nav).length <= 1) return false;
+	const store = getLayoutStore();
+	store.tabTargets[tab] = null;
+	store.pageTargets[tab] = null;
+	await nextTick();
+	await nextTick();
+	leaf.tabs = navTabsOf(leaf.nav);
+	delete store.tabOrder[tab];
+	const remaining = leaf.tabs;
+	if (remaining.length > 0) write(leaf.nav, remaining[0]);
+	this.updateGroups!(true);
+	const key = page.getAttribute('value') ?? String(manager.index ?? '');
+	const scheme = toLayoutScheme(deserializeGroupElement(root));
+	(this.layout ??= {} as Record<string, LayoutScheme>)[key] = scheme;
+	pageSchemes.set(page, scheme);
+	syncLayoutMirror(page);
+	requestAnimationFrame(() => this.updateGroups!(true));
+	return true;
 };
 
 Layout.saveToConfig = function (config: { layout?: Record<string, LayoutScheme> | null }) {

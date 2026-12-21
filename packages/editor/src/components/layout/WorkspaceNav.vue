@@ -112,6 +112,7 @@
 				</div>
 			</div>
 		</PaletteNode>
+		<PluginViewsNav />
 	</NavBar>
 </template>
 
@@ -120,6 +121,7 @@ import { useI18n } from 'vue-i18n';
 import NavBar from '@app/components/common/NavBar.vue';
 import PaletteNode from '@app/components/layout/PaletteNode.vue';
 import { getLayoutStore } from '@app/stores/layout';
+import PluginViewsNav from '@app/components/layout/PluginViewsNav.ts';
 
 const { t } = useI18n();
 const store = getLayoutStore();

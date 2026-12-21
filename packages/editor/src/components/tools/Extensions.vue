@@ -195,13 +195,22 @@
 										{{ pluginName(record.pluginId) }}
 									</div>
 								</div>
-								<button
-									type="button"
-									class="extensions-button"
-									@click="openView(record)"
-								>
-									{{ t('components.extensions.open') }}
-								</button>
+								<div class="extensions-row-actions">
+									<button
+										type="button"
+										class="extensions-button"
+										@click="dockView(record)"
+									>
+										{{ t('components.extensions.dock') }}
+									</button>
+									<button
+										type="button"
+										class="extensions-button"
+										@click="openView(record)"
+									>
+										{{ t('components.extensions.open') }}
+									</button>
+								</div>
 							</li>
 						</ul>
 
@@ -407,6 +416,7 @@
 import {
 	computed,
 	markRaw,
+	nextTick,
 	onBeforeUnmount,
 	onMounted,
 	reactive,
@@ -435,6 +445,8 @@ import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
+import { pluginViewTabValue } from '@app/plugins/view-bridge';
+import { Layout } from '@app/engine/layout/layout.ts';
 
 type TabId = 'overview' | 'views' | 'commands' | 'fields' | 'settings';
 
@@ -626,6 +638,18 @@ async function openView(record: ContributionRecord<ViewContribution>): Promise<v
 		viewLoading.value = false;
 		refresh();
 	}
+}
+
+async function dockView(record: ContributionRecord<ViewContribution>): Promise<void> {
+	const current = host.value;
+	if (!current) return;
+	await nextTick();
+	const added = await Layout.addTabToActivePage!(pluginViewTabValue(record.id), 'inspector');
+	if (!added) {
+		Toast.error(t('components.extensions.dock-failed'));
+		return;
+	}
+	Toast.show(t('components.extensions.docked'), 'success', 3000);
 }
 
 async function toggleEnabled(plugin: PluginRecordSnapshot): Promise<void> {
@@ -1084,6 +1108,12 @@ onBeforeUnmount(() => {
 
 	.extensions-row-main {
 		min-width: 0;
+	}
+
+	.extensions-row-actions {
+		display: flex;
+		flex: 0 0 auto;
+		gap: 6px;
 	}
 
 	.extensions-row-title {

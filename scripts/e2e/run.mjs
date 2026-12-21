@@ -359,7 +359,19 @@ async function main() {
 			assert(viewRowReady, '视图页没有列出 yami.builtin.welcome');
 			await cdp.evaluate(`(() => {
 				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('yami.builtin.welcome'));
-				row.querySelector('button').click();
+				const button = [...row.querySelectorAll('button')].find((btn) => /停靠|Dock/i.test(btn.textContent || ''));
+				button.click();
+				return true;
+			})()`);
+			const docked = await cdp.waitFor(
+				`!!document.querySelector('.group .plugin-view-host .builtin-welcome-title')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(docked, '停靠到布局后插件视图没有渲染');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('yami.builtin.welcome'));
+				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
+				button.click();
 				return true;
 			})()`);
 			const viewTitle = await cdp.waitFor(
@@ -367,8 +379,40 @@ async function main() {
 				{ timeoutMs: 20000 }
 			);
 			assert(viewTitle, '欢迎视图没有渲染出 .builtin-welcome-title');
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /概览|Overview/i.test(el.textContent || ''));
+				if (tab) tab.click();
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Yami Built-in'));
+				if (item) item.click();
+				return true;
+			})()`);
+			const disableReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-actions .extensions-button')].some((btn) => /停用|Disable/i.test(btn.textContent || ''))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(disableReady, '扩展概览没有停用按钮');
+			await cdp.evaluate(`(() => {
+				const btn = [...document.querySelectorAll('.extensions-actions .extensions-button')].find((el) => /停用|Disable/i.test(el.textContent || ''));
+				btn.click();
+				return true;
+			})()`);
+			const placeholder = await cdp.waitFor(
+				`(() => { const host = document.querySelector('.group .plugin-view-host'); return !!(host && host.querySelector('.plugin-view-placeholder .plugin-view-button') && !host.querySelector('.builtin-welcome-title')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(placeholder, '插件停用后停靠视图没有显示占位');
+			await cdp.evaluate(`(() => {
+				const btn = document.querySelector('.group .plugin-view-placeholder .plugin-view-button');
+				btn.click();
+				return true;
+			})()`);
+			const restored = await cdp.waitFor(
+				`!!document.querySelector('.group .plugin-view-host .builtin-welcome-title')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(restored, '重新启用插件后停靠视图没有恢复');
 			await cdp.evaluate(`window.Window.close('extensions'); true`);
-			return `command=ok + view「${viewTitle}」`;
+			return `command=ok + view「${viewTitle}」 + dock placeholder`;
 		});
 
 		await step('命令面板：打开、筛选并执行插件命令', async () => {
@@ -442,7 +486,8 @@ async function main() {
 			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
 			await cdp.evaluate(`(() => {
 				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
-				row.querySelector('button').click();
+				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
+				button.click();
 				return true;
 			})()`);
 			const rendered = await cdp.waitFor(

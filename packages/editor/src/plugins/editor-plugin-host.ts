@@ -163,6 +163,8 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	attachIconBridge(host);
 	const { attachInspectorBridge } = await import('./inspector-bridge');
 	attachInspectorBridge(host);
+	const { attachViewBridge } = await import('./view-bridge');
+	attachViewBridge(host);
 	window.dispatchEvent(new CustomEvent('yami:plugin-host-ready'));
 	return host;
 }
