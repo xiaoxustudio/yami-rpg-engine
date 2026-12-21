@@ -386,6 +386,7 @@
 			"team": "Team",
 			"plugin": "Plugin",
 			"extensions": "Extensions",
+			"commandPalette": "Command Palette",
 			"command": "Command",
 			"run": "Run"
 		},

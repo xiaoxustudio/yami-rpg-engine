@@ -47,6 +47,14 @@ const manifest: PluginManifest = {
 					}
 				}
 			}
+		],
+		menus: [
+			{
+				id: 'yami.builtin.menu.about',
+				slot: 'window',
+				command: 'yami.builtin.about',
+				title: 'Extension Host Info'
+			}
 		]
 	}
 };

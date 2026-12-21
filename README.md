@@ -84,7 +84,7 @@ pnpm debug:template --inspect
 
 ## 扩展插件（Extension）
 
-编辑器内置可插拔扩展宿主（`@yami/plugin-sdk` + `@yami/plugin-host`）：插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR。
+编辑器内置可插拔扩展宿主（`@yami/plugin-sdk` + `@yami/plugin-host`）：插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR。编辑器侧提供「窗口 → 扩展」管理器与「窗口 → 命令面板」，插件可向「视图」「窗口」菜单注入命令项，并接收 `project:opened/saved/closed` 事件。
 
 ```shell
 # 启动编辑器并挂载示例插件（改插件源码即热更新）；菜单「窗口 → 扩展」查看

@@ -71,7 +71,7 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 
 ### 1.3.1 扩展插件平台（2026-12）
 
-编辑器内置可插拔扩展宿主：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli`。插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR（Vue SFC 组件 HMR + 入口自接受边界触发的插件级热重载）。编辑器侧入口为菜单「窗口 → 扩展」（`components/tools/Extensions.vue`），示例工程见 `examples/demo-plugin`。完整契约、集成范围与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。
+编辑器内置可插拔扩展宿主：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli`。插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR（Vue SFC 组件 HMR + 入口自接受边界触发的插件级热重载）。编辑器侧入口为菜单「窗口 → 扩展」（`components/tools/Extensions.vue`）与「窗口 → 命令面板」（`components/tools/CommandPalette.vue`），插件可向「视图」「窗口」菜单注入命令项（`src/plugins/menu-bridge.ts`），并接收 `project:opened/saved/closed` 生命周期事件。示例工程见 `examples/demo-plugin`。完整契约、集成范围与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。
 
 ---
 

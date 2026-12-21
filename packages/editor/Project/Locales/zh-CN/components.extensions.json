@@ -54,7 +54,12 @@
 			"welcome-api": "Plugin API",
 			"welcome-core": "宿主版本",
 			"welcome-run": "运行内置演示命令",
-			"welcome-project-plugins": "打开项目插件管理器"
+			"welcome-project-plugins": "打开项目插件管理器",
+			"command-palette-title": "命令面板",
+			"command-palette-placeholder": "输入命令名称、标识、分类或插件筛选…",
+			"command-palette-empty": "没有匹配的命令",
+			"command-palette-hint": "↑↓ 选择 · Enter 运行 · Esc 关闭",
+			"command-palette-running": "运行中…"
 		}
 	}
 }

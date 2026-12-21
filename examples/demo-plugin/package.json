@@ -2,8 +2,8 @@
 	"name": "yami-plugin-demo",
 	"version": "1.0.0",
 	"private": true,
-	"type": "module",
 	"description": "Yami 编辑器示例扩展插件（独立前端工程）",
+	"type": "module",
 	"scripts": {
 		"dev": "node ../../packages/plugin-cli/bin/yami-plugin.mjs dev",
 		"build": "node ../../packages/plugin-cli/bin/yami-plugin.mjs build",
@@ -22,8 +22,13 @@
 				"core": "^1.0.0",
 				"pluginApi": "^1.0.0"
 			},
-			"permissions": ["project:read"],
-			"activationEvents": ["onView:demo.hello.panel", "onCommand:demo.hello.greet"],
+			"permissions": [
+				"project:read"
+			],
+			"activationEvents": [
+				"onView:demo.hello.panel",
+				"onCommand:demo.hello.greet"
+			],
 			"devEntry": "./src/index.ts",
 			"entries": {
 				"editor": "./dist/editor.js"
@@ -83,12 +88,26 @@
 									"title": "Style",
 									"default": "plain",
 									"options": [
-										{ "label": "Plain", "value": "plain" },
-										{ "label": "Fancy", "value": "fancy" }
+										{
+											"label": "Plain",
+											"value": "plain"
+										},
+										{
+											"label": "Fancy",
+											"value": "fancy"
+										}
 									]
 								}
 							}
 						}
+					}
+				],
+				"menus": [
+					{
+						"id": "demo.hello.menu",
+						"slot": "view",
+						"command": "demo.hello.greet",
+						"title": "Demo: Say Hello"
 					}
 				]
 			}

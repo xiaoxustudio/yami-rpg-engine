@@ -95,11 +95,12 @@ export default definePlugin({
 
 | 扩展点 | 当前编辑器侧消费情况 |
 | --- | --- |
-| `commands` | 插件窗口「命令」页可列出并执行；`executeCommand` 自动懒激活归属插件。尚未接入全局命令面板/快捷键。 |
+| `commands` | 插件窗口「命令」页与「窗口 → 命令面板」（`CommandPalette.vue`）可列出并执行；`executeCommand` 自动懒激活归属插件；也作为 `menus` 贡献的执行目标。快捷键绑定尚未接入。 |
 | `views` | 插件窗口「视图」页列出并渲染组件（`defineAsyncComponent` 语义，见 `Extensions.vue`）；尚未接入布局引擎/停靠。 |
 | `inspector.fields` | 注册与列出；已注册 `type` 与组件加载器。尚未接入检查器表单渲染器。 |
 | `settings` | 插件窗口「设置」页按 schema 生成表单并持久化；`ctx.settings.get` 读取合并默认值后的值；变更广播 `settings:changed`。 |
-| `menus` / `statusBar` | 注册表已支持（含自动 id、声明式合并）；尚未被编辑器菜单/状态栏消费。 |
+| `menus` | 已接入「视图」「窗口」菜单：`slot: 'view'` / `slot: 'window'` 且带 `command` 的贡献追加为菜单项（标题取 `title`，缺省取命令标题），点击经 `runPluginCommand` 执行（懒激活、错误 Toast）；由 `src/plugins/menu-bridge.ts` 维护同步缓存并在注册表变化时重建。其它 slot 与子菜单尚未消费。 |
+| `statusBar` | 注册表已支持（含自动 id、声明式合并）；尚无状态栏 UI 消费。 |
 | `inspector.sections`、`data.types`、`file.editors`、`canvas.tools`、`canvas.overlays`、`importers`、`exporters`、`validators`、`project.templates`、`themes`、`runtime.commands`、`runtime.plugins`、`runtime.systems` | 契约与注册表已支持存储/查询/作用域回收；编辑器消费与运行时迁移属于后续阶段。 |
 
 注册语义（`ExtensionRegistry`）：
@@ -189,11 +190,13 @@ host.emit('project:opened', { name, path });
 ## 6. 编辑器集成
 
 - 菜单「窗口 → 扩展」→ `Window.openWith('extensions')`（`tool-window-loaders.ts` 注册 `extensions`，按需懒加载 `components/tools/Extensions.vue`）。
+- 菜单「窗口 → 命令面板」→ `Window.openWith('commandPalette')`（`components/tools/CommandPalette.vue`）：输入框实时筛选所有已注册命令（标题/标识/分类/插件名），`↑/↓` 选择、`Enter` 运行（必要时懒激活插件）、`Esc` 关闭，底部展示返回值或错误。
+- 插件菜单注入：`src/plugins/menu-bridge.ts` 缓存 `menus` 贡献并提供 `appendPluginMenuItems(items, slot)`；`title/menu-bar.ts` 的「视图」菜单追加 `slot: 'view'`、`window` 菜单追加 `slot: 'window'` 的插件项，菜单打开时同步读取缓存，无需等待异步加载。桥在项目打开（`editor-hooks.ts` 的 `onPluginLoad`）与扩展窗口打开时启动，并订阅注册表变化实时重建。
 - 窗口左侧为插件列表（状态、版本、内置/开发标记、错误摘要），右侧页签：概览（启停/重载/移除、来源、激活事件、权限、贡献计数、诊断）、视图（列出 + 打开渲染）、命令（执行并显示返回值/错误）、检查器字段、设置（按 schema 生成表单）。
 - 启用/停用偏好持久化：`localStorage['yami.plugins.v1.enabled']`，插件首次注册后按偏好调用 `host.setEnabled(id, false)`；`PluginHost.subscribe` 监听 `enabled` 变更并写回。
-- 内置插件 `yami.builtin.welcome`：声明式视图/命令/设置 + 运行时注册 `BuiltinWelcome.vue` 与命令 `yami.builtin.about`，用于 dogfooding 与验证能力门面。
-- `src/plugins/editor-core-facade.ts`：`info = { editor: EDITOR_HOST_VERSION, core: CORE_HOST_VERSION, pluginApi }`；`project.summary()` 需 `project:read`，从 `Editor.state/config.project` 返回 `{ open, name, path }`。
-- 插件事件：宿主 `emit` 已支持；编辑器尚未在项目打开/关闭时自动调用 `host.emit('project:opened' / 'project:closed')`（计划接入 `editor-hooks.ts` 的 `onPluginLoad` 与关闭路径）。
+- 内置插件 `yami.builtin.welcome`：声明式视图/命令/设置/菜单 + 运行时注册 `BuiltinWelcome.vue` 与命令 `yami.builtin.about`，用于 dogfooding 与验证能力门面；「窗口」菜单出现 `Extension Host Info`。
+- `src/plugins/editor-core-facade.ts`：`info = { editor: EDITOR_HOST_VERSION, core: CORE_HOST_VERSION, pluginApi }`（编辑器版本由构建/测试期 `define: __YAMI_EDITOR_VERSION__` 注入，取自 `package.json`）；`project.summary()` 需 `project:read`，从 `Editor.state/config.project` 返回 `{ open, name, path }`。
+- 项目事件：`editor-hooks.ts` 的 `onPluginLoad` 调用 `notifyProjectOpened()`；`services/project/project.ts` 的 `saveProject` 末尾调用 `notifyProjectSaved()`；`services/project/close.ts` 的 `close` 末尾调用 `notifyProjectClosed()`（仅宿主已创建时派发，不因关闭而初始化宿主）。`notifyProjectOpened` 会确保宿主已创建（`onStartup` 插件先于事件激活），并向插件派发 `project:opened/saved/closed`。
 
 ## 7. 测试与验证
 
@@ -201,7 +204,7 @@ host.emit('project:opened', { name, path });
 | --- | --- |
 | SDK：manifest/semver/scope | `packages/editor/src/plugins/__tests__/plugin-sdk.spec.ts` |
 | 宿主：生命周期/依赖/热重载/权限/设置/存储/i18n/事件 | `packages/editor/src/plugins/__tests__/plugin-host.spec.ts` |
-| 编辑器集成：内置插件、能力门面、HMR 桥 | `packages/editor/src/plugins/__tests__/editor-plugin-host.spec.ts` |
+| 编辑器集成：内置插件、能力门面、菜单桥、项目事件、HMR 桥 | `packages/editor/src/plugins/__tests__/editor-plugin-host.spec.ts` |
 | Vite 开发插件：发现、虚拟模块、HMR 边界注入、别名解析 | `packages/editor/main/__tests__/yami-dev-plugins.spec.ts`（node 项目） |
 | 示例插件构建/校验 | `node packages/plugin-cli/bin/yami-plugin.mjs build --dir examples/demo-plugin && node packages/plugin-cli/bin/yami-plugin.mjs verify --dir examples/demo-plugin` |
 
@@ -209,7 +212,7 @@ host.emit('project:opened', { name, path });
 
 ## 8. 未完成与后续阶段（按原方案）
 
-1. **编辑器消费扩展点**：接入命令面板/快捷键、菜单/工具栏、检查器字段与区块渲染、布局引擎（可停靠视图、停用占位）、状态栏、主题与图标；`project:opened/closed` 自动事件。
+1. **编辑器消费扩展点（剩余）**：快捷键绑定、检查器字段与区块渲染、布局引擎（可停靠视图、停用占位）、状态栏、主题与图标；`menus` 的其它 slot/子菜单/分隔符。
 2. **已安装插件分发**：profile `plugins/<id>/<version>/` 发现、`yami-plugin://` 协议、生产共享 chunk 与 import map、安装/更新/卸载、manifest/hash/engines 校验、`pack` 打包与签名；`plugin-cli pack`。
 3. **项目插件/运行时迁移**：JSDoc 适配 `RuntimePluginSchema`、参数 schema 与字段渲染器复用、`runtime.commands`/`runtime.plugins` 消费、运行时插件打包与导出、`packages/plugin-host` 与 SDK 卸载行为对齐。
 4. **HMR 收尾**：`plugin-host`/`plugin-sdk` 自身热替换或会话保留刷新；manifest 变更无需重启；多视图实例状态保留。

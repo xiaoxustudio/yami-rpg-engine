@@ -386,6 +386,7 @@
 			"team": "队伍",
 			"plugin": "插件",
 			"extensions": "扩展",
+			"commandPalette": "命令面板",
 			"command": "指令",
 			"run": "运行"
 		},

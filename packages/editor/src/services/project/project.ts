@@ -48,6 +48,9 @@ function saveProject(this: typeof Editor) {
 		getLogStore().logThrow(error);
 		return console.error(error);
 	}
+	void import('@app/plugins/editor-plugin-host')
+		.then((module) => module.notifyProjectSaved())
+		.catch(() => undefined);
 }
 
 function loadProject(this: typeof Editor) {

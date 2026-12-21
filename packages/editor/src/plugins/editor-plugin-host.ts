@@ -8,7 +8,8 @@ import { loadDevPluginSources } from './dev-plugin-sources';
 import {
 	CORE_HOST_VERSION,
 	EDITOR_HOST_VERSION,
-	createEditorCoreFacade
+	createEditorCoreFacade,
+	currentProjectSummary
 } from './editor-core-facade';
 import {
 	createEditorPluginStorage,
@@ -106,4 +107,25 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 export function ensureEditorPluginHost(): Promise<PluginHost> {
 	if (!hostPromise) hostPromise = createEditorPluginHost();
 	return hostPromise;
+}
+
+export async function notifyProjectOpened(): Promise<void> {
+	const host = await ensureEditorPluginHost();
+	const summary = currentProjectSummary();
+	host.emit('project:opened', { name: summary.name, path: summary.path });
+}
+
+export async function notifyProjectSaved(): Promise<void> {
+	if (!hostPromise) return;
+	const host = await hostPromise.catch(() => null);
+	if (!host) return;
+	const summary = currentProjectSummary();
+	host.emit('project:saved', { name: summary.name, path: summary.path });
+}
+
+export async function notifyProjectClosed(): Promise<void> {
+	if (!hostPromise) return;
+	const host = await hostPromise.catch(() => null);
+	if (!host) return;
+	host.emit('project:closed', {});
 }

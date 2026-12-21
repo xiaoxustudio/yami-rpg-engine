@@ -54,7 +54,12 @@
 			"welcome-api": "Plugin API",
 			"welcome-core": "Host versions",
 			"welcome-run": "Run built-in demo command",
-			"welcome-project-plugins": "Open Project Plugin Manager"
+			"welcome-project-plugins": "Open Project Plugin Manager",
+			"command-palette-title": "Command Palette",
+			"command-palette-placeholder": "Filter by command title, id, category or plugin…",
+			"command-palette-empty": "No matching commands",
+			"command-palette-hint": "↑↓ to select · Enter to run · Esc to close",
+			"command-palette-running": "Running…"
 		}
 	}
 }

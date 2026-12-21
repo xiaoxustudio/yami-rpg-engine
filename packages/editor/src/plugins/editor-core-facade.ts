@@ -2,7 +2,8 @@ import {
 	PLUGIN_API_VERSION,
 	type CapabilityGuard,
 	type CoreFacade,
-	type PluginInfo
+	type PluginInfo,
+	type ProjectSummary
 } from '@yami/plugin-sdk';
 import { Editor } from '@app/services/project/editor.ts';
 
@@ -18,6 +19,16 @@ function baseName(file: string): string {
 	return trimmed.slice(trimmed.lastIndexOf('/') + 1);
 }
 
+export function currentProjectSummary(): ProjectSummary {
+	const config = Editor.config;
+	const project = config && typeof config.project === 'string' ? config.project : '';
+	return {
+		open: Editor.state === 'open',
+		name: project ? baseName(project) : '',
+		path: project
+	};
+}
+
 export function createEditorCoreFacade(info: PluginInfo, guard: CapabilityGuard): CoreFacade {
 	void info;
 	return {
@@ -29,13 +40,7 @@ export function createEditorCoreFacade(info: PluginInfo, guard: CapabilityGuard)
 		project: {
 			summary() {
 				guard.require('project:read', 'project.summary()');
-				const config = Editor.config;
-				const project = config && typeof config.project === 'string' ? config.project : '';
-				return {
-					open: Editor.state === 'open',
-					name: project ? baseName(project) : '',
-					path: project
-				};
+				return currentProjectSummary();
 			}
 		}
 	};

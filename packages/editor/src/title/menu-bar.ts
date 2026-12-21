@@ -36,6 +36,7 @@ import { WebServer } from '@app/services/ipc/webserver.ts';
 import { Palette } from '@app/palette/palette.ts';
 import { Particle } from '@app/particle/particle-window.ts';
 import { PluginManager } from '@app/plugin/plugin.ts';
+import { appendPluginMenuItems } from '@app/plugins/menu-bridge';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Title } from './title-bar.ts';
 import { Color } from '@app/tools/color-picker-window.ts';
@@ -391,137 +392,140 @@ Menubar.popupViewMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('fullscreen'),
-					accelerator: process.platform === 'darwin' ? '' : 'F11',
-					checked: isFullScreen,
-					click: () => {
-						Menubar.toggleFullScreen!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('fullscreen'),
+						accelerator: process.platform === 'darwin' ? '' : 'F11',
+						checked: isFullScreen,
+						click: () => {
+							Menubar.toggleFullScreen!();
+						}
+					},
+					{
+						label: get('scene'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('scene.grid'),
+								checked: isGridOpen,
+								click: () => {
+									Scene.switchGrid!();
+								}
+							},
+							{
+								label: get('scene.light'),
+								checked: isLightOpen,
+								click: () => {
+									Scene.switchLight!();
+								}
+							},
+							{
+								label: get('scene.animation'),
+								checked: isAnimationOpen,
+								click: () => {
+									Scene.switchAnimation!();
+								}
+							},
+							{
+								label: get('scene.background'),
+								icon: this.createColorIcon!(Scene.background.hex),
+								click: () => {
+									Color.open(Scene.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('ui'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('ui.background'),
+								icon: this.createColorIcon!(getUIStore().background!.hex),
+								click: () => {
+									Color.open(getUIStore().background!);
+								}
+							},
+							{
+								label: get('ui.foreground'),
+								icon: this.createColorIcon!(getUIStore().foreground!.hex),
+								click: () => {
+									Color.open(getUIStore().foreground!);
+								}
+							}
+						]
+					},
+					{
+						label: get('animation'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('animation.background'),
+								icon: this.createColorIcon!(Animation.background.hex),
+								click: () => {
+									Color.open(Animation.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('particle'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('particle.background'),
+								icon: this.createColorIcon!(Particle.background.hex),
+								click: () => {
+									Color.open(Particle.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('layout'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('layout.default'),
+								click: () => {
+									Layout.switchLayout(Layout.default);
+								}
+							},
+							{
+								label: `${get('layout.zoom')}: ${Zoom.getFactor()}`,
+								click: () => {
+									Zoom.open();
+								}
+							}
+						]
+					},
+					{
+						label: get('theme'),
+						submenu: [
+							{
+								label: get('theme.light'),
+								checked: isLightTheme,
+								click: () => {
+									Title.switchTheme!('light');
+								}
+							},
+							{
+								label: get('theme.dark'),
+								checked: isDarkTheme,
+								click: () => {
+									Title.switchTheme!('dark');
+								}
+							}
+						]
+					},
+					{
+						label: get('language'),
+						submenu: this.createLanguageItems!()
 					}
-				},
-				{
-					label: get('scene'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('scene.grid'),
-							checked: isGridOpen,
-							click: () => {
-								Scene.switchGrid!();
-							}
-						},
-						{
-							label: get('scene.light'),
-							checked: isLightOpen,
-							click: () => {
-								Scene.switchLight!();
-							}
-						},
-						{
-							label: get('scene.animation'),
-							checked: isAnimationOpen,
-							click: () => {
-								Scene.switchAnimation!();
-							}
-						},
-						{
-							label: get('scene.background'),
-							icon: this.createColorIcon!(Scene.background.hex),
-							click: () => {
-								Color.open(Scene.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('ui'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('ui.background'),
-							icon: this.createColorIcon!(getUIStore().background!.hex),
-							click: () => {
-								Color.open(getUIStore().background!);
-							}
-						},
-						{
-							label: get('ui.foreground'),
-							icon: this.createColorIcon!(getUIStore().foreground!.hex),
-							click: () => {
-								Color.open(getUIStore().foreground!);
-							}
-						}
-					]
-				},
-				{
-					label: get('animation'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('animation.background'),
-							icon: this.createColorIcon!(Animation.background.hex),
-							click: () => {
-								Color.open(Animation.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('particle'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('particle.background'),
-							icon: this.createColorIcon!(Particle.background.hex),
-							click: () => {
-								Color.open(Particle.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('layout'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('layout.default'),
-							click: () => {
-								Layout.switchLayout(Layout.default);
-							}
-						},
-						{
-							label: `${get('layout.zoom')}: ${Zoom.getFactor()}`,
-							click: () => {
-								Zoom.open();
-							}
-						}
-					]
-				},
-				{
-					label: get('theme'),
-					submenu: [
-						{
-							label: get('theme.light'),
-							checked: isLightTheme,
-							click: () => {
-								Title.switchTheme!('light');
-							}
-						},
-						{
-							label: get('theme.dark'),
-							checked: isDarkTheme,
-							click: () => {
-								Title.switchTheme!('dark');
-							}
-						}
-					]
-				},
-				{
-					label: get('language'),
-					submenu: this.createLanguageItems!()
-				}
-			]
+				],
+				'view'
+			)
 		);
 	}
 };
@@ -540,102 +544,111 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('assistant'),
-					accelerator: process.platform === 'darwin' ? 'Cmd+Shift+A' : 'Ctrl+Shift+A',
-					enabled: open,
-					checked: getAssistantUiStore().open,
-					click: () => {
-						Menubar.toggleAssistant!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('assistant'),
+						accelerator: process.platform === 'darwin' ? 'Cmd+Shift+A' : 'Ctrl+Shift+A',
+						enabled: open,
+						checked: getAssistantUiStore().open,
+						click: () => {
+							Menubar.toggleAssistant!();
+						}
+					},
+					{ type: 'separator' },
+					{
+						label: get('project'),
+						accelerator: 'F1',
+						enabled: open,
+						click: () => {
+							Project.open!();
+						}
+					},
+					{
+						label: get('variable'),
+						accelerator: 'F3',
+						enabled: open,
+						click: () => {
+							Variable.open!();
+						}
+					},
+					{
+						label: get('attribute'),
+						accelerator: 'F6',
+						enabled: open,
+						click: () => {
+							Attribute.open!();
+						}
+					},
+					{
+						label: get('enum'),
+						accelerator: 'F7',
+						enabled: open,
+						click: () => {
+							Enum.open!();
+						}
+					},
+					{
+						label: get('local'),
+						accelerator: 'F8',
+						enabled: open,
+						click: () => {
+							Localization.open();
+						}
+					},
+					{
+						label: get('easing'),
+						enabled: open,
+						click: () => {
+							Easing.open!();
+						}
+					},
+					{
+						label: get('team'),
+						enabled: open,
+						click: () => {
+							Team.open();
+						}
+					},
+					{
+						label: get('plugin'),
+						accelerator: 'F9',
+						enabled: open,
+						click: () => {
+							PluginManager.open!();
+						}
+					},
+					{
+						label: get('extensions'),
+						click: () => {
+							Window.openWith!('extensions');
+						}
+					},
+					{
+						label: get('commandPalette'),
+						click: () => {
+							Window.openWith!('commandPalette');
+						}
+					},
+					{
+						label: get('command'),
+						accelerator: 'F10',
+						enabled: open,
+						click: () => {
+							CustomCommand.open!();
+						}
+					},
+					{
+						label: get('run'),
+						accelerator: 'F4',
+						enabled: open,
+						click: () => {
+							Title.playGame!();
+						}
 					}
-				},
-				{ type: 'separator' },
-				{
-					label: get('project'),
-					accelerator: 'F1',
-					enabled: open,
-					click: () => {
-						Project.open!();
-					}
-				},
-				{
-					label: get('variable'),
-					accelerator: 'F3',
-					enabled: open,
-					click: () => {
-						Variable.open!();
-					}
-				},
-				{
-					label: get('attribute'),
-					accelerator: 'F6',
-					enabled: open,
-					click: () => {
-						Attribute.open!();
-					}
-				},
-				{
-					label: get('enum'),
-					accelerator: 'F7',
-					enabled: open,
-					click: () => {
-						Enum.open!();
-					}
-				},
-				{
-					label: get('local'),
-					accelerator: 'F8',
-					enabled: open,
-					click: () => {
-						Localization.open();
-					}
-				},
-				{
-					label: get('easing'),
-					enabled: open,
-					click: () => {
-						Easing.open!();
-					}
-				},
-				{
-					label: get('team'),
-					enabled: open,
-					click: () => {
-						Team.open();
-					}
-				},
-				{
-					label: get('plugin'),
-					accelerator: 'F9',
-					enabled: open,
-					click: () => {
-						PluginManager.open!();
-					}
-				},
-				{
-					label: get('extensions'),
-					click: () => {
-						Window.openWith!('extensions');
-					}
-				},
-				{
-					label: get('command'),
-					accelerator: 'F10',
-					enabled: open,
-					click: () => {
-						CustomCommand.open!();
-					}
-				},
-				{
-					label: get('run'),
-					accelerator: 'F4',
-					enabled: open,
-					click: () => {
-						Title.playGame!();
-					}
-				}
-			]
+				],
+				'window'
+			)
 		);
 	}
 };

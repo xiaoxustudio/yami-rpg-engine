@@ -15,6 +15,7 @@ export const toolWindowLoaders: Record<string, () => Promise<{ default: Componen
 	color: () => import('../components/tools/Color.vue'),
 	command: () => import('../components/tools/Command.vue'),
 	'command-widget': () => import('../components/tools/CommandWidget.vue'),
+	commandPalette: () => import('../components/tools/CommandPalette.vue'),
 	condition: () => import('../components/tools/Condition.vue'),
 	copyProgress: () => import('../components/tools/CopyProgress.vue'),
 	deployment: () => import('../components/tools/Deployment.vue'),

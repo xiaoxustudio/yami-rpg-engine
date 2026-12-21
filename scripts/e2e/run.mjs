@@ -326,6 +326,50 @@ async function main() {
 			return `command=ok + view「${viewTitle}」`;
 		});
 
+		await step('命令面板：打开、筛选并执行插件命令', async () => {
+			await cdp.evaluate(
+				`(() => { window.Window.openWith('commandPalette'); return true; })()`
+			);
+			const listed = await cdp.waitFor(
+				`(() => {
+					const input = document.querySelector('#commandPalette .command-palette-input');
+					const items = document.querySelectorAll('#commandPalette .command-palette-item');
+					return !!(input && items.length > 0);
+				})()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '命令面板没有列出任何命令');
+			await cdp.evaluate(`(() => {
+				const input = document.querySelector('#commandPalette .command-palette-input');
+				input.value = 'yami.builtin.about';
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				return true;
+			})()`);
+			const filtered = await cdp.waitFor(
+				`(() => {
+					const items = [...document.querySelectorAll('#commandPalette .command-palette-item')];
+					return items.length === 1 && (items[0].textContent || '').includes('yami.builtin.about');
+				})()`,
+				{ timeoutMs: 10000 }
+			);
+			assert(filtered, '命令面板筛选后没有只剩目标命令');
+			await cdp.evaluate(`(() => {
+				const input = document.querySelector('#commandPalette .command-palette-input');
+				input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => {
+					const out = document.querySelector('#commandPalette .command-palette-output');
+					return !!(out && (out.textContent || '').includes('"pluginApi"'));
+				})()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '命令面板执行命令后没有输出');
+			await cdp.evaluate(`window.Window.close('commandPalette'); true`);
+			return 'filtered + executed';
+		});
+
 		/**
 		 * 懒挂载窗口：首次打开时控件 API 才接线，这是本仓 2026-10 反复出事的点。
 		 * 断言「窗口开了 + 控件真的挂上了」——只断言 `.open` 类名会被空壳骗过。

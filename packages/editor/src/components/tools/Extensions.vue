@@ -422,6 +422,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
+import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
 
 type TabId = 'overview' | 'views' | 'commands' | 'fields' | 'settings';
 
@@ -713,6 +714,7 @@ onMounted(() => {
 			const current = await ensureEditorPluginHost();
 			if (unmounted) return;
 			host.value = current;
+			startPluginMenuBridge();
 			unsubscribe = current.subscribe(onHostChange);
 			refresh();
 			await current.fireActivationEvent('onStartup');
