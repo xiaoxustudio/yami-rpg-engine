@@ -39,7 +39,10 @@
 						"id": "demo.hello.greet",
 						"title": "Demo: Say Hello",
 						"category": "Demo",
-						"description": "按当前设置拼出一句问候并弹出通知"
+						"description": "按当前设置拼出一句问候并弹出通知",
+						"keybindings": [
+							"Mod+Alt+G"
+						]
 					}
 				],
 				"views": [
@@ -106,8 +109,20 @@
 					{
 						"id": "demo.hello.menu",
 						"slot": "view",
-						"command": "demo.hello.greet",
-						"title": "Demo: Say Hello"
+						"title": "Demo",
+						"submenu": [
+							{
+								"title": "Say Hello",
+								"command": "demo.hello.greet"
+							},
+							{
+								"separator": true
+							},
+							{
+								"title": "Hello Panel",
+								"command": "demo.hello.greet"
+							}
+						]
 					}
 				]
 			}

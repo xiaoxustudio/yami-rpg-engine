@@ -8,6 +8,7 @@ import {
 } from '@app/plugins/editor-plugin-host';
 import {
 	getPluginMenuEntries,
+	pluginMenuEntryToMenuItem,
 	runPluginCommand,
 	startPluginMenuBridge
 } from '@app/plugins/menu-bridge';
@@ -68,6 +69,53 @@ describe('editor plugin host integration', () => {
 		const result = await runPluginCommand('yami.builtin.about');
 		expect(result).toMatchObject({ pluginApi: '1.0.0' });
 		expect(host.get('yami.builtin.welcome')?.state).toBe('active');
+	});
+
+	it('maps submenu and separator menu contributions', async () => {
+		const host = await ensureEditorPluginHost();
+		startPluginMenuBridge();
+		await host.addSource({
+			manifest: {
+				manifestVersion: 1,
+				id: 'acme.menu.probe',
+				version: '1.0.0',
+				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+				contributes: {
+					commands: [{ id: 'acme.menu.probe', title: 'Probe Command' }],
+					menus: [
+						{
+							id: 'acme.menu.root',
+							slot: 'help',
+							title: 'Acme Tools',
+							submenu: [
+								{ title: 'Run Probe', command: 'acme.menu.probe' },
+								{ separator: true },
+								{ command: 'acme.menu.probe' }
+							]
+						}
+					]
+				}
+			},
+			load: () => ({ default: definePlugin({}) })
+		});
+		await vi.waitFor(() => {
+			expect(
+				getPluginMenuEntries('help').some((entry) => entry.id === 'acme.menu.root')
+			).toBe(true);
+		});
+		const entry = getPluginMenuEntries('help').find((item) => item.id === 'acme.menu.root')!;
+		expect(entry.children).toHaveLength(3);
+		expect(entry.children?.[0]).toMatchObject({
+			title: 'Run Probe',
+			commandId: 'acme.menu.probe'
+		});
+		expect(entry.children?.[1]?.separator).toBe(true);
+		expect(entry.children?.[2]?.title).toBe('Probe Command');
+
+		const menuItem = pluginMenuEntryToMenuItem(entry);
+		expect(menuItem.label).toBe('Acme Tools');
+		expect(menuItem.submenu).toHaveLength(3);
+		expect(menuItem.submenu?.[1]).toEqual({ type: 'separator' });
 	});
 
 	it('forwards project lifecycle events to active plugins', async () => {

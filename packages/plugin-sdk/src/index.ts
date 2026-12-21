@@ -130,6 +130,7 @@ export interface CommandContribution {
 	description?: string;
 	keywords?: string[];
 	icon?: string;
+	keybindings?: string[];
 	run?: (args?: unknown) => unknown;
 	[key: string]: unknown;
 }
@@ -157,13 +158,14 @@ export interface ViewContribution {
 
 export interface MenuContribution {
 	id?: string;
-	slot: string;
+	slot?: string;
 	command?: string;
 	title?: string;
 	icon?: string;
 	order?: number;
 	when?: string;
 	separator?: boolean;
+	submenu?: MenuContribution[];
 	[key: string]: unknown;
 }
 

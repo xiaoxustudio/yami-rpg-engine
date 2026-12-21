@@ -153,6 +153,8 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	});
 
 	await host.fireActivationEvent('onStartup');
+	const { installKeybindings } = await import('./keybinding-bridge');
+	installKeybindings(host);
 	return host;
 }
 

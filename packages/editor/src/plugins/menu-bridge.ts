@@ -1,12 +1,13 @@
 import type { PluginHost } from '@yami/plugin-host';
-import type { Disposable, MenuContribution } from '@yami/plugin-sdk';
+import type { CommandContribution, Disposable, MenuContribution } from '@yami/plugin-sdk';
 import type { MenuItem } from '@yami/ui-kit';
 
 export interface PluginMenuEntry {
 	readonly id: string;
-	readonly slot: string;
 	readonly title: string;
-	readonly commandId: string;
+	readonly commandId?: string;
+	readonly separator?: boolean;
+	readonly children?: PluginMenuEntry[];
 }
 
 const entries = new Map<string, PluginMenuEntry[]>();
@@ -28,6 +29,44 @@ function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
+function toEntry(
+	contribution: MenuContribution,
+	commands: Map<string, CommandContribution>,
+	fallbackId: string
+): PluginMenuEntry | null {
+	if (contribution.separator === true) {
+		return { id: contribution.id ?? fallbackId, title: '', separator: true };
+	}
+	if (Array.isArray(contribution.submenu)) {
+		const children: PluginMenuEntry[] = [];
+		for (const [index, child] of contribution.submenu.entries()) {
+			if (!child || typeof child !== 'object') continue;
+			const entry = toEntry(child, commands, `${fallbackId}:${index}`);
+			if (entry) children.push(entry);
+		}
+		if (children.length === 0) return null;
+		return {
+			id: contribution.id ?? fallbackId,
+			title: contribution.title ?? contribution.id ?? '',
+			children
+		};
+	}
+	if (typeof contribution.command === 'string') {
+		return {
+			id: contribution.id ?? fallbackId,
+			title:
+				contribution.title ??
+				commands.get(contribution.command)?.title ??
+				contribution.command,
+			commandId: contribution.command
+		};
+	}
+	if (typeof contribution.title === 'string' && contribution.title.length > 0) {
+		return { id: contribution.id ?? fallbackId, title: contribution.title };
+	}
+	return null;
+}
+
 function rebuild(host: PluginHost): void {
 	entries.clear();
 	const commands = new Map(
@@ -35,14 +74,11 @@ function rebuild(host: PluginHost): void {
 	);
 	for (const record of host.registry.list('menus')) {
 		const menu: MenuContribution = record.contribution;
-		if (!menu.command) continue;
+		if (typeof menu.slot !== 'string' || menu.slot.length === 0) continue;
+		const entry = toEntry(menu, commands, record.id);
+		if (!entry) continue;
 		const list = entries.get(menu.slot) ?? [];
-		list.push({
-			id: record.id,
-			slot: menu.slot,
-			title: menu.title ?? commands.get(menu.command)?.title ?? menu.command,
-			commandId: menu.command
-		});
+		list.push(entry);
 		entries.set(menu.slot, list);
 	}
 	for (const listener of Array.from(listeners)) {
@@ -84,16 +120,28 @@ export async function runPluginCommand(commandId: string): Promise<unknown> {
 	}
 }
 
+export function pluginMenuEntryToMenuItem(entry: PluginMenuEntry): MenuItem {
+	if (entry.separator) return { type: 'separator' };
+	if (entry.children && entry.children.length > 0) {
+		return {
+			label: entry.title,
+			submenu: entry.children.map((child) => pluginMenuEntryToMenuItem(child))
+		};
+	}
+	if (entry.commandId) {
+		const commandId = entry.commandId;
+		return {
+			label: entry.title,
+			click: () => {
+				void runPluginCommand(commandId).catch(() => undefined);
+			}
+		};
+	}
+	return { label: entry.title, enabled: false };
+}
+
 export function appendPluginMenuItems(items: MenuItem[], slot: string): MenuItem[] {
 	const pluginEntries = getPluginMenuEntries(slot);
 	if (pluginEntries.length === 0) return items;
-	return [
-		...items,
-		...pluginEntries.map((entry) => ({
-			label: entry.title,
-			click: () => {
-				void runPluginCommand(entry.commandId).catch(() => undefined);
-			}
-		}))
-	];
+	return [...items, ...pluginEntries.map((entry) => pluginMenuEntryToMenuItem(entry))];
 }

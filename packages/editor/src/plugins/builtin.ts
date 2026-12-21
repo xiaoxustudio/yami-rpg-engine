@@ -26,7 +26,8 @@ const manifest: PluginManifest = {
 				id: 'yami.builtin.about',
 				title: '查看扩展宿主信息',
 				category: '扩展',
-				description: '返回扩展宿主版本并弹出通知'
+				description: '返回扩展宿主版本并弹出通知',
+				keybindings: ['Mod+Alt+H']
 			}
 		],
 		settings: [
