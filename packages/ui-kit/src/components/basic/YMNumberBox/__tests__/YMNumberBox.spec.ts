@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
 import { mount } from '@vue/test-utils';
 import YMNumberBox from '@ui-kit/components/basic/YMNumberBox/YMNumberBox.vue';
 type NumberBoxApi = InstanceType<typeof YMNumberBox>;
@@ -97,5 +98,29 @@ describe('YMNumberBox', () => {
 		const vm = wrapper.vm as unknown as NumberBoxApi;
 		vm.disable();
 		expect(wrapper.classes()).toContain('disabled');
+	});
+
+	it('measures the label with computed font longhands when computed font is empty', () => {
+		const context = {
+			font: '',
+			measureText: vi.fn(() => ({ width: 20 }))
+		};
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+			context as unknown as CanvasRenderingContext2D
+		);
+		vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+			font: '',
+			fontStyle: 'normal',
+			fontWeight: '400',
+			fontSize: '12px',
+			fontFamily: 'monospace'
+		} as unknown as CSSStyleDeclaration);
+		const wrapper = mount(YMNumberBox, {
+			slots: { default: () => h('div', { class: 'label' }, 'std') }
+		});
+		expect(context.font).toBe('normal 400 12px monospace');
+		expect((wrapper.find('input').element as HTMLInputElement).style.paddingLeft).toBe('28px');
+		wrapper.unmount();
+		vi.restoreAllMocks();
 	});
 });

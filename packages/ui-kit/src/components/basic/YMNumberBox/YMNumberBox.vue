@@ -117,10 +117,13 @@ onMounted(() => {
 		);
 		const label = labelNode ? String(labelNode.textContent ?? '').trim() : '';
 		if (label) {
-			const font =
-				labelNode instanceof HTMLElement
-					? getComputedStyle(labelNode).font
-					: 'var(--ym-font-mono)';
+			const fontStyle = getComputedStyle(labelNode instanceof HTMLElement ? labelNode : el);
+			const font = [
+				fontStyle.fontStyle,
+				fontStyle.fontWeight,
+				fontStyle.fontSize,
+				fontStyle.fontFamily
+			].join(' ');
 			const padding = measureText(label, font).width + 8;
 			input.style.paddingLeft = `${padding}px`;
 		}
