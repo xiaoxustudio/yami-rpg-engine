@@ -60,7 +60,9 @@
 			"command-palette-placeholder": "输入命令名称、标识、分类或插件筛选…",
 			"command-palette-empty": "没有匹配的命令",
 			"command-palette-hint": "↑↓ 选择 · Enter 运行 · Esc 关闭",
-			"command-palette-running": "运行中…"
+			"command-palette-running": "运行中…",
+			"custom-field-missing": "未找到字段渲染器「{type}」，请启用提供该渲染器的插件",
+			"inspector-body": "当前对象的扩展信息由插件注入"
 		}
 	}
 }

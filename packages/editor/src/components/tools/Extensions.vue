@@ -60,7 +60,7 @@
 						type="button"
 						class="extensions-tab"
 						:class="{ active: tabId === tab.id }"
-						@click="tabId = tab.id"
+						@click="selectTab(tab.id)"
 					>
 						{{ tab.label }}
 					</button>
@@ -376,6 +376,21 @@
 										{{ option.label }}
 									</option>
 								</select>
+								<template v-else-if="schema.type === 'custom'">
+									<PluginFieldRenderer
+										v-if="customFieldFor(schema) !== undefined"
+										:component="customFieldFor(schema)"
+										:model-value="settingValue(record, key, schema)"
+										@update:model-value="onCustomSetting(record, key, $event)"
+									/>
+									<span v-else class="extensions-hint">
+										{{
+											t('components.extensions.custom-field-missing', {
+												type: schema.fieldType ?? ''
+											})
+										}}
+									</span>
+								</template>
 								<span v-if="schema.description" class="extensions-field-desc">
 									{{ schema.description }}
 								</span>
@@ -416,6 +431,7 @@ import type {
 } from '@yami/plugin-host';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
+import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
@@ -497,6 +513,43 @@ function settingValue(
 	return schema.default;
 }
 
+const attemptedCustomFieldPlugins = new Set<string>();
+
+function customFieldFor(schema: SettingsPropertySchema): unknown {
+	if (!schema.fieldType) return undefined;
+	const record = fieldRecords.value.find(
+		(entry) => entry.contribution.type === schema.fieldType && !entry.declarative
+	);
+	return record?.contribution.component;
+}
+
+function ensureCustomFieldRenderers(): void {
+	const current = host.value;
+	if (!current) return;
+	const toActivate = new Set<string>();
+	for (const record of settingRecords.value) {
+		const properties = record.contribution.schema?.properties ?? {};
+		for (const schema of Object.values(properties)) {
+			if (schema.type !== 'custom' || !schema.fieldType) continue;
+			if (customFieldFor(schema) !== undefined) continue;
+			const field = fieldRecords.value.find(
+				(entry) => entry.contribution.type === schema.fieldType
+			);
+			if (!field || attemptedCustomFieldPlugins.has(field.pluginId)) continue;
+			attemptedCustomFieldPlugins.add(field.pluginId);
+			toActivate.add(field.pluginId);
+		}
+	}
+	for (const pluginId of toActivate) {
+		void current.activate(pluginId).catch(() => undefined);
+	}
+}
+
+function selectTab(id: TabId): void {
+	tabId.value = id;
+	if (id === 'settings') ensureCustomFieldRenderers();
+}
+
 function refresh(): void {
 	const current = host.value;
 	if (!current) return;
@@ -518,6 +571,7 @@ function refresh(): void {
 			// 插件停用后声明式设置会被移除，忽略过期项
 		}
 	}
+	ensureCustomFieldRenderers();
 }
 
 function resolveComponent(input: unknown): Promise<Component> {
@@ -688,6 +742,14 @@ function onSelectSetting(
 	if (!target) return;
 	const option = schema.options?.find((entry) => String(entry.value) === target.value);
 	void updateSetting(record, key, option ? option.value : target.value);
+}
+
+function onCustomSetting(
+	record: ContributionRecord<SettingsContribution>,
+	key: string,
+	value: unknown
+): void {
+	void updateSetting(record, key, value);
 }
 
 function onHostChange(change: HostChange): void {

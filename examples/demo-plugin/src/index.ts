@@ -62,6 +62,12 @@ export default definePlugin({
 			type: 'demo-tone',
 			component: () => import('./ToneField.vue')
 		});
+		ctx.inspector.sections.register({
+			id: 'demo.hello.inspector',
+			target: 'fileActor',
+			title: 'Demo',
+			component: () => import('./InspectorSection.vue')
+		});
 		ctx.commands.register({
 			id: 'demo.hello.greet',
 			run: () => {

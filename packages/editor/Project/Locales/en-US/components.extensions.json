@@ -60,7 +60,9 @@
 			"command-palette-placeholder": "Filter by command title, id, category or plugin…",
 			"command-palette-empty": "No matching commands",
 			"command-palette-hint": "↑↓ to select · Enter to run · Esc to close",
-			"command-palette-running": "Running…"
+			"command-palette-running": "Running…",
+			"custom-field-missing": "Field renderer \"{type}\" is unavailable. Enable the plugin that provides it.",
+			"inspector-body": "Extension sections contributed by plugins appear here"
 		}
 	}
 }

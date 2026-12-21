@@ -208,7 +208,7 @@ export interface InspectorSectionContribution {
 	[key: string]: unknown;
 }
 
-export type SettingsValueType = 'string' | 'number' | 'boolean' | 'select';
+export type SettingsValueType = 'string' | 'number' | 'boolean' | 'select' | 'custom';
 
 export interface SettingsOption {
 	label: string;
@@ -217,6 +217,7 @@ export interface SettingsOption {
 
 export interface SettingsPropertySchema {
 	type: SettingsValueType;
+	fieldType?: string;
 	title?: string;
 	description?: string;
 	default?: unknown;
@@ -511,7 +512,7 @@ export function validateManifest(raw: unknown): ManifestValidationResult {
 									);
 								} else if (
 									typeof propertySchema.type !== 'string' ||
-									!['string', 'number', 'boolean', 'select'].includes(
+									!['string', 'number', 'boolean', 'select', 'custom'].includes(
 										propertySchema.type
 									)
 								) {
@@ -519,6 +520,16 @@ export function validateManifest(raw: unknown): ManifestValidationResult {
 										issues,
 										`${path}.schema.properties.${property}.type`,
 										'不支持的字段类型'
+									);
+								} else if (
+									propertySchema.type === 'custom' &&
+									(typeof propertySchema.fieldType !== 'string' ||
+										propertySchema.fieldType.length === 0)
+								) {
+									issue(
+										issues,
+										`${path}.schema.properties.${property}.fieldType`,
+										'custom 字段必须声明 fieldType（对应 inspector.fields 的 type）'
 									);
 								}
 							}

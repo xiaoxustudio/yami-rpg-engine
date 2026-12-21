@@ -334,6 +334,17 @@ async function main() {
 			);
 			assert(statusItem, '状态栏没有渲染内置插件的 statusBar 贡献');
 
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /设置|Settings?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const customField = await cdp.waitFor(
+				`!!document.querySelector('.extensions-setting .builtin-accent-field')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(customField, '设置页没有渲染插件注册的 inspector.fields 自定义字段');
+
 			const openedViewsTab = await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
 				if (!tab) return false;

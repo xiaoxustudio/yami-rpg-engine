@@ -27,7 +27,8 @@
 			],
 			"activationEvents": [
 				"onView:demo.hello.panel",
-				"onCommand:demo.hello.greet"
+				"onCommand:demo.hello.greet",
+				"onInspector:fileActor"
 			],
 			"devEntry": "./src/index.ts",
 			"entries": {
@@ -100,6 +101,13 @@
 											"value": "fancy"
 										}
 									]
+								},
+								"tone": {
+									"type": "custom",
+									"fieldType": "demo-tone",
+									"title": "Tone",
+									"description": "使用插件注册的 inspector.fields 渲染器",
+									"default": "plain"
 								}
 							}
 						}

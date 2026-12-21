@@ -680,6 +680,8 @@ export class PluginHost {
 				}
 				return ['string', 'number', 'boolean'].includes(typeof value);
 			}
+			case 'custom':
+				return true;
 			default:
 				return false;
 		}

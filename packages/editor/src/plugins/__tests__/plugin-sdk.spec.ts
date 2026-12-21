@@ -87,6 +87,42 @@ describe('plugin manifest validation', () => {
 		);
 	});
 
+	it('validates custom settings fields against inspector field types', () => {
+		const valid = validateManifest(
+			manifest({
+				contributes: {
+					settings: [
+						{
+							id: 'acme.settings',
+							schema: {
+								type: 'object',
+								properties: { tone: { type: 'custom', fieldType: 'demo-tone' } }
+							}
+						}
+					]
+				}
+			})
+		);
+		expect(valid.ok).toBe(true);
+		const missing = validateManifest(
+			manifest({
+				contributes: {
+					settings: [
+						{
+							id: 'acme.settings',
+							schema: {
+								type: 'object',
+								properties: { tone: { type: 'custom' } }
+							}
+						}
+					]
+				}
+			})
+		);
+		expect(missing.ok).toBe(false);
+		expect(missing.issues.some((entry) => entry.path.includes('fieldType'))).toBe(true);
+	});
+
 	it('reads a manifest from package.json yami.plugin', () => {
 		const value = manifest();
 		expect(readManifestFromPackage({ yami: { plugin: value } })).toBe(value);

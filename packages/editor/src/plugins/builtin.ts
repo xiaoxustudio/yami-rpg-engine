@@ -11,7 +11,11 @@ const manifest: PluginManifest = {
 	author: 'Yami',
 	engines: { editor: '^1.0.0', pluginApi: '^1.0.0' },
 	permissions: ['project:read'],
-	activationEvents: ['onView:yami.builtin.welcome', 'onCommand:yami.builtin.about'],
+	activationEvents: [
+		'onView:yami.builtin.welcome',
+		'onCommand:yami.builtin.about',
+		'onInspector:fileActor'
+	],
 	contributes: {
 		views: [
 			{
@@ -44,6 +48,13 @@ const manifest: PluginManifest = {
 							title: '显示插件 API 版本',
 							description: '在命令输出中附带 pluginApi 版本号',
 							default: true
+						},
+						accent: {
+							type: 'custom',
+							fieldType: 'yami.builtin.accent',
+							title: 'Accent',
+							description: '演示 inspector.fields 字段渲染器',
+							default: 'amber'
 						}
 					}
 				}
@@ -77,16 +88,29 @@ const definition = definePlugin({
 	activate(ctx) {
 		ctx.i18n.addMessages('zh-CN', {
 			status: '扩展宿主就绪',
-			statusTooltip: '运行扩展宿主信息命令'
+			statusTooltip: '运行扩展宿主信息命令',
+			inspectorSectionTitle: '扩展宿主'
 		});
 		ctx.i18n.addMessages('en-US', {
 			status: 'Extension host ready',
-			statusTooltip: 'Run the extension host info command'
+			statusTooltip: 'Run the extension host info command',
+			inspectorSectionTitle: 'Extension Host'
 		});
 		builtinBridge.info = ctx.core.info;
 		ctx.views.register({
 			id: 'yami.builtin.welcome',
 			component: () => import('../components/plugins/BuiltinWelcome.vue')
+		});
+		ctx.inspector.fields.register({
+			type: 'yami.builtin.accent',
+			title: 'Accent Field',
+			component: () => import('../components/plugins/BuiltinAccentField.vue')
+		});
+		ctx.inspector.sections.register({
+			id: 'yami.builtin.inspector',
+			target: 'fileActor',
+			title: ctx.i18n.t('inspectorSectionTitle'),
+			component: () => import('../components/plugins/BuiltinInspectorSection.vue')
 		});
 		ctx.commands.register({
 			id: 'yami.builtin.about',
