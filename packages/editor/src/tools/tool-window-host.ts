@@ -9,6 +9,7 @@ const mounted = new Set<string>();
 const ready = new Set<string>();
 /** 已挂载到文档里的窗口元素（常驻窗口没有宿主挂载记录，由 WindowFrame 登记）。 */
 const resident = new Set<string>();
+const mountingHost = new Set<string>();
 const mountListeners = new Map<string, (() => void)[]>();
 
 export function setToolWindowHostContext(context: AppContext): void {
@@ -43,6 +44,7 @@ export function isToolWindowMounted(id: string): boolean {
 export function registerWindowElement(id: string | undefined): void {
 	if (!id) return;
 	resident.add(id);
+	if (!mountingHost.has(id)) flushMountListeners(id);
 }
 
 export function unregisterWindowElement(id: string | undefined): void {
@@ -74,7 +76,7 @@ export function onToolWindowMounted(id: string, listener: () => void): void {
 	else mountListeners.set(id, [listener]);
 }
 
-const flushMountListeners = (id: string): void => {
+function flushMountListeners(id: string): void {
 	const listeners = mountListeners.get(id);
 	if (!listeners) return;
 	mountListeners.delete(id);
@@ -85,7 +87,7 @@ const flushMountListeners = (id: string): void => {
 			console.error('[tool-window] mounted listener failed:', id, error);
 		}
 	}
-};
+}
 
 export function mountToolWindow(id: string): boolean {
 	if (mounted.has(id)) return true;
@@ -96,7 +98,12 @@ export function mountToolWindow(id: string): boolean {
 	document.body.appendChild(host);
 	const vnode = createVNode(component);
 	vnode.appContext = appContext;
-	render(vnode, host);
+	mountingHost.add(id);
+	try {
+		render(vnode, host);
+	} finally {
+		mountingHost.delete(id);
+	}
 	mounted.add(id);
 	// 等 onMounted 里的控件 API 接线完成，挂载回调才能拿到可调用的控件
 	void nextTick().then(() => {

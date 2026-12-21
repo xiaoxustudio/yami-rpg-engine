@@ -10,7 +10,10 @@ import { toolWindowLoaders } from '@app/tools/tool-window-loaders';
 import {
 	ensureToolWindow,
 	isToolWindowReady,
-	setToolWindowHostContext
+	onToolWindowMounted,
+	registerWindowElement,
+	setToolWindowHostContext,
+	unregisterWindowElement
 } from '@app/tools/tool-window-host';
 import { ConditionListInterface, form } from '@app/tools/condition-list';
 import { Selection } from '@app/tools/text-capture';
@@ -85,6 +88,18 @@ describe('懒挂载窗口：初始化与 open 后的控件写入', () => {
 		// 已就绪：同步 prepare → 打开
 		Window.openWith!('deferredProbe', () => events.push('prepare2'));
 		expect(events).toEqual(['prepare', 'open:deferredProbe', 'prepare2', 'open:deferredProbe']);
+	});
+
+	it('常驻窗口登记挂载后也会执行 onToolWindowMounted 回调', () => {
+		const id = 'residentProbe';
+		const calls: string[] = [];
+		toolWindowLoaders[id] = () => Promise.resolve({ default: { render: () => null } as never });
+		onToolWindowMounted(id, () => calls.push('mounted'));
+		expect(calls).toEqual([]);
+		registerWindowElement(id);
+		expect(calls).toEqual(['mounted']);
+		unregisterWindowElement(id);
+		delete toolWindowLoaders[id];
 	});
 
 	it('插入图片窗口：启动期 initialize 早于挂载，仍要装上 mode 选项与隐藏行关系', async () => {
