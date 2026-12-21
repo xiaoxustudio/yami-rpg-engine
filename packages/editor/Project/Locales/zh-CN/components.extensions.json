@@ -67,7 +67,12 @@
 			"dock-failed": "当前页面没有可用布局（请先打开工程）",
 			"docked": "已停靠到布局",
 			"view-plugin-disabled": "所属插件已停用，启用后恢复视图",
-			"view-plugin-missing": "所属插件已不存在"
+			"view-plugin-missing": "所属插件已不存在",
+			"install-package": "安装插件包…",
+			"install-unavailable": "当前环境不支持安装插件包",
+			"install-failed": "插件包安装失败",
+			"uninstall-failed": "卸载插件失败",
+			"install-success": "已安装 {name} v{version}"
 		}
 	}
 }

@@ -75,6 +75,56 @@ function injectPluginStyle(pluginId: string, href: string): void {
 	}
 }
 
+async function registerInstalledSources(
+	host: PluginHost,
+	devIds: ReadonlySet<string>,
+	builtinIds: ReadonlySet<string>
+): Promise<void> {
+	const discovered = discoverInstalledPlugins();
+	const discoveredIds = new Set(discovered.map((plugin) => plugin.id));
+	for (const plugin of host.list()) {
+		if (!plugin.source.startsWith('installed:')) continue;
+		if (discoveredIds.has(plugin.id)) continue;
+		await host.uninstall(plugin.id, { force: true });
+		removePluginStyle(plugin.id);
+	}
+	for (const installed of discovered) {
+		if (devIds.has(installed.id) || builtinIds.has(installed.id)) continue;
+		const existing = host.get(installed.id);
+		if (existing?.source === `installed:${installed.dir}`) continue;
+		let wasActive = false;
+		if (existing) {
+			if (!existing.source.startsWith('installed:')) continue;
+			wasActive = existing.state === 'active' || existing.state === 'activating';
+			await host.uninstall(installed.id, { force: true });
+		}
+		try {
+			const entryUrl = installed.entryUrl;
+			await host.addSource({
+				manifest: installed.manifest,
+				builtin: false,
+				source: `installed:${installed.dir}`,
+				load: () => import(/* @vite-ignore */ entryUrl)
+			});
+			if (installed.styleUrl) injectPluginStyle(installed.id, installed.styleUrl);
+			const preferences = readEnabledPreferences();
+			if (preferences[installed.id] === false) {
+				await host.setEnabled(installed.id, false);
+			} else if (wasActive) {
+				await host.activate(installed.id).catch((error) => {
+					console.warn(
+						`[yami] failed to reactivate installed plugin "${installed.id}":`,
+						error
+					);
+				});
+			}
+		} catch (error) {
+			console.warn(`[yami] failed to register installed plugin "${installed.id}":`, error);
+		}
+	}
+	await host.fireActivationEvent('onStartup');
+}
+
 async function createEditorPluginHost(): Promise<PluginHost> {
 	window.addEventListener(PLUGIN_HOT_EVENT, onPluginHotEvent);
 	const host = new PluginHost({
@@ -106,21 +156,7 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	const builtinIds = new Set(
 		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
 	);
-	for (const installed of discoverInstalledPlugins()) {
-		if (devIds.has(installed.id) || builtinIds.has(installed.id)) continue;
-		try {
-			const entryUrl = installed.entryUrl;
-			await host.addSource({
-				manifest: installed.manifest,
-				builtin: false,
-				source: `installed:${installed.dir}`,
-				load: () => import(/* @vite-ignore */ entryUrl)
-			});
-			if (installed.styleUrl) injectPluginStyle(installed.id, installed.styleUrl);
-		} catch (error) {
-			console.warn(`[yami] failed to register installed plugin "${installed.id}":`, error);
-		}
-	}
+	await registerInstalledSources(host, devIds, builtinIds);
 	for (const dev of devPlugins) {
 		try {
 			const manifest = dev.manifest as PluginManifest;
@@ -193,4 +229,19 @@ export async function notifyProjectClosed(): Promise<void> {
 	const host = await hostPromise.catch(() => null);
 	if (!host) return;
 	host.emit('project:closed', {});
+}
+
+export async function refreshInstalledPlugins(): Promise<void> {
+	const host = await ensureEditorPluginHost();
+	let devPlugins: Awaited<ReturnType<typeof loadDevPluginSources>> = [];
+	try {
+		devPlugins = await loadDevPluginSources();
+	} catch (error) {
+		console.warn('[yami] dev plugin sources unavailable:', error);
+	}
+	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
+	const builtinIds = new Set(
+		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
+	);
+	await registerInstalledSources(host, devIds, builtinIds);
 }

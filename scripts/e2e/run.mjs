@@ -173,33 +173,34 @@ async function main() {
 			return built;
 		});
 
-		await step('构建示例扩展并安装到隔离 profile', async () => {
+		let demoPackagePath = '';
+		await step('构建并打包示例扩展', async () => {
 			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
-			const built = spawnSync(
-				process.execPath,
-				[
-					path.join(REPO_ROOT, 'packages/plugin-cli/bin/yami-plugin.mjs'),
-					'build',
-					'--dir',
-					demoDir
-				],
-				{ cwd: REPO_ROOT, encoding: 'utf8' }
-			);
+			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/yami-plugin.mjs');
+			const built = spawnSync(process.execPath, [cli, 'build', '--dir', demoDir], {
+				cwd: REPO_ROOT,
+				encoding: 'utf8'
+			});
 			assert(
 				built.status === 0,
 				`示例插件构建失败：${(built.stderr || built.stdout || '').trim()}`
 			);
-			const installDir = path.join(
-				workspace.home,
-				'.openyami',
-				'plugins',
-				'demo.hello',
-				'1.0.0'
+			const out = path.join(workspace.root, 'demo.hello-1.0.0.yami-plugin');
+			const packed = spawnSync(
+				process.execPath,
+				[cli, 'pack', '--dir', demoDir, '--out', out],
+				{
+					cwd: REPO_ROOT,
+					encoding: 'utf8'
+				}
 			);
-			await fs.rm(installDir, { recursive: true, force: true });
-			await fs.mkdir(path.dirname(installDir), { recursive: true });
-			await fs.cp(path.join(demoDir, 'dist'), installDir, { recursive: true });
-			return 'demo.hello@1.0.0';
+			assert(
+				packed.status === 0,
+				`示例插件打包失败：${(packed.stderr || packed.stdout || '').trim()}`
+			);
+			assert(await fs.stat(out).then((stat) => stat.isFile()), '示例插件包不存在');
+			demoPackagePath = out;
+			return 'demo.hello@1.0.0 (.yami-plugin)';
 		});
 
 		await step('启动 Electron（隔离 HOME）', async () => {
@@ -217,6 +218,23 @@ async function main() {
 			return cdp.page.url.replace(/^.*packages[\\/]editor[\\/]/, '');
 		});
 		if (failed) return;
+
+		await step('安装插件包（IPC + 完整性/引擎校验）', async () => {
+			const result = await cdp.evaluate(
+				`window.yami.invoke.pluginInstall({ path: ${JSON.stringify(demoPackagePath)} })`
+			);
+			assert(
+				result && result.ok,
+				`插件包安装失败：${result && result.error ? result.error : 'unknown'}`
+			);
+			const installed = await cdp.evaluate(`window.yami.invoke.pluginListInstalled()`);
+			assert(
+				Array.isArray(installed) &&
+					installed.some((item) => item.id === 'demo.hello' && item.version === '1.0.0'),
+				'安装后插件列表中没有 demo.hello@1.0.0'
+			);
+			return `${result.pluginId}@${result.version} updated=${Boolean(result.updated)}`;
+		});
 
 		await step('首页就绪（启动时间线 home-visible）', async () => {
 			const ready = await cdp.waitFor(

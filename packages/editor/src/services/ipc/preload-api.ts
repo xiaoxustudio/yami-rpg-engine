@@ -1,4 +1,12 @@
-import type { DirLocation, ServerConfig, ToExcelBody } from './channels.ts';
+import type {
+	DirLocation,
+	InstalledPluginInfo,
+	PluginInstallRequest,
+	PluginInstallResult,
+	PluginUninstallResult,
+	ServerConfig,
+	ToExcelBody
+} from './channels.ts';
 import type { AiChatConfig, AiChatRequest, AiChatTestResult } from './ai-api.ts';
 import type { UpdaterState } from './updater-api.ts';
 
@@ -67,6 +75,9 @@ export interface YamiInvokeApi {
 	updaterCheck(): Promise<UpdaterState>;
 	updaterDownload(): Promise<UpdaterState>;
 	updaterInstall(): Promise<UpdaterState>;
+	pluginInstall(options?: PluginInstallRequest): Promise<PluginInstallResult>;
+	pluginUninstall(id: string): Promise<PluginUninstallResult>;
+	pluginListInstalled(): Promise<InstalledPluginInfo[]>;
 }
 
 export interface YamiSyncApi {

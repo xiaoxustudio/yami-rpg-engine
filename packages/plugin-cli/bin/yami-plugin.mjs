@@ -13,13 +13,21 @@ const PACKAGES_DIR = path.resolve(CLI_ROOT, '..');
 const EDITOR_DIR = path.join(PACKAGES_DIR, 'editor');
 
 function parseArgs(argv) {
-	const options = { command: '', dir: process.cwd() };
+	const options = { command: '', dir: process.cwd(), out: undefined, key: undefined };
 	for (let index = 0; index < argv.length; index++) {
 		const arg = argv[index];
 		if (arg === '--dir' || arg === '-d') {
 			options.dir = path.resolve(argv[++index] ?? process.cwd());
 		} else if (arg.startsWith('--dir=')) {
 			options.dir = path.resolve(arg.slice('--dir='.length));
+		} else if (arg === '--out' || arg === '-o') {
+			options.out = path.resolve(argv[++index] ?? '');
+		} else if (arg.startsWith('--out=')) {
+			options.out = path.resolve(arg.slice('--out='.length));
+		} else if (arg === '--key' || arg === '-k') {
+			options.key = path.resolve(argv[++index] ?? '');
+		} else if (arg.startsWith('--key=')) {
+			options.key = path.resolve(arg.slice('--key='.length));
 		} else if (!arg.startsWith('-') && !options.command) {
 			options.command = arg;
 		}
@@ -155,6 +163,24 @@ function devCommand(pluginDir) {
 	});
 }
 
+async function packCommand(pluginDir, out, keyFile) {
+	const pack = await import(pathToFileURL(path.join(CLI_ROOT, 'src/package.mjs')).href);
+	const result = pack.packPlugin({ dir: pluginDir, out, keyFile });
+	console.log(
+		`[yami] packed ${result.metadata.id}@${result.metadata.version} size=${(result.metadata.size / 1024).toFixed(1)}KB sha256=${result.metadata.sha256}`
+	);
+	console.log(`[yami] package ${result.outputPath}`);
+	if (result.metadata.signature) {
+		console.log(`[yami] signed by ${result.metadata.signature.keyId}`);
+	}
+}
+
+async function indexCommand(dir, out) {
+	const pack = await import(pathToFileURL(path.join(CLI_ROOT, 'src/package.mjs')).href);
+	const result = pack.buildRegistryIndex({ dir, out });
+	console.log(`[yami] indexed ${result.index.plugins.length} package(s) -> ${result.outputPath}`);
+}
+
 const options = parseArgs(process.argv.slice(2));
 try {
 	switch (options.command) {
@@ -167,8 +193,16 @@ try {
 		case 'dev':
 			devCommand(options.dir);
 			break;
+		case 'pack':
+			await packCommand(options.dir, options.out, options.key);
+			break;
+		case 'index':
+			await indexCommand(options.dir, options.out);
+			break;
 		default:
-			console.log('用法: yami-plugin <dev|build|verify> [--dir <pluginDir>]');
+			console.log(
+				'用法: yami-plugin <dev|build|verify|pack|index> [--dir <dir>] [--out <file>] [--key <privateKeyPem>]'
+			);
 			process.exitCode = options.command ? 1 : 0;
 	}
 } catch (error) {

@@ -67,7 +67,12 @@
 			"dock-failed": "No active layout page to dock into (open a project first)",
 			"docked": "Docked to layout",
 			"view-plugin-disabled": "The owning plugin is disabled. Enable it to restore this view.",
-			"view-plugin-missing": "The owning plugin is no longer available"
+			"view-plugin-missing": "The owning plugin is no longer available",
+			"install-package": "Install Plugin Package…",
+			"install-unavailable": "Plugin package installation is not available in this environment",
+			"install-failed": "Failed to install plugin package",
+			"uninstall-failed": "Failed to uninstall plugin",
+			"install-success": "Installed {name} v{version}"
 		}
 	}
 }

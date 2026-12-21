@@ -28,7 +28,10 @@ export const CHANNELS = {
 		updaterGetState: 'updater-get-state',
 		updaterCheck: 'updater-check',
 		updaterDownload: 'updater-download',
-		updaterInstall: 'updater-install'
+		updaterInstall: 'updater-install',
+		pluginInstall: 'plugin-install',
+		pluginUninstall: 'plugin-uninstall',
+		pluginListInstalled: 'plugin-list-installed'
 	},
 	on: {
 		getServerState: 'get-server-state',
@@ -93,3 +96,33 @@ export type WriteFileCheck = boolean | undefined;
 export type TscFileCode = string;
 
 export type StartTscProjectDir = string;
+
+export interface PluginInstallRequest {
+	path?: string;
+	requireSignature?: boolean;
+}
+
+export interface PluginInstallResult {
+	ok: boolean;
+	pluginId?: string;
+	version?: string;
+	dir?: string;
+	updated?: boolean;
+	cancelled?: boolean;
+	error?: string;
+	code?: string;
+}
+
+export interface InstalledPluginInfo {
+	id: string;
+	version: string;
+	displayName: string;
+	dir: string;
+}
+
+export interface PluginUninstallResult {
+	ok: boolean;
+	removed?: boolean;
+	error?: string;
+	code?: string;
+}

@@ -22,6 +22,14 @@
 						⟳
 					</button>
 				</div>
+				<button
+					type="button"
+					class="extensions-button extensions-install-button"
+					:disabled="installing"
+					@click="installPackage"
+				>
+					{{ t('components.extensions.install-package') }}
+				</button>
 				<ul class="extensions-list">
 					<li
 						v-for="plugin in plugins"
@@ -443,7 +451,7 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
 import { Toast } from '@app/components/toast';
-import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
+import { ensureEditorPluginHost, refreshInstalledPlugins } from '@app/plugins/editor-plugin-host';
 import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
 import { pluginViewTabValue } from '@app/plugins/view-bridge';
 import { Layout } from '@app/engine/layout/layout.ts';
@@ -468,6 +476,7 @@ const viewLoading = ref(false);
 const viewError = ref('');
 const commandRunning = ref('');
 const commandOutput = ref('');
+const installing = ref(false);
 
 let unsubscribe: Disposable | null = null;
 let unmounted = false;
@@ -674,6 +683,37 @@ async function reloadPlugin(plugin: PluginRecordSnapshot): Promise<void> {
 	refresh();
 }
 
+async function installPackage(): Promise<void> {
+	const bridge = window.yami;
+	if (!bridge) {
+		Toast.error(t('components.extensions.install-unavailable'));
+		return;
+	}
+	installing.value = true;
+	try {
+		const result = await bridge.invoke.pluginInstall();
+		if (result.cancelled) return;
+		if (!result.ok) {
+			Toast.error(result.error ?? t('components.extensions.install-failed'));
+			return;
+		}
+		await refreshInstalledPlugins();
+		refresh();
+		Toast.show(
+			t('components.extensions.install-success', {
+				name: result.pluginId ?? '',
+				version: result.version ?? ''
+			}),
+			'success',
+			4000
+		);
+	} catch (error) {
+		Toast.error(messageOf(error));
+	} finally {
+		installing.value = false;
+	}
+}
+
 async function uninstallPlugin(plugin: PluginRecordSnapshot): Promise<void> {
 	const current = host.value;
 	if (!current) return;
@@ -682,7 +722,21 @@ async function uninstallPlugin(plugin: PluginRecordSnapshot): Promise<void> {
 	);
 	if (!confirmed) return;
 	try {
-		await current.uninstall(plugin.id);
+		if (plugin.source.startsWith('installed:')) {
+			const bridge = window.yami;
+			if (!bridge) {
+				Toast.error(t('components.extensions.install-unavailable'));
+				return;
+			}
+			const result = await bridge.invoke.pluginUninstall(plugin.id);
+			if (!result.ok) {
+				Toast.error(result.error ?? t('components.extensions.uninstall-failed'));
+				return;
+			}
+			await refreshInstalledPlugins();
+		} else {
+			await current.uninstall(plugin.id);
+		}
 	} catch (error) {
 		Toast.error(messageOf(error));
 	}
@@ -1114,6 +1168,10 @@ onBeforeUnmount(() => {
 		display: flex;
 		flex: 0 0 auto;
 		gap: 6px;
+	}
+
+	.extensions-install-button {
+		margin: 8px 12px 0;
 	}
 
 	.extensions-row-title {

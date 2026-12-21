@@ -42,7 +42,10 @@ export const YamiIpc: YamiBridgeApi = {
 		updaterGetState: () => bridge.invoke.updaterGetState(),
 		updaterCheck: () => bridge.invoke.updaterCheck(),
 		updaterDownload: () => bridge.invoke.updaterDownload(),
-		updaterInstall: () => bridge.invoke.updaterInstall()
+		updaterInstall: () => bridge.invoke.updaterInstall(),
+		pluginInstall: (options) => bridge.invoke.pluginInstall(options),
+		pluginUninstall: (id: string) => bridge.invoke.pluginUninstall(id),
+		pluginListInstalled: () => bridge.invoke.pluginListInstalled()
 	},
 	sync: {
 		getServerState: () => bridge.sync.getServerState(),

@@ -1,4 +1,11 @@
 import { app, ipcMain, dialog, shell, clipboard, BrowserWindow, net } from 'electron';
+import {
+	installPluginPackage,
+	listInstalledPlugins,
+	parseTrustedKeys,
+	uninstallPlugin
+} from './services/plugin-installer.ts';
+import type { PluginInstallRequest } from '../src/services/ipc/channels.ts';
 import type { BrowserWindowExtension } from './types/main.ts';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
 import { promises as FSP, createWriteStream } from 'fs';
@@ -593,4 +600,36 @@ ipcMain.handle(CHANNELS.invoke.minifyJavaScript, (_event, code) => {
 	} catch (error) {
 		return { error: (error as Error).message };
 	}
+});
+
+ipcMain.handle(CHANNELS.invoke.pluginInstall, async (event, rawOptions) => {
+	const options =
+		rawOptions && typeof rawOptions === 'object' ? (rawOptions as PluginInstallRequest) : {};
+	let packagePath = typeof options.path === 'string' ? options.path : '';
+	if (packagePath === '') {
+		const window = getWindowFromEvent(event);
+		const result = await dialog.showOpenDialog(window, {
+			properties: ['openFile'],
+			filters: [{ name: 'Yami Plugin', extensions: ['yami-plugin', 'zip'] }]
+		});
+		if (result.canceled || result.filePaths.length === 0) {
+			return { ok: false, cancelled: true };
+		}
+		packagePath = result.filePaths[0];
+	}
+	return installPluginPackage(packagePath, {
+		editorVersion: app.getVersion(),
+		trustedKeys: parseTrustedKeys(process.env.YAMI_PLUGIN_TRUSTED_KEYS),
+		requireSignature:
+			process.env.YAMI_PLUGIN_REQUIRE_SIGNATURE === '1' || options.requireSignature === true
+	});
+});
+
+ipcMain.handle(CHANNELS.invoke.pluginUninstall, async (_event, id) => {
+	if (typeof id !== 'string') return { ok: false, error: '插件 id 非法' };
+	return uninstallPlugin(id);
+});
+
+ipcMain.handle(CHANNELS.invoke.pluginListInstalled, async () => {
+	return listInstalledPlugins();
 });
