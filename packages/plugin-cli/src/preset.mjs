@@ -8,8 +8,7 @@ export const SHARED_MODULES = {
 	'@yami/plugin-sdk': '@yami-shared/plugin-sdk',
 	'@yami/plugin-sdk/vue': '@yami-shared/plugin-sdk-vue',
 	'@yami/plugin-host': '@yami-shared/plugin-host',
-	'@yami/ui-kit': '@yami-shared/ui-kit',
-	'@yami/core': '@yami-shared/core'
+	'@yami/ui-kit': '@yami-shared/ui-kit'
 };
 
 export function readPluginManifest(root) {
@@ -79,9 +78,13 @@ export function yamiPlugin() {
 		writeBundle(options) {
 			const root = options.dir ? path.resolve(options.dir) : path.resolve('dist');
 			const manifest = readPluginManifest(path.resolve(root, '..'));
+			const next = builtManifest(manifest);
+			if (fs.existsSync(path.join(root, 'editor.css'))) {
+				next.entries = { ...next.entries, style: './editor.css' };
+			}
 			fs.writeFileSync(
 				path.join(root, 'manifest.json'),
-				JSON.stringify(builtManifest(manifest), null, '\t') + '\n'
+				JSON.stringify(next, null, '\t') + '\n'
 			);
 		}
 	};

@@ -8,6 +8,7 @@
 	   "@yami/plugin-sdk/vue": ["../plugin-sdk/src/vue.ts"],
 	   "@yami/plugin-sdk": ["../plugin-sdk/src/index.ts"],
 	   "@yami/plugin-host": ["../plugin-host/src/index.ts"],
+		"vue": ["./node_modules/vue"],
 	   "monaco-editor/esm/vs/editor/editor.api": ["./node_modules/monaco-editor/esm/vs/editor/editor.api"],
 	   "monaco-editor/esm/vs/editor/editor.all": ["./node_modules/monaco-editor/esm/vs/editor/editor.all"],
 	   "monaco-editor/esm/vs/language/typescript/monaco.contribution": ["./node_modules/monaco-editor/esm/vs/language/typescript/monaco.contribution"],

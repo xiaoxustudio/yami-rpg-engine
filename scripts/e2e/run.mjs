@@ -173,6 +173,35 @@ async function main() {
 			return built;
 		});
 
+		await step('构建示例扩展并安装到隔离 profile', async () => {
+			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
+			const built = spawnSync(
+				process.execPath,
+				[
+					path.join(REPO_ROOT, 'packages/plugin-cli/bin/yami-plugin.mjs'),
+					'build',
+					'--dir',
+					demoDir
+				],
+				{ cwd: REPO_ROOT, encoding: 'utf8' }
+			);
+			assert(
+				built.status === 0,
+				`示例插件构建失败：${(built.stderr || built.stdout || '').trim()}`
+			);
+			const installDir = path.join(
+				workspace.home,
+				'.openyami',
+				'plugins',
+				'demo.hello',
+				'1.0.0'
+			);
+			await fs.rm(installDir, { recursive: true, force: true });
+			await fs.mkdir(path.dirname(installDir), { recursive: true });
+			await fs.cp(path.join(demoDir, 'dist'), installDir, { recursive: true });
+			return 'demo.hello@1.0.0';
+		});
+
 		await step('启动 Electron（隔离 HOME）', async () => {
 			editor = await launchEditor({
 				home: workspace.home,
@@ -368,6 +397,66 @@ async function main() {
 			assert(output, '命令面板执行命令后没有输出');
 			await cdp.evaluate(`window.Window.close('commandPalette'); true`);
 			return 'filtered + executed';
+		});
+
+		await step('已安装扩展：从 profile 加载、激活并渲染', async () => {
+			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
+			const listed = await cdp.waitFor(
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Demo: Hello Yami')); })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '扩展窗口没有列出已安装插件 Demo: Hello Yami');
+
+			const badge = await cdp.evaluate(`(() => {
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Demo: Hello Yami'));
+				const badgeEl = item && item.querySelector('.extensions-badge');
+				return badgeEl ? (badgeEl.textContent || '').trim() : '';
+			})()`);
+			assert(/已安装|Installed/.test(badge), `已安装插件没有显示已安装标记：${badge}`);
+
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const viewRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.panel'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const rendered = await cdp.waitFor(
+				`(() => { const el = document.querySelector('.extensions-stage .demo-panel-message'); return el ? (el.textContent || '').trim() : false; })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(rendered, '已安装插件的 Hello Panel 没有渲染');
+
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const commandRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.greet'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(commandRowReady, '命令页没有列出 demo.hello.greet');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.greet'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.extensions-output pre'); return !!(pre && (pre.textContent || '').includes('"message"')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '已安装插件命令执行后没有输出');
+			await cdp.evaluate(`window.Window.close('extensions'); true`);
+			return `installed badge=${badge}, message=${rendered}`;
 		});
 
 		/**

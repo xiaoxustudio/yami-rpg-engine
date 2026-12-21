@@ -6,6 +6,7 @@
 			"refresh": "刷新",
 			"builtin": "内置",
 			"dev": "开发",
+			"installed": "已安装",
 			"empty": "尚未发现任何插件",
 			"tab-overview": "概览",
 			"tab-views": "视图",

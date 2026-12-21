@@ -36,11 +36,7 @@
 						<div class="extensions-item-name">
 							<span class="extensions-item-title">{{ plugin.displayName }}</span>
 							<span class="extensions-badge">
-								{{
-									plugin.builtin
-										? t('components.extensions.builtin')
-										: t('components.extensions.dev')
-								}}
+								{{ pluginSourceLabel(plugin) }}
 							</span>
 						</div>
 						<div class="extensions-item-meta">
@@ -472,6 +468,12 @@ function stateLabel(plugin: PluginRecordSnapshot): string {
 function pluginName(pluginId: string): string {
 	const plugin = plugins.value.find((entry) => entry.id === pluginId);
 	return plugin ? plugin.displayName : pluginId;
+}
+
+function pluginSourceLabel(plugin: PluginRecordSnapshot): string {
+	if (plugin.builtin) return t('components.extensions.builtin');
+	if (plugin.source.startsWith('dev:')) return t('components.extensions.dev');
+	return t('components.extensions.installed');
 }
 
 function settingKey(record: ContributionRecord<SettingsContribution>): string {

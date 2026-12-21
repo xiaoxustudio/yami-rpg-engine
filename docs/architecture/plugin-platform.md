@@ -155,9 +155,12 @@ host.emit('project:opened', { name, path });
 
 ## 4. 热更新（HMR）
 
-### 4.1 开发态挂载
+### 4.1 来源、优先级与加载
 
-- 环境变量 `YAMI_PLUGIN_DIRS`（`path.delimiter` 分隔）指向插件工程或包含多个插件工程的目录；相对路径依次相对 `process.cwd()`、编辑器根、仓库根解析。
+- **来源与优先级**：内置（`yami.builtin.welcome`）→ 已安装（`~/.openyami/plugins/<dirId>/<version>/manifest.json`，按版本号数值排序取最高合法版本目录）→ 开发目录（`YAMI_PLUGIN_DIRS`，仅 dev 有效）。同 id 时开发插件覆盖已安装插件；内置 id 不被已安装/开发插件覆盖。
+- **生产态（已安装插件）**：主进程在 ready 前注册特权 scheme `yami-plugin`，ready 时用 `protocol.handle` 把 `yami-plugin://<dirId>/<version>/<file>` 映射到 profile 的 `~/.openyami/plugins/<dirId>/<version>/<file>`（拒绝 `.`/`..`/反斜杠并做 realpath 越界与普通文件校验，响应带 JS/CSS/图片等 MIME 与 `access-control-allow-origin: *`）。渲染进程 `src/plugins/installed-plugin-sources.ts` 扫描 profile 目录得到 `entryUrl`/`styleUrl`，宿主以 `import(entryUrl)` 懒加载；`entries.style` 以 `<link rel="stylesheet">` 注入并在卸载时移除。CSP 的 `script-src`/`style-src` 已加入 `yami-plugin:`。
+- **共享依赖（生产态）**：编辑器构建额外产出多入口 shared 模块 `assets/shared/{vue,pinia,vue-i18n,plugin-sdk,plugin-sdk-vue,plugin-host,ui-kit}.js`（`preserveEntrySignatures: 'exports-only'`）；插件构建预设把 `vue`、`pinia`、`vue-i18n`、`@yami/plugin-sdk`、`@yami/plugin-sdk/vue`、`@yami/plugin-host`、`@yami/ui-kit` 外置并改写为 `@yami-shared/*`；`vite/plugins/yami-shared-importmap.mts` 在构建期向 `dist/index.html` 注入 import map 指向这些 shared 模块。Vue/Pinia/SDK 保持单实例，安装新插件无需重启或追加 import map。`@yami/core` 尚未成为独立包，暂不在共享清单中。
+- **开发态挂载**：环境变量 `YAMI_PLUGIN_DIRS`（`path.delimiter` 分隔）指向插件工程或包含多个插件工程的目录；相对路径依次相对 `process.cwd()`、编辑器根、仓库根解析。
 - `vite/plugins/yami-dev-plugins.mts` 在 dev server 启动时发现插件（读 `package.json` 的 `yami.plugin`），把插件目录加入 `server.fs.allow` 与 watcher，并提供虚拟模块 `virtual:yami-dev-plugins`（`[{ id, dir, entryUrl, manifest }]`）。
 - 编辑器 `src/plugins/editor-plugin-host.ts` 以 `import(entryUrl)`（`/@fs/...`）懒加载入口；首次加载发生在 `ensureEditorPluginHost()` 被调用时（打开「扩展」窗口、执行命令或触发热更新）。
 - 插件源码 `import 'vue'` 等共享依赖通过 `resolve.dedupe: ['vue', 'pinia', 'vue-i18n']` 与别名回到编辑器实例，避免双 Vue / 双 Pinia。
@@ -182,10 +185,10 @@ host.emit('project:opened', { name, path });
 - 模板/示例见 `examples/demo-plugin/`。
 - `@yami/plugin-cli`：
   - `dev [--dir]`：设置 `YAMI_PLUGIN_DIRS` 后启动 `pnpm -F @yami/editor dev`。
-  - `build [--dir]`：解析插件目录的 `vite` / `@vitejs/plugin-vue`（插件自身依赖优先，缺失时回退到编辑器依赖），以 `configFile: false` 调用 Vite 库模式；把 `vue`、`pinia`、`vue-i18n`、`@yami/plugin-sdk`、`@yami/plugin-sdk/vue`、`@yami/plugin-host`、`@yami/ui-kit`、`@yami/core` 外置并改写为 `@yami-shared/*`；产物 `dist/editor.js`、`dist/editor.css`、`dist/manifest.json`。
-  - `verify [--dir]`：校验 manifest 字段、入口存在、入口内没有未共享的裸模块导入，并输出 raw/gzip 体积。
+  - `build [--dir]`：解析插件目录的 `vite` / `@vitejs/plugin-vue`（插件自身依赖优先，缺失时回退到编辑器依赖），以 `configFile: false` 调用 Vite 库模式；把共享依赖外置并改写为 `@yami-shared/*`；产物 `dist/editor.js`、`dist/chunks/*`、`dist/editor.css`、`dist/manifest.json`（含 `entries.style`）。
+  - `verify [--dir]`：校验 manifest 字段、入口与样式入口存在、入口内没有未共享的裸模块导入，并输出 raw/gzip 体积。
   - 预设也可在独立工程 `vite.config.ts` 中直接 `plugins: [vue(), yamiPlugin()]`。
-- 生产态共享依赖的目标形态：编辑器构建产出稳定命名的 shared chunk + 构建期注入 import map（`@yami-shared/*` → 应用 chunk URL），`yami-plugin://` 协议只映射 profile 的插件目录。该部分（以及已安装插件的发现/安装/更新）**尚未实现**，当前 `yami-shared:*` 仅作为构建产物中的待解析说明符。
+- **安装（当前）**：把构建产物 `dist/` 复制到 `~/.openyami/plugins/<id>/<version>/`，重启（或重新打开）编辑器后由宿主发现，在「窗口 → 扩展」中管理；不提供图形化安装器、zip `pack`、签名与仓库索引（见第 8 节）。
 
 ## 6. 编辑器集成
 
@@ -195,6 +198,7 @@ host.emit('project:opened', { name, path });
 - 窗口左侧为插件列表（状态、版本、内置/开发标记、错误摘要），右侧页签：概览（启停/重载/移除、来源、激活事件、权限、贡献计数、诊断）、视图（列出 + 打开渲染）、命令（执行并显示返回值/错误）、检查器字段、设置（按 schema 生成表单）。
 - 启用/停用偏好持久化：`localStorage['yami.plugins.v1.enabled']`，插件首次注册后按偏好调用 `host.setEnabled(id, false)`；`PluginHost.subscribe` 监听 `enabled` 变更并写回。
 - 内置插件 `yami.builtin.welcome`：声明式视图/命令/设置/菜单 + 运行时注册 `BuiltinWelcome.vue` 与命令 `yami.builtin.about`，用于 dogfooding 与验证能力门面；「窗口」菜单出现 `Extension Host Info`。
+- 已安装插件：`src/plugins/installed-plugin-sources.ts` 在 Electron 渲染进程（`window.__nodeRequire` 存在）下扫描 `~/.openyami/plugins`，按版本号数值排序选择最高合法版本，生成 `yami-plugin://` 入口/样式 URL；`editor-plugin-host.ts` 将已安装插件注册进宿主并注入样式，管理器徽标区分「内置 / 已安装 / 开发」。生产态不提供 HMR。
 - `src/plugins/editor-core-facade.ts`：`info = { editor: EDITOR_HOST_VERSION, core: CORE_HOST_VERSION, pluginApi }`（编辑器版本由构建/测试期 `define: __YAMI_EDITOR_VERSION__` 注入，取自 `package.json`）；`project.summary()` 需 `project:read`，从 `Editor.state/config.project` 返回 `{ open, name, path }`。
 - 项目事件：`editor-hooks.ts` 的 `onPluginLoad` 调用 `notifyProjectOpened()`；`services/project/project.ts` 的 `saveProject` 末尾调用 `notifyProjectSaved()`；`services/project/close.ts` 的 `close` 末尾调用 `notifyProjectClosed()`（仅宿主已创建时派发，不因关闭而初始化宿主）。`notifyProjectOpened` 会确保宿主已创建（`onStartup` 插件先于事件激活），并向插件派发 `project:opened/saved/closed`。
 
@@ -205,6 +209,7 @@ host.emit('project:opened', { name, path });
 | SDK：manifest/semver/scope | `packages/editor/src/plugins/__tests__/plugin-sdk.spec.ts` |
 | 宿主：生命周期/依赖/热重载/权限/设置/存储/i18n/事件 | `packages/editor/src/plugins/__tests__/plugin-host.spec.ts` |
 | 编辑器集成：内置插件、能力门面、菜单桥、项目事件、HMR 桥 | `packages/editor/src/plugins/__tests__/editor-plugin-host.spec.ts` |
+| 已安装插件发现：版本排序、入口/样式 URL、桥缺失回退 | `packages/editor/src/plugins/__tests__/installed-plugin-sources.spec.ts` |
 | Vite 开发插件：发现、虚拟模块、HMR 边界注入、别名解析 | `packages/editor/main/__tests__/yami-dev-plugins.spec.ts`（node 项目） |
 | 示例插件构建/校验 | `node packages/plugin-cli/bin/yami-plugin.mjs build --dir examples/demo-plugin && node packages/plugin-cli/bin/yami-plugin.mjs verify --dir examples/demo-plugin` |
 
@@ -213,7 +218,7 @@ host.emit('project:opened', { name, path });
 ## 8. 未完成与后续阶段（按原方案）
 
 1. **编辑器消费扩展点（剩余）**：快捷键绑定、检查器字段与区块渲染、布局引擎（可停靠视图、停用占位）、状态栏、主题与图标；`menus` 的其它 slot/子菜单/分隔符。
-2. **已安装插件分发**：profile `plugins/<id>/<version>/` 发现、`yami-plugin://` 协议、生产共享 chunk 与 import map、安装/更新/卸载、manifest/hash/engines 校验、`pack` 打包与签名；`plugin-cli pack`。
+2. **已安装插件分发（剩余）**：图形化安装/更新/卸载（zip 解压、manifest/hash/engines 校验、原子替换与回滚）、`plugin-cli pack`、签名与仓库索引；当前为手动复制目录 + 启动时扫描发现。
 3. **项目插件/运行时迁移**：JSDoc 适配 `RuntimePluginSchema`、参数 schema 与字段渲染器复用、`runtime.commands`/`runtime.plugins` 消费、运行时插件打包与导出、`packages/plugin-host` 与 SDK 卸载行为对齐。
 4. **HMR 收尾**：`plugin-host`/`plugin-sdk` 自身热替换或会话保留刷新；manifest 变更无需重启；多视图实例状态保留。
 5. **安全与性能**：`contextIsolation` 迁移、类型化 IPC 网关替代插件侧任何 Node 通路、体积/激活/启动基线门禁；第三方不可信插件沙箱评估。

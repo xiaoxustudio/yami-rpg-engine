@@ -91,7 +91,7 @@ pnpm debug:template --inspect
 node packages/plugin-cli/bin/yami-plugin.mjs dev --dir examples/demo-plugin
 ```
 
-示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)，架构、契约与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。
+示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)，架构、契约与后续阶段见 [`docs/architecture/plugin-platform.md`](./docs/architecture/plugin-platform.md)。构建产物复制到 `~/.openyami/plugins/<id>/<version>/` 后即可在启动时被发现（生产态经 `yami-plugin://` 协议与共享 import map 加载）。
 
 ## 自行更新资源
 

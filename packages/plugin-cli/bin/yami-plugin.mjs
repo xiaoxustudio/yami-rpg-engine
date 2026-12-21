@@ -122,6 +122,10 @@ async function verifyCommand(pluginDir) {
 			`[yami] ${manifest.id}@${manifest.version} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
 		);
 	}
+	const styleEntry = manifest.entries?.style;
+	if (typeof styleEntry === 'string' && !fs.existsSync(path.resolve(distDir, styleEntry))) {
+		issues.push(`样式入口不存在: ${styleEntry}`);
+	}
 	for (const file of fs.readdirSync(distDir)) {
 		if (file === 'manifest.json') continue;
 		console.log(`[yami] dist/${file}`);

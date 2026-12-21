@@ -5,6 +5,7 @@ import { Toast } from '@app/components/toast';
 import { getYamiI18n } from '@app/i18n';
 import { builtinPluginSources } from './builtin';
 import { loadDevPluginSources } from './dev-plugin-sources';
+import { discoverInstalledPlugins } from './installed-plugin-sources';
 import {
 	CORE_HOST_VERSION,
 	EDITOR_HOST_VERSION,
@@ -47,6 +48,33 @@ function onPluginHotEvent(event: Event): void {
 	void handleHotReload(detail.pluginId, detail.module);
 }
 
+const pluginStyleElements = new Map<string, Element>();
+
+function escapeAttribute(value: string): string {
+	return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function removePluginStyle(pluginId: string): void {
+	const element = pluginStyleElements.get(pluginId);
+	if (!element) return;
+	pluginStyleElements.delete(pluginId);
+	element.remove();
+}
+
+function injectPluginStyle(pluginId: string, href: string): void {
+	removePluginStyle(pluginId);
+	const head = document.head;
+	if (!head) return;
+	head.insertAdjacentHTML(
+		'beforeend',
+		`<link rel="stylesheet" data-yami-plugin-style="${escapeAttribute(pluginId)}" href="${escapeAttribute(href)}">`
+	);
+	const element = head.lastElementChild;
+	if (element && element.getAttribute('data-yami-plugin-style') === pluginId) {
+		pluginStyleElements.set(pluginId, element);
+	}
+}
+
 async function createEditorPluginHost(): Promise<PluginHost> {
 	window.addEventListener(PLUGIN_HOT_EVENT, onPluginHotEvent);
 	const host = new PluginHost({
@@ -74,6 +102,25 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	} catch (error) {
 		console.warn('[yami] dev plugin sources unavailable:', error);
 	}
+	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
+	const builtinIds = new Set(
+		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
+	);
+	for (const installed of discoverInstalledPlugins()) {
+		if (devIds.has(installed.id) || builtinIds.has(installed.id)) continue;
+		try {
+			const entryUrl = installed.entryUrl;
+			await host.addSource({
+				manifest: installed.manifest,
+				builtin: false,
+				source: `installed:${installed.dir}`,
+				load: () => import(/* @vite-ignore */ entryUrl)
+			});
+			if (installed.styleUrl) injectPluginStyle(installed.id, installed.styleUrl);
+		} catch (error) {
+			console.warn(`[yami] failed to register installed plugin "${installed.id}":`, error);
+		}
+	}
 	for (const dev of devPlugins) {
 		try {
 			const manifest = dev.manifest as PluginManifest;
@@ -95,7 +142,12 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	}
 
 	host.subscribe((change) => {
-		if (change.type !== 'enabled' || !change.pluginId) return;
+		if (!change.pluginId) return;
+		if (change.type === 'unregistered') {
+			removePluginStyle(change.pluginId);
+			return;
+		}
+		if (change.type !== 'enabled') return;
 		const snapshot = host.get(change.pluginId);
 		if (snapshot) writeEnabledPreference(snapshot.id, snapshot.enabled);
 	});

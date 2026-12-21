@@ -8,6 +8,7 @@ import { sourcemapStub, localFileProxy } from './vite/plugins/dev-middleware.mts
 import { lazyMonacoFix } from './vite/plugins/lazy-monaco-fix.mts';
 import { hmrKernelReload } from './vite/plugins/hmr-kernel-reload.mts';
 import { yamiDevPlugins } from './vite/plugins/yami-dev-plugins.mts';
+import { yamiSharedImportMap } from './vite/plugins/yami-shared-importmap.mts';
 import { fileURLToPath } from 'url';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,6 +98,7 @@ export default defineConfig({
 			watchDirs: [fileToPath('../ui-kit/src')]
 		}),
 		yamiDevPlugins(),
+		yamiSharedImportMap(),
 		electron({
 			vite: {
 				build: {
@@ -171,8 +173,16 @@ export default defineConfig({
 		outDir: fileToPath('dist'),
 		emptyOutDir: true,
 		rolldownOptions: {
+			preserveEntrySignatures: 'exports-only',
 			input: {
-				main: fileToPath('index.html')
+				main: fileToPath('index.html'),
+				'shared/vue': fileToPath('src/plugins/shared/vue.ts'),
+				'shared/pinia': fileToPath('src/plugins/shared/pinia.ts'),
+				'shared/vue-i18n': fileToPath('src/plugins/shared/vue-i18n.ts'),
+				'shared/plugin-sdk': fileToPath('src/plugins/shared/plugin-sdk.ts'),
+				'shared/plugin-sdk-vue': fileToPath('src/plugins/shared/plugin-sdk-vue.ts'),
+				'shared/plugin-host': fileToPath('src/plugins/shared/plugin-host.ts'),
+				'shared/ui-kit': fileToPath('src/plugins/shared/ui-kit.ts')
 			},
 			external: [
 				'electron',

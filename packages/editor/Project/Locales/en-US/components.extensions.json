@@ -6,6 +6,7 @@
 			"refresh": "Refresh",
 			"builtin": "Built-in",
 			"dev": "Dev",
+			"installed": "Installed",
 			"empty": "No plugins discovered yet",
 			"tab-overview": "Overview",
 			"tab-views": "Views",
