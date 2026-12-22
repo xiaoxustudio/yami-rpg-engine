@@ -24,6 +24,8 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { fileURLToPath } from 'node:url';
 import { clone as deepClone } from '@app/utils/object';
+import { projectRuntimePlugins } from '@app/plugins/runtime-bridge';
+import { buildRuntimePluginPackage } from '@app/plugins/runtime-plugin-package';
 
 /** 弹窗警告文案：窗口自己渲染，单例经桥写（不再按 id 摸元素）。 */
 const setWarning = (text: string): void => {
@@ -395,6 +397,10 @@ Deployment.readFileList = async function (this: typeof Deployment, platform: Dep
 		{
 			data: Data.plugins,
 			path: 'Data/plugins.json'
+		},
+		{
+			data: buildRuntimePluginPackage(projectRuntimePlugins.value),
+			path: 'Data/runtime-plugins.json'
 		},
 		{
 			data: Data.commands,

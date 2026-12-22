@@ -19,22 +19,20 @@
 			/>
 			<ul v-if="filtered.length > 0" class="command-palette-list">
 				<li
-					v-for="(record, index) in filtered"
-					:key="record.id"
+					v-for="(entry, index) in filtered"
+					:key="entry.key"
 					class="command-palette-item"
 					:class="{ active: index === selectedIndex }"
 					@mouseenter="selectedIndex = index"
-					@click="onRun(record)"
+					@click="onRun(entry)"
 				>
 					<div class="command-palette-item-title">
-						{{ record.contribution.title ?? record.id }}
+						{{ entry.title }}
 					</div>
 					<div class="command-palette-item-meta">
-						{{ record.id }}
-						<template v-if="record.contribution.category">
-							· {{ record.contribution.category }}
-						</template>
-						· {{ pluginName(record.pluginId) }}
+						{{ entry.id }}
+						<template v-if="entry.category"> · {{ entry.category }} </template>
+						· {{ pluginName(entry.pluginId) }}
 					</div>
 				</li>
 			</ul>
@@ -57,15 +55,26 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { CommandContribution, Disposable } from '@yami/plugin-sdk';
+import type { CommandContribution, Disposable, RuntimeCommandSchema } from '@yami/plugin-sdk';
 import type { ContributionRecord, PluginHost, PluginRecordSnapshot } from '@yami/plugin-host';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
+import { executeRuntimeCommand, runtimeRegistryState } from '@app/plugins/runtime-bridge';
 import { Window } from '@app/tools/window-object.ts';
 
 type CommandRecord = ContributionRecord<CommandContribution>;
+
+interface PaletteEntry {
+	key: string;
+	id: string;
+	title: string;
+	category: string;
+	pluginId: string;
+	record?: CommandRecord;
+	runtimeCommand?: RuntimeCommandSchema;
+}
 
 const { t } = useI18n();
 const host = shallowRef<PluginHost | null>(null);
@@ -95,12 +104,35 @@ function refresh(): void {
 	plugins.value = current.list();
 }
 
-const filtered = computed<CommandRecord[]>(() => {
+const entries = computed<PaletteEntry[]>(() => {
+	const list: PaletteEntry[] = commands.value.map((record) => ({
+		key: record.id,
+		id: record.id,
+		title: record.contribution.title ?? record.id,
+		category: record.contribution.category ?? '',
+		pluginId: record.pluginId,
+		record
+	}));
+	for (const command of runtimeRegistryState.commands) {
+		if (list.some((entry) => entry.id === command.id)) continue;
+		list.push({
+			key: `runtime:${command.id}`,
+			id: command.id,
+			title: command.title ?? command.id,
+			category: 'runtime',
+			pluginId: command.pluginId ?? '',
+			runtimeCommand: command
+		});
+	}
+	return list;
+});
+
+const filtered = computed<PaletteEntry[]>(() => {
 	const needle = query.value.trim().toLowerCase();
-	const list = commands.value;
+	const list = entries.value;
 	if (!needle) return list;
-	return list.filter((record) => {
-		const haystack = `${record.id} ${record.contribution.title ?? ''} ${record.contribution.category ?? ''} ${pluginName(record.pluginId)}`;
+	return list.filter((entry) => {
+		const haystack = `${entry.id} ${entry.title} ${entry.category} ${pluginName(entry.pluginId)}`;
 		return haystack.toLowerCase().includes(needle);
 	});
 });
@@ -109,13 +141,15 @@ watch(filtered, () => {
 	selectedIndex.value = 0;
 });
 
-async function onRun(record: CommandRecord): Promise<void> {
+async function onRun(entry: PaletteEntry): Promise<void> {
 	const current = host.value;
 	if (!current || running.value) return;
 	running.value = true;
 	output.value = '';
 	try {
-		const result = await current.executeCommand(record.id);
+		const result = entry.runtimeCommand
+			? await executeRuntimeCommand(current, entry.runtimeCommand)
+			: await current.executeCommand(entry.id);
 		output.value =
 			result === undefined
 				? t('components.extensions.command-done')
@@ -142,8 +176,8 @@ function onKeydown(event: KeyboardEvent): void {
 		if (count > 0) selectedIndex.value = (selectedIndex.value - 1 + count) % count;
 	} else if (event.key === 'Enter') {
 		event.preventDefault();
-		const record = filtered.value[Math.min(selectedIndex.value, count - 1)];
-		if (record) void onRun(record);
+		const entry = filtered.value[Math.min(selectedIndex.value, count - 1)];
+		if (entry) void onRun(entry);
 	} else if (event.key === 'Escape') {
 		event.preventDefault();
 		Window.close!('commandPalette');

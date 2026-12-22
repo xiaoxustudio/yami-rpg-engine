@@ -534,8 +534,30 @@ async function main() {
 				{ timeoutMs: 20000 }
 			);
 			assert(output, '已安装插件命令执行后没有输出');
+			const openedRuntimeTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /运行时|Runtime/i.test(el.textContent || '') && !/扩展|Extension/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedRuntimeTab, '扩展窗口找不到运行时页签');
+			const runtimeRow = await cdp.waitFor(
+				`[...document.querySelectorAll('.runtime-command-row')].some((el) => (el.textContent || '').includes('demo.hello.runtime-info'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(runtimeRow, '运行时页没有列出 demo.hello.runtime-info');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.runtime-command-row')].find((el) => (el.textContent || '').includes('demo.hello.runtime-info'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const runtimeOutput = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.runtime-command-output'); return !!(pre && (pre.textContent || '').includes('"source": "runtime"')); })()`,
+				{ timeoutMs: 15000 }
+			);
+			assert(runtimeOutput, '运行时命令执行后没有输出');
 			await cdp.evaluate(`window.Window.close('extensions'); true`);
-			return `installed badge=${badge}, message=${rendered}`;
+			return `installed badge=${badge}, message=${rendered}, runtime=ok`;
 		});
 
 		/**

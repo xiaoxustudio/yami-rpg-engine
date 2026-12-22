@@ -15,8 +15,11 @@ import {
 import {
 	createEditorPluginStorage,
 	readEnabledPreferences,
+	removeEnabledPreference,
 	writeEnabledPreference
 } from './storage';
+import { attachRuntimeBridge } from './runtime-bridge';
+import { syncProjectRuntimePlugins } from './runtime-bridge';
 
 const PLUGIN_HOT_EVENT = 'yami:plugin-hot';
 
@@ -181,6 +184,7 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 		if (!change.pluginId) return;
 		if (change.type === 'unregistered') {
 			removePluginStyle(change.pluginId);
+			removeEnabledPreference(change.pluginId);
 			return;
 		}
 		if (change.type !== 'enabled') return;
@@ -201,6 +205,7 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	attachInspectorBridge(host);
 	const { attachViewBridge } = await import('./view-bridge');
 	attachViewBridge(host);
+	attachRuntimeBridge(host);
 	window.dispatchEvent(new CustomEvent('yami:plugin-host-ready'));
 	return host;
 }
@@ -214,6 +219,11 @@ export async function notifyProjectOpened(): Promise<void> {
 	const host = await ensureEditorPluginHost();
 	const summary = currentProjectSummary();
 	host.emit('project:opened', { name: summary.name, path: summary.path });
+	void import('./runtime-project-sync')
+		.then((module) => module.loadProjectRuntimePlugins())
+		.catch((error) => {
+			console.warn('[yami] failed to sync project runtime plugins:', error);
+		});
 }
 
 export async function notifyProjectSaved(): Promise<void> {
@@ -225,6 +235,7 @@ export async function notifyProjectSaved(): Promise<void> {
 }
 
 export async function notifyProjectClosed(): Promise<void> {
+	syncProjectRuntimePlugins([]);
 	if (!hostPromise) return;
 	const host = await hostPromise.catch(() => null);
 	if (!host) return;

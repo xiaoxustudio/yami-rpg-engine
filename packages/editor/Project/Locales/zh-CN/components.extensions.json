@@ -72,7 +72,17 @@
 			"install-unavailable": "当前环境不支持安装插件包",
 			"install-failed": "插件包安装失败",
 			"uninstall-failed": "卸载插件失败",
-			"install-success": "已安装 {name} v{version}"
+			"install-success": "已安装 {name} v{version}",
+			"tab-runtime": "运行时",
+			"runtime-hint": "项目 JSDoc 运行时插件与其参数 schema；宿主扩展贡献的运行时插件、命令与系统也在此列出。",
+			"runtime-project-plugins": "项目运行时插件",
+			"runtime-project-empty": "当前工程没有运行时插件",
+			"runtime-plugin-disabled": "已停用",
+			"runtime-registry-plugins": "扩展宿主运行时插件",
+			"runtime-commands": "运行时命令",
+			"runtime-systems": "运行时系统",
+			"runtime-run": "运行",
+			"runtime-running": "运行中…"
 		}
 	}
 }

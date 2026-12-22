@@ -414,6 +414,10 @@
 							</label>
 						</div>
 					</div>
+
+					<div v-else-if="tabId === 'runtime'" class="extensions-pane">
+						<RuntimePluginsPanel />
+					</div>
 				</div>
 			</section>
 		</div>
@@ -450,13 +454,14 @@ import type {
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
+import RuntimePluginsPanel from '@app/components/plugins/RuntimePluginsPanel.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost, refreshInstalledPlugins } from '@app/plugins/editor-plugin-host';
 import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
 import { pluginViewTabValue } from '@app/plugins/view-bridge';
 import { Layout } from '@app/engine/layout/layout.ts';
 
-type TabId = 'overview' | 'views' | 'commands' | 'fields' | 'settings';
+type TabId = 'overview' | 'views' | 'commands' | 'fields' | 'settings' | 'runtime';
 
 const { t } = useI18n();
 
@@ -486,7 +491,8 @@ const tabs = computed<Array<{ id: TabId; label: string }>>(() => [
 	{ id: 'views', label: t('components.extensions.tab-views') },
 	{ id: 'commands', label: t('components.extensions.tab-commands') },
 	{ id: 'fields', label: t('components.extensions.tab-fields') },
-	{ id: 'settings', label: t('components.extensions.tab-settings') }
+	{ id: 'settings', label: t('components.extensions.tab-settings') },
+	{ id: 'runtime', label: t('components.extensions.tab-runtime') }
 ]);
 
 const selected = computed(

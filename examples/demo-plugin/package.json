@@ -151,6 +151,13 @@
 							"--ym-color-selected": "#2e8bc0"
 						}
 					}
+				],
+				"runtime.commands": [
+					{
+						"id": "demo.hello.runtime-info",
+						"title": "Demo Runtime Info",
+						"description": "Returns demo plugin runtime state"
+					}
 				]
 			}
 		}

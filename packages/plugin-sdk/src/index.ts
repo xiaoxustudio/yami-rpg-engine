@@ -258,6 +258,75 @@ export interface IdentifiedContribution {
 	[key: string]: unknown;
 }
 
+export interface RuntimeParameterOption {
+	label?: string;
+	value: string | number | boolean;
+}
+
+export interface RuntimeParameterSchema {
+	key: string;
+	type: string;
+	title?: string;
+	description?: string;
+	group?: string | null;
+	alias?: string;
+	default?: unknown;
+	value?: unknown;
+	options?: RuntimeParameterOption[];
+	minimum?: number;
+	maximum?: number;
+	step?: number;
+	decimals?: number;
+	pattern?: string;
+	required?: boolean;
+	minLength?: number;
+	maxLength?: number;
+	itemType?: string;
+	readonly?: boolean;
+	hidden?: boolean;
+	placeholder?: string;
+	[k: string]: unknown;
+}
+
+export interface RuntimePluginDependency {
+	id: string;
+	version?: string;
+}
+
+export interface RuntimePluginSchema {
+	id: string;
+	title?: string;
+	description?: string;
+	author?: string;
+	version?: string;
+	link?: string;
+	deprecated?: string | boolean;
+	enabled?: boolean;
+	requires?: RuntimePluginDependency[];
+	parameters?: RuntimeParameterSchema[];
+	values?: Record<string, unknown>;
+	code?: string;
+	order?: number;
+}
+
+export interface RuntimeCommandSchema {
+	id: string;
+	title?: string;
+	description?: string;
+	pluginId?: string;
+	parameters?: RuntimeParameterSchema[];
+	order?: number;
+	run?: (args?: Record<string, unknown>) => unknown;
+}
+
+export interface RuntimeSystemSchema {
+	id: string;
+	title?: string;
+	description?: string;
+	order?: number;
+	[k: string]: unknown;
+}
+
 export interface ExtensionPointMap {
 	commands: CommandContribution;
 	views: ViewContribution;
@@ -276,9 +345,9 @@ export interface ExtensionPointMap {
 	exporters: IdentifiedContribution;
 	validators: IdentifiedContribution;
 	'project.templates': IdentifiedContribution;
-	'runtime.commands': IdentifiedContribution;
-	'runtime.plugins': IdentifiedContribution;
-	'runtime.systems': IdentifiedContribution;
+	'runtime.commands': RuntimeCommandSchema;
+	'runtime.plugins': RuntimePluginSchema;
+	'runtime.systems': RuntimeSystemSchema;
 }
 
 export type ExtensionPointId = keyof ExtensionPointMap;

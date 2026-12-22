@@ -72,7 +72,17 @@
 			"install-unavailable": "Plugin package installation is not available in this environment",
 			"install-failed": "Failed to install plugin package",
 			"uninstall-failed": "Failed to uninstall plugin",
-			"install-success": "Installed {name} v{version}"
+			"install-success": "Installed {name} v{version}",
+			"tab-runtime": "Runtime",
+			"runtime-hint": "Project JSDoc runtime plugins and their parameter schema; runtime plugins, commands and systems contributed by host plugins are listed here too.",
+			"runtime-project-plugins": "Project runtime plugins",
+			"runtime-project-empty": "This project has no runtime plugins",
+			"runtime-plugin-disabled": "Disabled",
+			"runtime-registry-plugins": "Host runtime plugins",
+			"runtime-commands": "Runtime commands",
+			"runtime-systems": "Runtime systems",
+			"runtime-run": "Run",
+			"runtime-running": "Running…"
 		}
 	}
 }

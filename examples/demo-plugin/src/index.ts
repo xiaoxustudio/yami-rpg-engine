@@ -81,6 +81,17 @@ export default definePlugin({
 				};
 			}
 		});
+		ctx.register('runtime.commands', {
+			id: 'demo.hello.runtime-info',
+			title: 'Demo Runtime Info',
+			run: () => {
+				sync();
+				return {
+					message: demoState.message,
+					source: 'runtime'
+				};
+			}
+		});
 		ctx.on('settings:changed', () => {
 			sync();
 		});

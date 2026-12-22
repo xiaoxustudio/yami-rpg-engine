@@ -54,3 +54,10 @@ export function writeEnabledPreference(pluginId: string, enabled: boolean): void
 	preferences[pluginId] = enabled;
 	writeJson(ENABLED_KEY, preferences);
 }
+
+export function removeEnabledPreference(pluginId: string): void {
+	const preferences = readEnabledPreferences();
+	if (!(pluginId in preferences)) return;
+	delete preferences[pluginId];
+	writeJson(ENABLED_KEY, preferences);
+}
