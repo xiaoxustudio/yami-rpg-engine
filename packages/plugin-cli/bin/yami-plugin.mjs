@@ -13,6 +13,40 @@ const PACKAGES_DIR = path.resolve(CLI_ROOT, '..');
 const REPO_ROOT = path.resolve(PACKAGES_DIR, '..');
 const EDITOR_DIR = path.join(PACKAGES_DIR, 'editor');
 
+const FORBIDDEN_HOST_ACCESS = [
+	['window.__nodeRequire', /__nodeRequire\b/],
+	['require()', /\brequire\s*\(/],
+	['window.require', /\b(?:window|self)\s*(?:\.\s*require\b|\[\s*['"]require['"]\s*\])/],
+	['process', /\bprocess\s*(?:\.|\[)/],
+	['globalThis', /\bglobalThis\b/],
+	['window.eval', /\b(?:window|self)\s*(?:\.\s*eval\b|\[\s*['"]eval['"]\s*\])/],
+	['eval()', /\beval\s*\(/],
+	['new Function()', /\bnew\s+Function\s*\(/],
+	['Function()', /\bFunction\s*\(/],
+	[
+		'Node/Electron module import',
+		/\b(?:from\s*|import\s*\(\s*|import\s+)['"`](?:node:|electron(?:\/[a-z-]+)?|@electron\/remote|fs(?:\/promises)?|path|os|child_process|cluster|dgram|dns|net|tls|http2?|https|stream|zlib|vm|module|worker_threads|readline|repl|inspector|v8|perf_hooks|async_hooks|diagnostics_channel|tty|assert|constants|timers|string_decoder|punycode|domain|crypto|util|buffer|events|url|querystring|fs-extra|yauzl|uglify-js)['"`]/
+	]
+];
+
+function findForbiddenHostAccess(code) {
+	for (const [label, pattern] of FORBIDDEN_HOST_ACCESS) {
+		if (pattern.test(code)) return label;
+	}
+	return null;
+}
+
+function collectDistFiles(root, prefix = '') {
+	const files = [];
+	for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+		const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+		const absolute = path.join(root, entry.name);
+		if (entry.isDirectory()) files.push(...collectDistFiles(absolute, relative));
+		else if (entry.isFile()) files.push(relative);
+	}
+	return files.sort((left, right) => left.localeCompare(right));
+}
+
 function parseArgs(argv) {
 	const options = { command: '', dir: process.cwd(), out: undefined, key: undefined };
 	for (let index = 0; index < argv.length; index++) {
@@ -135,20 +169,15 @@ async function verifyCommand(pluginDir) {
 		if (gzipSize > maxGzipKb * 1024) {
 			issues.push(`入口 gzip 体积 ${(gzipSize / 1024).toFixed(1)}KB 超过基线 ${maxGzipKb}KB`);
 		}
-		const forbidden = [
-			['__nodeRequire', /__nodeRequire\b/],
-			['require()', /\brequire\s*\(/],
-			['process', /\bprocess\s*\./],
-			['globalThis', /\bglobalThis\b/],
-			['eval()', /\beval\s*\(/],
-			['node: import', /\b(?:from\s*|import\s*\(\s*)['"]node:/]
-		];
-		for (const [label, pattern] of forbidden) {
-			if (pattern.test(code)) issues.push(`入口包含禁止的宿主访问: ${label}`);
-		}
 		console.log(
 			`[yami] ${manifest.id}@${manifest.version} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
 		);
+	}
+	for (const relative of collectDistFiles(distDir)) {
+		if (!/\.(?:m?js|cjs)$/i.test(relative)) continue;
+		const code = fs.readFileSync(path.join(distDir, relative), 'utf8');
+		const violation = findForbiddenHostAccess(code);
+		if (violation) issues.push(`dist/${relative} 包含禁止的宿主访问: ${violation}`);
 	}
 	const styleEntry = manifest.entries?.style;
 	if (typeof styleEntry === 'string' && !fs.existsSync(path.resolve(distDir, styleEntry))) {

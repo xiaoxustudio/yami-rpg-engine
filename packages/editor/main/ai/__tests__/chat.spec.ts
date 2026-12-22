@@ -13,6 +13,9 @@ const electronMocks = vi.hoisted(() => {
 });
 
 vi.mock('electron', () => ({ ipcMain: electronMocks.ipcMain }));
+vi.mock('../../ipc-security.ts', () => ({
+	requireEditorSender: vi.fn()
+}));
 
 const { registerAiHandlers } = await import('../chat.ts');
 

@@ -2,7 +2,7 @@ import { app, BrowserWindow } from 'electron';
 import type { IpcMainEvent, IpcMainInvokeEvent, BrowserWindowExtension } from './types/main.ts';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
 import * as apkProcessor from './apk.ts';
-import { setEditorWindow } from './window-registry.ts';
+import { registerPlayerWindow, setEditorWindow } from './window-registry.ts';
 import { isDebugMode, logBoot } from './log.ts';
 import fs from 'fs';
 import path from 'path';
@@ -113,21 +113,52 @@ export const createEditorWindow = function (
 	editor.on('closed', () => setEditorWindow(null));
 };
 
+export const resolvePlayerProjectDir = function (value: unknown): string | null {
+	if (typeof value !== 'string' || value.length === 0 || value.includes('\0')) return null;
+	try {
+		const realRoot = fs.realpathSync(path.resolve(value));
+		if (!fs.statSync(realRoot).isDirectory()) return null;
+		for (const relative of ['index.html', path.join('Data', 'config.json')]) {
+			const target = fs.realpathSync(path.join(realRoot, relative));
+			const inside = path.relative(realRoot, target);
+			if (!inside || inside.startsWith('..') || path.isAbsolute(inside)) return null;
+			if (!fs.statSync(target).isFile()) return null;
+		}
+		return realRoot;
+	} catch {
+		return null;
+	}
+};
+
 export const createPlayerWindow = function (
 	parent: BrowserWindow & BrowserWindowExtension,
 	projectDir: string
-): BrowserWindow & BrowserWindowExtension {
-	const config = path.resolve(projectDir, 'Data/config.json');
-	const window = (
-		JSON.parse(fs.readFileSync(config).toString()) as {
-			window: {
-				title: string;
-				width: number;
-				height: number;
-				display?: string;
-			};
-		}
-	).window;
+): (BrowserWindow & BrowserWindowExtension) | null {
+	const projectRoot = resolvePlayerProjectDir(projectDir);
+	if (!projectRoot) return null;
+	const config = path.resolve(projectRoot, 'Data/config.json');
+	let parsed: { window?: unknown };
+	try {
+		parsed = JSON.parse(fs.readFileSync(config).toString()) as { window?: unknown };
+	} catch {
+		return null;
+	}
+	const window = parsed.window as
+		| {
+				title?: unknown;
+				width?: unknown;
+				height?: unknown;
+				display?: unknown;
+		  }
+		| undefined;
+	if (
+		!window ||
+		typeof window.title !== 'string' ||
+		typeof window.width !== 'number' ||
+		typeof window.height !== 'number'
+	) {
+		return null;
+	}
 
 	let windowHeight = window.height;
 	if (process.platform === 'win32') {
@@ -135,7 +166,7 @@ export const createPlayerWindow = function (
 	}
 
 	const player = new BrowserWindow({
-		icon: `${projectDir}Icon/icon.png`,
+		icon: path.join(projectRoot, 'Icon', 'icon.png'),
 		title: window.title,
 		width: window.width,
 		height: windowHeight,
@@ -160,7 +191,7 @@ export const createPlayerWindow = function (
 		event.preventDefault();
 	});
 
-	void player.loadFile(`${projectDir}index.html`);
+	void player.loadFile(path.join(projectRoot, 'index.html'));
 
 	player.once('ready-to-show', () => {
 		player.show();
@@ -194,6 +225,7 @@ export const createPlayerWindow = function (
 			parent.send(CHANNELS.send.playerWindowClosed);
 		}
 	});
+	registerPlayerWindow(player);
 	return player;
 };
 

@@ -41,6 +41,14 @@ function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
+const allowedDevPluginDirs = new Set<string>();
+
+function isAllowedDevEntry(dir: unknown, entryUrl: string): boolean {
+	if (typeof dir !== 'string' || !allowedDevPluginDirs.has(dir)) return false;
+	const prefix = `/@fs/${dir.replace(/\\/g, '/').replace(/^\/+/, '')}/`;
+	return entryUrl.startsWith(prefix);
+}
+
 let hostPromise: Promise<PluginHost> | null = null;
 
 async function handleHotReload(pluginId: string, module: unknown): Promise<void> {
@@ -62,6 +70,9 @@ function onPluginHotEvent(event: Event): void {
 
 async function handleManifestUpdate(detail: PluginManifestEventDetail): Promise<void> {
 	try {
+		if (!isAllowedDevEntry(detail.dir, detail.entryUrl)) {
+			throw new Error('非法的开发插件入口');
+		}
 		const host = await ensureEditorPluginHost();
 		const entryUrl = detail.entryUrl;
 		const load = () => import(/* @vite-ignore */ entryUrl);
@@ -169,8 +180,10 @@ async function registerInstalledSources(
 }
 
 async function createEditorPluginHost(): Promise<PluginHost> {
-	window.addEventListener(PLUGIN_HOT_EVENT, onPluginHotEvent);
-	window.addEventListener(PLUGIN_MANIFEST_EVENT, onPluginManifestEvent);
+	if (import.meta.env.DEV) {
+		window.addEventListener(PLUGIN_HOT_EVENT, onPluginHotEvent);
+		window.addEventListener(PLUGIN_MANIFEST_EVENT, onPluginManifestEvent);
+	}
 	const host = new PluginHost({
 		editorVersion: EDITOR_HOST_VERSION,
 		coreVersion: CORE_HOST_VERSION,
@@ -196,6 +209,8 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	} catch (error) {
 		console.warn('[yami] dev plugin sources unavailable:', error);
 	}
+	allowedDevPluginDirs.clear();
+	for (const dev of devPlugins) allowedDevPluginDirs.add(dev.dir);
 	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
 	const builtinIds = new Set(
 		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
@@ -293,6 +308,8 @@ export async function refreshInstalledPlugins(): Promise<void> {
 	} catch (error) {
 		console.warn('[yami] dev plugin sources unavailable:', error);
 	}
+	allowedDevPluginDirs.clear();
+	for (const dev of devPlugins) allowedDevPluginDirs.add(dev.dir);
 	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
 	const builtinIds = new Set(
 		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))

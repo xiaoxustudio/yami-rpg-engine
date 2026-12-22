@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { createStoredZip } from '../../../plugin-cli/src/package.mjs';
 import { packPlugin, buildRegistryIndex } from '../../../plugin-cli/src/package.mjs';
 import {
+	discoverInstalledPluginSources,
 	installPluginPackage,
 	listInstalledPlugins,
 	parseTrustedKeys,
@@ -240,11 +241,46 @@ describe('plugin package installer', () => {
 		expect(result.error).toContain('禁止的宿主访问');
 	});
 
+	it('rejects bare Node module imports that resolve through the editor import map', async () => {
+		const file = writePackage(
+			createPackage({ editorCode: "const fs = (await import('fs')).default;\n" }),
+			'bare-import.yami-plugin'
+		);
+		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
+		expect(result.ok).toBe(false);
+		expect(result.error).toContain('禁止的宿主访问');
+	});
+
+	it('rejects window.require aliases', async () => {
+		const file = writePackage(
+			createPackage({ editorCode: "const r = window['require']; r('fs');\n" }),
+			'alias.yami-plugin'
+		);
+		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
+		expect(result.ok).toBe(false);
+		expect(result.error).toContain('禁止的宿主访问');
+	});
+
 	it('rejects invalid plugin ids on uninstall', async () => {
 		expect(await uninstallPlugin('../bad', { pluginsDir })).toMatchObject({
 			ok: false,
 			code: 'INVALID_PLUGIN_ID'
 		});
+	});
+
+	it('skips installed plugins whose files were modified after install', async () => {
+		const file = writePackage(createPackage());
+		expect((await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' })).ok).toBe(
+			true
+		);
+		expect(
+			await discoverInstalledPluginSources({ pluginsDir, editorVersion: '1.0.0' })
+		).toHaveLength(1);
+		const target = path.join(pluginsDir, 'test.install', '1.0.0', 'editor.js');
+		fs.writeFileSync(target, 'export default { activate() {} }; // tampered\n');
+		expect(
+			await discoverInstalledPluginSources({ pluginsDir, editorVersion: '1.0.0' })
+		).toEqual([]);
 	});
 });
 

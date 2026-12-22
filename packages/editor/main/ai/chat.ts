@@ -8,6 +8,7 @@ import type {
 	AiStreamDone,
 	AiStreamError
 } from '../../src/services/ipc/ai-api.ts';
+import { requireEditorSender } from '../ipc-security.ts';
 
 const controllers = new Map<string, AbortController>();
 const TIMEOUT_MS = 180_000;
@@ -201,17 +202,20 @@ async function testConnection(config: AiChatConfig): Promise<AiChatTestResult> {
 
 export function registerAiHandlers(): void {
 	ipcMain.handle(CHANNELS.invoke.aiChatStart, (event, request: AiChatRequest) => {
+		requireEditorSender(event.sender);
 		if (!request?.streamId) return { streamId: '' };
 		if (!controllers.has(request.streamId)) void run(event.sender, request);
 		return { streamId: request.streamId };
 	});
-	ipcMain.handle(CHANNELS.invoke.aiChatAbort, (_event, streamId: string) => {
+	ipcMain.handle(CHANNELS.invoke.aiChatAbort, (event, streamId: string) => {
+		requireEditorSender(event.sender);
 		const controller = controllers.get(streamId);
 		if (!controller) return false;
 		controller.abort();
 		return true;
 	});
-	ipcMain.handle(CHANNELS.invoke.aiChatTest, async (_event, request: { config: AiChatConfig }) =>
-		testConnection(request.config)
-	);
+	ipcMain.handle(CHANNELS.invoke.aiChatTest, async (event, request: { config: AiChatConfig }) => {
+		requireEditorSender(event.sender);
+		return testConnection(request.config);
+	});
 }

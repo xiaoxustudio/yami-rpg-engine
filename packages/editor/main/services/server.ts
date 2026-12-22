@@ -9,6 +9,7 @@ import os from 'os';
 import type { Server } from 'http';
 import type { IpcMainInvokeEvent } from '../types/main.ts';
 import { lazyCjs } from './lazy-cjs.ts';
+import { requireEditorSender } from '../ipc-security.ts';
 
 const loadKoa = lazyCjs<typeof import('koa')>(() => import('koa'));
 const loadQRCode = lazyCjs<typeof import('qrcode')>(() => import('qrcode'));
@@ -57,7 +58,8 @@ export const stopServer = (): void => {
 	instanceServer = null;
 };
 
-ipcMain.handle(CHANNELS.invoke.stopServer, () => {
+ipcMain.handle(CHANNELS.invoke.stopServer, (event) => {
+	requireEditorSender(event.sender);
 	stopServer();
 });
 

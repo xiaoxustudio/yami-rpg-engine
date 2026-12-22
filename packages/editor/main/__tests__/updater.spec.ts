@@ -41,6 +41,10 @@ vi.mock('electron-updater', () => ({
 	}
 }));
 
+vi.mock('../ipc-security.ts', () => ({
+	requireEditorSender: vi.fn()
+}));
+
 function withPlatform<T>(platform: NodeJS.Platform, run: () => Promise<T> | T): Promise<T> {
 	const descriptor = Object.getOwnPropertyDescriptor(process, 'platform');
 	Object.defineProperty(process, 'platform', { value: platform, configurable: true });
@@ -59,7 +63,7 @@ async function loadUpdater() {
 const invoke = async (channel: string) => {
 	const handler = handlers.get(channel);
 	if (!handler) throw new Error(`missing handler: ${channel}`);
-	return handler();
+	return handler({ sender: {} });
 };
 
 describe('自动更新（main/updater.ts）', () => {

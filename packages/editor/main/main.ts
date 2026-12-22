@@ -8,23 +8,9 @@ import { promises } from './ipc-handlers.ts';
 import { registerAiHandlers } from './ai/chat.ts';
 import { logBoot, setDebugMode } from './log.ts';
 import { initAutoUpdater } from './updater.ts';
+import { pluginProtocolResponse } from './services/plugin-protocol.ts';
 
 const PLUGIN_SCHEME = 'yami-plugin';
-const PLUGIN_MIME: Record<string, string> = {
-	'.js': 'text/javascript',
-	'.mjs': 'text/javascript',
-	'.css': 'text/css',
-	'.json': 'application/json',
-	'.svg': 'image/svg+xml',
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.webp': 'image/webp',
-	'.gif': 'image/gif',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.ttf': 'font/ttf'
-};
 
 protocol.registerSchemesAsPrivileged([
 	{
@@ -39,55 +25,17 @@ protocol.registerSchemesAsPrivileged([
 	}
 ]);
 
-function pluginProtocolResponse(pluginsRoot: string, requestUrl: string): Response {
-	try {
-		const url = new URL(requestUrl);
-		const pluginId = decodeURIComponent(url.hostname);
-		const segments = url.pathname
-			.split('/')
-			.filter(Boolean)
-			.map((segment) => decodeURIComponent(segment));
-		if (!pluginId || pluginId === '.' || pluginId === '..' || segments.length < 2) {
-			return new Response('not found', { status: 404 });
-		}
-		const version = segments[0];
-		const relative = segments.slice(1);
-		if (
-			version === '.' ||
-			version === '..' ||
-			relative.some((part) => part === '.' || part === '..' || part.includes('\\'))
-		) {
-			return new Response('forbidden', { status: 403 });
-		}
-		const pluginRoot = path.resolve(pluginsRoot, pluginId, version);
-		const target = path.resolve(pluginRoot, ...relative);
-		if (!target.startsWith(pluginRoot + path.sep)) {
-			return new Response('forbidden', { status: 403 });
-		}
-		const realRoot = fs.realpathSync(pluginRoot);
-		const realTarget = fs.realpathSync(target);
-		if (!realTarget.startsWith(realRoot + path.sep) || !fs.statSync(realTarget).isFile()) {
-			return new Response('not found', { status: 404 });
-		}
-		const body = fs.readFileSync(realTarget);
-		const contentType =
-			PLUGIN_MIME[path.extname(realTarget).toLowerCase()] ?? 'application/octet-stream';
-		return new Response(body, {
-			status: 200,
-			headers: {
-				'content-type': contentType,
-				'access-control-allow-origin': '*',
-				'cache-control': 'no-store'
-			}
-		});
-	} catch {
-		return new Response('not found', { status: 404 });
-	}
-}
-
 function registerPluginProtocol(): void {
 	const pluginsRoot = path.resolve(os.homedir(), '.openyami', 'plugins');
-	protocol.handle(PLUGIN_SCHEME, (request) => pluginProtocolResponse(pluginsRoot, request.url));
+	const allowedOrigins = new Set(['null', new URL(VITE_DEV_URL).origin]);
+	protocol.handle(PLUGIN_SCHEME, (request) => {
+		const origin = request.headers.get('origin');
+		return pluginProtocolResponse(
+			pluginsRoot,
+			request.url,
+			origin && allowedOrigins.has(origin) ? origin : null
+		);
+	});
 }
 
 let debug = false;
@@ -140,8 +88,13 @@ app.on('ready', () => {
 	app.on('web-contents-created', (_event, contents) => {
 		contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 		contents.on('will-navigate', (event, url) => {
-			const allowed = url.startsWith('file://') || url.startsWith(VITE_DEV_URL);
-			if (!allowed) event.preventDefault();
+			let origin = '';
+			try {
+				origin = new URL(url).origin;
+			} catch {
+				origin = '';
+			}
+			if (origin !== new URL(VITE_DEV_URL).origin) event.preventDefault();
 		});
 	});
 

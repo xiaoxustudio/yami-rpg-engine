@@ -44,6 +44,7 @@ const { setDebugMode } = await import('../log.ts');
 const makeProject = (): string => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-player-window-'));
 	fs.mkdirSync(path.join(dir, 'Data'), { recursive: true });
+	fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html></html>');
 	fs.writeFileSync(
 		path.join(dir, 'Data/config.json'),
 		JSON.stringify({ window: { title: 'T', width: 640, height: 480 } })
@@ -87,5 +88,12 @@ describe('createPlayerWindow 的 debug 标记', () => {
 		setDebugMode(false);
 		createPlayerWindow(new electronMocks.FakeBrowserWindow({}) as never, makeProject());
 		expect(lastArguments()).toEqual([]);
+	});
+
+	it('拒绝缺少 index.html 的项目目录', () => {
+		const dir = makeProject();
+		fs.rmSync(path.join(dir, 'index.html'));
+		const player = createPlayerWindow(new electronMocks.FakeBrowserWindow({}) as never, dir);
+		expect(player).toBeNull();
 	});
 });

@@ -71,6 +71,30 @@ describe('plugin tooling', () => {
 		expect(verified.status, verified.stderr || verified.stdout).toBe(0);
 	});
 
+	it('rejects forbidden host access in non-entry chunks during verify', () => {
+		const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-plugin-verify-'));
+		pendingCleanup.push(directory);
+		const dist = path.join(directory, 'dist');
+		fs.mkdirSync(dist, { recursive: true });
+		fs.writeFileSync(
+			path.join(dist, 'manifest.json'),
+			JSON.stringify({
+				manifestVersion: 1,
+				id: 'test.verify',
+				version: '1.0.0',
+				entries: { editor: './editor.js' }
+			})
+		);
+		fs.writeFileSync(path.join(dist, 'editor.js'), 'export default {};\n');
+		fs.writeFileSync(path.join(dist, 'chunk.js'), "export const fs = import('fs');\n");
+		const result = spawnSync(process.execPath, [pluginCli, 'verify', '--dir', directory], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain('禁止的宿主访问');
+	});
+
 	it('generates the author guide site and extension point reference', () => {
 		const out = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-plugin-docs-'));
 		pendingCleanup.push(out);

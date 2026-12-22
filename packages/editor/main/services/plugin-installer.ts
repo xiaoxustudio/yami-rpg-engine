@@ -91,12 +91,24 @@ export function defaultPluginsDir(): string {
 const FORBIDDEN_PLUGIN_ACCESS: Array<{ pattern: RegExp; label: string }> = [
 	{ pattern: /__nodeRequire\b/, label: 'window.__nodeRequire' },
 	{ pattern: /\brequire\s*\(/, label: 'require()' },
-	{ pattern: /\bprocess\s*\./, label: 'process' },
+	{
+		pattern: /\b(?:window|self)\s*(?:\.\s*require\b|\[\s*['"]require['"]\s*\])/,
+		label: 'window.require'
+	},
+	{ pattern: /\bprocess\s*(?:\.|\[)/, label: 'process' },
 	{ pattern: /\bglobalThis\b/, label: 'globalThis' },
+	{
+		pattern: /\b(?:window|self)\s*(?:\.\s*eval\b|\[\s*['"]eval['"]\s*\])/,
+		label: 'window.eval'
+	},
 	{ pattern: /\beval\s*\(/, label: 'eval()' },
 	{ pattern: /\bnew\s+Function\s*\(/, label: 'new Function()' },
-	{ pattern: /\bfrom\s*['"]node:/, label: 'node: module import' },
-	{ pattern: /\bimport\s*\(\s*['"]node:/, label: 'node: dynamic import' }
+	{ pattern: /\bFunction\s*\(/, label: 'Function()' },
+	{
+		pattern:
+			/\b(?:from\s*|import\s*\(\s*|import\s+)['"`](?:node:|electron(?:\/[a-z-]+)?|@electron\/remote|fs(?:\/promises)?|path|os|child_process|cluster|dgram|dns|net|tls|http2?|https|stream|zlib|vm|module|worker_threads|readline|repl|inspector|v8|perf_hooks|async_hooks|diagnostics_channel|tty|assert|constants|timers|string_decoder|punycode|domain|crypto|util|buffer|events|url|querystring|fs-extra|yauzl|uglify-js)['"`]/,
+		label: 'Node/Electron module import'
+	}
 ];
 
 export function findForbiddenPluginAccess(code: string): { label: string; index: number } | null {
@@ -576,12 +588,8 @@ export async function discoverInstalledPluginSources(
 			const manifestPath = path.join(dir, 'manifest.json');
 			if (!fsSync.existsSync(manifestPath)) continue;
 			try {
-				const manifest = JSON.parse(
-					await fs.readFile(manifestPath, 'utf8')
-				) as PluginManifest;
-				if (!manifest || typeof manifest !== 'object' || manifest.manifestVersion !== 1)
-					continue;
-				if (!validateManifest(manifest).ok) continue;
+				const verified = await verifyPackage(dir, options);
+				const manifest = verified.manifest;
 				const entries = manifest.entries ?? {};
 				const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
 				const style = typeof entries.style === 'string' ? entries.style : undefined;
