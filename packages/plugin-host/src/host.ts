@@ -480,6 +480,67 @@ export class PluginHost {
 		await this.reactivateDependents(dependents);
 	}
 
+	async updateManifest(
+		id: string,
+		manifest: unknown,
+		options: { load?: () => unknown } = {}
+	): Promise<PluginRecordSnapshot> {
+		const record = this.requireRecord(id);
+		if (!isRecord(manifest) || manifest.id !== id) {
+			throw new PluginHostError('INVALID_MANIFEST', '更新 manifest 必须保留原插件 id', id);
+		}
+		const wasActive = record.state === 'active' || record.state === 'activating';
+		const dependents = this.collectActiveDependents(id);
+		if (record.state === 'active' || record.state === 'activating') await this.deactivate(id);
+		const next = manifest as unknown as PluginManifest;
+		const validated = validateManifest(next);
+		const normalizedEngines: PluginEngines = isRecord(next.engines)
+			? (next.engines as PluginEngines)
+			: {};
+		const engineIssues = validateEngines(
+			{ ...next, engines: normalizedEngines },
+			this.versions()
+		);
+		const diagnostics: PluginDiagnostic[] = [...validated.issues, ...engineIssues].map(
+			(entry) => ({
+				severity: entry.severity,
+				message: entry.path ? `${entry.path}: ${entry.message}` : entry.message,
+				path: entry.path || undefined
+			})
+		);
+		const incompatible = diagnostics.some((entry) => entry.severity === 'error');
+		record.manifest = next;
+		record.diagnostics = diagnostics;
+		record.error = incompatible
+			? (diagnostics.find((entry) => entry.severity === 'error')?.message ?? null)
+			: null;
+		record.info = {
+			...record.info,
+			version: typeof next.version === 'string' ? next.version : '0.0.0',
+			displayName:
+				typeof next.displayName === 'string' && next.displayName.length > 0
+					? next.displayName
+					: id,
+			description: typeof next.description === 'string' ? next.description : undefined,
+			permissions: asStringArray(next.permissions) as PluginPermission[]
+		};
+		record.state = incompatible ? 'incompatible' : 'inactive';
+		this.removeDeclarative(record);
+		if (!incompatible && record.enabled) this.refreshDeclarative(record);
+		if (options.load) {
+			record.load = options.load;
+			record.hasModule = false;
+			record.module = undefined;
+			record.definition = null;
+		}
+		this.emitChange({ type: 'reload', pluginId: id });
+		if (wasActive && record.enabled && record.state !== 'incompatible') {
+			await this.activate(id);
+		}
+		await this.reactivateDependents(dependents);
+		return this.snapshot(record);
+	}
+
 	async uninstall(id: string, options: { force?: boolean } = {}): Promise<void> {
 		const record = this.requireRecord(id);
 		const dependents = [...this.records.values()].filter(

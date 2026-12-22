@@ -1,6 +1,7 @@
 import type {
 	DirLocation,
 	InstalledPluginInfo,
+	InstalledPluginSourceInfo,
 	PluginInstallRequest,
 	PluginInstallResult,
 	PluginUninstallResult,
@@ -78,6 +79,7 @@ export interface YamiInvokeApi {
 	pluginInstall(options?: PluginInstallRequest): Promise<PluginInstallResult>;
 	pluginUninstall(id: string): Promise<PluginUninstallResult>;
 	pluginListInstalled(): Promise<InstalledPluginInfo[]>;
+	pluginDiscover(): Promise<InstalledPluginSourceInfo[]>;
 }
 
 export interface YamiSyncApi {

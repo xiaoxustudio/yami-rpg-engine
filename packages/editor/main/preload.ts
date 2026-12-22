@@ -57,7 +57,8 @@ const invoke: YamiInvokeApi = {
 	updaterInstall: () => ipcRenderer.invoke(CHANNELS.invoke.updaterInstall),
 	pluginInstall: (options) => ipcRenderer.invoke(CHANNELS.invoke.pluginInstall, options),
 	pluginUninstall: (id) => ipcRenderer.invoke(CHANNELS.invoke.pluginUninstall, id),
-	pluginListInstalled: () => ipcRenderer.invoke(CHANNELS.invoke.pluginListInstalled)
+	pluginListInstalled: () => ipcRenderer.invoke(CHANNELS.invoke.pluginListInstalled),
+	pluginDiscover: () => ipcRenderer.invoke(CHANNELS.invoke.pluginDiscover)
 };
 
 const sync: YamiSyncApi = {

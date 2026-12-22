@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const CLI_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_ROOT = path.resolve(CLI_DIR, '..');
 const PACKAGES_DIR = path.resolve(CLI_ROOT, '..');
+const REPO_ROOT = path.resolve(PACKAGES_DIR, '..');
 const EDITOR_DIR = path.join(PACKAGES_DIR, 'editor');
 
 function parseArgs(argv) {
@@ -126,6 +127,25 @@ async function verifyCommand(pluginDir) {
 			issues.push(`入口包含未共享的裸模块导入: ${specifier}`);
 		}
 		const gzipSize = zlib.gzipSync(Buffer.from(code)).length;
+		const maxRawKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_KB ?? 1024);
+		const maxGzipKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_GZIP_KB ?? 256);
+		if (code.length > maxRawKb * 1024) {
+			issues.push(`入口体积 ${(code.length / 1024).toFixed(1)}KB 超过基线 ${maxRawKb}KB`);
+		}
+		if (gzipSize > maxGzipKb * 1024) {
+			issues.push(`入口 gzip 体积 ${(gzipSize / 1024).toFixed(1)}KB 超过基线 ${maxGzipKb}KB`);
+		}
+		const forbidden = [
+			['__nodeRequire', /__nodeRequire\b/],
+			['require()', /\brequire\s*\(/],
+			['process', /\bprocess\s*\./],
+			['globalThis', /\bglobalThis\b/],
+			['eval()', /\beval\s*\(/],
+			['node: import', /\b(?:from\s*|import\s*\(\s*)['"]node:/]
+		];
+		for (const [label, pattern] of forbidden) {
+			if (pattern.test(code)) issues.push(`入口包含禁止的宿主访问: ${label}`);
+		}
 		console.log(
 			`[yami] ${manifest.id}@${manifest.version} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
 		);
@@ -181,6 +201,217 @@ async function indexCommand(dir, out) {
 	console.log(`[yami] indexed ${result.index.plugins.length} package(s) -> ${result.outputPath}`);
 }
 
+function escapeHtml(value) {
+	return String(value)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;');
+}
+
+function docsPage(title, body) {
+	return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #181818; color: #ddd; line-height: 1.65; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+h1, h2, h3 { color: #fff; }
+a { color: #7db7ff; }
+code, pre { font-family: Consolas, "Cascadia Mono", monospace; background: #222; border-radius: 4px; }
+code { padding: 1px 5px; }
+pre { padding: 12px 14px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th, td { border: 1px solid #3a3a3a; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #242424; }
+nav a { margin-right: 16px; }
+</style>
+</head>
+<body><main>
+<nav><a href="index.html">作者指南</a><a href="extension-points.html">扩展点参考</a></nav>
+${body}
+</main></body></html>
+`;
+}
+
+function docsCommand(dir, out) {
+	const metadataPath = path.join(PACKAGES_DIR, 'plugin-sdk/src/extension-points.json');
+	const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+	const outputDir = out ? path.resolve(out) : path.resolve(REPO_ROOT, 'site/plugin-docs');
+	fs.mkdirSync(outputDir, { recursive: true });
+	const points = metadata.points;
+	const guideMarkdown = `# Yami 编辑器扩展插件作者指南
+
+## 快速开始
+
+\`\`\`shell
+node packages/create-yami-plugin/bin/create-yami-plugin.mjs --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
+cd examples/acme-hello
+node ../../packages/plugin-cli/bin/yami-plugin.mjs build
+node ../../packages/plugin-cli/bin/yami-plugin.mjs dev
+\`\`\`
+
+## Manifest（package.json 的 yami.plugin）
+
+\`\`\`json
+{
+  "manifestVersion": 1,
+  "id": "acme.hello",
+  "displayName": "Acme Hello",
+  "version": "1.0.0",
+  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^1.0.0" },
+  "permissions": ["project:read"],
+  "activationEvents": ["onView:acme.hello.panel", "onCommand:acme.hello.greet"],
+  "devEntry": "./src/index.ts",
+  "entries": { "editor": "./dist/editor.js" },
+  "contributes": {
+    "commands": [{ "id": "acme.hello.greet", "title": "Acme: Greet", "keybindings": ["Mod+Alt+G"] }],
+    "views": [{ "id": "acme.hello.panel", "title": "Hello", "location": "panel" }],
+    "settings": []
+  }
+}
+\`\`\`
+
+## 入口
+
+\`\`\`ts
+import { definePlugin } from '@yami/plugin-sdk';
+
+export default definePlugin({
+  activate(ctx) {
+    ctx.commands.register({ id: 'acme.hello.greet', run: () => 'hello' });
+    ctx.views.register({ id: 'acme.hello.panel', component: () => import('./Panel.vue') });
+  }
+});
+\`\`\`
+
+生命周期：\`inactive → activating → active → deactivating → inactive\`，失败进入 \`failed\`，不兼容进入 \`incompatible\`。
+每次激活创建独立 \`Scope\`，注册、事件、i18n 与存储均随停用回收；声明式贡献在激活前即可被索引，运行时注册同 id 会合并覆盖。
+
+## 扩展点
+
+完整列表与当前编辑器和消费方见 \`extension-points.md\` / \`extension-points.html\`；共 ${points.length} 个扩展点。
+
+## 开发与 HMR
+
+- 修改插件 SFC：Vue 组件 HMR，保留组件实例状态。
+- 修改入口/依赖模块：插件级热重载（释放旧作用域后重新激活）。
+- 修改 \`package.json\` 的 \`yami.plugin\`：dev server 监听 manifest 并推送 \`yami:plugin-manifest\`，宿主原地更新声明式贡献与入口，无需重启。
+- 修改 \`plugin-host\` / \`plugin-sdk\` 源码：触发会话保留刷新（保存当前工程并在重载后恢复）。
+- 扩展窗口视图区使用 KeepAlive 保留已打开视图实例状态。
+
+## 构建、校验与分发
+
+\`\`\`shell
+yami-plugin build   # 构建 dist/ 共享依赖外置
+yami-plugin verify  # manifest、入口、裸模块、体积与宿主访问门禁
+yami-plugin pack    # 生成 .yami-plugin（含 integrity.json，可用 --key 做 Ed25519 签名）
+yami-plugin index   # 扫描包目录生成仓库索引 index.json
+\`\`\`
+
+编辑器「窗口 → 扩展 → 安装插件包…」通过类型化 IPC 完成 zip 解压、manifest/engines/哈希/签名校验、原子替换与回滚；停用插件时停靠视图显示占位，移除会删除磁盘版本与偏好。
+
+## 运行时插件
+
+项目 JSDoc 插件会适配为 \`RuntimePluginSchema\`（\`metaToRuntimePlugin\`），参数映射为 \`RuntimeParameterSchema\` 并复用字段渲染器；扩展窗口「运行时」页与命令面板消费 \`runtime.plugins\`/\`runtime.commands\`/\`runtime.systems\`，部署导出会写入 \`Data/runtime-plugins.json\`。
+
+## 安全
+
+- 插件包必须通过 manifest/engines/integrity 校验，安装器静态拒绝 \`__nodeRequire\`、\`require()\`、\`process\`、\`globalThis\`、\`eval\`、\`new Function\` 与 \`node:\` 导入。
+- 支持 Ed25519 签名包与受信任公钥（\`trustedKeys\` / \`YAMI_PLUGIN_TRUSTED_KEYS\`），可启用强制签名。
+- 能力由 \`permissions\` 声明并经 \`CapabilityGuard\` 校验；插件平台源码不含 Node/Electron 直接访问，已通过类型化 IPC 网关访问插件发现与安装。
+- \`npm run e2e\`/单测包含插件体积、激活/注册耗时、包大小与宿主访问基线门禁。
+`;
+	const pointsMarkdown = `# 扩展点参考
+
+| 扩展点 | 名称 | 贡献类型 | 说明 | 编辑器消费 |
+| --- | --- | --- | --- | --- |
+${points
+	.map(
+		(point) =>
+			`| \`${point.id}\` | ${point.title} | \`${point.contribution}\` | ${point.description} | ${point.consumers} |`
+	)
+	.join('\n')}
+`;
+	const pointsRows = points
+		.map(
+			(point) =>
+				`<tr><td><code>${escapeHtml(point.id)}</code></td><td>${escapeHtml(point.title)}</td><td><code>${escapeHtml(point.contribution)}</code></td><td>${escapeHtml(point.description)}</td><td>${escapeHtml(point.consumers)}</td></tr>`
+		)
+		.join('\n');
+	const guideHtml = docsPage(
+		'Yami 插件作者指南',
+		`<h1>Yami 编辑器扩展插件作者指南</h1>
+<p>插件即独立前端工程：通过 <code>package.json</code> 的 <code>yami.plugin</code> 声明 manifest，入口使用 <code>definePlugin</code> 注册视图、命令、检查器、设置、菜单、状态栏、主题与运行时能力。</p>
+<h2>快速开始</h2>
+<pre>node packages/create-yami-plugin/bin/create-yami-plugin.mjs --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
+cd examples/acme-hello
+node ../../packages/plugin-cli/bin/yami-plugin.mjs build
+node ../../packages/plugin-cli/bin/yami-plugin.mjs dev</pre>
+<h2>Manifest</h2>
+<pre>{
+  "manifestVersion": 1,
+  "id": "acme.hello",
+  "displayName": "Acme Hello",
+  "version": "1.0.0",
+  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^1.0.0" },
+  "permissions": ["project:read"],
+  "activationEvents": ["onView:acme.hello.panel", "onCommand:acme.hello.greet"],
+  "devEntry": "./src/index.ts",
+  "entries": { "editor": "./dist/editor.js" }
+}</pre>
+<h2>入口</h2>
+<pre>import { definePlugin } from '@yami/plugin-sdk';
+
+export default definePlugin({
+  activate(ctx) {
+    ctx.commands.register({ id: 'acme.hello.greet', run: () => 'hello' });
+    ctx.views.register({ id: 'acme.hello.panel', component: () => import('./Panel.vue') });
+  }
+});</pre>
+<p>每次激活创建独立 <code>Scope</code>；停用依次 abort → deactivate → 释放作用域 → 回退声明式贡献。状态机：inactive / activating / active / deactivating / failed / incompatible。</p>
+<h2>扩展点</h2>
+<p>共 ${points.length} 个扩展点，详见 <a href="extension-points.html">扩展点参考</a> 或 <a href="extension-points.md">Markdown 版本</a>。</p>
+<h2>HMR</h2>
+<ul>
+<li>SFC 修改：Vue 组件 HMR，保留实例状态。</li>
+<li>入口/依赖修改：插件级热重载。</li>
+<li>Manifest 修改：dev server 推送 <code>yami:plugin-manifest</code>，宿主原地更新贡献与入口。</li>
+<li><code>plugin-host</code>/<code>plugin-sdk</code> 源码修改：会话保留刷新。</li>
+<li>扩展窗口视图区 KeepAlive 保留多视图实例状态。</li>
+</ul>
+<h2>CLI 与分发</h2>
+<pre>yami-plugin build
+yami-plugin verify
+yami-plugin pack [--key private.pem]
+yami-plugin index [--dir packagesDir]</pre>
+<p>扩展窗口「安装插件包…」通过类型化 IPC 完成 zip 解压、manifest/engines/integrity/签名校验、原子替换与回滚；停用插件时停靠视图显示占位。</p>
+<h2>安全</h2>
+<ul>
+<li>安装与 verify 拒绝 <code>__nodeRequire</code>、<code>require()</code>、<code>process</code>、<code>globalThis</code>、<code>eval</code>、<code>new Function</code>、<code>node:</code> 导入。</li>
+<li>支持 Ed25519 签名与受信任公钥；可强制要求签名。</li>
+<li>能力由 permissions 声明并经 CapabilityGuard 校验；插件平台通过类型化 IPC 网关访问发现/安装。</li>
+<li>包含体积、激活/注册耗时、包大小与宿主访问基线门禁。</li>
+</ul>`
+	);
+	const pointsHtml = docsPage(
+		'扩展点参考',
+		`<h1>扩展点参考</h1>
+<table><thead><tr><th>扩展点</th><th>名称</th><th>贡献类型</th><th>说明</th><th>编辑器消费</th></tr></thead><tbody>
+${pointsRows}
+</tbody></table>`
+	);
+	fs.writeFileSync(path.join(outputDir, 'index.html'), guideHtml, 'utf8');
+	fs.writeFileSync(path.join(outputDir, 'extension-points.html'), pointsHtml, 'utf8');
+	fs.writeFileSync(path.join(outputDir, 'author-guide.md'), guideMarkdown, 'utf8');
+	fs.writeFileSync(path.join(outputDir, 'extension-points.md'), pointsMarkdown, 'utf8');
+	console.log(`[yami] plugin docs generated -> ${outputDir}`);
+}
+
 const options = parseArgs(process.argv.slice(2));
 try {
 	switch (options.command) {
@@ -199,9 +430,12 @@ try {
 		case 'index':
 			await indexCommand(options.dir, options.out);
 			break;
+		case 'docs':
+			docsCommand(options.dir, options.out);
+			break;
 		default:
 			console.log(
-				'用法: yami-plugin <dev|build|verify|pack|index> [--dir <dir>] [--out <file>] [--key <privateKeyPem>]'
+				'用法: yami-plugin <dev|build|verify|pack|index|docs> [--dir <dir>] [--out <file>] [--key <privateKeyPem>]'
 			);
 			process.exitCode = options.command ? 1 : 0;
 	}

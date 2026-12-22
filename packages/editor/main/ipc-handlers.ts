@@ -1,5 +1,6 @@
 import { app, ipcMain, dialog, shell, clipboard, BrowserWindow, net } from 'electron';
 import {
+	discoverInstalledPluginSources,
 	installPluginPackage,
 	listInstalledPlugins,
 	parseTrustedKeys,
@@ -632,4 +633,8 @@ ipcMain.handle(CHANNELS.invoke.pluginUninstall, async (_event, id) => {
 
 ipcMain.handle(CHANNELS.invoke.pluginListInstalled, async () => {
 	return listInstalledPlugins();
+});
+
+ipcMain.handle(CHANNELS.invoke.pluginDiscover, async () => {
+	return discoverInstalledPluginSources();
 });

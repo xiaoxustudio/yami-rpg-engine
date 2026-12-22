@@ -95,7 +95,11 @@ export default defineConfig({
 		lazyMonacoFix(),
 		hmrKernelReload({
 			enabled: isServe && process.env.VITE_UI_KIT !== 'dist',
-			watchDirs: [fileToPath('../ui-kit/src')]
+			watchDirs: [
+				fileToPath('../ui-kit/src'),
+				fileToPath('../plugin-host/src'),
+				fileToPath('../plugin-sdk/src')
+			]
 		}),
 		yamiDevPlugins(),
 		yamiSharedImportMap(),

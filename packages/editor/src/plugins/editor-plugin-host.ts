@@ -18,14 +18,23 @@ import {
 	removeEnabledPreference,
 	writeEnabledPreference
 } from './storage';
-import { attachRuntimeBridge } from './runtime-bridge';
-import { syncProjectRuntimePlugins } from './runtime-bridge';
+import { attachRuntimeBridge, syncProjectRuntimePlugins } from './runtime-bridge';
+import { setHmrSessionProjectPath } from './hmr-session';
 
 const PLUGIN_HOT_EVENT = 'yami:plugin-hot';
+const PLUGIN_MANIFEST_EVENT = 'yami:plugin-manifest';
 
 interface PluginHotEventDetail {
 	pluginId: string;
 	module: unknown;
+}
+
+interface PluginManifestEventDetail {
+	id: string;
+	previousId?: string;
+	dir?: string;
+	entryUrl: string;
+	manifest: PluginManifest;
 }
 
 function errorMessage(error: unknown): string {
@@ -49,6 +58,37 @@ function onPluginHotEvent(event: Event): void {
 	const detail = (event as CustomEvent<PluginHotEventDetail | undefined>).detail;
 	if (!detail || typeof detail.pluginId !== 'string') return;
 	void handleHotReload(detail.pluginId, detail.module);
+}
+
+async function handleManifestUpdate(detail: PluginManifestEventDetail): Promise<void> {
+	try {
+		const host = await ensureEditorPluginHost();
+		const entryUrl = detail.entryUrl;
+		const load = () => import(/* @vite-ignore */ entryUrl);
+		if (detail.previousId && detail.previousId !== detail.id) {
+			if (host.has(detail.previousId))
+				await host.uninstall(detail.previousId, { force: true });
+			await host.addSource({
+				manifest: detail.manifest,
+				builtin: false,
+				source: `dev:${detail.dir ?? entryUrl}`,
+				load
+			});
+		} else {
+			await host.updateManifest(detail.id, detail.manifest, { load });
+		}
+		Toast.show(`[${detail.id}] 插件 manifest 已热更新`, 'success', 3000);
+	} catch (error) {
+		const message = errorMessage(error);
+		Toast.error(`[${detail.id}] manifest 热更新失败：${message}`);
+		console.error(`[yami] manifest hot update failed for "${detail.id}"`, error);
+	}
+}
+
+function onPluginManifestEvent(event: Event): void {
+	const detail = (event as CustomEvent<PluginManifestEventDetail | undefined>).detail;
+	if (!detail || typeof detail.id !== 'string' || typeof detail.entryUrl !== 'string') return;
+	void handleManifestUpdate(detail);
 }
 
 const pluginStyleElements = new Map<string, Element>();
@@ -83,7 +123,7 @@ async function registerInstalledSources(
 	devIds: ReadonlySet<string>,
 	builtinIds: ReadonlySet<string>
 ): Promise<void> {
-	const discovered = discoverInstalledPlugins();
+	const discovered = await discoverInstalledPlugins();
 	const discoveredIds = new Set(discovered.map((plugin) => plugin.id));
 	for (const plugin of host.list()) {
 		if (!plugin.source.startsWith('installed:')) continue;
@@ -130,6 +170,7 @@ async function registerInstalledSources(
 
 async function createEditorPluginHost(): Promise<PluginHost> {
 	window.addEventListener(PLUGIN_HOT_EVENT, onPluginHotEvent);
+	window.addEventListener(PLUGIN_MANIFEST_EVENT, onPluginManifestEvent);
 	const host = new PluginHost({
 		editorVersion: EDITOR_HOST_VERSION,
 		coreVersion: CORE_HOST_VERSION,
@@ -218,6 +259,7 @@ export function ensureEditorPluginHost(): Promise<PluginHost> {
 export async function notifyProjectOpened(): Promise<void> {
 	const host = await ensureEditorPluginHost();
 	const summary = currentProjectSummary();
+	setHmrSessionProjectPath(summary.path);
 	host.emit('project:opened', { name: summary.name, path: summary.path });
 	void import('./runtime-project-sync')
 		.then((module) => module.loadProjectRuntimePlugins())
@@ -236,6 +278,7 @@ export async function notifyProjectSaved(): Promise<void> {
 
 export async function notifyProjectClosed(): Promise<void> {
 	syncProjectRuntimePlugins([]);
+	setHmrSessionProjectPath(null);
 	if (!hostPromise) return;
 	const host = await hostPromise.catch(() => null);
 	if (!host) return;

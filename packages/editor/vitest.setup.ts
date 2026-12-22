@@ -37,7 +37,8 @@ window.yami = {
 		updaterInstall: vi.fn(),
 		pluginInstall: vi.fn(),
 		pluginUninstall: vi.fn(),
-		pluginListInstalled: vi.fn()
+		pluginListInstalled: vi.fn(),
+		pluginDiscover: vi.fn()
 	},
 	sync: {
 		getServerState: vi.fn(),

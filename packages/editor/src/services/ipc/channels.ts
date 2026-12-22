@@ -31,7 +31,8 @@ export const CHANNELS = {
 		updaterInstall: 'updater-install',
 		pluginInstall: 'plugin-install',
 		pluginUninstall: 'plugin-uninstall',
-		pluginListInstalled: 'plugin-list-installed'
+		pluginListInstalled: 'plugin-list-installed',
+		pluginDiscover: 'plugin-discover'
 	},
 	on: {
 		getServerState: 'get-server-state',
@@ -125,4 +126,15 @@ export interface PluginUninstallResult {
 	removed?: boolean;
 	error?: string;
 	code?: string;
+}
+
+export interface InstalledPluginSourceInfo {
+	id: string;
+	version: string;
+	displayName: string;
+	dir: string;
+	dirName: string;
+	entry: string;
+	style?: string;
+	manifest: Record<string, unknown>;
 }

@@ -1,124 +1,79 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import nodeFs from 'node:fs';
-import nodeOs from 'node:os';
-import nodePath from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { discoverInstalledPlugins } from '@app/plugins/installed-plugin-sources';
 
-const tempRoots: string[] = [];
-
-function makeRoot(): string {
-	const root = nodeFs.mkdtempSync(nodePath.join(nodeOs.tmpdir(), 'yami-installed-plugins-'));
-	tempRoots.push(root);
-	return root;
+function bridgeWith(discovered: unknown): void {
+	window.yami = {
+		...(window.yami as NonNullable<typeof window.yami>),
+		invoke: {
+			...(window.yami?.invoke as NonNullable<typeof window.yami>['invoke']),
+			pluginDiscover: vi.fn().mockResolvedValue(discovered)
+		}
+	} as NonNullable<typeof window.yami>;
 }
 
-function writeManifest(
-	root: string,
-	pluginDir: string,
-	version: string,
-	manifest: Record<string, unknown>
-): void {
-	const dir = nodePath.join(root, pluginDir, version);
-	nodeFs.mkdirSync(dir, { recursive: true });
-	nodeFs.writeFileSync(nodePath.join(dir, 'manifest.json'), JSON.stringify(manifest));
-}
-
-function baseManifest(id: string, entries: Record<string, string>): Record<string, unknown> {
-	return { manifestVersion: 1, id, version: '1.0.0', entries };
-}
+const originalBridge = window.yami;
 
 afterEach(() => {
-	while (tempRoots.length > 0) {
-		nodeFs.rmSync(tempRoots.pop()!, { recursive: true, force: true });
-	}
+	window.yami = originalBridge;
 });
 
-describe('installed plugin discovery', () => {
-	it('picks the highest version directory and builds yami-plugin urls', () => {
-		const root = makeRoot();
-		writeManifest(
-			root,
-			'demo.hello',
-			'1.0.2',
-			baseManifest('demo.hello', { editor: './editor.js' })
-		);
-		writeManifest(
-			root,
-			'demo.hello',
-			'1.0.10',
-			baseManifest('demo.hello', { editor: './editor.js', style: './editor.css' })
-		);
-		writeManifest(
-			root,
-			'demo.hello',
-			'1.0.9',
-			baseManifest('demo.hello', { editor: './editor.js' })
-		);
-		nodeFs.mkdirSync(nodePath.join(root, 'demo.hello', '2.0.0'), { recursive: true });
-
-		const plugins = discoverInstalledPlugins({ rootDir: root, requireElectronBridge: false });
+describe('installed plugin discovery via IPC gateway', () => {
+	it('builds yami-plugin urls from main-process discovery results', async () => {
+		bridgeWith([
+			{
+				id: 'demo.hello',
+				version: '1.0.10',
+				displayName: 'Demo',
+				dir: '/plugins/demo.hello/1.0.10',
+				dirName: 'demo.hello',
+				entry: './dist/editor.js',
+				style: './editor.css',
+				manifest: {
+					manifestVersion: 1,
+					id: 'demo.hello',
+					version: '1.0.10',
+					entries: { editor: './dist/editor.js', style: './editor.css' }
+				}
+			}
+		]);
+		const plugins = await discoverInstalledPlugins();
 		expect(plugins).toHaveLength(1);
 		expect(plugins[0]).toMatchObject({
 			id: 'demo.hello',
 			version: '1.0.10',
-			entryUrl: 'yami-plugin://demo.hello/1.0.10/editor.js',
+			entryUrl: 'yami-plugin://demo.hello/1.0.10/dist/editor.js',
 			styleUrl: 'yami-plugin://demo.hello/1.0.10/editor.css'
 		});
 	});
 
-	it('falls back to 1.0.9 when the newest version directory has no valid manifest', () => {
-		const root = makeRoot();
-		writeManifest(
-			root,
-			'demo.hello',
-			'1.0.9',
-			baseManifest('demo.hello', { editor: './editor.js' })
-		);
-		nodeFs.mkdirSync(nodePath.join(root, 'demo.hello', '1.0.10'), { recursive: true });
-		nodeFs.writeFileSync(
-			nodePath.join(root, 'demo.hello', '1.0.10', 'manifest.json'),
-			'{ broken'
-		);
-
-		const plugins = discoverInstalledPlugins({ rootDir: root, requireElectronBridge: false });
-		expect(plugins.map((plugin) => plugin.version)).toEqual(['1.0.9']);
-	});
-
-	it('encodes nested entry paths and ignores non-directory or invalid entries', () => {
-		const root = makeRoot();
-		writeManifest(
-			root,
-			'first.plugin',
-			'2.1.0',
-			baseManifest('first.plugin', { editor: './dist/editor.js' })
-		);
-		writeManifest(root, 'second.plugin', '1.0.0', {
-			manifestVersion: 2,
-			id: 'second.plugin',
-			entries: { editor: './editor.js' }
-		});
-		nodeFs.writeFileSync(nodePath.join(root, 'README.txt'), 'not a plugin dir');
-		nodeFs.mkdirSync(nodePath.join(root, 'empty.plugin'), { recursive: true });
-
-		const plugins = discoverInstalledPlugins({ rootDir: root, requireElectronBridge: false });
-		expect(plugins).toHaveLength(1);
+	it('encodes nested entry paths and drops invalid manifests', async () => {
+		bridgeWith([
+			{
+				id: 'first.plugin',
+				version: '2.1.0',
+				dir: '/plugins/first/2.1.0',
+				dirName: 'first.plugin',
+				entry: './dist/editor.js',
+				manifest: { manifestVersion: 1, id: 'first.plugin', entries: {} }
+			},
+			{
+				id: 'second.plugin',
+				version: '1.0.0',
+				dir: '/plugins/second/1.0.0',
+				dirName: 'second.plugin',
+				entry: './editor.js',
+				manifest: { manifestVersion: 2, id: 'second.plugin', entries: {} }
+			}
+		]);
+		const plugins = await discoverInstalledPlugins();
+		expect(plugins.map((plugin) => plugin.id)).toEqual(['first.plugin']);
 		expect(plugins[0]?.entryUrl).toBe('yami-plugin://first.plugin/2.1.0/dist/editor.js');
 	});
 
-	it('returns nothing when the plugins directory does not exist or the Electron bridge is unavailable', () => {
-		const root = makeRoot();
-		expect(
-			discoverInstalledPlugins({
-				rootDir: nodePath.join(root, 'missing'),
-				requireElectronBridge: false
-			})
-		).toEqual([]);
-		writeManifest(
-			root,
-			'demo.hello',
-			'1.0.0',
-			baseManifest('demo.hello', { editor: './editor.js' })
-		);
-		expect(discoverInstalledPlugins({ rootDir: root })).toEqual([]);
+	it('returns nothing when the bridge is unavailable or discovery fails', async () => {
+		window.yami = undefined;
+		expect(await discoverInstalledPlugins()).toEqual([]);
+		bridgeWith(undefined);
+		expect(await discoverInstalledPlugins()).toEqual([]);
 	});
 });

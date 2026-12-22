@@ -8,6 +8,9 @@ import { vFocus } from '@app/directives/focus';
 import { vTip } from '@app/directives/tip';
 import { vWheel } from '@app/directives/wheel';
 import '@app/main/startup.ts';
+import '@app/plugins/dev-hmr';
+import { consumeHmrSession } from '@app/plugins/hmr-session';
+import { getHomeStore } from '@app/stores/home';
 import { emitCustom, onCustom } from '@app/events/custom-events';
 import { markBoot } from '@app/utils/boot-timeline';
 
@@ -29,7 +32,15 @@ function dismissBootSplash(reason: 'home' | 'failed' | 'timeout'): void {
 	if (reason !== 'home') console.warn(`[boot] 加载层由非正常路径移除：${reason}`);
 }
 
-onCustom('boot-ready', (payload) => dismissBootSplash(payload.ok ? 'home' : 'failed'));
+onCustom('boot-ready', (payload) => {
+	dismissBootSplash(payload.ok ? 'home' : 'failed');
+	if (!payload.ok) return;
+	const session = consumeHmrSession();
+	if (!session) return;
+	window.setTimeout(() => {
+		getHomeStore().openProject(session.projectPath);
+	}, 200);
+});
 
 window.addEventListener('error', (e: ErrorEvent) => {
 	if (e.message === 'ResizeObserver loop limit exceeded') {

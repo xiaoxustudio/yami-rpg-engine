@@ -14,9 +14,10 @@ const electronMock = vi.hoisted(() => {
 		sendSync: vi.fn()
 	};
 	const contextBridge = {
-		exposeInMainWorld: vi.fn((name: string, api: YamiBridgeApi) => {
+		exposeInMainWorld: vi.fn((name: string, api: unknown) => {
+			if (name !== 'yami') return;
 			exposed.name = name;
-			exposed.api = api;
+			exposed.api = api as YamiBridgeApi;
 		})
 	};
 	const webUtils = {

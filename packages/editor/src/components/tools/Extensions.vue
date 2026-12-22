@@ -244,11 +244,14 @@
 								<span v-else-if="viewError" class="extensions-error">
 									{{ viewError }}
 								</span>
-								<component
-									:is="viewComponent"
-									v-else-if="viewComponent"
-									class="extensions-stage-component"
-								/>
+								<KeepAlive>
+									<component
+										:is="viewComponent"
+										v-if="viewComponent"
+										:key="activeViewId"
+										class="extensions-stage-component"
+									/>
+								</KeepAlive>
 							</div>
 						</div>
 					</div>

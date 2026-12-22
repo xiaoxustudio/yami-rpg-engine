@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
@@ -65,6 +65,20 @@ describe('yami-dev-plugins vite plugin', () => {
 		expect(result?.code).toContain('plugin-sdk/src/index.ts');
 		expect(result?.code).toContain('state.ts');
 		expect(result?.code).toContain('HelloPanel.vue');
+	});
+
+	it('emits a manifest update event when package.json changes', async () => {
+		const send = vi.spyOn(server.ws, 'send');
+		server.watcher.emit('change', path.join(demoDir, 'package.json'));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		const call = send.mock.calls.find((args) => {
+			const payload = args[0] as { type?: string; event?: string; data?: { id?: string } };
+			return payload?.type === 'custom' && payload.event === 'yami:plugin-manifest';
+		});
+		expect(call).toBeTruthy();
+		const payload = call?.[0] as { data?: { id?: string } } | undefined;
+		expect(payload?.data?.id).toBe('demo.hello');
+		send.mockRestore();
 	});
 
 	it('resolves shared vue to the same module for plugin and editor code', async () => {

@@ -230,6 +230,16 @@ describe('plugin package installer', () => {
 		expect(parsed[0]?.keyId).toBe(keys.keyId);
 	});
 
+	it('rejects plugins that reference Node escape hatches', async () => {
+		const file = writePackage(
+			createPackage({ editorCode: 'window.__nodeRequire("fs");\n' }),
+			'unsafe.yami-plugin'
+		);
+		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
+		expect(result.ok).toBe(false);
+		expect(result.error).toContain('禁止的宿主访问');
+	});
+
 	it('rejects invalid plugin ids on uninstall', async () => {
 		expect(await uninstallPlugin('../bad', { pluginsDir })).toMatchObject({
 			ok: false,

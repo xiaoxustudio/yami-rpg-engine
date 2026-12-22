@@ -1,0 +1,10 @@
+{
+	"name": "create-yami-plugin",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 编辑器扩展插件脚手架：交互式生成独立插件工程",
+	"bin": {
+		"create-yami-plugin": "./bin/create-yami-plugin.mjs"
+	},
+	"type": "module"
+}

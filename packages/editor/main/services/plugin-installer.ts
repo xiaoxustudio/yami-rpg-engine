@@ -7,7 +7,9 @@ import crypto from 'node:crypto';
 import yauzl from 'yauzl';
 import {
 	PLUGIN_API_VERSION,
+	compareVersions,
 	isPluginId,
+	parseVersion,
 	validateEngines,
 	validateManifest,
 	type PluginManifest
@@ -52,6 +54,17 @@ export interface PluginUninstallResult {
 	code?: string;
 }
 
+export interface InstalledPluginSourceInfo {
+	id: string;
+	version: string;
+	displayName: string;
+	dir: string;
+	dirName: string;
+	entry: string;
+	style?: string;
+	manifest: PluginManifest;
+}
+
 interface ZipEntryShape {
 	fileName: string;
 	uncompressedSize: number;
@@ -73,6 +86,25 @@ const MAX_SINGLE_FILE_BYTES = 32 * 1024 * 1024;
 
 export function defaultPluginsDir(): string {
 	return path.join(os.homedir(), '.openyami', 'plugins');
+}
+
+const FORBIDDEN_PLUGIN_ACCESS: Array<{ pattern: RegExp; label: string }> = [
+	{ pattern: /__nodeRequire\b/, label: 'window.__nodeRequire' },
+	{ pattern: /\brequire\s*\(/, label: 'require()' },
+	{ pattern: /\bprocess\s*\./, label: 'process' },
+	{ pattern: /\bglobalThis\b/, label: 'globalThis' },
+	{ pattern: /\beval\s*\(/, label: 'eval()' },
+	{ pattern: /\bnew\s+Function\s*\(/, label: 'new Function()' },
+	{ pattern: /\bfrom\s*['"]node:/, label: 'node: module import' },
+	{ pattern: /\bimport\s*\(\s*['"]node:/, label: 'node: dynamic import' }
+];
+
+export function findForbiddenPluginAccess(code: string): { label: string; index: number } | null {
+	for (const rule of FORBIDDEN_PLUGIN_ACCESS) {
+		const match = rule.pattern.exec(code);
+		if (match) return { label: rule.label, index: match.index };
+	}
+	return null;
 }
 
 function errorMessage(error: unknown): string {
@@ -325,6 +357,14 @@ async function verifyPackage(
 		const actualHash = sha256Hex(await fs.readFile(path.join(staging, ...file.split('/'))));
 		if (actualHash !== expectedHash) throw new Error(`插件包文件校验失败: ${file}`);
 	}
+	for (const file of actualFiles) {
+		if (!/\.(?:m?js|cjs)$/i.test(file)) continue;
+		const code = await fs.readFile(path.join(staging, ...file.split('/')), 'utf8');
+		const violation = findForbiddenPluginAccess(code);
+		if (violation) {
+			throw new Error(`插件包包含禁止的宿主访问（${violation.label}）: ${file}`);
+		}
+	}
 	const signaturePath = path.join(staging, 'signature.json');
 	let signatureKeyId: string | undefined;
 	if (fsSync.existsSync(signaturePath)) {
@@ -504,4 +544,63 @@ export function parseTrustedKeys(value: string | undefined): TrustedPluginKey[] 
 	} catch {
 		return [];
 	}
+}
+
+function compareVersionNames(left: string, right: string): number {
+	const a = parseVersion(left);
+	const b = parseVersion(right);
+	if (a && b) return compareVersions(a, b);
+	return left.localeCompare(right);
+}
+
+export async function discoverInstalledPluginSources(
+	options: PluginInstallerOptions = {}
+): Promise<InstalledPluginSourceInfo[]> {
+	const pluginsDir = options.pluginsDir ?? defaultPluginsDir();
+	if (!fsSync.existsSync(pluginsDir)) return [];
+	const result: InstalledPluginSourceInfo[] = [];
+	for (const pluginEntry of await fs.readdir(pluginsDir, { withFileTypes: true })) {
+		if (!pluginEntry.isDirectory() || pluginEntry.name.startsWith('.')) continue;
+		const pluginDir = path.join(pluginsDir, pluginEntry.name);
+		let versions: string[];
+		try {
+			versions = (await fs.readdir(pluginDir, { withFileTypes: true }))
+				.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+				.map((entry) => entry.name);
+		} catch {
+			continue;
+		}
+		versions.sort(compareVersionNames).reverse();
+		for (const version of versions) {
+			const dir = path.join(pluginDir, version);
+			const manifestPath = path.join(dir, 'manifest.json');
+			if (!fsSync.existsSync(manifestPath)) continue;
+			try {
+				const manifest = JSON.parse(
+					await fs.readFile(manifestPath, 'utf8')
+				) as PluginManifest;
+				if (!manifest || typeof manifest !== 'object' || manifest.manifestVersion !== 1)
+					continue;
+				if (!validateManifest(manifest).ok) continue;
+				const entries = manifest.entries ?? {};
+				const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
+				const style = typeof entries.style === 'string' ? entries.style : undefined;
+				result.push({
+					id: manifest.id,
+					version,
+					displayName: manifest.displayName ?? manifest.id,
+					dir,
+					dirName: pluginEntry.name,
+					entry,
+					style,
+					manifest
+				});
+				break;
+			} catch {
+				continue;
+			}
+		}
+	}
+	result.sort((left, right) => left.id.localeCompare(right.id));
+	return result;
 }

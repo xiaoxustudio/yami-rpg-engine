@@ -233,6 +233,8 @@ importers:
         specifier: ^7.0.2008
         version: 7.0.2008
 
+  packages/create-yami-plugin: {}
+
   packages/editor:
     dependencies:
       axios:

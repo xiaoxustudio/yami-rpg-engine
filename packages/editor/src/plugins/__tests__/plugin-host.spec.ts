@@ -883,3 +883,67 @@ describe('PluginHost activation events and subscriptions', () => {
 		expect(host.registry.list('commands')).toHaveLength(0);
 	});
 });
+
+describe('PluginHost.updateManifest', () => {
+	it('replaces declarative contributions and restarts an active plugin from the new manifest', async () => {
+		const host = createHost();
+		await host.addSource(
+			source(
+				manifest('acme.manifest', {
+					contributes: {
+						commands: [{ id: 'acme.manifest', title: 'Old' }],
+						views: [{ id: 'acme.manifest.view', title: 'Old View' }]
+					}
+				}),
+				definePlugin({
+					activate(ctx) {
+						ctx.commands.register({
+							id: 'acme.manifest',
+							title: 'Old',
+							run: () => 'old'
+						});
+					}
+				})
+			)
+		);
+		await host.activate('acme.manifest');
+		await host.updateManifest(
+			'acme.manifest',
+			manifest('acme.manifest', {
+				version: '2.0.0',
+				displayName: 'New Name',
+				contributes: {
+					commands: [{ id: 'acme.manifest', title: 'New' }],
+					views: [{ id: 'acme.manifest.view', title: 'New View', location: 'panel' }]
+				}
+			}),
+			{
+				load: () => ({
+					default: definePlugin({
+						activate(ctx) {
+							ctx.commands.register({
+								id: 'acme.manifest',
+								title: 'New',
+								run: () => 'new'
+							});
+						}
+					})
+				})
+			}
+		);
+		expect(host.get('acme.manifest')).toMatchObject({
+			version: '2.0.0',
+			displayName: 'New Name',
+			state: 'active'
+		});
+		expect(host.registry.get('views', 'acme.manifest.view')?.contribution.title).toBe(
+			'New View'
+		);
+		expect(await host.executeCommand('acme.manifest')).toBe('new');
+		await expectHostError(
+			host.updateManifest('acme.manifest', manifest('acme.other')),
+			'INVALID_MANIFEST'
+		);
+		await host.dispose();
+	});
+});

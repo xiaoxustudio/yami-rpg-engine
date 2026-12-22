@@ -159,6 +159,37 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 					server.config.server.fs.allow.push(plugin.dir);
 				}
 			}
+			const refreshManifest = (file: string): void => {
+				if (path.basename(file) !== 'package.json') return;
+				const dir = path.resolve(path.dirname(file));
+				const index = plugins.findIndex((entry) => path.resolve(entry.dir) === dir);
+				if (index === -1) return;
+				const previous = plugins[index];
+				const manifest = readPluginManifest(dir);
+				if (!manifest) return;
+				const id = typeof manifest.id === 'string' ? manifest.id : '';
+				if (!id) return;
+				const entryFile = resolveEntry(dir, manifest);
+				if (!entryFile) return;
+				plugins[index] = { ...previous, id, manifest, entryFile };
+				const virtual = server.moduleGraph.getModuleById(RESOLVED_ID);
+				if (virtual) server.moduleGraph.invalidateModule(virtual);
+				server.ws.send({
+					type: 'custom',
+					event: 'yami:plugin-manifest',
+					data: {
+						id,
+						previousId: previous.id,
+						dir,
+						entryUrl: toFsUrl(entryFile),
+						manifest
+					}
+				});
+				server.config.logger.info(`[yami] 插件 manifest 已更新：${id} (${dir})`, {
+					timestamp: true
+				});
+			};
+			server.watcher.on('change', refreshManifest);
 		},
 
 		resolveId(id) {
