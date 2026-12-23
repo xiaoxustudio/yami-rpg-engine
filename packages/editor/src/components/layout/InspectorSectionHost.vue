@@ -38,6 +38,13 @@ const sections = computed(() => visibleInspectorSections(activeInspectorType.val
 	background-color: var(--window-background, #202020);
 	border-top: 1px solid var(--ym-color-border, #444);
 
+	button {
+		position: static;
+		width: auto;
+		height: auto;
+		font-family: inherit;
+	}
+
 	.yami-inspector-section + .yami-inspector-section {
 		margin-top: 6px;
 		padding-top: 6px;

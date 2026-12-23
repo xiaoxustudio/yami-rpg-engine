@@ -913,6 +913,13 @@ onBeforeUnmount(() => {
 	font-size: 13px;
 	color: var(--ym-color-text, #ddd);
 
+	button {
+		position: static;
+		width: auto;
+		height: auto;
+		font-family: inherit;
+	}
+
 	.extensions-side {
 		display: flex;
 		flex: 0 0 250px;

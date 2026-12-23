@@ -159,6 +159,13 @@ watch(
 		}
 	}
 
+	button {
+		position: static;
+		width: auto;
+		height: auto;
+		font-family: inherit;
+	}
+
 	.yami-status-bar-item {
 		display: inline-flex;
 		align-items: center;
