@@ -177,7 +177,7 @@ async function main() {
 		let playerProjectPath = '';
 		await step('构建并打包示例扩展', async () => {
 			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
-			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/yami-plugin.mjs');
+			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/ymext.mjs');
 			const built = spawnSync(process.execPath, [cli, 'build', '--dir', demoDir], {
 				cwd: REPO_ROOT,
 				encoding: 'utf8'

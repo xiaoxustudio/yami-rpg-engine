@@ -88,25 +88,25 @@ pnpm debug:template --inspect
 
 ```shell
 # 启动编辑器并挂载示例插件（改插件源码即热更新）；菜单「窗口 → 扩展」查看
-node packages/plugin-cli/bin/yami-plugin.mjs dev --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs dev --dir examples/demo-plugin
 ```
 
-示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)；交互式脚手架：
+示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)；TypeScript CLI 源码位于 `packages/plugin-cli/src`，由 `tsdown` 构建到 `dist`，首次使用或修改后执行 `pnpm run build:cli`。交互式脚手架：
 
 ```shell
-node packages/create-yami-plugin/bin/create-yami-plugin.mjs --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
+node packages/plugin-cli/bin/ymext.mjs create --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
 ```
 
 构建、校验、打包与仓库索引：
 
 ```shell
-node packages/plugin-cli/bin/yami-plugin.mjs build --dir examples/demo-plugin
-node packages/plugin-cli/bin/yami-plugin.mjs verify --dir examples/demo-plugin
-node packages/plugin-cli/bin/yami-plugin.mjs pack --dir examples/demo-plugin
-node packages/plugin-cli/bin/yami-plugin.mjs index --dir packages
+node packages/plugin-cli/bin/ymext.mjs build --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs verify --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs pack --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs index --dir packages
 ```
 
-打包产物（`.yami-plugin`，含完整性清单与可选 Ed25519 签名）可在编辑器「窗口 → 扩展 → 安装插件包…」中安装/更新，卸载会移除对应 profile 目录并清理偏好。插件作者指南与扩展点参考站点位于 [`site/plugin-docs/index.html`](./site/plugin-docs/index.html)，可用 `yami-plugin docs` 重新生成；生产态经 `yami-plugin://` 协议与共享 import map 加载。
+打包产物（`.yami-plugin`，含完整性清单与可选 Ed25519 签名）可在编辑器「窗口 → 扩展 → 安装插件包…」中安装/更新，卸载会移除对应 profile 目录并清理偏好。插件作者指南与扩展点参考站点位于 [`site/plugin-docs/index.html`](./site/plugin-docs/index.html)，可用 `ymext docs` 重新生成；生产态经 `yami-plugin://` 协议与共享 import map 加载。
 
 ## 自行更新资源
 

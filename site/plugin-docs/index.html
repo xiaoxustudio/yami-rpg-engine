@@ -24,10 +24,11 @@ nav a { margin-right: 16px; }
 <h1>Yami 编辑器扩展插件作者指南</h1>
 <p>插件即独立前端工程：通过 <code>package.json</code> 的 <code>yami.plugin</code> 声明 manifest，入口使用 <code>definePlugin</code> 注册视图、命令、检查器、设置、菜单、状态栏、主题与运行时能力。</p>
 <h2>快速开始</h2>
-<pre>node packages/create-yami-plugin/bin/create-yami-plugin.mjs --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
+<pre>node packages/plugin-cli/bin/ymext.mjs create examples/acme-hello --id acme.hello --name "Acme Hello" --yes --no-install --no-git
 cd examples/acme-hello
-node ../../packages/plugin-cli/bin/yami-plugin.mjs build
-node ../../packages/plugin-cli/bin/yami-plugin.mjs dev</pre>
+pnpm install
+pnpm dev</pre>
+<p>模板：<code>vue</code>（默认，Vue 面板）或 <code>minimal</code>（仅命令），更多参数见 <code>ymext create --help</code>。</p>
 <h2>Manifest</h2>
 <pre>{
   "manifestVersion": 1,
@@ -61,10 +62,10 @@ export default definePlugin({
 <li>扩展窗口视图区 KeepAlive 保留多视图实例状态。</li>
 </ul>
 <h2>CLI 与分发</h2>
-<pre>yami-plugin build
-yami-plugin verify
-yami-plugin pack [--key private.pem]
-yami-plugin index [--dir packagesDir]</pre>
+<pre>ymext build
+ymext verify
+ymext pack [--key private.pem]
+ymext index [--dir packagesDir]</pre>
 <p>扩展窗口「安装插件包…」通过类型化 IPC 完成 zip 解压、manifest/engines/integrity/签名校验、原子替换与回滚；停用插件时停靠视图显示占位。</p>
 <h2>安全</h2>
 <ul>

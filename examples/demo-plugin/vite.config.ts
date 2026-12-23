@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import { yamiPlugin } from '../../packages/plugin-cli/src/preset.mjs';
+import { defineConfig } from '../../packages/editor/node_modules/vite/dist/node/index.js';
+import vue from '../../packages/editor/node_modules/@vitejs/plugin-vue/dist/index.mjs';
+import { yamiPlugin } from '../../packages/plugin-cli/dist/preset.js';
 
 export default defineConfig({
 	plugins: [vue(), yamiPlugin()]

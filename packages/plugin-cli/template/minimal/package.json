@@ -1,0 +1,44 @@
+{
+	"name": "yami-plugin-__PLUGIN_SLUG__",
+	"version": "0.1.0",
+	"private": true,
+	"description": "__PLUGIN_DESCRIPTION__",
+	"type": "module",
+	"scripts": {
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 1,
+			"id": "__PLUGIN_ID__",
+			"displayName": "__PLUGIN_NAME__",
+			"description": "__PLUGIN_DESCRIPTION__",
+			"author": "__PLUGIN_AUTHOR__",
+			"version": "0.1.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^1.0.0"
+			},
+			"permissions": ["project:read"],
+			"activationEvents": ["onCommand:__PLUGIN_ID__.hello"],
+			"devEntry": "./src/index.ts",
+			"entries": {
+				"editor": "./dist/editor.js"
+			},
+			"contributes": {
+				"commands": [
+					{
+						"id": "__PLUGIN_ID__.hello",
+						"title": "__PLUGIN_NAME__: Say Hello"
+					}
+				]
+			}
+		}
+	}
+}

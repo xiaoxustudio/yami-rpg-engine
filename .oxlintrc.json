@@ -34,6 +34,7 @@
 		"packages/template-arpg/out/**",
 		"packages/template-arpg/build/**",
 		"packages/script/template/**",
+		"packages/plugin-cli/template/**",
 		"build/**"
 	],
 	"rules": {		"eslint/no-unused-vars": [

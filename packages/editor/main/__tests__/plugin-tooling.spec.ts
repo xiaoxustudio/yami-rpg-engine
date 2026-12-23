@@ -8,8 +8,8 @@ import { EXTENSION_POINTS } from '../../../plugin-sdk/src/index.ts';
 
 const editorRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repoRoot = path.resolve(editorRoot, '../..');
-const createCli = path.join(repoRoot, 'packages/create-yami-plugin/bin/create-yami-plugin.mjs');
-const pluginCli = path.join(repoRoot, 'packages/plugin-cli/bin/yami-plugin.mjs');
+const createCli = path.join(repoRoot, 'packages/plugin-cli/bin/ymext.mjs');
+const pluginCli = path.join(repoRoot, 'packages/plugin-cli/bin/ymext.mjs');
 const pendingCleanup: string[] = [];
 
 afterEach(() => {
@@ -29,13 +29,14 @@ describe('plugin tooling', () => {
 		expect(metadata.points.map((point) => point.id)).toEqual([...EXTENSION_POINTS]);
 	});
 
-	it('scaffolds a buildable plugin project with create-yami-plugin', () => {
+	it('scaffolds a buildable plugin project with ymext create', () => {
 		const directory = path.join(repoRoot, `.tmp-scaffold-${Date.now()}`);
 		pendingCleanup.push(directory);
 		const created = spawnSync(
 			process.execPath,
 			[
 				createCli,
+				'create',
 				'--id',
 				'test.scaffold',
 				'--name',
@@ -44,7 +45,9 @@ describe('plugin tooling', () => {
 				directory,
 				'--author',
 				'Yami',
-				'--yes'
+				'--yes',
+				'--no-install',
+				'--no-git'
 			],
 			{ cwd: repoRoot, encoding: 'utf8' }
 		);
@@ -69,6 +72,116 @@ describe('plugin tooling', () => {
 			encoding: 'utf8'
 		});
 		expect(verified.status, verified.stderr || verified.stdout).toBe(0);
+	});
+
+	it('scaffolds and builds the minimal template', () => {
+		const directory = path.join(repoRoot, `.tmp-minimal-${Date.now()}`);
+		pendingCleanup.push(directory);
+		const created = spawnSync(
+			process.execPath,
+			[
+				createCli,
+				'create',
+				directory,
+				'--id',
+				'test.minimal',
+				'--template',
+				'minimal',
+				'--yes',
+				'--no-install',
+				'--no-git'
+			],
+			{ cwd: repoRoot, encoding: 'utf8' }
+		);
+		expect(created.status, created.stderr || created.stdout).toBe(0);
+		expect(fs.existsSync(path.join(directory, 'src/HelloPanel.vue'))).toBe(false);
+		const pkg = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
+		expect(pkg.devDependencies.vue).toBeUndefined();
+		expect(pkg.devDependencies['@vitejs/plugin-vue']).toBeUndefined();
+		const built = spawnSync(process.execPath, [pluginCli, 'build', '--dir', directory], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(built.status, built.stderr || built.stdout).toBe(0);
+		const verified = spawnSync(process.execPath, [pluginCli, 'verify', '--dir', directory], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(verified.status, verified.stderr || verified.stdout).toBe(0);
+	});
+
+	it('prints version and rejects invalid ids', () => {
+		const createVersion = spawnSync(process.execPath, [createCli, '--version'], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(createVersion.status).toBe(0);
+		expect(createVersion.stdout).toContain('1.0.0');
+		const cliVersion = spawnSync(process.execPath, [pluginCli, '--version'], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(cliVersion.status).toBe(0);
+		expect(cliVersion.stdout).toContain('1.0.0');
+		const directory = path.join(repoRoot, `.tmp-invalid-${Date.now()}`);
+		pendingCleanup.push(directory);
+		const invalid = spawnSync(
+			process.execPath,
+			[
+				createCli,
+				'create',
+				'--id',
+				'Bad ID',
+				'--dir',
+				directory,
+				'--yes',
+				'--no-install',
+				'--no-git'
+			],
+			{ cwd: repoRoot, encoding: 'utf8' }
+		);
+		expect(invalid.status).toBe(1);
+		expect(invalid.stderr).toContain('插件 id');
+	});
+
+	it('requires --force for a non-empty target directory', () => {
+		const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-create-force-'));
+		pendingCleanup.push(directory);
+		fs.writeFileSync(path.join(directory, 'existing.txt'), 'x');
+		const blocked = spawnSync(
+			process.execPath,
+			[
+				createCli,
+				'create',
+				directory,
+				'--id',
+				'test.force',
+				'--yes',
+				'--no-install',
+				'--no-git'
+			],
+			{ cwd: repoRoot, encoding: 'utf8' }
+		);
+		expect(blocked.status).toBe(1);
+		expect(blocked.stderr).toContain('--force');
+		expect(fs.existsSync(path.join(directory, 'existing.txt'))).toBe(true);
+		const forced = spawnSync(
+			process.execPath,
+			[
+				createCli,
+				'create',
+				directory,
+				'--id',
+				'test.force',
+				'--yes',
+				'--force',
+				'--no-install',
+				'--no-git'
+			],
+			{ cwd: repoRoot, encoding: 'utf8' }
+		);
+		expect(forced.status, forced.stderr || forced.stdout).toBe(0);
+		expect(fs.existsSync(path.join(directory, 'existing.txt'))).toBe(false);
 	});
 
 	it('rejects forbidden host access in non-entry chunks during verify', () => {

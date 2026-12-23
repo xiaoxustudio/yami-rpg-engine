@@ -1,7 +1,57 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import zlib from 'node:zlib';
+
+export interface PluginPackageSignature {
+	algorithm: string;
+	keyId: string;
+	signature: string;
+	integrity?: string;
+}
+
+export interface PluginPackageMetadata {
+	schemaVersion: number;
+	id: string;
+	version: string;
+	displayName: string;
+	description: string;
+	engines: Record<string, string>;
+	file: string;
+	sha256: string;
+	size: number;
+	integrity: string | null;
+	signature: PluginPackageSignature | null;
+}
+
+interface ZipEntry {
+	path: string;
+	data: Buffer | string;
+}
+
+interface RawManifest {
+	id?: unknown;
+	version?: unknown;
+	displayName?: unknown;
+	description?: unknown;
+	engines?: unknown;
+	signature?: unknown;
+	[key: string]: unknown;
+}
+
+export interface PluginPackResult {
+	outputPath: string;
+	metadata: PluginPackageMetadata;
+}
+
+export interface PluginIndexResult {
+	outputPath: string;
+	index: {
+		schemaVersion: number;
+		generatedAt: string;
+		plugins: PluginPackageMetadata[];
+	};
+}
 
 const CRC_TABLE = (() => {
 	const table = new Int32Array(256);
@@ -15,25 +65,25 @@ const CRC_TABLE = (() => {
 	return table;
 })();
 
-export function crc32(buffer) {
+export function crc32(buffer: Buffer): number {
 	let crc = -1;
 	for (const byte of buffer) {
-		crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+		crc = CRC_TABLE[(crc ^ byte) & 0xff]! ^ (crc >>> 8);
 	}
 	return (crc ^ -1) >>> 0;
 }
 
-function dosDateTime(date) {
+function dosDateTime(date: Date): { time: number; day: number } {
 	const year = Math.max(1980, date.getFullYear());
 	const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
 	const day = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
 	return { time, day };
 }
 
-export function createStoredZip(entries, timestamp = new Date()) {
+export function createStoredZip(entries: ZipEntry[], timestamp = new Date()): Buffer {
 	const { time, day } = dosDateTime(timestamp);
-	const locals = [];
-	const centrals = [];
+	const locals: Buffer[] = [];
+	const centrals: Buffer[] = [];
 	let offset = 0;
 	const sorted = [...entries].sort((left, right) => left.path.localeCompare(right.path));
 	for (const entry of sorted) {
@@ -88,7 +138,7 @@ export function createStoredZip(entries, timestamp = new Date()) {
 	return Buffer.concat([localBuffer, centralBuffer, end]);
 }
 
-export function readZipEntries(buffer) {
+export function readZipEntries(buffer: Buffer): Array<{ path: string; data: Buffer }> {
 	let endOffset = -1;
 	for (let index = buffer.length - 22; index >= Math.max(0, buffer.length - 65557); index--) {
 		if (buffer.readUInt32LE(index) === 0x06054b50) {
@@ -99,7 +149,7 @@ export function readZipEntries(buffer) {
 	if (endOffset === -1) throw new Error('invalid zip: missing end of central directory');
 	const count = buffer.readUInt16LE(endOffset + 10);
 	let cursor = buffer.readUInt32LE(endOffset + 16);
-	const entries = [];
+	const entries: Array<{ path: string; data: Buffer }> = [];
 	for (let index = 0; index < count; index++) {
 		if (buffer.readUInt32LE(cursor) !== 0x02014b50) {
 			throw new Error('invalid zip: bad central directory entry');
@@ -123,12 +173,12 @@ export function readZipEntries(buffer) {
 	return entries;
 }
 
-export function sha256Hex(buffer) {
+export function sha256Hex(buffer: Buffer | string): string {
 	return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-function collectFiles(dir, prefix = '') {
-	const files = [];
+function collectFiles(dir: string, prefix = ''): string[] {
+	const files: string[] = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
 		const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
@@ -139,35 +189,47 @@ function collectFiles(dir, prefix = '') {
 	return files.sort((left, right) => left.localeCompare(right));
 }
 
-export function packPlugin({ dir, out, keyFile, timestamp = new Date() }) {
+export function packPlugin({
+	dir,
+	out,
+	keyFile,
+	timestamp = new Date()
+}: {
+	dir: string;
+	out?: string;
+	keyFile?: string;
+	timestamp?: Date;
+}): PluginPackResult {
 	const distDir = path.join(dir, 'dist');
 	const manifestPath = path.join(distDir, 'manifest.json');
 	if (!fs.existsSync(manifestPath)) {
-		throw new Error(`[yami] 缺少 ${manifestPath}，请先运行 yami-plugin build`);
+		throw new Error(`[yami] 缺少 ${manifestPath}，请先运行 ymext build`);
 	}
-	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-	if (typeof manifest.id !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(manifest.id)) {
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as RawManifest;
+	const id = manifest.id;
+	if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(id)) {
 		throw new Error('[yami] manifest.id 非法');
 	}
-	if (typeof manifest.version !== 'string' || !/^\d+\.\d+\.\d+/.test(manifest.version)) {
+	const version = manifest.version;
+	if (typeof version !== 'string' || !/^\d+\.\d+\.\d+/.test(version)) {
 		throw new Error('[yami] manifest.version 必须是 x.y.z 语义化版本');
 	}
 	const files = collectFiles(distDir);
-	const hashes = {};
+	const hashes: Record<string, string> = {};
 	for (const relative of files) {
 		if (relative === 'integrity.json' || relative === 'signature.json') continue;
 		hashes[relative] = sha256Hex(fs.readFileSync(path.join(distDir, relative)));
 	}
 	const integrity = { schemaVersion: 1, algorithm: 'sha256', files: hashes };
 	const integrityBytes = Buffer.from(`${JSON.stringify(integrity, null, 2)}\n`, 'utf8');
-	const entries = files
+	const entries: ZipEntry[] = files
 		.filter((relative) => relative !== 'integrity.json' && relative !== 'signature.json')
 		.map((relative) => ({
 			path: relative,
 			data: fs.readFileSync(path.join(distDir, relative))
 		}));
 	entries.push({ path: 'integrity.json', data: integrityBytes });
-	let signature = null;
+	let signature: PluginPackageSignature | null = null;
 	if (keyFile) {
 		const privateKey = crypto.createPrivateKey(fs.readFileSync(keyFile, 'utf8'));
 		const publicKey = crypto.createPublicKey(privateKey);
@@ -188,16 +250,20 @@ export function packPlugin({ dir, out, keyFile, timestamp = new Date() }) {
 	const zip = createStoredZip(entries, timestamp);
 	const outputPath = out
 		? path.resolve(out)
-		: path.join(dir, 'packages', `${manifest.id}-${manifest.version}.yami-plugin`);
+		: path.join(dir, 'packages', `${id}-${version}.yami-plugin`);
 	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 	fs.writeFileSync(outputPath, zip);
-	const metadata = {
+	const engines =
+		manifest.engines && typeof manifest.engines === 'object'
+			? (manifest.engines as Record<string, string>)
+			: {};
+	const metadata: PluginPackageMetadata = {
 		schemaVersion: 1,
-		id: manifest.id,
-		version: manifest.version,
-		displayName: manifest.displayName ?? manifest.id,
-		description: manifest.description ?? '',
-		engines: manifest.engines ?? {},
+		id,
+		version,
+		displayName: typeof manifest.displayName === 'string' ? manifest.displayName : id,
+		description: typeof manifest.description === 'string' ? manifest.description : '',
+		engines,
 		file: path.basename(outputPath),
 		sha256: sha256Hex(zip),
 		size: zip.length,
@@ -214,10 +280,10 @@ export function packPlugin({ dir, out, keyFile, timestamp = new Date() }) {
 	return { outputPath, metadata };
 }
 
-export function buildRegistryIndex({ dir, out }) {
+export function buildRegistryIndex({ dir, out }: { dir: string; out?: string }): PluginIndexResult {
 	const root = path.resolve(dir);
-	const packages = [];
-	const walk = (current) => {
+	const packages: PluginPackageMetadata[] = [];
+	const walk = (current: string): void => {
 		for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
 			const absolute = path.join(current, entry.name);
 			if (entry.isDirectory()) {
@@ -227,33 +293,49 @@ export function buildRegistryIndex({ dir, out }) {
 			if (!entry.name.endsWith('.yami-plugin')) continue;
 			const buffer = fs.readFileSync(absolute);
 			const zipEntries = readZipEntries(buffer);
-			const readJson = (name) => {
+			const readJson = (name: string): unknown => {
 				const found = zipEntries.find((item) => item.path === name);
 				return found ? JSON.parse(found.data.toString('utf8')) : null;
 			};
-			const manifest = readJson('manifest.json');
-			if (!manifest) continue;
-			const signature = readJson('signature.json');
-			const integrity = readJson('integrity.json');
+			const manifest = readJson('manifest.json') as RawManifest | null;
+			if (
+				!manifest ||
+				typeof manifest.id !== 'string' ||
+				typeof manifest.version !== 'string'
+			) {
+				continue;
+			}
+			const signature = readJson('signature.json') as Record<string, unknown> | null;
+			const integrity = readJson('integrity.json') as Record<string, unknown> | null;
+			const engines =
+				manifest.engines && typeof manifest.engines === 'object'
+					? (manifest.engines as Record<string, string>)
+					: {};
 			packages.push({
+				schemaVersion: 1,
 				id: manifest.id,
 				version: manifest.version,
-				displayName: manifest.displayName ?? manifest.id,
-				description: manifest.description ?? '',
-				engines: manifest.engines ?? {},
+				displayName:
+					typeof manifest.displayName === 'string' ? manifest.displayName : manifest.id,
+				description: typeof manifest.description === 'string' ? manifest.description : '',
+				engines,
 				file: path.relative(root, absolute).replace(/\\/g, '/'),
 				sha256: sha256Hex(buffer),
 				size: buffer.length,
 				integrity: integrity
 					? `sha256:${sha256Hex(Buffer.from(`${JSON.stringify(integrity, null, 2)}\n`, 'utf8'))}`
 					: null,
-				signature: signature
-					? {
-							algorithm: signature.algorithm,
-							keyId: signature.keyId,
-							signature: signature.signature
-						}
-					: null
+				signature:
+					signature &&
+					typeof signature.algorithm === 'string' &&
+					typeof signature.keyId === 'string' &&
+					typeof signature.signature === 'string'
+						? {
+								algorithm: signature.algorithm,
+								keyId: signature.keyId,
+								signature: signature.signature
+							}
+						: null
 			});
 		}
 	};
