@@ -114,7 +114,8 @@ export default defineConfig({
 						entry: {
 							main: fileToPath('main/main.ts'),
 							apk: fileToPath('main/apk.ts'),
-							preload: fileToPath('main/preload.ts')
+							preload: fileToPath('main/preload.ts'),
+							'preload-player': fileToPath('main/preload-player.ts')
 						},
 						formats: ['cjs']
 					},
@@ -189,7 +190,8 @@ export default defineConfig({
 				'shared/plugin-sdk': fileToPath('src/plugins/shared/plugin-sdk.ts'),
 				'shared/plugin-sdk-vue': fileToPath('src/plugins/shared/plugin-sdk-vue.ts'),
 				'shared/plugin-host': fileToPath('src/plugins/shared/plugin-host.ts'),
-				'shared/ui-kit': fileToPath('src/plugins/shared/ui-kit.ts')
+				'shared/ui-kit': fileToPath('src/plugins/shared/ui-kit.ts'),
+				'sandbox-runtime': fileToPath('src/plugins/sandbox/runtime.ts')
 			},
 			external: [
 				'electron',
@@ -198,11 +200,9 @@ export default defineConfig({
 				'node:url',
 				'node:os',
 				'node:child_process',
-				'axios',
 				'fs-extra',
 				'yauzl',
-				'uglify-js',
-				'markdown-it'
+				'uglify-js'
 			],
 			output: {
 				entryFileNames: 'assets/[name].js',

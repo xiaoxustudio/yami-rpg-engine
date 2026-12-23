@@ -34,7 +34,7 @@ const setWarning = (text: string): void => {
 const _moduleURL = new URL(import.meta.url);
 const _modulePath =
 	typeof fileURLToPath === 'function' && _moduleURL.protocol === 'file:'
-		? fileURLToPath(_moduleURL)
+		? fileURLToPath(_moduleURL.href)
 		: typeof process !== 'undefined' &&
 			  typeof process.cwd === 'function' &&
 			  typeof Path.resolve === 'function'

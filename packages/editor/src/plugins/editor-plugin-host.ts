@@ -20,6 +20,7 @@ import {
 } from './storage';
 import { attachRuntimeBridge, syncProjectRuntimePlugins } from './runtime-bridge';
 import { setHmrSessionProjectPath } from './hmr-session';
+import { loadSandboxedPlugin } from './sandbox-host';
 
 const PLUGIN_HOT_EVENT = 'yami:plugin-hot';
 const PLUGIN_MANIFEST_EVENT = 'yami:plugin-manifest';
@@ -153,12 +154,11 @@ async function registerInstalledSources(
 			await host.uninstall(installed.id, { force: true });
 		}
 		try {
-			const entryUrl = installed.entryUrl;
 			await host.addSource({
 				manifest: installed.manifest,
 				builtin: false,
 				source: `installed:${installed.dir}`,
-				load: () => import(/* @vite-ignore */ entryUrl)
+				load: () => loadSandboxedPlugin(installed)
 			});
 			if (installed.styleUrl) injectPluginStyle(installed.id, installed.styleUrl);
 			const preferences = readEnabledPreferences();

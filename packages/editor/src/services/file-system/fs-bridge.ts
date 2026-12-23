@@ -17,7 +17,8 @@ export type FSPShape = Omit<typeof FS.promises, 'writeFile' | 'readdir'> & {
 	writeFile(path: string, text: string | Uint8Array, check?: boolean): Promise<unknown>;
 };
 
-export const FSP: FSPShape = Object.assign(FS.promises, {
+export const FSP: FSPShape = {
+	...FS.promises,
 	writeFile: (path: string, text: string | Uint8Array, check = false) =>
 		YamiIpc.invoke.writeFile(path, text, check)
-});
+};

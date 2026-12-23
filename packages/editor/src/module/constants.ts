@@ -1,7 +1,6 @@
 import Path from 'node:path';
 import os from 'node:os';
 import fsExtra from 'fs-extra';
-import nodeYauzl from 'yauzl';
 import { Resources } from './resource.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
 
@@ -9,9 +8,8 @@ const GlobalPath =
 	typeof Path.resolve === 'function' ? Path.resolve(os.homedir?.() ?? '', '.openyami') : '';
 
 const fs = fsExtra;
-const yauzl = nodeYauzl;
 
-export { yauzl, fs, GlobalPath };
+export { fs, GlobalPath };
 
 export const RESOURCE_KEYS = ['arpg-ts-chinese', 'arpg-ts-english', 'script', 'Apk'] as const;
 

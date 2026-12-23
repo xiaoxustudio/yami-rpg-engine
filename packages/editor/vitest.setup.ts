@@ -60,6 +60,7 @@ window.yami = {
 		forceCloseWindow: vi.fn(),
 		toggleFullScreen: vi.fn(),
 		openPath: vi.fn(),
+		openWithApplication: vi.fn(),
 		openVscode: vi.fn(),
 		showItemInFolder: vi.fn(),
 		createPlayerWindow: vi.fn(),

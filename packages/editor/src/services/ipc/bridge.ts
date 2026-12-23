@@ -69,6 +69,8 @@ export const YamiIpc: YamiBridgeApi = {
 		forceCloseWindow: () => bridge.send.forceCloseWindow(),
 		toggleFullScreen: () => bridge.send.toggleFullScreen(),
 		openPath: (targetPath: string) => bridge.send.openPath(targetPath),
+		openWithApplication: (command: string, args: string[]) =>
+			bridge.send.openWithApplication(command, args),
 		openVscode: (scriptPath: string, line: number, column: number) =>
 			bridge.send.openVscode(scriptPath, line, column),
 		showItemInFolder: (filePath: string) => bridge.send.showItemInFolder(filePath),

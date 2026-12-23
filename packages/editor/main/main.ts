@@ -9,8 +9,19 @@ import { registerAiHandlers } from './ai/chat.ts';
 import { logBoot, setDebugMode } from './log.ts';
 import { initAutoUpdater } from './updater.ts';
 import { pluginProtocolResponse } from './services/plugin-protocol.ts';
+import { appAssetProtocolResponse } from './services/app-protocol.ts';
 
 const PLUGIN_SCHEME = 'yami-plugin';
+const APP_SCHEME = 'yami-app';
+const SHARED_MODULE_FILES: Record<string, string> = {
+	vue: 'vue',
+	pinia: 'pinia',
+	'vue-i18n': 'vue-i18n',
+	'plugin-sdk': 'plugin-sdk',
+	'plugin-sdk-vue': 'plugin-sdk-vue',
+	'plugin-host': 'plugin-host',
+	'ui-kit': 'ui-kit'
+};
 
 protocol.registerSchemesAsPrivileged([
 	{
@@ -22,20 +33,43 @@ protocol.registerSchemesAsPrivileged([
 			corsEnabled: true,
 			stream: true
 		}
+	},
+	{
+		scheme: APP_SCHEME,
+		privileges: {
+			standard: true,
+			secure: true,
+			supportFetchAPI: true,
+			corsEnabled: true,
+			stream: true
+		}
 	}
 ]);
 
+function sharedModuleUrl(name: string): string | undefined {
+	const file = SHARED_MODULE_FILES[name];
+	if (!file) return undefined;
+	return useViteDev
+		? `${VITE_DEV_URL}/src/plugins/shared/${file}.ts`
+		: `${APP_SCHEME}://app/assets/shared/${file}.js`;
+}
+
 function registerPluginProtocol(): void {
 	const pluginsRoot = path.resolve(os.homedir(), '.openyami', 'plugins');
+	const distRoot = path.resolve(dirname, 'dist');
 	const allowedOrigins = new Set(['null', new URL(VITE_DEV_URL).origin]);
-	protocol.handle(PLUGIN_SCHEME, (request) => {
+	const allowedOrigin = (request: {
+		headers: { get(name: string): string | null };
+	}): string | null => {
 		const origin = request.headers.get('origin');
-		return pluginProtocolResponse(
-			pluginsRoot,
-			request.url,
-			origin && allowedOrigins.has(origin) ? origin : null
-		);
-	});
+		return origin && allowedOrigins.has(origin) ? origin : null;
+	};
+	protocol.handle(PLUGIN_SCHEME, (request) =>
+		pluginProtocolResponse(pluginsRoot, request.url, allowedOrigin(request), sharedModuleUrl)
+	);
+	protocol.handle(APP_SCHEME, (request) =>
+		appAssetProtocolResponse(distRoot, request.url, allowedOrigin(request))
+	);
 }
 
 let debug = false;

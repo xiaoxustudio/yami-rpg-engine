@@ -103,6 +103,7 @@ export interface YamiSendApi {
 	forceCloseWindow(): void;
 	toggleFullScreen(): void;
 	openPath(targetPath: string): void;
+	openWithApplication(command: string, args: string[]): void;
 	openVscode(scriptPath: string, line: number, column: number): void;
 	showItemInFolder(filePath: string): void;
 	createPlayerWindow(projectPath: string): void;

@@ -1,7 +1,13 @@
 <template>
+	<PluginSandboxComponent
+		v-if="sandboxMarker"
+		:marker="sandboxMarker"
+		:component-props="{ modelValue }"
+		@update="onUpdate"
+	/>
 	<component
 		:is="resolved"
-		v-if="resolved"
+		v-else-if="resolved"
 		:model-value="modelValue"
 		@update:model-value="onUpdate"
 	/>
@@ -9,18 +15,24 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, onBeforeUnmount, ref, shallowRef, watch, type Component } from 'vue';
+import { computed, markRaw, onBeforeUnmount, ref, shallowRef, watch, type Component } from 'vue';
+import PluginSandboxComponent from '@app/components/plugins/PluginSandboxComponent.vue';
+import { isSandboxComponentMarker } from '@app/plugins/sandbox/marker';
 
 const props = defineProps<{ component: unknown; modelValue: unknown }>();
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
 const resolved = shallowRef<Component | null>(null);
 const error = ref('');
+const sandboxMarker = computed(() =>
+	isSandboxComponentMarker(props.component) ? props.component : null
+);
 let token = 0;
 
 async function resolve(input: unknown): Promise<void> {
 	const current = ++token;
 	resolved.value = null;
 	error.value = '';
+	if (isSandboxComponentMarker(input)) return;
 	try {
 		const loaded = typeof input === 'function' ? await (input as () => unknown)() : input;
 		if (current !== token) return;

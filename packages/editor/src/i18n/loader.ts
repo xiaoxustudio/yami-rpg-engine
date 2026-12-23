@@ -9,7 +9,7 @@ export function resolveLocalesDir(): string {
 	const moduleURL = new URL(import.meta.url);
 	const modulePath =
 		typeof fileURLToPath === 'function' && moduleURL.protocol === 'file:'
-			? fileURLToPath(moduleURL)
+			? fileURLToPath(moduleURL.href)
 			: '';
 	const moduleDir = modulePath
 		? Path.dirname(Path.dirname(modulePath))

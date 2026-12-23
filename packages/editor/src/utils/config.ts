@@ -4,8 +4,10 @@ import nodePath from 'node:path';
 import os from 'node:os';
 import nodeFs from 'node:fs';
 import type { EditorConfigShape } from '@app/stores/editor';
-export const Path: typeof nodePath & { slash: (path: string) => string } =
-	nodePath as typeof nodePath & { slash: (path: string) => string };
+export const Path: typeof nodePath & { slash: (path: string) => string } = {
+	...nodePath,
+	slash: (value: string) => value.replace(/\\/g, '/')
+};
 
 export const GlobalPathForDir = os.homedir?.() ?? '';
 export const ConfigDir = '.openyami';

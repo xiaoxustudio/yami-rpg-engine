@@ -834,7 +834,7 @@ Menubar.popupOpenYamiMenu = function (this: typeof Menubar, target: HTMLElement)
 							};
 							await (async () => {
 								if (FS.existsSync!(pConfig)) {
-									config = JSON.parse((await FSP.readFile!(pConfig)).toString());
+									config = JSON.parse(await FSP.readFile!(pConfig, 'utf8'));
 								} else {
 									if (!FS.existsSync!(Path.dirname!(pConfig))) {
 										FS.mkdirSync!(Path.dirname!(pConfig));

@@ -15,18 +15,35 @@ const PLUGIN_MIME: Record<string, string> = {
 	'.gif': 'image/gif',
 	'.woff': 'font/woff',
 	'.woff2': 'font/woff2',
-	'.ttf': 'font/ttf'
+	'.ttf': 'font/ttf',
+	'.wasm': 'application/wasm'
 };
 
-function isInside(root: string, target: string): boolean {
+export const MIME_TYPES = PLUGIN_MIME;
+
+export function isInside(root: string, target: string): boolean {
 	const relative = path.relative(root, target);
 	return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
+export function rewriteSharedModuleImports(
+	code: string,
+	resolve: (name: string) => string | undefined
+): string {
+	return code.replace(
+		/(['"])@yami-shared\/([a-z0-9-]+)\1/g,
+		(match, quote: string, name: string) => {
+			const url = resolve(name);
+			return url ? `${quote}${url}${quote}` : match;
+		}
+	);
 }
 
 export function pluginProtocolResponse(
 	pluginsRoot: string,
 	requestUrl: string,
-	origin?: string | null
+	origin?: string | null,
+	resolveSharedModule?: (name: string) => string | undefined
 ): Response {
 	try {
 		const url = new URL(requestUrl);
@@ -76,7 +93,14 @@ export function pluginProtocolResponse(
 		const body = fs.readFileSync(realTarget);
 		const contentType =
 			PLUGIN_MIME[path.extname(realTarget).toLowerCase()] ?? 'application/octet-stream';
-		return new Response(body, {
+		const responseBody =
+			resolveSharedModule && /\.(?:m?js)$/i.test(realTarget)
+				? Buffer.from(
+						rewriteSharedModuleImports(body.toString('utf8'), resolveSharedModule),
+						'utf8'
+					)
+				: body;
+		return new Response(responseBody, {
 			status: 200,
 			headers: {
 				'content-type': contentType,

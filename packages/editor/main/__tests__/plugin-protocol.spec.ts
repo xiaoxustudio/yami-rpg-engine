@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pluginProtocolResponse } from '../services/plugin-protocol.ts';
+import { pluginProtocolResponse, rewriteSharedModuleImports } from '../services/plugin-protocol.ts';
+import { appAssetProtocolResponse } from '../services/app-protocol.ts';
 
 describe('plugin protocol', () => {
 	let root = '';
@@ -80,5 +81,58 @@ describe('plugin protocol', () => {
 			'yami-plugin://test.plugin/1.0.0/editor.js'
 		);
 		expect(anonymous.headers.get('access-control-allow-origin')).toBeNull();
+	});
+
+	it('rewrites shared module specifiers for isolated worlds', () => {
+		const rewritten = rewriteSharedModuleImports(
+			"import { createApp } from '@yami-shared/vue';\nexport * from '@yami-shared/plugin-sdk';",
+			(name) => `yami-app://app/assets/shared/${name}.js`
+		);
+		expect(rewritten).toContain('yami-app://app/assets/shared/vue.js');
+		expect(rewritten).toContain('yami-app://app/assets/shared/plugin-sdk.js');
+	});
+
+	it('rewrites shared imports while serving plugin files', async () => {
+		const pluginDir = path.join(pluginsRoot, 'test.plugin', '1.0.0');
+		fs.writeFileSync(
+			path.join(pluginDir, 'shared.js'),
+			"import { createApp } from '@yami-shared/vue';\n"
+		);
+		const response = pluginProtocolResponse(
+			pluginsRoot,
+			'yami-plugin://test.plugin/1.0.0/shared.js',
+			null,
+			(name) => `yami-app://app/assets/shared/${name}.js`
+		);
+		expect(await response.text()).toContain('yami-app://app/assets/shared/vue.js');
+	});
+});
+
+describe('app asset protocol', () => {
+	it('serves files under the app asset root and rejects traversal', async () => {
+		const distRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-app-protocol-'));
+		try {
+			fs.mkdirSync(path.join(distRoot, 'assets'), { recursive: true });
+			fs.writeFileSync(
+				path.join(distRoot, 'assets', 'shared.js'),
+				'export const ok = true;\n'
+			);
+			const served = appAssetProtocolResponse(
+				distRoot,
+				'yami-app://app/assets/shared.js',
+				'null'
+			);
+			expect(served.status).toBe(200);
+			expect(await served.text()).toContain('export const ok = true');
+			expect(served.headers.get('access-control-allow-origin')).toBe('null');
+			const traversal = appAssetProtocolResponse(
+				distRoot,
+				'yami-app://app/..%2Fsecret%2F1.0.0%2Fleak.txt',
+				'null'
+			);
+			expect(traversal.status).not.toBe(200);
+		} finally {
+			fs.rmSync(distRoot, { recursive: true, force: true });
+		}
 	});
 });

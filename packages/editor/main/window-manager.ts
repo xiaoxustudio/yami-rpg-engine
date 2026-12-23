@@ -24,8 +24,8 @@ export const createEditorWindow = function (
 		frame: process.platform === 'darwin',
 		show: false,
 		webPreferences: {
-			nodeIntegration: true,
-			contextIsolation: false,
+			nodeIntegration: false,
+			contextIsolation: true,
 			sandbox: false,
 			preload: path.resolve(app.getAppPath(), 'dist-electron', 'preload.js'),
 			spellcheck: false,
@@ -174,12 +174,21 @@ export const createPlayerWindow = function (
 		backgroundColor: 'black',
 		show: false,
 		webPreferences: {
-			nodeIntegration: true,
-			contextIsolation: false,
+			nodeIntegration: false,
+			contextIsolation: true,
 			sandbox: false,
-			preload: path.resolve(app.getAppPath(), 'dist-electron', 'preload.js'),
+			preload: path.resolve(app.getAppPath(), 'dist-electron', 'preload-player.js'),
 			spellcheck: false,
-			additionalArguments: isDebugMode() ? ['--debug-mode'] : []
+			additionalArguments: [
+				...(isDebugMode() ? ['--debug-mode'] : []),
+				`--yami-project=${projectRoot}`,
+				`--yami-allowed-roots=${JSON.stringify([
+					projectRoot,
+					app.getPath('documents'),
+					app.getPath('appData'),
+					app.getPath('desktop')
+				])}`
+			]
 		}
 	}) as BrowserWindow & BrowserWindowExtension;
 	player.config = window;

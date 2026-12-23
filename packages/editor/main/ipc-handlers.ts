@@ -11,6 +11,7 @@ import type { BrowserWindowExtension } from './types/main.ts';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
 import { promises as FSP, createWriteStream } from 'fs';
 import path from 'path';
+import { spawn } from 'node:child_process';
 import { getServerState, startServer, toQrcode, getLocalIp } from './services/server.ts';
 import { toExcel, fromExcel } from './services/excel.ts';
 import { startTSC, stopTSC, compileTscFile } from './services/tsc.ts';
@@ -206,6 +207,17 @@ handleEvent(CHANNELS.on.openPath, (_event, targetPath) => {
 	const safePath = resolveIpcPath(targetPath);
 	if (safePath === null) return;
 	void shell.openPath(safePath);
+});
+
+handleEvent(CHANNELS.on.openWithApplication, (_event, command, args) => {
+	if (typeof command !== 'string' || command.length === 0 || command.includes('\0')) return;
+	const list = Array.isArray(args)
+		? args.filter(
+				(entry): entry is string => typeof entry === 'string' && !entry.includes('\0')
+			)
+		: [];
+	const child = spawn(command, list, { detached: true, stdio: 'ignore' });
+	child.unref();
 });
 
 handleEvent(CHANNELS.on.openVscode, (_event, scriptPath, line, column) => {

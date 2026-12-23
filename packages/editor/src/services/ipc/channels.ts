@@ -52,6 +52,7 @@ export const CHANNELS = {
 		forceCloseWindow: 'force-close-window',
 		toggleFullScreen: 'toggle-full-screen',
 		openPath: 'open-path',
+		openWithApplication: 'open-with-application',
 		openVscode: 'open-vscode',
 		showItemInFolder: 'show-item-in-folder',
 		createPlayerWindow: 'create-player-window',

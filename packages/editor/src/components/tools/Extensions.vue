@@ -244,7 +244,12 @@
 								<span v-else-if="viewError" class="extensions-error">
 									{{ viewError }}
 								</span>
-								<KeepAlive>
+								<PluginSandboxComponent
+									v-if="viewMarker"
+									:marker="viewMarker"
+									class="extensions-stage-component"
+								/>
+								<KeepAlive v-else>
 									<component
 										:is="viewComponent"
 										v-if="viewComponent"
@@ -457,10 +462,13 @@ import type {
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
+import PluginSandboxComponent from '@app/components/plugins/PluginSandboxComponent.vue';
 import RuntimePluginsPanel from '@app/components/plugins/RuntimePluginsPanel.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost, refreshInstalledPlugins } from '@app/plugins/editor-plugin-host';
 import { startPluginMenuBridge } from '@app/plugins/menu-bridge';
+import { isSandboxComponentMarker } from '@app/plugins/sandbox/marker';
+import type { SandboxComponentMarker } from '@app/plugins/sandbox/protocol.ts';
 import { pluginViewTabValue } from '@app/plugins/view-bridge';
 import { Layout } from '@app/engine/layout/layout.ts';
 
@@ -480,6 +488,7 @@ const settingValues = reactive<Record<string, Record<string, unknown>>>({});
 const activeViewId = ref('');
 const activeViewTitle = ref('');
 const viewComponent = shallowRef<Component | null>(null);
+const viewMarker = shallowRef<SandboxComponentMarker | null>(null);
 const viewLoading = ref(false);
 const viewError = ref('');
 const commandRunning = ref('');
@@ -623,6 +632,7 @@ function closeView(): void {
 	activeViewId.value = '';
 	activeViewTitle.value = '';
 	viewComponent.value = null;
+	viewMarker.value = null;
 	viewError.value = '';
 }
 
@@ -631,6 +641,7 @@ async function openView(record: ContributionRecord<ViewContribution>): Promise<v
 	if (!current) return;
 	viewError.value = '';
 	viewComponent.value = null;
+	viewMarker.value = null;
 	viewLoading.value = true;
 	activeViewId.value = record.id;
 	activeViewTitle.value = record.contribution.title ?? record.id;
@@ -641,6 +652,12 @@ async function openView(record: ContributionRecord<ViewContribution>): Promise<v
 		if (component === undefined) {
 			throw new Error(t('components.extensions.no-component'));
 		}
+		if (isSandboxComponentMarker(component)) {
+			viewMarker.value = component;
+			viewLoading.value = false;
+			refresh();
+			return;
+		}
 		const resolved = await resolveComponent(component);
 		if (activeViewId.value === record.id) {
 			activeViewTitle.value = live?.contribution.title ?? record.id;
@@ -648,6 +665,7 @@ async function openView(record: ContributionRecord<ViewContribution>): Promise<v
 		}
 	} catch (error) {
 		viewComponent.value = null;
+		viewMarker.value = null;
 		viewError.value = messageOf(error);
 		activeViewId.value = record.id;
 		activeViewTitle.value = record.contribution.title ?? record.id;
