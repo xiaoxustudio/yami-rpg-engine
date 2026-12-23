@@ -364,7 +364,7 @@ export default definePlugin({
 \`\`\`shell
 ymext build   # 构建 dist/ 共享依赖外置
 ymext verify  # manifest、入口、裸模块、体积与宿主访问门禁
-ymext pack    # 生成 .yami-plugin（含 integrity.json，可用 --key 做 Ed25519 签名）
+ymext pack    # 生成 .ymext（含 integrity.json，可用 --key 做 Ed25519 签名）
 ymext index   # 扫描包目录生成仓库索引 index.json
 \`\`\`
 
@@ -513,7 +513,7 @@ withDir(program.command('verify').description('校验插件 manifest、入口、
 withDir(
 	program
 		.command('pack')
-		.description('打包为 .yami-plugin（含 integrity.json，可选 Ed25519 签名）')
+		.description('打包为 .ymext（含 integrity.json，可选 Ed25519 签名）')
 		.option('-o, --out <file>', '输出文件')
 		.option('-k, --key <privateKeyPem>', 'Ed25519 私钥文件')
 ).action(async (options: OptionValues) => {

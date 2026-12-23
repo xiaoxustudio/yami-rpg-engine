@@ -184,7 +184,7 @@ function collectFiles(dir: string, prefix = ''): string[] {
 		const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
 		const absolute = path.join(dir, entry.name);
 		if (entry.isDirectory()) files.push(...collectFiles(absolute, relative));
-		else if (entry.isFile() && !relative.endsWith('.yami-plugin')) files.push(relative);
+		else if (entry.isFile() && !relative.endsWith('.ymext')) files.push(relative);
 	}
 	return files.sort((left, right) => left.localeCompare(right));
 }
@@ -250,7 +250,7 @@ export function packPlugin({
 	const zip = createStoredZip(entries, timestamp);
 	const outputPath = out
 		? path.resolve(out)
-		: path.join(dir, 'packages', `${id}-${version}.yami-plugin`);
+		: path.join(dir, 'packages', `${id}-${version}.ymext`);
 	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 	fs.writeFileSync(outputPath, zip);
 	const engines =
@@ -290,7 +290,7 @@ export function buildRegistryIndex({ dir, out }: { dir: string; out?: string }):
 				if (!entry.name.startsWith('.')) walk(absolute);
 				continue;
 			}
-			if (!entry.name.endsWith('.yami-plugin')) continue;
+			if (!entry.name.endsWith('.ymext')) continue;
 			const buffer = fs.readFileSync(absolute);
 			const zipEntries = readZipEntries(buffer);
 			const readJson = (name: string): unknown => {

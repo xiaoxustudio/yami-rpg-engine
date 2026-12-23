@@ -6,7 +6,7 @@
 
 ```shell
 # 在仓库根目录：启动编辑器开发服务并把本目录挂进 Vite（改源码即热更新）
-node packages/plugin-cli/bin/yami-plugin.mjs dev --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs dev --dir examples/demo-plugin
 
 # 或手动指定插件目录后启动编辑器
 YAMI_PLUGIN_DIRS=examples/demo-plugin pnpm dev
@@ -23,8 +23,8 @@ YAMI_PLUGIN_DIRS=examples/demo-plugin pnpm dev
 ## 构建与校验
 
 ```shell
-node packages/plugin-cli/bin/yami-plugin.mjs build --dir examples/demo-plugin
-node packages/plugin-cli/bin/yami-plugin.mjs verify --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs build --dir examples/demo-plugin
+node packages/plugin-cli/bin/ymext.mjs verify --dir examples/demo-plugin
 ```
 
 构建产物在 `dist/`：`editor.js`（ESM）、`editor.css`、`manifest.json`。共享依赖（`vue`、`pinia`、`@yami/plugin-sdk`、`@yami/ui-kit` 等）不打进产物，由编辑器构建期注入的 import map 提供单实例。

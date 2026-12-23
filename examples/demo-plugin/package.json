@@ -5,9 +5,9 @@
 	"description": "Yami 编辑器示例扩展插件（独立前端工程）",
 	"type": "module",
 	"scripts": {
-		"dev": "node ../../packages/plugin-cli/bin/yami-plugin.mjs dev",
-		"build": "node ../../packages/plugin-cli/bin/yami-plugin.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/yami-plugin.mjs verify"
+		"dev": "node ../../packages/plugin-cli/bin/ymext.mjs dev",
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify"
 	},
 	"yami": {
 		"plugin": {

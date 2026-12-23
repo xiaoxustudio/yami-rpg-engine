@@ -82,7 +82,7 @@ function keyPair(): { privateKey: crypto.KeyObject; publicKey: string; keyId: st
 describe('plugin package installer', () => {
 	let root = '';
 	let pluginsDir = '';
-	const writePackage = (buffer: Buffer, name = 'plugin.yami-plugin'): string => {
+	const writePackage = (buffer: Buffer, name = 'plugin.ymext'): string => {
 		const file = path.join(root, name);
 		fs.writeFileSync(file, buffer);
 		return file;
@@ -126,13 +126,13 @@ describe('plugin package installer', () => {
 	});
 
 	it('rejects tampered files and keeps existing versions intact', async () => {
-		const first = writePackage(createPackage(), 'first.yami-plugin');
+		const first = writePackage(createPackage(), 'first.ymext');
 		expect((await installPluginPackage(first, { pluginsDir, editorVersion: '1.0.0' })).ok).toBe(
 			true
 		);
 		const second = writePackage(
 			createPackage({ integrityFiles: { 'editor.js': '0'.repeat(64) } }),
-			'second.yami-plugin'
+			'second.ymext'
 		);
 		const failed = await installPluginPackage(second, { pluginsDir, editorVersion: '1.0.0' });
 		expect(failed).toMatchObject({ ok: false, code: 'INSTALL_FAILED' });
@@ -146,11 +146,11 @@ describe('plugin package installer', () => {
 	});
 
 	it('updates to a new version and removes old version directories', async () => {
-		const first = writePackage(createPackage(), 'first.yami-plugin');
+		const first = writePackage(createPackage(), 'first.ymext');
 		await installPluginPackage(first, { pluginsDir, editorVersion: '1.0.0' });
 		const second = writePackage(
 			createPackage({ manifest: { version: '1.2.0' }, editorCode: '// v2\n' }),
-			'second.yami-plugin'
+			'second.ymext'
 		);
 		const result = await installPluginPackage(second, { pluginsDir, editorVersion: '1.0.0' });
 		expect(result).toMatchObject({ ok: true, version: '1.2.0', updated: true });
@@ -170,7 +170,7 @@ describe('plugin package installer', () => {
 				{ path: 'manifest.json', data: Buffer.from('{}') },
 				{ path: '../escape.txt', data: Buffer.from('bad') }
 			]),
-			'traversal.yami-plugin'
+			'traversal.ymext'
 		);
 		const rejected = await installPluginPackage(traversal, {
 			pluginsDir,
@@ -181,7 +181,7 @@ describe('plugin package installer', () => {
 		expect(fs.existsSync(path.join(root, 'escape.txt'))).toBe(false);
 		const missing = writePackage(
 			createStoredZip([{ path: 'editor.js', data: Buffer.from('x') }]),
-			'missing.yami-plugin'
+			'missing.ymext'
 		);
 		const missingResult = await installPluginPackage(missing, {
 			pluginsDir,
@@ -196,7 +196,7 @@ describe('plugin package installer', () => {
 			createPackage({
 				signature: { keyId: keys.keyId, privateKey: keys.privateKey }
 			}),
-			'signed.yami-plugin'
+			'signed.ymext'
 		);
 		const options = {
 			pluginsDir,
@@ -213,7 +213,7 @@ describe('plugin package installer', () => {
 				})
 			).ok
 		).toBe(false);
-		const unsigned = writePackage(createPackage(), 'unsigned.yami-plugin');
+		const unsigned = writePackage(createPackage(), 'unsigned.ymext');
 		expect(
 			(
 				await installPluginPackage(unsigned, {
@@ -234,7 +234,7 @@ describe('plugin package installer', () => {
 	it('rejects plugins that reference Node escape hatches', async () => {
 		const file = writePackage(
 			createPackage({ editorCode: 'window.__nodeRequire("fs");\n' }),
-			'unsafe.yami-plugin'
+			'unsafe.ymext'
 		);
 		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
 		expect(result.ok).toBe(false);
@@ -244,7 +244,7 @@ describe('plugin package installer', () => {
 	it('rejects bare Node module imports that resolve through the editor import map', async () => {
 		const file = writePackage(
 			createPackage({ editorCode: "const fs = (await import('fs')).default;\n" }),
-			'bare-import.yami-plugin'
+			'bare-import.ymext'
 		);
 		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
 		expect(result.ok).toBe(false);
@@ -254,7 +254,7 @@ describe('plugin package installer', () => {
 	it('rejects window.require aliases', async () => {
 		const file = writePackage(
 			createPackage({ editorCode: "const r = window['require']; r('fs');\n" }),
-			'alias.yami-plugin'
+			'alias.ymext'
 		);
 		const result = await installPluginPackage(file, { pluginsDir, editorVersion: '1.0.0' });
 		expect(result.ok).toBe(false);
@@ -316,6 +316,7 @@ describe('plugin package CLI helpers', () => {
 			keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
 		);
 		const packed = packPlugin({ dir: pluginDir, keyFile });
+		expect(path.extname(packed.outputPath)).toBe('.ymext');
 		expect(packed.metadata.id).toBe('demo.pack');
 		expect(packed.metadata.signature?.keyId).toBe(keys.keyId);
 		const index = buildRegistryIndex({ dir: path.dirname(packed.outputPath) });

@@ -651,7 +651,7 @@ handleInvoke(CHANNELS.invoke.pluginInstall, async (event, rawOptions) => {
 		const window = getWindowFromEvent(event);
 		const result = await dialog.showOpenDialog(window, {
 			properties: ['openFile'],
-			filters: [{ name: 'Yami Plugin', extensions: ['yami-plugin', 'zip'] }]
+			filters: [{ name: 'Yami Plugin', extensions: ['ymext', 'zip'] }]
 		});
 		if (result.canceled || result.filePaths.length === 0) {
 			return { ok: false, cancelled: true };

@@ -20,4 +20,4 @@ __PM_RUN__ verify
 __PM_RUN__ pack
 ```
 
-打包产物为 `packages/__PLUGIN_ID__-0.1.0.yami-plugin`，可在编辑器「窗口 → 扩展 → 安装插件包…」中安装。
+打包产物为 `packages/__PLUGIN_ID__-0.1.0.ymext`，可在编辑器「窗口 → 扩展 → 安装插件包…」中安装。

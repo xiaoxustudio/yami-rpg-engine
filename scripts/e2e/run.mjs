@@ -186,7 +186,7 @@ async function main() {
 				built.status === 0,
 				`示例插件构建失败：${(built.stderr || built.stdout || '').trim()}`
 			);
-			const out = path.join(workspace.root, 'demo.hello-1.0.0.yami-plugin');
+			const out = path.join(workspace.root, 'demo.hello-1.0.0.ymext');
 			const packed = spawnSync(
 				process.execPath,
 				[cli, 'pack', '--dir', demoDir, '--out', out],
@@ -201,7 +201,7 @@ async function main() {
 			);
 			assert(await fs.stat(out).then((stat) => stat.isFile()), '示例插件包不存在');
 			demoPackagePath = out;
-			return 'demo.hello@1.0.0 (.yami-plugin)';
+			return 'demo.hello@1.0.0 (.ymext)';
 		});
 
 		await step('准备玩家窗口工程', async () => {

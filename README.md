@@ -106,7 +106,7 @@ node packages/plugin-cli/bin/ymext.mjs pack --dir examples/demo-plugin
 node packages/plugin-cli/bin/ymext.mjs index --dir packages
 ```
 
-打包产物（`.yami-plugin`，含完整性清单与可选 Ed25519 签名）可在编辑器「窗口 → 扩展 → 安装插件包…」中安装/更新，卸载会移除对应 profile 目录并清理偏好。插件作者指南与扩展点参考可用 `ymext docs` 生成；生产态经 `yami-plugin://` 协议与共享 import map 加载。
+打包产物（`.ymext`，含完整性清单与可选 Ed25519 签名）可在编辑器「窗口 → 扩展 → 安装插件包…」中安装/更新，卸载会移除对应 profile 目录并清理偏好。插件作者指南与扩展点参考可用 `ymext docs` 生成；生产态经 `yami-plugin://` 协议与共享 import map 加载。
 
 ## 自行更新资源
 
