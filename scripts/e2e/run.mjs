@@ -174,6 +174,7 @@ async function main() {
 		});
 
 		let demoPackagePath = '';
+		let playerProjectPath = '';
 		await step('构建并打包示例扩展', async () => {
 			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
 			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/yami-plugin.mjs');
@@ -203,6 +204,51 @@ async function main() {
 			return 'demo.hello@1.0.0 (.yami-plugin)';
 		});
 
+		await step('准备玩家窗口工程', async () => {
+			playerProjectPath = path.join(workspace.root, 'player-project');
+			await fs.mkdir(path.join(playerProjectPath, 'Data'), { recursive: true });
+			await fs.writeFile(
+				path.join(playerProjectPath, 'Data/config.json'),
+				JSON.stringify({
+					window: { title: 'E2E Player', width: 640, height: 480 }
+				})
+			);
+			await fs.writeFile(
+				path.join(playerProjectPath, 'index.html'),
+				`<!doctype html>
+<html>
+<body>
+<script>
+try {
+	const fs = require('fs');
+	const path = require('path');
+	const dir = __dirname;
+	fs.writeFileSync(path.resolve(dir, 'player-ok.txt'), 'ok');
+	let outside = 'blocked';
+	try {
+		fs.readFileSync(path.resolve(dir, '..', 'outside.txt'));
+		outside = 'allowed';
+	} catch {}
+	window.__playerResult = {
+		dir,
+		file: fs.readFileSync(path.resolve(dir, 'player-ok.txt'), 'utf8'),
+		outside,
+		hasYami: typeof window.yami,
+		hasNodeRequire: typeof window.__nodeRequire,
+		hasProcess: typeof process,
+		hasRequire: typeof require,
+		bufferBytes: Buffer.from(new Uint8Array([65, 66])).byteLength
+	};
+} catch (error) {
+	window.__playerResult = { error: String((error && error.stack) || error) };
+}
+</script>
+</body>
+</html>`
+			);
+			return 'player-project';
+		});
+
 		await step('启动 Electron（隔离 HOME）', async () => {
 			editor = await launchEditor({
 				home: workspace.home,
@@ -218,6 +264,20 @@ async function main() {
 			return cdp.page.url.replace(/^.*packages[\\/]editor[\\/]/, '');
 		});
 		if (failed) return;
+
+		await step('编辑器主世界：Node 全局已移除，兼容层可用', async () => {
+			const env = await cdp.evaluate(`({
+				require: typeof window.require,
+				process: typeof window.process,
+				nodeRequire: typeof window.__nodeRequire,
+				yami: typeof window.yami
+			})`);
+			assert(env.require === 'undefined', '编辑器主世界仍存在 require');
+			assert(env.process === 'object', '编辑器主世界缺少 process 兼容层');
+			assert(env.nodeRequire === 'function', '编辑器主世界缺少 __nodeRequire 兼容层');
+			assert(env.yami === 'object', '编辑器主世界缺少 yami 桥');
+			return `require=${env.require} process=${env.process} bridge=ok`;
+		});
 
 		await step('安装插件包（IPC + 完整性/引擎校验）', async () => {
 			const result = await cdp.evaluate(
@@ -314,6 +374,33 @@ async function main() {
 			);
 			assert(ready, '90s 内没有出现 editors-ready 打点');
 			return 'editors-ready';
+		});
+
+		await step('玩家窗口：受限 preload 与文件根目录隔离', async () => {
+			await cdp.evaluate(
+				`window.yami.send.createPlayerWindow(${JSON.stringify(playerProjectPath)})`
+			);
+			const player = await connect(port, {
+				timeoutMs: 30000,
+				match: (target) => target.url.includes('player-project')
+			});
+			try {
+				const result = await player.waitFor('window.__playerResult', {
+					timeoutMs: 20000
+				});
+				assert(result && !result.error, `玩家窗口执行失败：${result?.error ?? 'unknown'}`);
+				assert(result.file === 'ok', '玩家窗口 fs 读写不可用');
+				assert(result.outside === 'blocked', '玩家窗口 fs 可以访问允许根目录之外');
+				assert(result.hasYami === 'undefined', '玩家窗口暴露了编辑器 window.yami');
+				assert(result.hasNodeRequire === 'undefined', '玩家窗口暴露了 __nodeRequire');
+				assert(result.hasRequire === 'function', '玩家窗口缺少 require 兼容层');
+				assert(result.hasProcess === 'object', '玩家窗口缺少 process 兼容层');
+				assert(result.bufferBytes === 2, '玩家窗口 Buffer 兼容层异常');
+				await player.evaluate(`window.close()`).catch(() => undefined);
+				return `dir=${result.dir} fs=ok outside=blocked`;
+			} finally {
+				player.close();
+			}
 		});
 
 		await step('扩展宿主窗口：懒激活内置插件、执行命令并渲染视图', async () => {

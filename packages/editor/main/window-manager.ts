@@ -165,8 +165,17 @@ export const createPlayerWindow = function (
 		windowHeight = Math.max(windowHeight - 20, 0);
 	}
 
+	const iconPath = path.join(projectRoot, 'Icon', 'icon.png');
+	const allowedRoots = [projectRoot];
+	for (const name of ['documents', 'appData', 'desktop'] as const) {
+		try {
+			allowedRoots.push(app.getPath(name));
+		} catch (error) {
+			void error;
+		}
+	}
 	const player = new BrowserWindow({
-		icon: path.join(projectRoot, 'Icon', 'icon.png'),
+		...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
 		title: window.title,
 		width: window.width,
 		height: windowHeight,
@@ -182,12 +191,7 @@ export const createPlayerWindow = function (
 			additionalArguments: [
 				...(isDebugMode() ? ['--debug-mode'] : []),
 				`--yami-project=${projectRoot}`,
-				`--yami-allowed-roots=${JSON.stringify([
-					projectRoot,
-					app.getPath('documents'),
-					app.getPath('appData'),
-					app.getPath('desktop')
-				])}`
+				`--yami-allowed-roots=${JSON.stringify(allowedRoots)}`
 			]
 		}
 	}) as BrowserWindow & BrowserWindowExtension;
