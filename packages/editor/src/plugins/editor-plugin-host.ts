@@ -18,7 +18,7 @@ import {
 	removeEnabledPreference,
 	writeEnabledPreference
 } from './storage';
-import { attachRuntimeBridge, syncProjectRuntimePlugins } from './runtime-bridge';
+import { attachRuntimeBridge } from './runtime-bridge';
 import { setHmrSessionProjectPath } from './hmr-session';
 import { loadSandboxedPlugin } from './sandbox-host';
 
@@ -71,12 +71,15 @@ function onPluginHotEvent(event: Event): void {
 
 async function handleManifestUpdate(detail: PluginManifestEventDetail): Promise<void> {
 	try {
-		if (!isAllowedDevEntry(detail.dir, detail.entryUrl)) {
-			throw new Error('非法的开发插件入口');
+		if (!detail.dir || !allowedDevPluginDirs.has(detail.dir)) {
+			throw new Error('非法的开发插件目录');
 		}
 		const host = await ensureEditorPluginHost();
 		const entryUrl = detail.entryUrl;
-		const load = () => import(/* @vite-ignore */ entryUrl);
+		if (entryUrl && !isAllowedDevEntry(detail.dir, entryUrl)) {
+			throw new Error('非法的开发插件入口');
+		}
+		const load = entryUrl ? () => import(/* @vite-ignore */ entryUrl) : undefined;
 		if (detail.previousId && detail.previousId !== detail.id) {
 			if (host.has(detail.previousId))
 				await host.uninstall(detail.previousId, { force: true });
@@ -224,7 +227,7 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 				manifest,
 				builtin: false,
 				source: `dev:${dev.dir}`,
-				load: () => import(/* @vite-ignore */ entryUrl)
+				load: entryUrl ? () => import(/* @vite-ignore */ entryUrl) : undefined
 			});
 		} catch (error) {
 			console.warn(`[yami] failed to register dev plugin "${dev.id}":`, error);
@@ -275,12 +278,16 @@ export async function notifyProjectOpened(): Promise<void> {
 	const host = await ensureEditorPluginHost();
 	const summary = currentProjectSummary();
 	setHmrSessionProjectPath(summary.path);
-	host.emit('project:opened', { name: summary.name, path: summary.path });
-	void import('./runtime-project-sync')
-		.then((module) => module.loadProjectRuntimePlugins())
-		.catch((error) => {
-			console.warn('[yami] failed to sync project runtime plugins:', error);
-		});
+	const { setRuntimeTemplate } = await import('./runtime-bridge');
+	setRuntimeTemplate(summary.template);
+	host.emit('project:opened', {
+		name: summary.name,
+		path: summary.path,
+		template: summary.template
+	});
+	if (summary.template) {
+		void host.fireActivationEvent(`onTemplate:${summary.template}`);
+	}
 }
 
 export async function notifyProjectSaved(): Promise<void> {
@@ -292,8 +299,9 @@ export async function notifyProjectSaved(): Promise<void> {
 }
 
 export async function notifyProjectClosed(): Promise<void> {
-	syncProjectRuntimePlugins([]);
 	setHmrSessionProjectPath(null);
+	const { setRuntimeTemplate } = await import('./runtime-bridge');
+	setRuntimeTemplate('');
 	if (!hostPromise) return;
 	const host = await hostPromise.catch(() => null);
 	if (!host) return;

@@ -8,7 +8,7 @@ const RESOLVED_ID = '\0virtual:yami-dev-plugins';
 interface DevPluginInfo {
 	id: string;
 	dir: string;
-	entryFile: string;
+	entryFile?: string;
 	manifest: Record<string, unknown>;
 }
 
@@ -95,10 +95,22 @@ function toFsUrl(file: string): string {
 	return '/@fs/' + file.replace(/\\/g, '/').replace(/^\/+/, '');
 }
 
-function discover(rawSpec: string | undefined, roots: string[]): DevPluginInfo[] {
+function discover(
+	rawSpec: string | undefined,
+	roots: string[],
+	defaultDirs: string[] = []
+): DevPluginInfo[] {
 	const result: DevPluginInfo[] = [];
 	const ids = new Set<string>();
-	for (const dir of collectPluginDirs(rawSpec, roots)) {
+	const dirs = [...collectPluginDirs(rawSpec, roots)];
+	const seen = new Set(dirs.map((dir) => path.resolve(dir)));
+	for (const dir of defaultDirs) {
+		const normalized = path.resolve(dir);
+		if (seen.has(normalized)) continue;
+		seen.add(normalized);
+		dirs.push(normalized);
+	}
+	for (const dir of dirs) {
 		const manifest = readPluginManifest(dir);
 		if (!manifest) continue;
 		const id = typeof manifest.id === 'string' ? manifest.id : '';
@@ -110,8 +122,8 @@ function discover(rawSpec: string | undefined, roots: string[]): DevPluginInfo[]
 			console.warn(`[yami] 重复的开发插件 id "${id}"，已跳过：${dir}`);
 			continue;
 		}
-		const entryFile = resolveEntry(dir, manifest);
-		if (!entryFile) {
+		const entryFile = resolveEntry(dir, manifest) ?? undefined;
+		if (!entryFile && manifest.kind === 'editor') {
 			console.warn(
 				`[yami] 插件 "${id}" 找不到开发入口（devEntry / src/index.ts / entries.editor）`
 			);
@@ -138,7 +150,12 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 		configResolved(resolved) {
 			config = resolved;
 			const repoRoot = path.resolve(resolved.root, '../..');
-			plugins = discover(process.env[envVar], [process.cwd(), resolved.root, repoRoot]);
+			const defaults = collectPluginDirs(path.join(repoRoot, 'plugins'), [repoRoot]);
+			plugins = discover(
+				process.env[envVar],
+				[process.cwd(), resolved.root, repoRoot],
+				defaults
+			);
 			if (plugins.length === 0) return;
 			if (resolved.command === 'serve') {
 				const allowed = new Set(resolved.server.fs.allow);
@@ -169,8 +186,8 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 				if (!manifest) return;
 				const id = typeof manifest.id === 'string' ? manifest.id : '';
 				if (!id) return;
-				const entryFile = resolveEntry(dir, manifest);
-				if (!entryFile) return;
+				const entryFile = resolveEntry(dir, manifest) ?? undefined;
+				if (!entryFile && manifest.kind === 'editor') return;
 				plugins[index] = { ...previous, id, manifest, entryFile };
 				const virtual = server.moduleGraph.getModuleById(RESOLVED_ID);
 				if (virtual) server.moduleGraph.invalidateModule(virtual);
@@ -181,7 +198,7 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 						id,
 						previousId: previous.id,
 						dir,
-						entryUrl: toFsUrl(entryFile),
+						entryUrl: entryFile ? toFsUrl(entryFile) : '',
 						manifest
 					}
 				});
@@ -204,7 +221,7 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 			const sources = plugins.map((plugin) => ({
 				id: plugin.id,
 				dir: plugin.dir,
-				entryUrl: toFsUrl(plugin.entryFile),
+				entryUrl: plugin.entryFile ? toFsUrl(plugin.entryFile) : '',
 				manifest: plugin.manifest
 			}));
 			return `export const devPlugins = ${JSON.stringify(sources)};\nexport default devPlugins;`;
@@ -214,7 +231,9 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 			if (config?.command !== 'serve') return null;
 			const file = id.split('?')[0];
 			const plugin = plugins.find(
-				(entry) => path.resolve(file) === path.resolve(entry.entryFile)
+				(entry) =>
+					entry.entryFile !== undefined &&
+					path.resolve(file) === path.resolve(entry.entryFile)
 			);
 			if (!plugin) return null;
 			if (code.includes('import.meta.hot.accept')) return null;

@@ -27,10 +27,11 @@ interface PackageOptions {
 
 function createPackage(options: PackageOptions = {}): Buffer {
 	const manifest = {
-		manifestVersion: 1,
+		manifestVersion: 2,
+		kind: 'editor',
 		id: 'test.install',
 		version: '1.0.0',
-		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 		entries: { editor: './editor.js' },
 		...options.manifest
 	};
@@ -300,7 +301,8 @@ describe('plugin package CLI helpers', () => {
 		fs.writeFileSync(
 			path.join(dist, 'manifest.json'),
 			JSON.stringify({
-				manifestVersion: 1,
+				manifestVersion: 2,
+				kind: 'editor',
 				id: 'demo.pack',
 				version: '1.0.0',
 				displayName: 'Demo Pack',

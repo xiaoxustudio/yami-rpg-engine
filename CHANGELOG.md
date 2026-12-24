@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.scripts`
+- 移除旧版插件窗口（F9）、自定义指令窗口（F10）、JSDoc 插件元数据解析与旧版 `manifestVersion: 1` 插件兼容
+- `template-arpg` 的插件迁移到仓库根 `plugins/` 独立仓库维护，脚本移除 JSDoc 元数据，参数/指令/脚本元数据统一由扩展 manifest 声明
+- 模板构建生成 `Data/runtime-plugins.json`，模板运行时与编辑器扩展共用运行时元数据；编辑器运行时页的启停与参数修改写回 `Data/plugins.json` / `Data/commands.json`
+- `ymext create` 支持创建 runtime / command / script 类型模板插件
+
 ## [1.0.21] - 2026-12-21
 
 ### Changed

@@ -1,27 +1,30 @@
 <template>
-	<div class="runtime-plugins-panel">
+	<div id="runtime-plugins-panel" class="runtime-plugins-panel">
 		<p class="runtime-hint">{{ t('components.extensions.runtime-hint') }}</p>
 
 		<div class="runtime-section-title">
-			{{ t('components.extensions.runtime-project-plugins') }}
+			{{ t('components.extensions.runtime-registry-plugins') }}
 		</div>
-		<p v-if="projectRuntimePlugins.length === 0" class="runtime-hint">
+		<p v-if="runtimePlugins.length === 0" class="runtime-hint">
 			{{ t('components.extensions.runtime-project-empty') }}
 		</p>
 		<div v-else class="runtime-plugin-list">
-			<div
-				v-for="plugin in projectRuntimePlugins"
-				:key="plugin.id"
-				class="runtime-plugin-card"
-			>
+			<div v-for="plugin in runtimePlugins" :key="plugin.id" class="runtime-plugin-card">
 				<div class="runtime-plugin-head">
-					<span class="runtime-plugin-title">{{ plugin.title ?? plugin.id }}</span>
+					<label class="runtime-plugin-toggle">
+						<input
+							type="checkbox"
+							:checked="pluginEnabled(plugin.id)"
+							@change="setPluginEnabled(plugin.id, $event)"
+						/>
+						<span class="runtime-plugin-title">{{ plugin.title ?? plugin.id }}</span>
+					</label>
 					<span class="runtime-plugin-meta">{{ plugin.id }}</span>
 					<span v-if="plugin.version" class="runtime-plugin-meta"
 						>v{{ plugin.version }}</span
 					>
 					<span
-						v-if="plugin.enabled === false"
+						v-if="!pluginEnabled(plugin.id)"
 						class="runtime-plugin-meta runtime-plugin-disabled"
 					>
 						{{ t('components.extensions.runtime-plugin-disabled') }}
@@ -43,45 +46,34 @@
 			</div>
 		</div>
 
-		<template v-if="runtimeRegistryState.plugins.length > 0">
-			<div class="runtime-section-title">
-				{{ t('components.extensions.runtime-registry-plugins') }}
-			</div>
-			<div class="runtime-plugin-list">
-				<div
-					v-for="plugin in runtimeRegistryState.plugins"
-					:key="plugin.id"
-					class="runtime-plugin-card"
-				>
-					<div class="runtime-plugin-head">
-						<span class="runtime-plugin-title">{{ plugin.title ?? plugin.id }}</span>
-						<span class="runtime-plugin-meta">{{ plugin.id }}</span>
-					</div>
-					<p v-if="plugin.description" class="runtime-plugin-desc">
-						{{ plugin.description }}
-					</p>
-				</div>
-			</div>
-		</template>
-
-		<template v-if="runtimeRegistryState.commands.length > 0">
+		<template v-if="runtimeCommands.length > 0">
 			<div class="runtime-section-title">
 				{{ t('components.extensions.runtime-commands') }}
 			</div>
 			<ul class="runtime-command-list">
 				<li
-					v-for="command in runtimeRegistryState.commands"
+					v-for="command in runtimeCommands"
 					:key="command.id"
 					class="runtime-command-row"
 				>
 					<div class="runtime-command-main">
-						<div class="runtime-plugin-title">{{ command.title ?? command.id }}</div>
+						<label class="runtime-plugin-toggle">
+							<input
+								type="checkbox"
+								:checked="commandEnabled(command.id)"
+								@change="setCommandEnabled(command.id, $event)"
+							/>
+							<span class="runtime-plugin-title">{{
+								command.title ?? command.id
+							}}</span>
+						</label>
 						<div class="runtime-plugin-meta">
 							{{ command.id }} ·
 							{{ plugins[command.pluginId ?? ''] ?? command.pluginId }}
 						</div>
 					</div>
 					<button
+						v-if="isEditorRuntimeCommand(command)"
 						type="button"
 						class="runtime-run-button"
 						:disabled="runningCommand === command.id"
@@ -98,16 +90,26 @@
 			<pre v-if="commandOutput" class="runtime-command-output">{{ commandOutput }}</pre>
 		</template>
 
-		<template v-if="runtimeRegistryState.systems.length > 0">
+		<template v-if="runtimeScripts.length > 0">
+			<div class="runtime-section-title">
+				{{ t('components.extensions.runtime-scripts') }}
+			</div>
+			<ul class="runtime-system-list">
+				<li v-for="script in runtimeScripts" :key="script.id" class="runtime-system-row">
+					<span class="runtime-plugin-title">{{ script.title ?? script.id }}</span>
+					<span class="runtime-plugin-meta">
+						{{ script.role ?? 'script' }} · {{ script.id }}
+					</span>
+				</li>
+			</ul>
+		</template>
+
+		<template v-if="runtimeSystems.length > 0">
 			<div class="runtime-section-title">
 				{{ t('components.extensions.runtime-systems') }}
 			</div>
 			<ul class="runtime-system-list">
-				<li
-					v-for="system in runtimeRegistryState.systems"
-					:key="system.id"
-					class="runtime-system-row"
-				>
+				<li v-for="system in runtimeSystems" :key="system.id" class="runtime-system-row">
 					<span class="runtime-plugin-title">{{ system.title ?? system.id }}</span>
 					<span class="runtime-plugin-meta">{{ system.id }}</span>
 				</li>
@@ -119,16 +121,25 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 import type { RuntimeCommandSchema, RuntimePluginSchema } from '@yami/plugin-sdk';
 import type { Disposable } from '@yami/plugin-sdk';
 import type { PluginHost } from '@yami/plugin-host';
 import RuntimeParameterField from '@app/components/plugins/RuntimeParameterField.vue';
 import { Toast } from '@app/components/toast';
+import { Data } from '@app/data/data-object.ts';
+import { File } from '@app/file/file-system-core.ts';
+import { Command } from '@app/commands/command-object.ts';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 import {
+	activeRuntimeCommands,
+	activeRuntimePlugins,
+	activeRuntimeScripts,
 	executeRuntimeCommand,
-	projectRuntimePlugins,
-	runtimeRegistryState
+	isEditorRuntimeCommand,
+	matchesRuntimeTemplate,
+	runtimeRegistryState,
+	runtimeTemplate
 } from '@app/plugins/runtime-bridge';
 import {
 	parameterToFieldDescriptor,
@@ -136,9 +147,16 @@ import {
 } from '@app/plugins/runtime-plugin-adapter';
 
 const { t } = useI18n();
+const runtimePlugins = computed(() => activeRuntimePlugins());
+const runtimeCommands = computed(() => activeRuntimeCommands());
+const runtimeScripts = computed(() => activeRuntimeScripts());
+const runtimeSystems = computed(() => runtimeRegistryState.systems.filter(matchesRuntimeTemplate));
+const currentTemplate = computed(() => runtimeTemplate.value);
 const host = shallowRef<PluginHost | null>(null);
 const plugins = reactive<Record<string, string>>({});
 const values = reactive<Record<string, Record<string, unknown>>>({});
+const enabled = reactive<Record<string, boolean>>({});
+const commandEnabledState = reactive<Record<string, boolean>>({});
 const runningCommand = ref('');
 const commandOutput = ref('');
 const fieldComponents = shallowRef<Array<{ type: string; component: unknown; pluginId: string }>>(
@@ -152,8 +170,62 @@ function messageOf(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
-function descriptorsOf(plugin: RuntimePluginSchema): RuntimeFieldDescriptor[] {
-	return (plugin.parameters ?? []).map(parameterToFieldDescriptor);
+const descriptorsOf = (plugin: RuntimePluginSchema): RuntimeFieldDescriptor[] =>
+	(plugin.parameters ?? []).map(parameterToFieldDescriptor);
+
+function projectRuntimePlugin(pluginId: string) {
+	return Array.isArray(Data.plugins)
+		? (
+				Data.plugins as Array<{
+					id: string;
+					enabled?: boolean;
+					parameters?: Record<string, unknown>;
+				}>
+			).find((entry) => entry.id === pluginId)
+		: undefined;
+}
+
+function projectRuntimeCommand(commandId: string) {
+	return Array.isArray(Data.commands)
+		? (
+				Data.commands as Array<{
+					id: string;
+					enabled?: boolean;
+					alias?: string;
+					keywords?: string;
+				}>
+			).find((entry) => entry.id === commandId)
+		: undefined;
+}
+
+function ensureProjectRuntimePlugin(pluginId: string) {
+	if (!Array.isArray(Data.plugins)) return null;
+	let item = projectRuntimePlugin(pluginId);
+	if (!item) {
+		item = { id: pluginId, enabled: true, parameters: {} };
+		(Data.plugins as unknown as Array<unknown>).push(item);
+	}
+	if (!item.parameters) item.parameters = {};
+	return item;
+}
+
+function planProjectSave(key: 'plugins' | 'commands'): void {
+	const project = (Data.manifest as { project?: Record<string, unknown> } | null)?.project;
+	if (project && key in project) File.planToSave!(project[key]);
+}
+
+function pluginEnabled(pluginId: string): boolean {
+	return enabled[pluginId] ?? true;
+}
+
+function setPluginEnabled(pluginId: string, event: Event): void {
+	const next = (event.target as HTMLInputElement).checked;
+	enabled[pluginId] = next;
+	const item = ensureProjectRuntimePlugin(pluginId);
+	if (item) {
+		item.enabled = next;
+		planProjectSave('plugins');
+	}
 }
 
 function parameterValue(pluginId: string, descriptor: RuntimeFieldDescriptor): unknown {
@@ -165,6 +237,30 @@ function parameterValue(pluginId: string, descriptor: RuntimeFieldDescriptor): u
 function setParameterValue(pluginId: string, key: string, value: unknown): void {
 	const stored = (values[pluginId] ??= {});
 	stored[key] = value;
+	const item = ensureProjectRuntimePlugin(pluginId);
+	if (item) {
+		item.parameters![key] = value;
+		planProjectSave('plugins');
+	}
+}
+
+function commandEnabled(commandId: string): boolean {
+	return commandEnabledState[commandId] ?? true;
+}
+
+function setCommandEnabled(commandId: string, event: Event): void {
+	const next = (event.target as HTMLInputElement).checked;
+	commandEnabledState[commandId] = next;
+	if (Array.isArray(Data.commands)) {
+		let item = projectRuntimeCommand(commandId);
+		if (!item) {
+			item = { id: commandId, enabled: next, alias: '', keywords: '' };
+			(Data.commands as unknown as Array<unknown>).push(item);
+		}
+		item.enabled = next;
+		planProjectSave('commands');
+		Command.custom.loadCommandList?.();
+	}
 }
 
 function componentFor(descriptor: RuntimeFieldDescriptor): unknown {
@@ -209,22 +305,37 @@ async function runRuntimeCommand(command: RuntimeCommandSchema): Promise<void> {
 }
 
 watch(
-	projectRuntimePlugins,
-	(next) => {
-		for (const plugin of next) {
+	() => [currentTemplate.value, runtimeProjectPluginsValue(), runtimeProjectCommandsValue()],
+	() => {
+		for (const plugin of activeRuntimePlugins()) {
+			const projectItem = projectRuntimePlugin(plugin.id);
+			enabled[plugin.id] = projectItem ? projectItem.enabled !== false : true;
 			const stored = (values[plugin.id] ??= {});
 			for (const parameter of plugin.parameters ?? []) {
 				if (!(parameter.key in stored)) {
 					stored[parameter.key] =
-						plugin.values && parameter.key in plugin.values
+						projectItem?.parameters?.[parameter.key] ??
+						(plugin.values && parameter.key in plugin.values
 							? plugin.values[parameter.key]
-							: (parameter.value ?? parameter.default);
+							: (parameter.value ?? parameter.default));
 				}
 			}
+		}
+		for (const command of activeRuntimeCommands()) {
+			const projectItem = projectRuntimeCommand(command.id);
+			commandEnabledState[command.id] = projectItem ? projectItem.enabled !== false : true;
 		}
 	},
 	{ immediate: true }
 );
+
+function runtimeProjectPluginsValue(): number {
+	return runtimeRegistryState.plugins.length;
+}
+
+function runtimeProjectCommandsValue(): number {
+	return runtimeRegistryState.commands.length;
+}
 
 onMounted(() => {
 	void (async () => {
@@ -249,7 +360,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.runtime-plugins-panel {
+#runtime-plugins-panel {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
@@ -293,6 +404,13 @@ onBeforeUnmount(() => {
 
 	.runtime-plugin-title {
 		font-weight: 600;
+	}
+
+	.runtime-plugin-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		cursor: pointer;
 	}
 
 	.runtime-plugin-meta {
@@ -364,7 +482,7 @@ onBeforeUnmount(() => {
 	}
 }
 
-.runtime-parameter-field {
+#runtime-plugins-panel .runtime-parameter-field {
 	display: flex;
 	flex-direction: column;
 	gap: 3px;

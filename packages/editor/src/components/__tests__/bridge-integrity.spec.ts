@@ -31,7 +31,7 @@ describe('迁移桥接目标完整性（防迁移遗漏/拼写错误——9.101 
 			'module',
 			'palette',
 			'particle',
-			'plugin',
+			'plugins',
 			'printer',
 			'title',
 			'tools',

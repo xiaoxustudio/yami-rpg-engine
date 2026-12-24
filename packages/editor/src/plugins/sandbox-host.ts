@@ -128,7 +128,7 @@ class SandboxedPlugin {
 		});
 		const init: SandboxPluginInit = {
 			pluginId: this.pluginId,
-			entryUrl: this.installed.entryUrl,
+			entryUrl: this.installed.entryUrl ?? '',
 			runtimeUrl: runtimeUrl(),
 			styleUrl: this.installed.styleUrl,
 			sharedModules: sharedModuleUrls(),
@@ -297,6 +297,7 @@ class SandboxedPlugin {
 export function loadSandboxedPlugin(
 	installed: InstalledPluginSource
 ): Promise<{ default: PluginDefinition }> {
+	if (!installed.entryUrl) return Promise.resolve({ default: {} });
 	return Promise.resolve({
 		default: createSandboxedPluginDefinition(installed)
 	});

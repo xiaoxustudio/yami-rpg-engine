@@ -9,7 +9,6 @@ import { getTitleStore } from '@app/stores/title.ts';
 import { getBrowserStore } from '@app/stores/browser.ts';
 import { getLogStore } from '@app/stores/log.ts';
 import { getParticleStore } from '@app/stores/particle.ts';
-import { getPluginStore } from '@app/stores/plugin.ts';
 import { getSelectorStore } from '@app/stores/selector.ts';
 import { getUIStore } from '@app/stores/ui.ts';
 
@@ -33,7 +32,6 @@ function saveProject(this: typeof Editor) {
 			project as { browser: { view?: number; folders?: string[] } }
 		);
 		getSelectorStore().saveToProject(project);
-		getPluginStore().saveToProject(project);
 		getTitleStore().saveToProject(project);
 
 		const json = JSON.stringify(project, null, 2);

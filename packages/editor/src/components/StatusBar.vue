@@ -1,5 +1,5 @@
 <template>
-	<div v-if="entries.length > 0" class="yami-status-bar" role="status">
+	<div v-if="entries.length > 0" id="yami-status-bar" class="yami-status-bar" role="status">
 		<div class="yami-status-bar-group">
 			<template v-for="entry in leftEntries" :key="entry.id">
 				<PluginComponentHost
@@ -122,11 +122,11 @@ watch(
 </script>
 
 <style lang="scss">
-:root.yami-has-statusbar #workspace-page-manager {
+:root[class~='yami-has-statusbar'] #workspace-page-manager {
 	bottom: 22px;
 }
 
-.yami-status-bar {
+#yami-status-bar {
 	display: flex;
 	position: fixed;
 	left: 0;
@@ -199,7 +199,7 @@ watch(
 	}
 }
 
-.plugin-component-error {
+[class~='plugin-component-error'] {
 	color: var(--ym-color-text-error, #e05a4d);
 	font-size: 11px;
 }

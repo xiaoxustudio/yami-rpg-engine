@@ -20,7 +20,11 @@ if (!target) {
 }
 
 const assembleDir = path.join(ROOT, 'out', target.resource);
-const watchDirs = [path.join(ROOT, 'runtime'), path.join(ROOT, 'languages', target.id)];
+const watchDirs = [
+	path.join(ROOT, 'runtime'),
+	path.join(ROOT, 'languages', target.id),
+	path.join(ROOT, '../../plugins')
+];
 
 function resolveViteBin() {
 	try {

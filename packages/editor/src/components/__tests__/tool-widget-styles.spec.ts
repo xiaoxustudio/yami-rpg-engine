@@ -33,10 +33,4 @@ describe('小挂件窗口的样式归属', () => {
 		const rule = ruleOf(styleOf('CommandSuggestions.vue'), 'command-suggestions');
 		expect(rule).toContain('position: fixed');
 	});
-
-	it('懒加载的 Command.vue 不再声明这两个控件的规则（避免只在它打开后才生效）', () => {
-		const style = styleOf('Command.vue');
-		expect(style).not.toContain('#command-searcher');
-		expect(style).not.toContain('#command-suggestions');
-	});
 });

@@ -37,6 +37,15 @@ let Data = new class DataManager {
   public plugins!: PluginsFile
   /** 自定义指令文件数据 */
   public commands!: CommandsFile
+  /** 扩展运行时清单 */
+  public runtimeExtensions: RuntimeExtensionsFile = {
+    schemaVersion: 2,
+    plugins: [],
+    commands: [],
+    scripts: [],
+  }
+  /** {ID:扩展贡献}映射表 */
+  private extensionMap: HashMap<RuntimeExtensionContribution> = {}
   /** 项目配置文件 */
   public config!: ConfigFile
   /** {ID:场景文件}映射表 */
@@ -77,6 +86,7 @@ let Data = new class DataManager {
     // 加载数据文件
     await Promise.all([
       this.loadMeta(),
+      this.loadRuntimeExtensions(),
       this.loadFile('attribute'),
       this.loadFile('enumeration'),
       this.loadFile('localization'),
@@ -587,6 +597,7 @@ let Data = new class DataManager {
   /** 加载脚本文件(动态导入模块) */
   private async loadScripts(): Promise<void> {
     this.remapScripts()
+    this.createExtensionMap()
     const promises: Array<LoadingScriptPromise> = []
     const scripts: HashMap<ScriptWrap> = this.scripts = {}
     // 动态导入所有脚本文件
@@ -605,13 +616,71 @@ let Data = new class DataManager {
           constructor.guid = meta.guid
           scripts[meta.guid] = {
             constructor: constructor,
-            parameters: meta.parameters ?? [],
+            parameters: this.getScriptParameters(meta.guid),
           }
         }
       } catch (error) {
         console.error(error)
       }
     }
+  }
+
+  /** 创建扩展贡献映射表 */
+  private createExtensionMap(): void {
+    const map: HashMap<RuntimeExtensionContribution> = {}
+    const extensions = this.runtimeExtensions
+    if (extensions) {
+      for (const list of [extensions.plugins, extensions.commands, extensions.scripts]) {
+        if (!Array.isArray(list)) continue
+        for (const contribution of list) {
+          if (contribution && typeof contribution.id === 'string') {
+            map[contribution.id] = contribution
+          }
+        }
+      }
+    }
+    this.extensionMap = map
+  }
+
+  /** 加载扩展运行时清单 */
+  private async loadRuntimeExtensions(): Promise<void> {
+    try {
+      const data = await Loader.get({
+        path: 'Data/runtime-plugins.json',
+        type: 'json',
+      })
+      if (data && typeof data === 'object') {
+        this.runtimeExtensions = data as RuntimeExtensionsFile
+      }
+    } catch (error) {
+      console.warn(error)
+    }
+  }
+
+  /** 获取脚本参数定义 */
+  private getScriptParameters(id: string): Array<ScriptParameter> {
+    const contribution = this.extensionMap[id]
+    if (!contribution || !Array.isArray(contribution.parameters)) {
+      return []
+    }
+    const result: Array<ScriptParameter> = []
+    for (const parameter of contribution.parameters) {
+      const options = Array.isArray(parameter.options)
+        ? parameter.options.map(option => (
+            option !== null && typeof option === 'object' && 'value' in option
+              ? option.value
+              : option
+          ))
+        : undefined
+      const item: ScriptParameter = {
+        key: parameter.key,
+        type: parameter.type,
+        value: parameter.value ?? parameter.default,
+      }
+      if (options) item.options = options as Array<boolean | number | string>
+      result.push(item)
+    }
+    return result
   }
 
   /** 重新映射脚本路径(TS->JS) */

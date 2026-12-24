@@ -123,6 +123,12 @@
 							</p>
 
 							<dl class="extensions-meta">
+								<dt>{{ t('components.extensions.type') }}</dt>
+								<dd>{{ kindLabel(selected.kind) }}</dd>
+								<dt v-if="selected.template">
+									{{ t('components.extensions.template') }}
+								</dt>
+								<dd v-if="selected.template">{{ selected.template }}</dd>
 								<dt>{{ t('components.extensions.source') }}</dt>
 								<dd>{{ selected.source }}</dd>
 								<dt v-if="selected.author">
@@ -531,6 +537,10 @@ function pluginSourceLabel(plugin: PluginRecordSnapshot): string {
 	return t('components.extensions.installed');
 }
 
+function kindLabel(kind: string): string {
+	return t(`components.extensions.kind-${kind}`);
+}
+
 function settingKey(record: ContributionRecord<SettingsContribution>): string {
 	return `${record.pluginId}:${record.id}`;
 }
@@ -906,7 +916,7 @@ onBeforeUnmount(() => {
 	height: 640px;
 }
 
-.extensions {
+#extensions .extensions {
 	display: flex;
 	height: 100%;
 	min-height: 0;

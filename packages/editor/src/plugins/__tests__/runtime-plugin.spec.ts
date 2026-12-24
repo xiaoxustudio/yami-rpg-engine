@@ -1,15 +1,58 @@
 import { describe, expect, it } from 'vitest';
 import {
-	metaToRuntimePlugin,
 	parameterToFieldDescriptor,
 	parameterToRuntimeSchema
 } from '@app/plugins/runtime-plugin-adapter';
-import { loadProjectRuntimePlugins } from '@app/plugins/runtime-project-sync';
-import { projectRuntimePlugins, syncProjectRuntimePlugins } from '@app/plugins/runtime-bridge';
+import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
+import { PluginHost } from '@yami/plugin-host';
+import {
+	activeRuntimeCommands,
+	activeRuntimePlugins,
+	activeRuntimeScripts,
+	attachRuntimeBridge,
+	runtimeRegistryState,
+	runtimeTemplate,
+	setRuntimeTemplate
+} from '@app/plugins/runtime-bridge';
+import { buildRuntimeMetaMap, lookupRuntimeMeta } from '@app/plugins/runtime-meta';
 import { buildRuntimePluginPackage } from '@app/plugins/runtime-plugin-package';
 
+const templateManifest: PluginManifest = {
+	manifestVersion: 2,
+	id: 'template-arpg.demo',
+	kind: 'command',
+	template: 'template-arpg',
+	version: '1.0.0',
+	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
+	contributes: {
+		'runtime.plugins': [
+			{
+				id: 'plugin-runtime',
+				title: 'Runtime Plugin',
+				parameters: [{ key: 'count', type: 'number', title: 'Count', default: 1 }]
+			}
+		],
+		'runtime.commands': [
+			{
+				id: 'command-runtime',
+				title: 'Runtime Command',
+				keywords: 'runtimeCommand',
+				parameters: [{ key: 'target', type: 'actor-getter', title: 'Target' }]
+			}
+		],
+		'runtime.scripts': [
+			{
+				id: 'script-runtime',
+				title: 'Runtime Script',
+				role: 'scene',
+				parameters: [{ key: 'speed', type: 'number', title: 'Speed' }]
+			}
+		]
+	}
+};
+
 describe('runtime plugin adapter', () => {
-	it('maps JSDoc parameter shapes into runtime parameter schemas and field descriptors', () => {
+	it('maps parameter shapes into runtime parameter schemas and field descriptors', () => {
 		const schema = parameterToRuntimeSchema({
 			key: 'count',
 			type: 'number',
@@ -61,47 +104,69 @@ describe('runtime plugin adapter', () => {
 		expect(custom.kind).toBe('custom');
 		expect(custom.fieldType).toBe('variable-getter');
 	});
+});
 
-	it('adapts project plugin items and their meta into RuntimePluginSchema', () => {
-		const plugin = metaToRuntimePlugin({
-			item: { id: 'p1', enabled: true, parameters: { count: 2 } },
-			meta: {
-				overview: {
-					plugin: 'Inventory+',
-					author: 'Yami',
-					version: '1.2.0',
-					desc: 'Inventory helpers',
-					requires: [{ plugin: 'base', version: '>=1.0.0' }],
-					code: '/** @plugin */'
-				},
-				parameters: [{ key: 'count', type: 'number', value: 1 }]
-			}
+describe('template-linked runtime extensions', () => {
+	it('registers runtime plugins, commands and scripts by template and filters them reactively', async () => {
+		const host = new PluginHost({ editorVersion: '1.0.0', coreVersion: '1.0.0' });
+		await host.addSource({
+			manifest: templateManifest,
+			load: () => ({ default: definePlugin({}) })
 		});
-		expect(plugin).toMatchObject({
-			id: 'p1',
-			title: 'Inventory+',
-			author: 'Yami',
-			version: '1.2.0',
-			enabled: true,
-			description: 'Inventory helpers',
-			requires: [{ id: 'base', version: '>=1.0.0' }],
-			values: { count: 2 }
+		await host.addSource({
+			manifest: {
+				manifestVersion: 2,
+				id: 'editor.only',
+				kind: 'editor',
+				version: '1.0.0',
+				contributes: {
+					'runtime.commands': [{ id: 'editor-command', title: 'Editor Command' }]
+				}
+			},
+			load: () => ({ default: definePlugin({}) })
 		});
-		expect(plugin.parameters?.[0]).toMatchObject({ key: 'count', type: 'number' });
+		attachRuntimeBridge(host);
+		expect(runtimeRegistryState.commands.map((command) => command.id)).toEqual([
+			'command-runtime',
+			'editor-command'
+		]);
+		setRuntimeTemplate('');
+		expect(activeRuntimeCommands().map((command) => command.id)).toEqual(['editor-command']);
+		setRuntimeTemplate('template-arpg');
+		expect(activeRuntimePlugins().map((plugin) => plugin.id)).toEqual(['plugin-runtime']);
+		expect(activeRuntimeCommands().map((command) => command.id)).toEqual([
+			'command-runtime',
+			'editor-command'
+		]);
+		expect(activeRuntimeScripts().map((script) => script.id)).toEqual(['script-runtime']);
+		const meta = buildRuntimeMetaMap();
+		expect(meta['command-runtime']?.parameters[0]).toMatchObject({
+			key: 'target',
+			type: 'actor-getter',
+			alias: 'Target'
+		});
+		expect(lookupRuntimeMeta('plugin-runtime')?.overview.plugin).toBe('Runtime Plugin');
+		expect(runtimeTemplate.value).toBe('template-arpg');
 	});
 
-	it('loads project runtime plugins from a source and exports a package', async () => {
-		const plugins = await loadProjectRuntimePlugins({
-			items: [{ id: 'p1', enabled: false }, { id: 'p2' }],
-			loadMeta: (id) => (id === 'p1' ? { overview: { desc: 'one' } } : null)
+	it('exports a versioned runtime extension package', () => {
+		const packaged = buildRuntimePluginPackage({
+			plugins: [
+				{
+					id: 'p1',
+					title: 'P1',
+					template: 'template-arpg',
+					parameters: [],
+					values: {}
+				}
+			],
+			commands: [{ id: 'c1', title: 'C1', template: 'template-arpg', parameters: [] }],
+			scripts: [{ id: 's1', title: 'S1', template: 'template-arpg', role: 'scene' }]
 		});
-		expect(plugins).toHaveLength(2);
-		expect(plugins[0]).toMatchObject({ id: 'p1', description: 'one', enabled: false });
-		expect(projectRuntimePlugins.value).toHaveLength(2);
-		const packaged = buildRuntimePluginPackage(plugins);
-		expect(packaged.schemaVersion).toBe(1);
-		expect(packaged.plugins.map((entry) => entry.id)).toEqual(['p1', 'p2']);
-		syncProjectRuntimePlugins([]);
-		expect(projectRuntimePlugins.value).toEqual([]);
+		expect(packaged.schemaVersion).toBe(2);
+		expect(packaged.template).toBe('template-arpg');
+		expect(packaged.plugins.map((entry) => entry.id)).toEqual(['p1']);
+		expect(packaged.commands.map((entry) => entry.id)).toEqual(['c1']);
+		expect(packaged.scripts.map((entry) => entry.id)).toEqual(['s1']);
 	});
 });

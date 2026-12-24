@@ -22,10 +22,12 @@ function baseName(file: string): string {
 export function currentProjectSummary(): ProjectSummary {
 	const config = Editor.config;
 	const project = config && typeof config.project === 'string' ? config.project : '';
+	const template = Editor.project?.template;
 	return {
 		open: Editor.state === 'open',
 		name: project ? baseName(project) : '',
-		path: project
+		path: project,
+		template: typeof template === 'string' ? template : undefined
 	};
 }
 

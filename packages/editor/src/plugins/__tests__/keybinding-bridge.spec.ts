@@ -9,10 +9,11 @@ import {
 
 function manifest(id: string, keybindings: Record<string, string[]>): PluginManifest {
 	return {
-		manifestVersion: 1,
+		manifestVersion: 2,
+		kind: 'editor',
 		id,
 		version: '1.0.0',
-		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 		contributes: {
 			commands: Object.entries(keybindings).map(([commandId, keys]) => ({
 				id: commandId,

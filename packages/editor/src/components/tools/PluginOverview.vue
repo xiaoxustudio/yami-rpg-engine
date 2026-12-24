@@ -32,7 +32,7 @@
 			{{ hasAnyOverview ? '\n\n' : '' }}
 			<div v-for="parameter in meta.parameters" :key="parameter.key" class="plugin-wrap text">
 				<div class="plugin-key text">
-					{{ langMap?.get(parameter.alias) ?? parameter.key }}
+					{{ langMap?.get(parameter.alias) || parameter.key }}
 				</div>
 				<div class="plugin-label text">:</div>
 				<template
@@ -57,18 +57,25 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Data } from '@app/data/data-object.ts';
 import { File } from '@app/file/file-system-core.ts';
-import type { OverviewShape, ParameterShape, PluginMetaShape } from '@app/plugin/plugin.ts';
+import type {
+	RuntimeMetaOverviewShape,
+	RuntimeMetaParameterShape,
+	RuntimeMetaShape
+} from '@app/plugins/runtime-meta';
+import { buildRuntimeMetaMap } from '@app/plugins/runtime-meta';
 
 const { t } = useI18n();
 
-const props = withDefaults(defineProps<{ meta: PluginMetaShape | null; detailed: boolean }>(), {
+const props = withDefaults(defineProps<{ meta: RuntimeMetaShape | null; detailed: boolean }>(), {
 	meta: null,
 	detailed: false
 });
 
 const get = (key: string) => t('plugin.' + key);
 
-const overview = computed<OverviewShape>(() => props.meta?.overview ?? ({} as OverviewShape));
+const overview = computed<RuntimeMetaOverviewShape>(
+	() => props.meta?.overview ?? ({} as RuntimeMetaOverviewShape)
+);
 const langMap = computed(() => props.meta?.langMap.update());
 const states = computed(() => props.meta?.manager.states ?? {});
 
@@ -78,10 +85,11 @@ const hasOverviewText = computed(() => hasTitleOrAuthor.value || !!overview.valu
 const missing = computed(() => {
 	const requires = overview.value.requires ?? [];
 	if (!requires.length) return [];
-	const guidMap = Data.manifest?.guidMap ?? {};
+	const metaMap = buildRuntimeMetaMap();
 	const loaded = new Set<string>();
+	const guidMap = Data.manifest?.guidMap ?? {};
 	for (const id in guidMap) {
-		const plugin = guidMap[id]?.overview?.plugin;
+		const plugin = metaMap[id]?.overview?.plugin ?? guidMap[id]?.overview?.plugin;
 		if (plugin) loaded.add(plugin);
 	}
 	return requires.filter((req) => !loaded.has(req.plugin));
@@ -111,7 +119,9 @@ const parameterSegments = computed(() => {
 	return map;
 });
 
-const typeSegments = (parameter: ParameterShape): { separator: boolean; text: string }[] => {
+const typeSegments = (
+	parameter: RuntimeMetaParameterShape
+): { separator: boolean; text: string }[] => {
 	const { type, filter } = parameter;
 	if (type === 'attribute' || type === 'attribute-key') {
 		let attrType = 'attribute';

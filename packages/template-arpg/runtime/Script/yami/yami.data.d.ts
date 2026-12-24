@@ -286,6 +286,43 @@ type CommandsFile = Array<{
   parameters: {} //+
 }>
 
+/** 扩展参数选项 */
+interface RuntimeExtensionParameterOption {
+  label?: string
+  value: any
+}
+
+/** 扩展参数定义 */
+interface RuntimeExtensionParameter {
+  key: string
+  type: string
+  value?: any
+  default?: any
+  options?: Array<RuntimeExtensionParameterOption | boolean | number | string>
+  [key: string]: any
+}
+
+/** 扩展贡献项 */
+interface RuntimeExtensionContribution {
+  id: string
+  title?: string
+  description?: string
+  script?: string
+  template?: string
+  pluginId?: string
+  parameters?: Array<RuntimeExtensionParameter>
+  [key: string]: any
+}
+
+/** 扩展运行时清单 */
+type RuntimeExtensionsFile = {
+  schemaVersion: number
+  template?: string
+  plugins: Array<RuntimeExtensionContribution>
+  commands: Array<RuntimeExtensionContribution>
+  scripts: Array<RuntimeExtensionContribution>
+}
+
 /** 事件数据 */
 interface EventData {
   type: string

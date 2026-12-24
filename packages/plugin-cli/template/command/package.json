@@ -1,0 +1,43 @@
+{
+	"name": "yami-plugin-__PLUGIN_SLUG__",
+	"version": "0.1.0",
+	"private": true,
+	"description": "__PLUGIN_DESCRIPTION__",
+	"type": "module",
+	"scripts": {
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack"
+	},
+	"devDependencies": {},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "__PLUGIN_ID__",
+			"kind": "command",
+			"template": "__PLUGIN_TEMPLATE_ID__",
+			"displayName": "__PLUGIN_NAME__",
+			"description": "__PLUGIN_DESCRIPTION__",
+			"author": "__PLUGIN_AUTHOR__",
+			"version": "0.1.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.commands": [
+					{
+						"id": "__PLUGIN_ID__.command",
+						"title": "__PLUGIN_NAME__",
+						"description": "__PLUGIN_DESCRIPTION__",
+						"script": "Assets/Extensions/__PLUGIN_SLUG__/command.ts"
+					}
+				]
+			}
+		}
+	}
+}

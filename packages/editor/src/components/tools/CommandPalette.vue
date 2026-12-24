@@ -61,7 +61,8 @@ import TitleBar from '@app/components/common/TitleBar.vue';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
-import { executeRuntimeCommand, runtimeRegistryState } from '@app/plugins/runtime-bridge';
+import { executeRuntimeCommand } from '@app/plugins/runtime-bridge';
+import { activeRuntimeCommands, isEditorRuntimeCommand } from '@app/plugins/runtime-bridge';
 import { Window } from '@app/tools/window-object.ts';
 
 type CommandRecord = ContributionRecord<CommandContribution>;
@@ -113,7 +114,8 @@ const entries = computed<PaletteEntry[]>(() => {
 		pluginId: record.pluginId,
 		record
 	}));
-	for (const command of runtimeRegistryState.commands) {
+	for (const command of activeRuntimeCommands()) {
+		if (!isEditorRuntimeCommand(command)) continue;
 		if (list.some((entry) => entry.id === command.id)) continue;
 		list.push({
 			key: `runtime:${command.id}`,
@@ -214,7 +216,7 @@ onBeforeUnmount(() => {
 	height: 440px;
 }
 
-.command-palette {
+#commandPalette .command-palette {
 	display: flex;
 	flex-direction: column;
 	height: 100%;

@@ -63,8 +63,6 @@ function initEditors(cluster: ClusterShape): void {
 	initSingleton('Project', cluster.Project);
 	initSingleton('Easing', cluster.Easing);
 	initSingleton('Team', cluster.Team);
-	initSingleton('PluginManager', cluster.PluginManager);
-	initSingleton('CustomCommand', cluster.CustomCommand);
 	initSingleton('Log', cluster.Log);
 	initSingleton('UpdateLog', cluster.UpdateLog);
 	initSingleton('Reference', cluster.Reference);

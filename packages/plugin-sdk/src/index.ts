@@ -1,5 +1,28 @@
-export const PLUGIN_API_VERSION = '1.0.0';
-export const PLUGIN_MANIFEST_VERSION = 1;
+export const PLUGIN_API_VERSION = '2.0.0';
+export const PLUGIN_MANIFEST_VERSION = 2;
+
+export type PluginKind = 'editor' | 'runtime' | 'command' | 'script';
+
+export const PLUGIN_KINDS: readonly PluginKind[] = ['editor', 'runtime', 'command', 'script'];
+
+export const TEMPLATE_IDS = /^[a-z0-9][a-z0-9._-]*$/;
+
+export function isPluginKind(value: unknown): value is PluginKind {
+	return typeof value === 'string' && PLUGIN_KINDS.includes(value as PluginKind);
+}
+
+export function isTemplateId(value: unknown): value is string {
+	return (
+		typeof value === 'string' &&
+		value.length > 0 &&
+		value.length <= 100 &&
+		TEMPLATE_IDS.test(value)
+	);
+}
+
+export function isTemplateLinkedKind(kind: PluginKind): boolean {
+	return kind === 'runtime' || kind === 'command' || kind === 'script';
+}
 
 export interface Disposable {
 	dispose(): void;
@@ -100,6 +123,7 @@ export interface ProjectSummary {
 	open: boolean;
 	name: string;
 	path: string;
+	template?: string;
 }
 
 export interface CoreInfo {
@@ -119,6 +143,7 @@ export interface CoreFacade {
 export type ActivationEvent =
 	| 'onStartup'
 	| 'onProjectOpen'
+	| `onTemplate:${string}`
 	| `onView:${string}`
 	| `onCommand:${string}`
 	| (string & {});
@@ -307,6 +332,10 @@ export interface RuntimePluginSchema {
 	values?: Record<string, unknown>;
 	code?: string;
 	order?: number;
+	template?: string;
+	script?: string;
+	files?: string[];
+	[k: string]: unknown;
 }
 
 export interface RuntimeCommandSchema {
@@ -317,6 +346,26 @@ export interface RuntimeCommandSchema {
 	parameters?: RuntimeParameterSchema[];
 	order?: number;
 	run?: (args?: Record<string, unknown>) => unknown;
+	template?: string;
+	alias?: string;
+	keywords?: string;
+	code?: string;
+	script?: string;
+	enabled?: boolean;
+	[k: string]: unknown;
+}
+
+export interface RuntimeScriptSchema {
+	id: string;
+	title?: string;
+	description?: string;
+	role?: string;
+	script?: string;
+	code?: string;
+	template?: string;
+	order?: number;
+	parameters?: RuntimeParameterSchema[];
+	[k: string]: unknown;
 }
 
 export interface RuntimeSystemSchema {
@@ -324,6 +373,7 @@ export interface RuntimeSystemSchema {
 	title?: string;
 	description?: string;
 	order?: number;
+	template?: string;
 	[k: string]: unknown;
 }
 
@@ -347,6 +397,7 @@ export interface ExtensionPointMap {
 	'project.templates': IdentifiedContribution;
 	'runtime.commands': RuntimeCommandSchema;
 	'runtime.plugins': RuntimePluginSchema;
+	'runtime.scripts': RuntimeScriptSchema;
 	'runtime.systems': RuntimeSystemSchema;
 }
 
@@ -373,6 +424,7 @@ export const EXTENSION_POINTS: readonly ExtensionPointId[] = [
 	'project.templates',
 	'runtime.commands',
 	'runtime.plugins',
+	'runtime.scripts',
 	'runtime.systems'
 ];
 
@@ -391,6 +443,8 @@ export interface PluginEngines {
 export interface PluginManifest {
 	manifestVersion: number;
 	id: string;
+	kind: PluginKind;
+	template?: string;
 	version: string;
 	displayName?: string;
 	description?: string;
@@ -481,6 +535,15 @@ export function validateManifest(raw: unknown): ManifestValidationResult {
 	}
 	if (!isPluginId(manifest.id)) {
 		issue(issues, 'id', '插件 id 必须是小写字母/数字/点/下划线/短横线组成的非空字符串');
+	}
+	if (!isPluginKind(manifest.kind)) {
+		issue(issues, 'kind', `kind 必须是 ${PLUGIN_KINDS.join(' / ')} 之一`);
+	} else if (isTemplateLinkedKind(manifest.kind)) {
+		if (!isTemplateId(manifest.template)) {
+			issue(issues, 'template', `kind 为 ${manifest.kind} 的插件必须声明合法的 template`);
+		}
+	} else if (manifest.template !== undefined && !isTemplateId(manifest.template)) {
+		issue(issues, 'template', 'template 必须是合法模板标识');
 	}
 	if (typeof manifest.version !== 'string' || !SEMVER.test(manifest.version)) {
 		issue(issues, 'version', 'version 必须是合法的 x.y.z 语义化版本');
@@ -870,6 +933,8 @@ export interface PluginLogger {
 
 export interface PluginInfo {
 	readonly id: string;
+	readonly kind: PluginKind;
+	readonly template?: string;
 	readonly version: string;
 	readonly displayName: string;
 	readonly description?: string;
@@ -879,7 +944,7 @@ export interface PluginInfo {
 }
 
 export interface PluginEventMap {
-	'project:opened': { name: string; path: string };
+	'project:opened': { name: string; path: string; template?: string };
 	'project:closed': Record<string, never>;
 	'project:saved': { name: string; path: string };
 	'command:executed': { commandId: string; pluginId: string };

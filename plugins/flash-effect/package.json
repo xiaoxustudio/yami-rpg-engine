@@ -1,0 +1,145 @@
+{
+	"name": "yami-plugin-flash-effect",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Flash Effect template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.flash-effect",
+			"kind": "runtime",
+			"template": "template-arpg",
+			"displayName": "Flash Effect",
+			"description": "Flash Effect extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.plugins": [
+					{
+						"id": "2f719d2d4b4cc48a",
+						"title": "Flash Effect",
+						"description": "Used to show the effect of damage to the actor",
+						"parameters": [
+							{
+								"key": "red",
+								"type": "number",
+								"title": "Tint - Red",
+								"minimum": -255,
+								"maximum": 255,
+								"decimals": 0,
+								"default": 100
+							},
+							{
+								"key": "green",
+								"type": "number",
+								"title": "Tint - Green",
+								"minimum": -255,
+								"maximum": 255,
+								"decimals": 0,
+								"default": 100
+							},
+							{
+								"key": "blue",
+								"type": "number",
+								"title": "Tint - Blue",
+								"minimum": -255,
+								"maximum": 255,
+								"decimals": 0,
+								"default": 100
+							},
+							{
+								"key": "gray",
+								"type": "number",
+								"title": "Tint - Gray",
+								"minimum": 0,
+								"maximum": 255,
+								"decimals": 0,
+								"default": 0
+							},
+							{
+								"key": "easingId",
+								"type": "easing",
+								"title": "Easing",
+								"default": ""
+							},
+							{
+								"key": "duration",
+								"type": "number",
+								"title": "Duration(ms)",
+								"default": 200
+							}
+						],
+						"script": "Assets/插件/全局插件/闪光效果.2f719d2d4b4cc48a.ts",
+						"version": "1.0",
+						"requires": []
+					}
+				],
+				"runtime.commands": [
+					{
+						"id": "d0570fb007a2bef5",
+						"title": "Play Flash Effect",
+						"description": "A Command for Flash Effect Plugin",
+						"parameters": [
+							{
+								"key": "actor",
+								"type": "option",
+								"title": "Target Actor",
+								"options": [
+									{
+										"label": "Trigger Actor",
+										"value": "trigger"
+									},
+									{
+										"label": "Skill Caster",
+										"value": "caster"
+									},
+									{
+										"label": "Local Variable",
+										"value": "local"
+									},
+									{
+										"label": "Global Variable",
+										"value": "global"
+									}
+								],
+								"default": "trigger"
+							},
+							{
+								"key": "localActorKey",
+								"type": "string",
+								"title": "Actor Variable",
+								"default": ""
+							},
+							{
+								"key": "globalActorKey",
+								"type": "variable",
+								"title": "Actor Variable",
+								"default": ""
+							}
+						],
+						"script": "Assets/插件/自定义指令/闪光效果.指令.d0570fb007a2bef5.ts",
+						"alias": "",
+						"keywords": "playFlashEffect",
+						"enabled": true
+					}
+				]
+			}
+		}
+	}
+}

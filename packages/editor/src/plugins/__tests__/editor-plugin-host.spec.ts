@@ -15,10 +15,11 @@ import {
 import { getEditorStore } from '@app/stores/editor';
 
 const PROBE_MANIFEST: PluginManifest = {
-	manifestVersion: 1,
+	manifestVersion: 2,
+	kind: 'editor',
 	id: 'acme.event.probe',
 	version: '1.0.0',
-	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 	contributes: { commands: [{ id: 'acme.event.probe', title: 'Probe' }] }
 };
 
@@ -36,7 +37,7 @@ describe('editor plugin host integration', () => {
 
 		const result = await host.executeCommand('yami.builtin.about');
 		expect(result).toEqual({
-			pluginApi: '1.0.0',
+			pluginApi: '2.0.0',
 			showVersion: true,
 			project: { open: true, name: 'MyGame.yamirpg', path: 'F:/demo/MyGame.yamirpg' }
 		});
@@ -67,7 +68,7 @@ describe('editor plugin host integration', () => {
 		expect(entry?.title).toBe('Extension Host Info');
 
 		const result = await runPluginCommand('yami.builtin.about');
-		expect(result).toMatchObject({ pluginApi: '1.0.0' });
+		expect(result).toMatchObject({ pluginApi: '2.0.0' });
 		expect(host.get('yami.builtin.welcome')?.state).toBe('active');
 	});
 
@@ -76,10 +77,11 @@ describe('editor plugin host integration', () => {
 		startPluginMenuBridge();
 		await host.addSource({
 			manifest: {
-				manifestVersion: 1,
+				manifestVersion: 2,
+				kind: 'editor',
 				id: 'acme.menu.probe',
 				version: '1.0.0',
-				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 				contributes: {
 					commands: [{ id: 'acme.menu.probe', title: 'Probe Command' }],
 					menus: [

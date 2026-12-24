@@ -12,7 +12,6 @@ import { h, reactive, render, watch } from 'vue';
 import { Path } from '@app/utils/config';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
-import { CustomCommand } from '@app/commands/custom-command-window.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Project } from '@app/data/project-settings-window.ts';
@@ -35,7 +34,6 @@ import { Resources } from '@app/module/resource.ts';
 import { WebServer } from '@app/services/ipc/webserver.ts';
 import { Palette } from '@app/palette/palette.ts';
 import { Particle } from '@app/particle/particle-window.ts';
-import { PluginManager } from '@app/plugin/plugin.ts';
 import { appendPluginMenuItems } from '@app/plugins/menu-bridge';
 import {
 	applyPluginTheme,
@@ -638,14 +636,6 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 						}
 					},
 					{
-						label: get('plugin'),
-						accelerator: 'F9',
-						enabled: open,
-						click: () => {
-							PluginManager.open!();
-						}
-					},
-					{
 						label: get('extensions'),
 						click: () => {
 							Window.openWith!('extensions');
@@ -655,14 +645,6 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 						label: get('commandPalette'),
 						click: () => {
 							Window.openWith!('commandPalette');
-						}
-					},
-					{
-						label: get('command'),
-						accelerator: 'F10',
-						enabled: open,
-						click: () => {
-							CustomCommand.open!();
 						}
 					},
 					{
@@ -1100,14 +1082,8 @@ Menubar.keydown = function (this: typeof Menubar, event: KeyboardEvent) {
 			case 'F8':
 				Localization.open();
 				break;
-			case 'F9':
-				PluginManager.open!();
-				break;
 			case 'F4':
 				Title.playGame!();
-				break;
-			case 'F10':
-				CustomCommand.open!();
 				break;
 			case 'KeyF':
 				Palette.flipTiles!();

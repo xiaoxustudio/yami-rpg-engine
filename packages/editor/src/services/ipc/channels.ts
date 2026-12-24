@@ -135,7 +135,7 @@ export interface InstalledPluginSourceInfo {
 	displayName: string;
 	dir: string;
 	dirName: string;
-	entry: string;
+	entry?: string;
 	style?: string;
 	manifest: Record<string, unknown>;
 }

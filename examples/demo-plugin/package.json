@@ -11,8 +11,9 @@
 	},
 	"yami": {
 		"plugin": {
-			"manifestVersion": 1,
+			"manifestVersion": 2,
 			"id": "demo.hello",
+			"kind": "editor",
 			"displayName": "Demo: Hello Yami",
 			"description": "示例扩展插件：贡献一个面板、一条命令、一个字段渲染器和一组设置；用于验证插件工程、懒激活与 HMR。",
 			"author": "Yami",
@@ -20,7 +21,7 @@
 			"engines": {
 				"editor": "^1.0.0",
 				"core": "^1.0.0",
-				"pluginApi": "^1.0.0"
+				"pluginApi": "^2.0.0"
 			},
 			"permissions": [
 				"project:read"

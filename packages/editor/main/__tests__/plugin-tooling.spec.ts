@@ -192,7 +192,8 @@ describe('plugin tooling', () => {
 		fs.writeFileSync(
 			path.join(dist, 'manifest.json'),
 			JSON.stringify({
-				manifestVersion: 1,
+				manifestVersion: 2,
+				kind: 'editor',
 				id: 'test.verify',
 				version: '1.0.0',
 				entries: { editor: './editor.js' }

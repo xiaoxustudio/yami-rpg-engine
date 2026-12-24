@@ -45,7 +45,7 @@ export interface PluginDiagnostic {
 
 export interface PluginSource {
 	manifest: unknown;
-	load: () => unknown;
+	load?: () => unknown;
 	builtin?: boolean;
 	source?: string;
 	enabled?: boolean;
@@ -108,6 +108,8 @@ export class PluginHostError extends Error {
 
 export interface PluginRecordSnapshot {
 	id: string;
+	kind: string;
+	template: string;
 	version: string;
 	displayName: string;
 	description: string;
@@ -140,7 +142,7 @@ interface PluginListener {
 interface PluginRecord {
 	manifest: PluginManifest;
 	info: PluginInfo;
-	load: () => unknown;
+	load?: () => unknown;
 	builtin: boolean;
 	source: string;
 	enabled: boolean;
@@ -300,6 +302,8 @@ export class PluginHost {
 		const permissions = asStringArray(manifest.permissions) as PluginPermission[];
 		const info: PluginInfo = {
 			id,
+			kind: manifest.kind,
+			template: typeof manifest.template === 'string' ? manifest.template : undefined,
 			version: typeof manifest.version === 'string' ? manifest.version : '0.0.0',
 			displayName:
 				typeof manifest.displayName === 'string' && manifest.displayName.length > 0
@@ -516,6 +520,8 @@ export class PluginHost {
 			: null;
 		record.info = {
 			...record.info,
+			kind: next.kind,
+			template: typeof next.template === 'string' ? next.template : undefined,
 			version: typeof next.version === 'string' ? next.version : '0.0.0',
 			displayName:
 				typeof next.displayName === 'string' && next.displayName.length > 0
@@ -800,7 +806,7 @@ export class PluginHost {
 		let moduleValue = record.module;
 		if (!record.hasModule) {
 			try {
-				moduleValue = await record.load();
+				moduleValue = record.load ? await record.load() : { default: {} };
 				record.hasModule = true;
 				record.module = moduleValue;
 			} catch (error) {
@@ -1284,6 +1290,8 @@ export class PluginHost {
 		}
 		return {
 			id: record.info.id,
+			kind: record.info.kind,
+			template: record.info.template ?? '',
 			version: record.info.version,
 			displayName: record.info.displayName,
 			description: record.info.description ?? '',

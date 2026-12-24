@@ -3,13 +3,14 @@ import type { PluginSource } from '@yami/plugin-host';
 import { builtinBridge } from './builtin-bridge';
 
 const manifest: PluginManifest = {
-	manifestVersion: 1,
+	manifestVersion: 2,
 	id: 'yami.builtin.welcome',
+	kind: 'editor',
 	version: '1.0.0',
 	displayName: 'Yami Built-in',
 	description: '内置示例扩展：演示视图、命令、权限与设置驱动的扩展链路。',
 	author: 'Yami',
-	engines: { editor: '^1.0.0', pluginApi: '^1.0.0' },
+	engines: { editor: '^1.0.0', pluginApi: '^2.0.0' },
 	permissions: ['project:read'],
 	activationEvents: [
 		'onView:yami.builtin.welcome',

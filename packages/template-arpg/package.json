@@ -20,6 +20,31 @@
 	},
 	"yami": {
 		"minEditorVersion": "1.0.18",
-		"projectVersion": "1.0.147"
+		"projectVersion": "1.0.147",
+		"template": "template-arpg",
+		"plugins": [
+			"steamworks",
+			"damage-number",
+			"map-marker",
+			"dialogue-system",
+			"dev-tools-password",
+			"drop-item",
+			"health-bar",
+			"camera-smooth-follow",
+			"movement-path",
+			"actor-text-display",
+			"actor-lighting-system",
+			"trigger-shape-renderer",
+			"flash-effect",
+			"excel",
+			"create-temp-point-light",
+			"scene-blur",
+			"gamepad-vibration",
+			"set-display-mode",
+			"debug",
+			"exit-game",
+			"scene-object-scripts",
+			"ui-element-scripts"
+		]
 	}
 }

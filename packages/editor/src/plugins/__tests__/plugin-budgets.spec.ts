@@ -10,10 +10,11 @@ const REGISTRATION_BUDGET_MS = 1200;
 
 function heavyManifest(id: string, contributions: number): PluginManifest {
 	return {
-		manifestVersion: 1,
+		manifestVersion: 2,
+		kind: 'editor',
 		id,
 		version: '1.0.0',
-		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 		contributes: {
 			commands: Array.from({ length: contributions }, (_, index) => ({
 				id: `${id}.command.${index}`,

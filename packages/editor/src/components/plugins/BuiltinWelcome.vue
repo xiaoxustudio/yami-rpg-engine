@@ -55,7 +55,7 @@ function onOpenPlugins(): void {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .builtin-welcome {
 	box-sizing: border-box;
 	height: 100%;

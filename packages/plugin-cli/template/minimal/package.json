@@ -14,8 +14,9 @@
 	"devDependencies": {},
 	"yami": {
 		"plugin": {
-			"manifestVersion": 1,
+			"manifestVersion": 2,
 			"id": "__PLUGIN_ID__",
+			"kind": "editor",
 			"displayName": "__PLUGIN_NAME__",
 			"description": "__PLUGIN_DESCRIPTION__",
 			"author": "__PLUGIN_AUTHOR__",
@@ -23,10 +24,14 @@
 			"engines": {
 				"editor": "^1.0.0",
 				"core": "^1.0.0",
-				"pluginApi": "^1.0.0"
+				"pluginApi": "^2.0.0"
 			},
-			"permissions": ["project:read"],
-			"activationEvents": ["onCommand:__PLUGIN_ID__.hello"],
+			"permissions": [
+				"project:read"
+			],
+			"activationEvents": [
+				"onCommand:__PLUGIN_ID__.hello"
+			],
 			"devEntry": "./src/index.ts",
 			"entries": {
 				"editor": "./dist/editor.js"

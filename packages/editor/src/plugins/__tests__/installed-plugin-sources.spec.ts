@@ -29,7 +29,8 @@ describe('installed plugin discovery via IPC gateway', () => {
 				entry: './dist/editor.js',
 				style: './editor.css',
 				manifest: {
-					manifestVersion: 1,
+					manifestVersion: 2,
+					kind: 'editor',
 					id: 'demo.hello',
 					version: '1.0.10',
 					entries: { editor: './dist/editor.js', style: './editor.css' }
@@ -54,7 +55,7 @@ describe('installed plugin discovery via IPC gateway', () => {
 				dir: '/plugins/first/2.1.0',
 				dirName: 'first.plugin',
 				entry: './dist/editor.js',
-				manifest: { manifestVersion: 1, id: 'first.plugin', entries: {} }
+				manifest: { manifestVersion: 2, kind: 'editor', id: 'first.plugin', entries: {} }
 			},
 			{
 				id: 'second.plugin',
@@ -62,7 +63,7 @@ describe('installed plugin discovery via IPC gateway', () => {
 				dir: '/plugins/second/1.0.0',
 				dirName: 'second.plugin',
 				entry: './editor.js',
-				manifest: { manifestVersion: 2, id: 'second.plugin', entries: {} }
+				manifest: { manifestVersion: 1, id: 'second.plugin', entries: {} }
 			}
 		]);
 		const plugins = await discoverInstalledPlugins();

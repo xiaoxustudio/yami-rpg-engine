@@ -12,12 +12,13 @@ import { Token } from '@app/commands/token.ts';
 import { TreeList } from '@app/components/tree-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getLazyWindow } from '@app/tools/window-registry';
-import { PluginManager } from '@app/plugin/plugin.ts';
 import { getYamiI18n } from '@app/i18n';
 import type { YamiElement } from '@app/types/element-api';
 import { compress } from '@app/utils/string';
 import { clone as deepClone } from '@app/utils/object';
 import { getLogStore } from '@app/stores/log';
+import { activeRuntimeCommands } from '@app/plugins/runtime-bridge';
+import { lookupRuntimeMeta, reconstructRuntimeScript } from '@app/plugins/runtime-meta';
 
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
@@ -118,7 +119,7 @@ Command.custom = {
 	},
 
 	parse: function (id: string, parameters: Record<string, unknown>): Record<string, unknown>[] {
-		const meta = Data.scripts[id];
+		const meta = lookupRuntimeMeta(id);
 		const name = this.commandNameMap?.[id];
 		if (meta === undefined || name === undefined) {
 			const label = t('command.invalidCommand');
@@ -128,7 +129,7 @@ Command.custom = {
 		const script = this.parsingScript;
 		script.id = id;
 		script.parameters = parameters;
-		PluginManager.reconstruct(script);
+		reconstructRuntimeScript(script);
 		parameters = script.parameters!;
 		script.parameters = null;
 		const mParameters = meta.parameters as CustomParameter[];
@@ -292,7 +293,7 @@ Command.custom = {
 };
 
 export async function loadCustomCommandList(): Promise<void> {
-	if (!Data.commands) return;
+	if (!CommandSuggestion.list) return;
 	const { list } = CommandSuggestion;
 	if (!list) return;
 	if (!Command.custom.customFolder) {
@@ -310,25 +311,28 @@ export async function loadCustomCommandList(): Promise<void> {
 	}
 	const commands: CustomCommandItem[] = [];
 	const commandNameMap: Record<string, string> = {};
-	for (const command of Data.commands) {
+	const projectCommands = Array.isArray(Data.commands) ? Data.commands : [];
+	for (const command of activeRuntimeCommands()) {
 		const id = command.id;
-		let meta = Data.scripts[id];
-		if (meta instanceof Promise) {
-			// oxlint-disable-next-line no-await-in-loop
-			meta = await meta;
-		}
+		const meta = lookupRuntimeMeta(id);
 		if (!meta || id in commandNameMap) {
 			continue;
 		}
+		const projectItem = projectCommands.find((entry) => entry.id === id);
+		if (projectItem && projectItem.enabled === false) {
+			continue;
+		}
 		const map = meta.langMap.update();
-		const name = command.alias || map.get(meta.overview.plugin) || Command.parseFileName!(id);
+		const alias = projectItem?.alias || command.alias;
+		const keywords = projectItem?.keywords || command.keywords;
+		const name = alias || map.get(meta.overview.plugin) || Command.parseFileName!(id);
 		commandNameMap[id] = name;
 		commands.push({
 			class: 'custom',
 			value: id,
-			name: name,
+			name,
 			desc: map.get(meta.overview.desc),
-			keywords: command.keywords,
+			keywords,
 			unspacedName: compress(name)
 		});
 	}
@@ -336,4 +340,20 @@ export async function loadCustomCommandList(): Promise<void> {
 	Command.custom.commandNameMap = commandNameMap;
 	CommandSuggestion.windowLocalize!(new Event('localize'));
 	TreeList.createParents(commands, Command.custom.customFolder);
+}
+
+let commandRegistryBound = false;
+
+export async function bindCustomCommandRegistry(): Promise<void> {
+	const { ensureEditorPluginHost } = await import('@app/plugins/editor-plugin-host');
+	const host = await ensureEditorPluginHost();
+	if (!commandRegistryBound) {
+		commandRegistryBound = true;
+		host.registry.subscribe(() => {
+			void loadCustomCommandList().catch((error: unknown) => {
+				getLogStore().logThrow(error);
+			});
+		});
+	}
+	await loadCustomCommandList();
 }

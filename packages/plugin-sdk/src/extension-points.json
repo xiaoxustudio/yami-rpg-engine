@@ -122,10 +122,10 @@
 		},
 		{
 			"id": "runtime.commands",
-			"title": "运行时命令",
+			"title": "模板指令",
 			"contribution": "RuntimeCommandSchema",
-			"description": "可在编辑器内执行的运行时命令：扩展窗口运行时页与命令面板列出并调用 run，参数使用 RuntimeParameterSchema。",
-			"consumers": "runtime-bridge、RuntimePluginsPanel、CommandPalette"
+			"description": "可执行的模板指令：扩展窗口运行时页与命令面板列出并调用 run，参数使用 RuntimeParameterSchema；新指令沿用 commands / runtime.commands 注册方式。",
+			"consumers": "runtime-bridge、RuntimePluginsPanel、CommandPalette、事件编辑器"
 		},
 		{
 			"id": "runtime.plugins",
@@ -133,6 +133,13 @@
 			"contribution": "RuntimePluginSchema",
 			"description": "项目 JSDoc 运行时插件适配后的 schema：展示名称/版本/依赖/参数，并由适配器与参数渲染器消费。",
 			"consumers": "runtime-plugin-adapter、runtime-project-sync、RuntimePluginsPanel、部署导出"
+		},
+		{
+			"id": "runtime.scripts",
+			"title": "模板脚本",
+			"contribution": "RuntimeScriptSchema",
+			"description": "模板场景对象/界面元素脚本扩展的声明式元数据与参数 schema，按 template 联动当前工程模板。",
+			"consumers": "runtime-bridge、runtime-meta、检查器参数面板"
 		},
 		{
 			"id": "runtime.systems",

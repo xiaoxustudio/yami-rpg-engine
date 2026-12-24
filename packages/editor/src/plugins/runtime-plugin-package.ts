@@ -1,14 +1,31 @@
-import type { RuntimePluginSchema } from '@yami/plugin-sdk';
+import type {
+	RuntimeCommandSchema,
+	RuntimePluginSchema,
+	RuntimeScriptSchema
+} from '@yami/plugin-sdk';
 
 export interface RuntimePluginPackage {
-	schemaVersion: 1;
+	schemaVersion: 2;
+	template: string;
 	plugins: RuntimePluginSchema[];
+	commands: RuntimeCommandSchema[];
+	scripts: RuntimeScriptSchema[];
 }
 
-export function buildRuntimePluginPackage(plugins: RuntimePluginSchema[]): RuntimePluginPackage {
+export function buildRuntimePluginPackage(input: {
+	plugins: RuntimePluginSchema[];
+	commands: RuntimeCommandSchema[];
+	scripts: RuntimeScriptSchema[];
+}): RuntimePluginPackage {
+	const template =
+		input.plugins[0]?.template ??
+		input.commands[0]?.template ??
+		input.scripts[0]?.template ??
+		'';
 	return {
-		schemaVersion: 1,
-		plugins: plugins.map((plugin) => ({
+		schemaVersion: 2,
+		template,
+		plugins: input.plugins.map((plugin) => ({
 			id: plugin.id,
 			title: plugin.title,
 			description: plugin.description,
@@ -20,7 +37,35 @@ export function buildRuntimePluginPackage(plugins: RuntimePluginSchema[]): Runti
 			requires: plugin.requires,
 			parameters: plugin.parameters,
 			values: plugin.values,
-			code: plugin.code
+			code: plugin.code,
+			template: plugin.template,
+			script: plugin.script,
+			files: plugin.files
+		})),
+		commands: input.commands.map((command) => ({
+			id: command.id,
+			title: command.title,
+			description: command.description,
+			pluginId: command.pluginId,
+			parameters: command.parameters,
+			order: command.order,
+			template: command.template,
+			alias: command.alias,
+			keywords: command.keywords,
+			code: command.code,
+			script: command.script,
+			enabled: command.enabled
+		})),
+		scripts: input.scripts.map((script) => ({
+			id: script.id,
+			title: script.title,
+			description: script.description,
+			role: script.role,
+			script: script.script,
+			code: script.code,
+			template: script.template,
+			order: script.order,
+			parameters: script.parameters
 		}))
 	};
 }

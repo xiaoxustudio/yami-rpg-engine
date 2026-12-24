@@ -1,0 +1,69 @@
+{
+	"name": "yami-plugin-set-display-mode",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Set Display Mode template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.set-display-mode",
+			"kind": "command",
+			"template": "template-arpg",
+			"displayName": "Set Display Mode",
+			"description": "Set Display Mode extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.commands": [
+					{
+						"id": "980f97b3d02a6b0f",
+						"title": "Set Display Mode",
+						"description": "Set the display mode of the application",
+						"alias": "",
+						"keywords": "setDisplayMode",
+						"parameters": [
+							{
+								"key": "display",
+								"type": "option",
+								"title": "Display",
+								"options": [
+									{
+										"label": "Windowed",
+										"value": "windowed"
+									},
+									{
+										"label": "Maximized",
+										"value": "maximized"
+									},
+									{
+										"label": "Fullscreen",
+										"value": "fullscreen"
+									}
+								],
+								"default": "windowed"
+							}
+						],
+						"script": "Assets/插件/自定义指令/设置显示模式.指令.980f97b3d02a6b0f.ts",
+						"enabled": true
+					}
+				]
+			}
+		}
+	}
+}

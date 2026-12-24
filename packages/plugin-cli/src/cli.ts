@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Command, type OptionValues } from 'commander';
 import pc from 'picocolors';
-import { SHARED_MODULES, yamiPlugin } from './preset.js';
+import { SHARED_MODULES, builtManifest, readPluginManifest, yamiPlugin } from './preset.js';
 import { buildRegistryIndex, packPlugin } from './package.js';
 import { registerCreateCommand } from './create.js';
 
@@ -112,7 +112,40 @@ function findViteConfig(pluginDir: string): string | undefined {
 	].find((name) => fs.existsSync(path.join(pluginDir, name)));
 }
 
+function copyDirectory(source: string, destination: string): void {
+	if (!fs.existsSync(source)) return;
+	fs.mkdirSync(destination, { recursive: true });
+	for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+		const from = path.join(source, entry.name);
+		const to = path.join(destination, entry.name);
+		if (entry.isDirectory()) copyDirectory(from, to);
+		else if (entry.isFile()) fs.copyFileSync(from, to);
+	}
+}
+
 async function buildCommand(pluginDir: string): Promise<void> {
+	const manifest = readPluginManifest(pluginDir);
+	if (manifest.kind !== 'editor') {
+		const distDir = path.join(pluginDir, 'dist');
+		fs.rmSync(distDir, { recursive: true, force: true });
+		const entries =
+			manifest.entries &&
+			typeof manifest.entries === 'object' &&
+			!Array.isArray(manifest.entries)
+				? (manifest.entries as Record<string, unknown>)
+				: {};
+		const payload = typeof entries.template === 'string' ? entries.template : './template';
+		copyDirectory(path.resolve(pluginDir, payload), path.join(distDir, 'template'));
+		const next = builtManifest(manifest);
+		next.entries = { ...entries, template: './template' };
+		fs.mkdirSync(distDir, { recursive: true });
+		fs.writeFileSync(
+			path.join(distDir, 'manifest.json'),
+			`${JSON.stringify(next, null, '\t')}\n`
+		);
+		console.log(pc.green(`[yami] built plugin payload at ${distDir}`));
+		return;
+	}
 	const { build, vue } = await loadBuildTools(pluginDir);
 	const configFile = findViteConfig(pluginDir);
 	if (configFile) {
@@ -153,7 +186,19 @@ async function verifyCommand(pluginDir: string): Promise<void> {
 		throw new Error(`[yami] 缺少 ${manifestPath}，请先运行 ymext build`);
 	}
 	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
-	if (manifest.manifestVersion !== 1) issues.push('manifest.manifestVersion 必须为 1');
+	if (manifest.manifestVersion !== 2) issues.push('manifest.manifestVersion 必须为 2');
+	const kind = typeof manifest.kind === 'string' ? manifest.kind : '';
+	if (!['editor', 'runtime', 'command', 'script'].includes(kind)) {
+		issues.push('manifest.kind 必须是 editor / runtime / command / script 之一');
+	}
+	if (kind !== 'editor') {
+		if (
+			typeof manifest.template !== 'string' ||
+			!/^[a-z0-9][a-z0-9._-]*$/.test(manifest.template)
+		) {
+			issues.push('runtime / command / script 插件必须声明合法的 template');
+		}
+	}
 	const manifestId = typeof manifest.id === 'string' ? manifest.id : '';
 	const manifestVersion = typeof manifest.version === 'string' ? manifest.version : '';
 	if (!manifestId || !/^[a-z0-9][a-z0-9._-]*$/.test(manifestId)) {
@@ -166,33 +211,45 @@ async function verifyCommand(pluginDir: string): Promise<void> {
 		manifest.entries && typeof manifest.entries === 'object' && !Array.isArray(manifest.entries)
 			? (manifest.entries as Record<string, unknown>)
 			: {};
-	const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
-	const entryPath = path.resolve(distDir, entry);
-	if (!fs.existsSync(entryPath)) {
-		issues.push(`入口不存在: ${entry}`);
+	if (kind === 'editor') {
+		const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
+		const entryPath = path.resolve(distDir, entry);
+		if (!fs.existsSync(entryPath)) {
+			issues.push(`入口不存在: ${entry}`);
+		} else {
+			const code = fs.readFileSync(entryPath, 'utf8');
+			const specifiers = collectImports(code);
+			for (const specifier of specifiers) {
+				if (specifier.startsWith('.') || specifier.startsWith('/')) continue;
+				if (allowed.has(specifier)) continue;
+				issues.push(`入口包含未共享的裸模块导入: ${specifier}`);
+			}
+			const gzipSize = zlib.gzipSync(Buffer.from(code)).length;
+			const maxRawKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_KB ?? 1024);
+			const maxGzipKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_GZIP_KB ?? 256);
+			if (code.length > maxRawKb * 1024) {
+				issues.push(`入口体积 ${(code.length / 1024).toFixed(1)}KB 超过基线 ${maxRawKb}KB`);
+			}
+			if (gzipSize > maxGzipKb * 1024) {
+				issues.push(
+					`入口 gzip 体积 ${(gzipSize / 1024).toFixed(1)}KB 超过基线 ${maxGzipKb}KB`
+				);
+			}
+			console.log(
+				`[yami] ${manifestId}@${manifestVersion} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
+			);
+		}
 	} else {
-		const code = fs.readFileSync(entryPath, 'utf8');
-		const specifiers = collectImports(code);
-		for (const specifier of specifiers) {
-			if (specifier.startsWith('.') || specifier.startsWith('/')) continue;
-			if (allowed.has(specifier)) continue;
-			issues.push(`入口包含未共享的裸模块导入: ${specifier}`);
+		const templateEntry =
+			typeof entries.template === 'string' ? entries.template : './template';
+		const templatePath = path.resolve(distDir, templateEntry);
+		if (!fs.existsSync(templatePath)) {
+			issues.push(`模板负载不存在: ${templateEntry}`);
 		}
-		const gzipSize = zlib.gzipSync(Buffer.from(code)).length;
-		const maxRawKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_KB ?? 1024);
-		const maxGzipKb = Number(process.env.YAMI_PLUGIN_MAX_ENTRY_GZIP_KB ?? 256);
-		if (code.length > maxRawKb * 1024) {
-			issues.push(`入口体积 ${(code.length / 1024).toFixed(1)}KB 超过基线 ${maxRawKb}KB`);
-		}
-		if (gzipSize > maxGzipKb * 1024) {
-			issues.push(`入口 gzip 体积 ${(gzipSize / 1024).toFixed(1)}KB 超过基线 ${maxGzipKb}KB`);
-		}
-		console.log(
-			`[yami] ${manifestId}@${manifestVersion} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
-		);
 	}
 	for (const relative of collectDistFiles(distDir)) {
 		if (!/\.(?:m?js|cjs)$/i.test(relative)) continue;
+		if (kind !== 'editor') continue;
 		const code = fs.readFileSync(path.join(distDir, relative), 'utf8');
 		const violation = findForbiddenHostAccess(code);
 		if (violation) issues.push(`dist/${relative} 包含禁止的宿主访问: ${violation}`);
@@ -308,17 +365,18 @@ pnpm install
 pnpm dev
 \`\`\`
 
-模板：\`vue\`（默认，Vue 面板）或 \`minimal\`（仅命令），更多参数见 \`ymext create --help\`。
+模板：\`vue\` / \`minimal\`（编辑器扩展），\`runtime\` / \`command\` / \`script\`（联动模板的插件，默认 template-arpg）。
 
 ## Manifest（package.json 的 yami.plugin）
 
 \`\`\`json
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "id": "acme.hello",
+  "kind": "editor",
   "displayName": "Acme Hello",
   "version": "1.0.0",
-  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^1.0.0" },
+  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^2.0.0" },
   "permissions": ["project:read"],
   "activationEvents": ["onView:acme.hello.panel", "onCommand:acme.hello.greet"],
   "devEntry": "./src/index.ts",
@@ -330,6 +388,8 @@ pnpm dev
   }
 }
 \`\`\`
+
+\`kind\` 支持 \`editor\`（编辑器扩展）、\`runtime\`（模板运行时插件）、\`command\`（模板指令）、\`script\`（模板场景/界面脚本）。后三者必须声明 \`template\`（例如 \`template-arpg\`），负载通过 \`entries.template\` 指向 \`template/<lang>/...\`。旧版 \`manifestVersion: 1\` 插件会被直接拒绝。
 
 ## 入口
 
@@ -370,9 +430,9 @@ ymext index   # 扫描包目录生成仓库索引 index.json
 
 编辑器「窗口 → 扩展 → 安装插件包…」通过类型化 IPC 完成 zip 解压、manifest/engines/哈希/签名校验、原子替换与回滚；停用插件时停靠视图显示占位，移除会删除磁盘版本与偏好。
 
-## 运行时插件
+## 运行时插件与指令
 
-项目 JSDoc 插件会适配为 \`RuntimePluginSchema\`（\`metaToRuntimePlugin\`），参数映射为 \`RuntimeParameterSchema\` 并复用字段渲染器；扩展窗口「运行时」页与命令面板消费 \`runtime.plugins\`/\`runtime.commands\`/\`runtime.systems\`，部署导出会写入 \`Data/runtime-plugins.json\`。
+模板插件通过 \`runtime.plugins\` / \`runtime.commands\` / \`runtime.scripts\` 贡献运行时插件、指令与脚本，参数使用 \`RuntimeParameterSchema\`；扩展窗口「运行时」页、命令面板与事件编辑器按当前工程的 \`template\` 过滤消费。指令沿用 \`ctx.commands.register\` / \`contributes.commands\`（编辑器指令）与 \`ctx.register('runtime.commands', ...)\` / \`contributes['runtime.commands']\`（模板指令）的注册方式；部署导出会写入 \`Data/runtime-plugins.json\`。
 
 ## 安全
 
@@ -407,14 +467,15 @@ ${points
 cd examples/acme-hello
 pnpm install
 pnpm dev</pre>
-<p>模板：<code>vue</code>（默认，Vue 面板）或 <code>minimal</code>（仅命令），更多参数见 <code>ymext create --help</code>。</p>
+<p>模板：<code>vue</code> / <code>minimal</code>（编辑器扩展），<code>runtime</code> / <code>command</code> / <code>script</code>（联动模板的插件，默认 template-arpg），更多参数见 <code>ymext create --help</code>。</p>
 <h2>Manifest</h2>
 <pre>{
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "id": "acme.hello",
+  "kind": "editor",
   "displayName": "Acme Hello",
   "version": "1.0.0",
-  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^1.0.0" },
+  "engines": { "editor": "^1.0.0", "core": "^1.0.0", "pluginApi": "^2.0.0" },
   "permissions": ["project:read"],
   "activationEvents": ["onView:acme.hello.panel", "onCommand:acme.hello.greet"],
   "devEntry": "./src/index.ts",
@@ -430,6 +491,7 @@ export default definePlugin({
   }
 });</pre>
 <p>每次激活创建独立 <code>Scope</code>；停用依次 abort → deactivate → 释放作用域 → 回退声明式贡献。状态机：inactive / activating / active / deactivating / failed / incompatible。</p>
+<p><code>kind</code> 支持 <code>editor</code>（编辑器扩展）、<code>runtime</code>（模板运行时插件）、<code>command</code>（模板指令）、<code>script</code>（模板场景/界面脚本）。后三者必须声明 <code>template</code>（例如 <code>template-arpg</code>），负载通过 <code>entries.template</code> 指向 <code>template/&lt;lang&gt;/...</code>，通过 <code>runtime.plugins</code> / <code>runtime.commands</code> / <code>runtime.scripts</code> 注册；旧版 manifestVersion: 1 插件不兼容。模板仓库在 <code>template-arpg</code> 的 <code>yami.plugins</code> 中声明插件仓库列表，组装时从仓库根 <code>plugins/</code> 注入对应语言负载。</p>
 <h2>扩展点</h2>
 <p>共 ${points.length} 个扩展点，详见 <a href="extension-points.html">扩展点参考</a> 或 <a href="extension-points.md">Markdown 版本</a>。</p>
 <h2>HMR</h2>
@@ -481,7 +543,8 @@ program
   $ ymext build --dir my-plugin
   $ ymext verify --dir my-plugin
   $ ymext pack --dir my-plugin --key private.pem
-  $ ymext index --dir packages --out packages/index.json`
+  $ ymext index --dir packages --out packages/index.json
+  $ ymext create --id template-arpg.damage-number --kind command --template-id template-arpg --dir plugins/damage-number --yes`
 	);
 
 const withDir = (command: Command): Command =>

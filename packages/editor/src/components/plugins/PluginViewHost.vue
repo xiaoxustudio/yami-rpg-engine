@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .plugin-view-host {
 	position: relative;
 	width: 100%;

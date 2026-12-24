@@ -1,0 +1,100 @@
+{
+	"name": "yami-plugin-ui-element-scripts",
+	"version": "1.0.0",
+	"private": true,
+	"description": "UI Element Scripts template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.ui-element-scripts",
+			"kind": "script",
+			"template": "template-arpg",
+			"displayName": "UI Element Scripts",
+			"description": "UI Element Scripts extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.scripts": [
+					{
+						"id": "ca47167633407b36",
+						"title": "Image - Scroll",
+						"description": "Automatic image scrolling",
+						"role": "ui",
+						"parameters": [
+							{
+								"key": "velocityX",
+								"type": "number",
+								"title": "Velocity X",
+								"default": 10
+							},
+							{
+								"key": "velocityY",
+								"type": "number",
+								"title": "Velocity Y",
+								"default": 0
+							}
+						],
+						"script": "Assets/插件/界面元素脚本/图像_滚动.ca47167633407b36.ts"
+					},
+					{
+						"id": "e0a9d9f1709b2096",
+						"title": "Button - Hover Image Transition",
+						"description": "Fade in and out when this button is selected in the latest focus.",
+						"role": "ui",
+						"parameters": [
+							{
+								"key": "period",
+								"type": "number",
+								"title": "Period(ms)",
+								"minimum": 200,
+								"maximum": 4000,
+								"default": 640
+							},
+							{
+								"key": "opacity",
+								"type": "number",
+								"title": "Opacity",
+								"minimum": 0,
+								"maximum": 1,
+								"default": 0.5
+							}
+						],
+						"script": "Assets/插件/界面元素脚本/按钮_选中图片渐变.e0a9d9f1709b2096.ts"
+					},
+					{
+						"id": "04b2af9e637269cc",
+						"title": "Vertical Scroll Bar",
+						"role": "ui",
+						"parameters": [
+							{
+								"key": "sensitivity",
+								"type": "number",
+								"title": "Sensitivity",
+								"minimum": 10,
+								"maximum": 500,
+								"default": 64
+							}
+						],
+						"script": "Assets/UI/滚动条组件/垂直滚动条_脚本.04b2af9e637269cc.ts"
+					}
+				]
+			}
+		}
+	}
+}

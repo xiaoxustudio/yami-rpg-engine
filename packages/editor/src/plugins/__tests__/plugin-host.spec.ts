@@ -17,10 +17,11 @@ import {
 
 function manifest(id: string, overrides: Partial<PluginManifest> = {}): PluginManifest {
 	return {
-		manifestVersion: 1,
+		manifestVersion: 2,
+		kind: 'editor',
 		id,
 		version: '1.0.0',
-		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+		engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 		...overrides
 	};
 }
@@ -587,7 +588,7 @@ describe('PluginHost capabilities, settings, storage and i18n', () => {
 	function capabilityHost(): PluginHost {
 		return createHost({
 			createCore: (info, guard) => ({
-				info: { editor: '1.0.0', core: '1.0.0', pluginApi: '1.0.0' },
+				info: { editor: '1.0.0', core: '1.0.0', pluginApi: '2.0.0' },
 				project: {
 					summary: () => {
 						guard.require('project:read', 'project.summary()');

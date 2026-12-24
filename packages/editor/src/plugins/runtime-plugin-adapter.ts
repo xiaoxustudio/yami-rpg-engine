@@ -159,7 +159,7 @@ export function parameterToFieldDescriptor(
 	switch (parameter.type) {
 		case 'boolean':
 			descriptor.kind = 'boolean';
-			descriptor.default = parameter.value === true;
+			descriptor.default = (parameter.value ?? parameter.default) === true;
 			break;
 		case 'number':
 		case 'variable-number':

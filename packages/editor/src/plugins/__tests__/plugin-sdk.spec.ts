@@ -12,8 +12,9 @@ import {
 
 function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
 	return {
-		manifestVersion: 1,
+		manifestVersion: 2,
 		id: 'acme.demo',
+		kind: 'editor',
 		version: '1.2.3',
 		...overrides
 	};
@@ -26,11 +27,21 @@ describe('plugin manifest validation', () => {
 		expect(result.issues).toEqual([]);
 	});
 
-	it('rejects malformed core fields', () => {
-		const result = validateManifest({ manifestVersion: 2, id: 'Bad Id', version: '1.0' });
+	it('rejects malformed core fields and legacy manifests', () => {
+		const result = validateManifest({ manifestVersion: 1, id: 'Bad Id', version: '1.0' });
 		expect(result.ok).toBe(false);
 		const paths = result.issues.map((issue) => issue.path);
-		expect(paths).toEqual(expect.arrayContaining(['manifestVersion', 'id', 'version']));
+		expect(paths).toEqual(expect.arrayContaining(['manifestVersion', 'id', 'version', 'kind']));
+	});
+
+	it('requires template linkage for runtime, command and script plugins', () => {
+		const missing = validateManifest(manifest({ kind: 'runtime' }));
+		expect(missing.ok).toBe(false);
+		expect(missing.issues.map((issue) => issue.path)).toContain('template');
+		const valid = validateManifest(manifest({ kind: 'command', template: 'template-arpg' }));
+		expect(valid.ok).toBe(true);
+		const editorWithTemplate = validateManifest(manifest({ kind: 'editor' }));
+		expect(editorWithTemplate.ok).toBe(true);
 	});
 
 	it('requires an id or type per contribution and rejects duplicates', () => {
@@ -60,8 +71,9 @@ describe('plugin manifest validation', () => {
 
 	it('validates permissions, activation events and settings schemas', () => {
 		const result = validateManifest({
-			manifestVersion: 1,
+			manifestVersion: 2,
 			id: 'acme.demo',
+			kind: 'editor',
 			version: '1.0.0',
 			permissions: ['project:read', 'root:everything'],
 			activationEvents: ['later'],
@@ -165,7 +177,7 @@ describe('semver version ranges', () => {
 			{
 				editor: '1.5.0',
 				core: '1.0.0',
-				pluginApi: '1.0.0'
+				pluginApi: '2.0.0'
 			}
 		);
 		expect(issues).toHaveLength(1);

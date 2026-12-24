@@ -25,7 +25,7 @@ import { TextSuggestion } from '@app/commands/text-tip.ts';
 import { TilemapGetter } from '@app/commands/accessors/tilemap-accessor-window.ts';
 import { TriggerGetter } from '@app/commands/accessors/trigger-accessor-window.ts';
 import { VariableGetter } from '@app/commands/accessors/variable-accessor-window.ts';
-import { Data } from '@app/data/data-object.ts';
+import { lookupRuntimeMeta } from '@app/plugins/runtime-meta';
 import { getYamiI18n } from '@app/i18n';
 
 const t = (key: string, named?: Record<string, unknown>) =>
@@ -354,7 +354,7 @@ export class CommandSchema {
 			}
 			return;
 		}
-		const meta = Data.scripts[id];
+		const meta = lookupRuntimeMeta(id);
 		if (meta !== undefined) {
 			Command.id = id;
 			if (meta.parameters.length !== 0) {
@@ -382,9 +382,9 @@ export class CommandSchema {
 			console.warn(`[command] "${id}" 没有参数窗口（noWindow），双击无可编辑内容`);
 			return;
 		}
-		const meta = Data.scripts[id];
+		const meta = lookupRuntimeMeta(id);
 		if (meta === undefined) {
-			console.warn(`[command] 无法编辑 "${id}"：既不是内置指令，也不是脚本指令`);
+			console.warn(`[command] 无法编辑 "${id}"：既不是内置指令，也不是扩展指令`);
 			return;
 		}
 		if (meta.parameters.length === 0) {

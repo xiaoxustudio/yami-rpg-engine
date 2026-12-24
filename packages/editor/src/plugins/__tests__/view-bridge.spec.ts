@@ -9,10 +9,11 @@ import {
 } from '@app/plugins/view-bridge';
 
 const manifest: PluginManifest = {
-	manifestVersion: 1,
+	manifestVersion: 2,
+	kind: 'editor',
 	id: 'test.views',
 	version: '1.0.0',
-	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 	contributes: {
 		views: [
 			{ id: 'test.views.panel', title: 'Test Panel', location: 'panel' },

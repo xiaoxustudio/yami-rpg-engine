@@ -84,17 +84,29 @@ pnpm debug:template --inspect
 
 ## 扩展插件（Extension）
 
-编辑器内置可插拔扩展宿主（`@yami/plugin-sdk` + `@yami/plugin-host`）：插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR。编辑器侧提供「窗口 → 扩展」管理器与「窗口 → 命令面板」，插件可向「视图」「窗口」菜单注入命令项，并接收 `project:opened/saved/closed` 事件。
+编辑器内置可插拔扩展宿主（`@yami/plugin-sdk` + `@yami/plugin-host`）：所有能力统一为「扩展」，manifest v2 通过 `kind` 区分多类型插件：
+
+- `editor`：编辑器扩展（视图、命令、菜单、状态栏、检查器、设置、主题与运行时贡献）
+- `runtime`：联动模板的运行时插件（例如 `template-arpg` 的全局插件）
+- `command`：联动模板的指令插件（通过 `runtime.commands` 注册）
+- `script`：联动模板的场景对象 / 界面元素脚本（通过 `runtime.scripts` 注册）
+
+非 `editor` 插件必须声明 `template`（如 `template-arpg`），并可沿用现有指令注册方式（`ctx.commands.register` / `contributes.commands`、`ctx.register('runtime.commands', ...)` / `contributes['runtime.commands']`）。旧版 `manifestVersion: 1` 插件不兼容，会被直接拒绝。编辑器只在「窗口 → 扩展」中管理扩展，原「插件」「指令」独立窗口与 JSDoc 插件解析已移除；运行时页里编辑的模板插件参数与指令启停写回工程 `Data/plugins.json` / `Data/commands.json`，与模板运行时共用同一份配置。
+
+`template-arpg` 的插件已迁移到仓库根目录 [`plugins/`](./plugins) 下按独立仓库维护：脚本不再携带 `@plugin` JSDoc 元数据，参数与指令注册声明在扩展 manifest v2 中；模板 `package.json` 的 `yami.plugins` 声明插件列表，组装时按语言注入 `template/<lang>/...` 负载，并从插件 manifest 生成 `Data/runtime-plugins.json` 供模板运行时加载脚本参数定义与指令/脚本元数据。
 
 ```shell
 # 启动编辑器并挂载示例插件（改插件源码即热更新）；菜单「窗口 → 扩展」查看
 node packages/plugin-cli/bin/ymext.mjs dev --dir examples/demo-plugin
+
+# 仓库根 plugins/ 下的模板插件在开发态自动加载
 ```
 
 示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)；TypeScript CLI 源码位于 `packages/plugin-cli/src`，由 `tsdown` 构建到 `dist`，首次使用或修改后执行 `pnpm run build:cli`。交互式脚手架：
 
 ```shell
 node packages/plugin-cli/bin/ymext.mjs create --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
+node packages/plugin-cli/bin/ymext.mjs create --id template-arpg.damage-number --kind command --template-id template-arpg --dir plugins/damage-number --yes
 ```
 
 构建、校验、打包与仓库索引：

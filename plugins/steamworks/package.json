@@ -1,0 +1,132 @@
+{
+	"name": "yami-plugin-steamworks",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Steamworks template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.steamworks",
+			"kind": "runtime",
+			"template": "template-arpg",
+			"displayName": "Steamworks",
+			"description": "Steamworks extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.plugins": [
+					{
+						"id": "2aafc4d56d4590d8",
+						"title": "Steamworks",
+						"description": "STEAM game platform API, including:",
+						"parameters": [
+							{
+								"key": "appId",
+								"type": "number",
+								"title": "App ID",
+								"description": "The ID of your game in steamworks",
+								"minimum": 1,
+								"maximum": 100000000,
+								"default": 1
+							},
+							{
+								"key": "verify",
+								"type": "boolean",
+								"title": "Verify App",
+								"description": "After deployment, if steam is not running or the game is not in the library, force quit the game.",
+								"default": true
+							}
+						],
+						"script": "Assets/插件/全局插件/Steamworks.2aafc4d56d4590d8.ts",
+						"version": "1.0.0",
+						"requires": []
+					}
+				],
+				"runtime.commands": [
+					{
+						"id": "9129c45f4cab8900",
+						"title": "Steamworks API",
+						"description": "A Command for Steamworks Plugin",
+						"parameters": [
+							{
+								"key": "operation",
+								"type": "option",
+								"title": "Operation",
+								"options": [
+									{
+										"label": "Activate Achievement",
+										"value": "activate-achievement"
+									},
+									{
+										"label": "Clear Achievement",
+										"value": "clear-achievement"
+									},
+									{
+										"label": "Is Achievement Activated",
+										"value": "is-achievement-activated"
+									},
+									{
+										"label": "Is App Installed",
+										"value": "is-app-installed"
+									},
+									{
+										"label": "Is Dlc Installed",
+										"value": "is-dlc-installed"
+									}
+								],
+								"default": "activate-achievement"
+							},
+							{
+								"key": "achievementName",
+								"type": "string",
+								"title": "Achievement Name",
+								"description": "The \"API Name\" of the achievement",
+								"default": ""
+							},
+							{
+								"key": "appId",
+								"type": "number",
+								"title": "App/DLC ID",
+								"description": "The ID of the application or DLC to be queried",
+								"minimum": 1,
+								"maximum": 100000000,
+								"default": 1
+							},
+							{
+								"key": "queryResult",
+								"type": "variable-setter",
+								"title": "Query Result",
+								"description": "Return type (Boolean)",
+								"default": {
+									"getter": "variable",
+									"type": "local",
+									"key": ""
+								}
+							}
+						],
+						"script": "Assets/插件/自定义指令/Steamworks.指令.9129c45f4cab8900.ts",
+						"alias": "",
+						"keywords": "steamworks",
+						"enabled": true
+					}
+				]
+			}
+		}
+	}
+}

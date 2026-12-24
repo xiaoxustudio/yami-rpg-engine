@@ -18,7 +18,7 @@ const { t } = useI18n();
 const info = computed(() => builtinBridge.info);
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .builtin-inspector-section {
 	padding: 2px 0;
 	font-size: 12px;

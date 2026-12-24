@@ -60,7 +60,7 @@ export interface InstalledPluginSourceInfo {
 	displayName: string;
 	dir: string;
 	dirName: string;
-	entry: string;
+	entry?: string;
 	style?: string;
 	manifest: PluginManifest;
 }
@@ -321,10 +321,21 @@ async function verifyPackage(
 	if (engineIssues.some((issue) => issue.severity === 'error')) {
 		throw new Error(`插件与当前宿主编译不兼容: ${engineIssues[0]!.message}`);
 	}
-	const entryPath = normalizeRelativeEntry(manifest.entries?.editor);
-	if (entryPath === null) throw new Error('manifest 缺少合法的 entries.editor');
-	if (!fsSync.existsSync(path.join(staging, ...entryPath.split('/')))) {
+	const entryPath =
+		manifest.kind === 'editor' ? normalizeRelativeEntry(manifest.entries?.editor) : null;
+	if (manifest.kind === 'editor' && entryPath === null) {
+		throw new Error('manifest 缺少合法的 entries.editor');
+	}
+	if (entryPath !== null && !fsSync.existsSync(path.join(staging, ...entryPath.split('/')))) {
 		throw new Error(`入口文件不存在: ${entryPath}`);
+	}
+	const templatePath =
+		manifest.kind === 'editor' ? null : normalizeRelativeEntry(manifest.entries?.template);
+	if (manifest.kind !== 'editor') {
+		if (templatePath === null) throw new Error('manifest 缺少合法的 entries.template');
+		if (!fsSync.existsSync(path.join(staging, ...templatePath.split('/')))) {
+			throw new Error(`模板负载不存在: ${templatePath}`);
+		}
 	}
 	const stylePath = manifest.entries?.style;
 	if (stylePath !== undefined) {
@@ -591,7 +602,7 @@ export async function discoverInstalledPluginSources(
 				const verified = await verifyPackage(dir, options);
 				const manifest = verified.manifest;
 				const entries = manifest.entries ?? {};
-				const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
+				const entry = typeof entries.editor === 'string' ? entries.editor : undefined;
 				const style = typeof entries.style === 'string' ? entries.style : undefined;
 				result.push({
 					id: manifest.id,

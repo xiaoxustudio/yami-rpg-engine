@@ -10,7 +10,7 @@
 const accent = defineModel<string>({ default: 'amber' });
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .builtin-accent-field {
 	width: 100%;
 	padding: 3px 6px;

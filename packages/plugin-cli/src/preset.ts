@@ -23,6 +23,10 @@ export function readPluginManifest(root: string): Record<string, unknown> {
 	return manifest as Record<string, unknown>;
 }
 
+export function readPluginKind(manifest: Record<string, unknown>): string {
+	return typeof manifest.kind === 'string' ? manifest.kind : '';
+}
+
 export function resolveSourceEntry(root: string, manifest: Record<string, unknown>): string {
 	const candidates: string[] = [];
 	if (typeof manifest.devEntry === 'string') candidates.push(manifest.devEntry);
@@ -43,7 +47,7 @@ export function builtManifest(manifest: Record<string, unknown>): Record<string,
 			: {};
 	const next: Record<string, unknown> = {
 		...manifest,
-		entries: { ...entries, editor: './editor.js' }
+		entries: manifest.kind === 'editor' ? { ...entries, editor: './editor.js' } : { ...entries }
 	};
 	delete next.devEntry;
 	return next;
@@ -92,7 +96,7 @@ export function yamiPlugin(): {
 			const root = options.dir ? path.resolve(options.dir) : path.resolve('dist');
 			const manifest = readPluginManifest(path.resolve(root, '..'));
 			const next = builtManifest(manifest);
-			if (fs.existsSync(path.join(root, 'editor.css'))) {
+			if (manifest.kind === 'editor' && fs.existsSync(path.join(root, 'editor.css'))) {
 				const entries =
 					next.entries && typeof next.entries === 'object'
 						? (next.entries as Record<string, unknown>)

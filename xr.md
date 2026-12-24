@@ -71,7 +71,7 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 
 ### 1.3.1 扩展插件平台（2026-12）
 
-编辑器内置可插拔扩展宿主：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli`。插件以独立前端工程创建，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR（Vue SFC 组件 HMR + 入口自接受边界触发的插件级热重载）。编辑器侧入口为菜单「窗口 → 扩展」（`components/tools/Extensions.vue`）与「窗口 → 命令面板」（`components/tools/CommandPalette.vue`），插件可向「视图」「窗口」菜单注入命令项（`src/plugins/menu-bridge.ts`），并接收 `project:opened/saved/closed` 生命周期事件。示例工程见 `examples/demo-plugin`。完整契约与扩展点参考见 [`site/plugin-docs/index.html`](./site/plugin-docs/index.html)（可用 `ymext docs` 重新生成）。
+编辑器只保留「扩展」概念：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli` 的 manifest v2 通过 `kind` 支持 `editor` / `runtime` / `command` / `script` 多类型插件，`runtime` / `command` / `script` 必须声明 `template`（如 `template-arpg`）并贡献 `runtime.plugins` / `runtime.commands` / `runtime.scripts`；指令注册沿用 `commands` / `runtime.commands` 现有方式。原「插件」窗口（F9）与「指令」窗口（F10）、`src/plugin` JSDoc 解析与旧插件 manifest 全部移除，旧版插件无法运行。模板插件脚本不再包含 JSDoc 元数据，统一由扩展 manifest 声明；模板构建生成 `Data/runtime-plugins.json`，模板运行时据此注入脚本参数与指令/脚本元数据，编辑器「扩展 → 运行时」页的启停与参数修改写回 `Data/plugins.json` / `Data/commands.json`，形成扩展驱动的统一运行时行为。编辑器入口为菜单「窗口 → 扩展」与「窗口 → 命令面板」，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR。`template-arpg` 的插件已拆分到仓库根 `plugins/` 独立仓库维护，模板构建按 `yami.plugins` 注入；`packages/template-arpg` 不再内置插件脚本。示例工程见 `examples/demo-plugin`。
 
 ---
 

@@ -10,10 +10,11 @@ import {
 } from '@app/plugins/inspector-bridge';
 
 const manifest: PluginManifest = {
-	manifestVersion: 1,
+	manifestVersion: 2,
+	kind: 'editor',
 	id: 'test.inspector',
 	version: '1.0.0',
-	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^1.0.0' },
+	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
 	activationEvents: ['onInspector:fileActor'],
 	contributes: {
 		'inspector.sections': [

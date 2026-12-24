@@ -1,0 +1,53 @@
+{
+	"name": "yami-plugin-dev-tools-password",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Developer Tools Password template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.dev-tools-password",
+			"kind": "runtime",
+			"template": "template-arpg",
+			"displayName": "Developer Tools Password",
+			"description": "Developer Tools Password extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.plugins": [
+					{
+						"id": "812784b903077a6a",
+						"title": "Developer Tools Startup Password",
+						"description": "Enter password to open the developer tools after deployment",
+						"parameters": [
+							{
+								"key": "codes",
+								"type": "string",
+								"title": "Password",
+								"default": "9527"
+							}
+						],
+						"script": "Assets/插件/全局插件/开发者工具密码.812784b903077a6a.ts",
+						"requires": []
+					}
+				]
+			}
+		}
+	}
+}

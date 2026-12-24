@@ -1,0 +1,141 @@
+{
+	"name": "yami-plugin-create-temp-point-light",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Create Temp Point Light template-arpg extension",
+	"type": "module",
+	"scripts": {
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
+		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "template-arpg.create-temp-point-light",
+			"kind": "command",
+			"template": "template-arpg",
+			"displayName": "Create Temp Point Light",
+			"description": "Create Temp Point Light extension for template-arpg",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"activationEvents": [
+				"onTemplate:template-arpg"
+			],
+			"entries": {
+				"template": "./template"
+			},
+			"contributes": {
+				"runtime.commands": [
+					{
+						"id": "f4b25e9faf168b8d",
+						"title": "Create Temp Point Light",
+						"description": "Render a point light at the location of the trigger",
+						"alias": "",
+						"keywords": "createTempPointLight",
+						"parameters": [
+							{
+								"key": "mode",
+								"type": "option",
+								"title": "Mode",
+								"options": [
+									{
+										"label": "Specify Position",
+										"value": "position"
+									},
+									{
+										"label": "Bind Actor",
+										"value": "actor"
+									}
+								],
+								"default": "position"
+							},
+							{
+								"key": "position",
+								"type": "position-getter",
+								"title": "Position",
+								"default": {
+									"getter": "position",
+									"type": "absolute",
+									"x": 0,
+									"y": 0
+								}
+							},
+							{
+								"key": "actor",
+								"type": "actor-getter",
+								"title": "Actor",
+								"default": {
+									"getter": "actor",
+									"type": "trigger"
+								}
+							},
+							{
+								"key": "lightColor",
+								"type": "color",
+								"title": "Light Color",
+								"default": "ffffffff"
+							},
+							{
+								"key": "lightRadius",
+								"type": "number",
+								"title": "Light Radius",
+								"minimum": 0,
+								"maximum": 100,
+								"default": 1
+							},
+							{
+								"key": "intensity",
+								"type": "number",
+								"title": "Intensity",
+								"minimum": 0,
+								"maximum": 1,
+								"decimals": 4,
+								"default": 0
+							},
+							{
+								"key": "direct",
+								"type": "number",
+								"title": "Direct Light Ratio",
+								"minimum": 0,
+								"maximum": 1,
+								"decimals": 4,
+								"default": 0.5
+							},
+							{
+								"key": "duration",
+								"type": "number",
+								"title": "Duration (ms)",
+								"minimum": 1,
+								"maximum": 60000,
+								"default": 1000
+							},
+							{
+								"key": "fadein",
+								"type": "number",
+								"title": "Fadein (ms)",
+								"minimum": 0,
+								"maximum": 10000,
+								"default": 0
+							},
+							{
+								"key": "fadeout",
+								"type": "number",
+								"title": "Fadeout (ms)",
+								"minimum": 0,
+								"maximum": 10000,
+								"default": 0
+							}
+						],
+						"script": "Assets/插件/自定义指令/创建临时点光源.指令.f4b25e9faf168b8d.ts",
+						"enabled": true
+					}
+				]
+			}
+		}
+	}
+}

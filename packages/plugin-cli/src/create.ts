@@ -7,7 +7,8 @@ import type { Command } from 'commander';
 import prompts from 'prompts';
 import pc from 'picocolors';
 
-type TemplateName = 'vue' | 'minimal';
+type TemplateName = 'vue' | 'minimal' | 'runtime' | 'command' | 'script';
+type PluginKind = 'editor' | 'runtime' | 'command' | 'script';
 type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
 
 interface CliOptions {
@@ -17,6 +18,8 @@ interface CliOptions {
 	description?: string;
 	dir?: string;
 	template?: TemplateName;
+	kind?: PluginKind;
+	templateId?: string;
 	packageManager?: PackageManager;
 	force?: boolean;
 	install?: boolean;
@@ -34,6 +37,8 @@ interface AskAnswers {
 	author?: string;
 	description?: string;
 	template?: TemplateName;
+	kind?: PluginKind;
+	templateId?: string;
 	install?: boolean;
 	git?: boolean;
 	target?: string;
@@ -45,6 +50,8 @@ interface ProjectAnswers {
 	author: string;
 	description: string;
 	template: TemplateName;
+	kind: PluginKind;
+	templateId: string;
 	install: boolean;
 	git: boolean;
 	target: string;
@@ -54,6 +61,7 @@ interface TemplateSpecifiers {
 	vite: string;
 	pluginVue: string;
 	pluginCli: string;
+	pluginSdk?: string;
 }
 
 interface PackageManagerCommands {
@@ -78,9 +86,19 @@ const CLI_ROOT = path.resolve(CLI_DIR, '..');
 const PACKAGES_DIR = path.resolve(CLI_ROOT, '..');
 const REPO_ROOT = path.resolve(PACKAGES_DIR, '..');
 const TEMPLATE_ROOT = path.join(CLI_ROOT, 'template');
-const TEMPLATES: TemplateName[] = ['vue', 'minimal'];
+const TEMPLATES: TemplateName[] = ['vue', 'minimal', 'runtime', 'command', 'script'];
+const KINDS: PluginKind[] = ['editor', 'runtime', 'command', 'script'];
+const TEMPLATE_KINDS: Record<TemplateName, PluginKind> = {
+	vue: 'editor',
+	minimal: 'editor',
+	runtime: 'runtime',
+	command: 'command',
+	script: 'script'
+};
 const PACKAGE_MANAGERS: PackageManager[] = ['pnpm', 'npm', 'yarn', 'bun'];
 const PLUGIN_ID_RE = /^[a-z0-9][a-z0-9._-]*$/;
+
+const templateForKind = (kind: PluginKind): TemplateName => (kind === 'editor' ? 'vue' : kind);
 
 const toPosix = (value: string): string => value.replace(/\\/g, '/');
 
@@ -200,12 +218,14 @@ const devDependencies = (directory: string, template: TemplateName): Record<stri
 		'@yami/plugin-cli': insideRepo
 			? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-cli')))}`
 			: '^1.0.0',
-		'@yami/plugin-sdk': insideRepo
-			? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-sdk')))}`
-			: '^1.0.0',
-		typescript: '^6.0.3',
-		vite: '^8.1.5'
+		typescript: '^6.0.3'
 	};
+	if (TEMPLATE_KINDS[template] === 'editor') {
+		dependencies['@yami/plugin-sdk'] = insideRepo
+			? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-sdk')))}`
+			: '^1.0.0';
+		dependencies.vite = '^8.1.5';
+	}
 	if (template === 'vue') {
 		dependencies.vue = '^3.6.0-rc.19';
 		dependencies['@vitejs/plugin-vue'] = '^6.0.8';
@@ -246,7 +266,9 @@ const writeProject = (
 	const files = readTemplateFiles(templateDirectory);
 	for (const relative of files) {
 		const source = path.join(templateDirectory, ...relative.split('/'));
-		const destinationRelative = relative === 'gitignore' ? '.gitignore' : relative;
+		const destinationRelative = (relative === 'gitignore' ? '.gitignore' : relative)
+			.replaceAll('__PLUGIN_SLUG__', context.PLUGIN_SLUG ?? '')
+			.replaceAll('__PLUGIN_ID__', context.PLUGIN_ID ?? '');
 		const destination = path.join(directory, ...destinationRelative.split('/'));
 		let content = fs.readFileSync(source, 'utf8');
 		if (relative === 'package.json') {
@@ -297,6 +319,8 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 		author: options.author,
 		description: options.description,
 		template: options.template,
+		kind: options.kind,
+		templateId: options.templateId,
 		install: options.install,
 		git: options.git,
 		target: options.target
@@ -304,9 +328,24 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 	if (!interactive) {
 		if (!answers.target && !answers.id) throw new Error('请提供目标目录或 --id');
 		if (!answers.id) answers.id = pluginIdFromTarget(answers.target ?? '');
+		if (answers.kind && !KINDS.includes(answers.kind)) {
+			throw new Error(`未知插件类型: ${answers.kind}（可选: ${KINDS.join(', ')}）`);
+		}
+		if (answers.template && !TEMPLATES.includes(answers.template)) {
+			throw new Error(`未知模板: ${answers.template}（可选: ${TEMPLATES.join(', ')}）`);
+		}
+		if (!answers.template && answers.kind) answers.template = templateForKind(answers.kind);
+		answers.template = answers.template || 'vue';
+		if (answers.kind && answers.kind !== TEMPLATE_KINDS[answers.template]) {
+			throw new Error(
+				`--kind ${answers.kind} 与 --template ${answers.template} 不匹配（该模板类型为 ${TEMPLATE_KINDS[answers.template]}）`
+			);
+		}
+		answers.kind = TEMPLATE_KINDS[answers.template];
 		if (!answers.target) {
 			const insideRepo = isInsideRepo(process.cwd());
-			answers.target = path.join(insideRepo ? 'examples' : '.', answers.id);
+			const root = answers.kind === 'editor' ? 'examples' : 'plugins';
+			answers.target = path.join(insideRepo ? root : '.', answers.id);
 		}
 		if (!validatePluginId(answers.id)) {
 			throw new Error('插件 id 必须是小写字母/数字/点/下划线/短横线组成的非空字符串');
@@ -314,9 +353,10 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 		answers.name = answers.name || answers.id;
 		answers.description = answers.description || `${answers.name} plugin for Yami RPG Editor`;
 		answers.author = answers.author || '';
-		answers.template = answers.template || 'vue';
-		if (!TEMPLATES.includes(answers.template)) {
-			throw new Error(`未知模板: ${answers.template}（可选: ${TEMPLATES.join(', ')}）`);
+		answers.templateId =
+			answers.templateId || (answers.kind === 'editor' ? '' : 'template-arpg');
+		if (answers.kind !== 'editor' && !answers.templateId) {
+			throw new Error('非 editor 插件必须通过 --template-id 指定联动模板');
 		}
 		return {
 			id: answers.id,
@@ -324,6 +364,8 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 			author: answers.author,
 			description: answers.description,
 			template: answers.template,
+			kind: answers.kind,
+			templateId: answers.templateId,
 			install: answers.install === true,
 			git: answers.git === true,
 			target: answers.target
@@ -389,14 +431,20 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 		answers.description = result.description;
 	}
 	if (!answers.template) {
+		if (answers.kind) answers.template = templateForKind(answers.kind);
+	}
+	if (!answers.template) {
 		const result = (await prompts(
 			{
 				type: 'select',
 				name: 'template',
-				message: '选择模板',
+				message: '选择插件模板',
 				choices: [
-					{ title: 'Vue 面板', value: 'vue' },
-					{ title: 'Minimal（仅命令）', value: 'minimal' }
+					{ title: 'Editor · Vue 面板', value: 'vue' },
+					{ title: 'Editor · Minimal（仅命令）', value: 'minimal' },
+					{ title: 'Template · Runtime 插件（联动模板）', value: 'runtime' },
+					{ title: 'Template · Command 指令（联动模板）', value: 'command' },
+					{ title: 'Template · Script 脚本（联动模板）', value: 'script' }
 				],
 				initial: 0
 			},
@@ -407,6 +455,20 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 	if (!answers.template || !TEMPLATES.includes(answers.template)) {
 		throw new Error(`未知模板: ${answers.template}（可选: ${TEMPLATES.join(', ')}）`);
 	}
+	answers.kind = TEMPLATE_KINDS[answers.template];
+	if (answers.kind !== 'editor' && answers.templateId === undefined) {
+		const result = (await prompts(
+			{
+				type: 'text',
+				name: 'templateId',
+				message: '联动模板标识',
+				initial: 'template-arpg'
+			},
+			promptOptions
+		)) as { templateId?: string };
+		answers.templateId = result.templateId;
+	}
+	answers.templateId = answers.templateId || (answers.kind === 'editor' ? '' : 'template-arpg');
 	if (!process.argv.includes('--no-install') && answers.install === undefined) {
 		const result = (await prompts(
 			{ type: 'confirm', name: 'install', message: '现在安装依赖？', initial: true },
@@ -436,6 +498,8 @@ const askMissing = async (options: AskOptions, interactive: boolean): Promise<Pr
 		author: answers.author,
 		description: answers.description,
 		template: answers.template,
+		kind: answers.kind,
+		templateId: answers.templateId ?? '',
 		install: answers.install === true,
 		git: answers.git === true,
 		target: answers.target
@@ -452,6 +516,9 @@ const runCreate = async (target: string | undefined, options: CliOptions): Promi
 	}
 	if (options.template && !TEMPLATES.includes(options.template)) {
 		throw new Error(`未知模板: ${options.template}（可选: ${TEMPLATES.join(', ')}）`);
+	}
+	if (options.kind && !KINDS.includes(options.kind)) {
+		throw new Error(`未知插件类型: ${options.kind}（可选: ${KINDS.join(', ')}）`);
 	}
 	const interactive = !options.yes && Boolean(process.stdin.isTTY);
 	const answers = await askMissing(
@@ -473,6 +540,8 @@ const runCreate = async (target: string | undefined, options: CliOptions): Promi
 		PLUGIN_SLUG: slugFromId(answers.id),
 		PLUGIN_AUTHOR: answers.author,
 		PLUGIN_DESCRIPTION: answers.description,
+		PLUGIN_KIND: answers.kind,
+		PLUGIN_TEMPLATE_ID: answers.templateId,
 		VITE_IMPORT: specifiers.vite,
 		PLUGIN_VUE_IMPORT: specifiers.pluginVue,
 		PLUGIN_CLI_IMPORT: specifiers.pluginCli,
@@ -516,6 +585,11 @@ export function registerCreateCommand(program: Command): void {
 		.option('--description <text>', '插件描述')
 		.option('--dir <directory>', '目标目录（与位置参数二选一）')
 		.option('--template <name>', `模板: ${TEMPLATES.join(' | ')}`)
+		.option('--kind <kind>', `插件类型: ${KINDS.join(' | ')}`)
+		.option(
+			'--template-id <id>',
+			'联动的模板标识（runtime/command/script 插件必填，默认 template-arpg）'
+		)
 		.option('--package-manager <name>', `包管理器: ${PACKAGE_MANAGERS.join(' | ')}`)
 		.option('--force', '目标目录非空时清空并覆盖')
 		.option('--install', '安装依赖')
@@ -529,7 +603,8 @@ export function registerCreateCommand(program: Command): void {
 示例:
   $ ymext create my-plugin
   $ ymext create --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
-  $ ymext create my-plugin --template minimal --no-install --no-git`
+  $ ymext create my-plugin --template minimal --no-install --no-git
+  $ ymext create --id template-arpg.damage-number --kind command --template-id template-arpg --dir plugins/damage-number --yes`
 		)
 		.action(async (target: string | undefined, options: CliOptions) => {
 			await runCreate(target, options);

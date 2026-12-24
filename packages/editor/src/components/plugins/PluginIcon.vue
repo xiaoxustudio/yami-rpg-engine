@@ -19,7 +19,7 @@ const src = computed(() => {
 const glyph = computed(() => resolved.value?.glyph ?? resolved.value?.title ?? props.iconId);
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .plugin-icon {
 	display: inline-flex;
 	align-items: center;
