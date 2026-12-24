@@ -3,15 +3,29 @@
 	"version": "1.0.24",
 	"private": true,
 	"description": "ARPG TS 游戏项目模板（多语言）",
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./runtime": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
 	"scripts": {
-		"build": "vite build --mode zh-CN",
-		"build:zh-cn": "vite build --mode zh-CN",
-		"build:en-us": "vite build --mode en-US",
-		"build:all": "vite build --mode zh-CN && vite build --mode en-US",
-		"dev:assemble:zh-cn": "node scripts/dev-assemble.js --lang=zh-CN",
-		"dev:assemble:en-us": "node scripts/dev-assemble.js --lang=en-US",
-		"dev:assemble:watch:zh-cn": "node scripts/dev-assemble.js --lang=zh-CN --watch --compile",
-		"dev:assemble:watch:en-us": "node scripts/dev-assemble.js --lang=en-US --watch --compile"
+		"dev": "vite build --watch",
+		"build": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack",
+		"build:zh-cn": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack",
+		"build:en-us": "vite build && node scripts/assemble-template.mjs --lang=en-US --pack",
+		"build:all": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack && node scripts/assemble-template.mjs --lang=en-US --pack",
+		"dev:assemble:zh-cn": "vite build && node scripts/assemble-template.mjs --lang=zh-CN",
+		"dev:assemble:en-us": "vite build && node scripts/assemble-template.mjs --lang=en-US",
+		"dev:assemble:watch:zh-cn": "node scripts/assemble-template.mjs --lang=zh-CN --watch --compile",
+		"dev:assemble:watch:en-us": "node scripts/assemble-template.mjs --lang=en-US --watch --compile",
+		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
 		"@types/node": "22.20.1",

@@ -29,7 +29,7 @@ export default definePlugin({
 				}
 				// 打开开发者工具窗口
 				if (this.operation.includes('output')) {
-					require('electron').ipcRenderer.send('open-devTools');
+					(window as any).require('electron').ipcRenderer.send('open-devTools');
 				}
 				// 调试操作分支
 				switch (this.operation) {

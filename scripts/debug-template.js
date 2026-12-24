@@ -56,9 +56,9 @@ function runSync(cmd, cmdArgs, env) {
 
 // 1) 组装 + 编译
 if (!playerOnly) {
-	const devAssemble = path.join(templateRoot, 'scripts/dev-assemble.js');
+	const assembleScript = path.join(templateRoot, 'scripts/assemble-template.mjs');
 	console.log(`[debug-template] assemble + compile: ${target.resource}`);
-	runSync(process.execPath, [devAssemble, `--lang=${target.id}`, '--compile']);
+	runSync(process.execPath, [assembleScript, `--lang=${target.id}`, '--compile']);
 } else {
 	if (!fs.existsSync(path.join(assembleDir, 'index.html'))) {
 		console.error(`not assembled yet: ${assembleDir}，请先去掉 --player-only 运行一次`);
@@ -69,11 +69,11 @@ if (!playerOnly) {
 // 2) 监听模式：后台重组装 + 重编译（player 里 DevTools 手动刷新）
 let watcher = null;
 if (watch) {
-	const devAssemble = path.join(templateRoot, 'scripts/dev-assemble.js');
+	const assembleScript = path.join(templateRoot, 'scripts/assemble-template.mjs');
 	console.log(`[debug-template] watching template content...`);
 	watcher = spawn(
 		process.execPath,
-		[devAssemble, `--lang=${target.id}`, '--watch', '--compile'],
+		[assembleScript, `--lang=${target.id}`, '--watch', '--compile'],
 		{ cwd: repoRoot, stdio: 'inherit' }
 	);
 }

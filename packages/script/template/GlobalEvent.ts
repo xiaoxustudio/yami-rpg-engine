@@ -1,5 +1,5 @@
 /** 全局事件脚本(添加到插件列表) */
-export default class GlobalScript extends Flow implements Script<Global> {
+export default class GlobalScript extends Flow implements Script<GlobalScriptKind> {
   onStart(): void {
     console.log('onStart')
   }

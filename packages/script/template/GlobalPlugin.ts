@@ -229,7 +229,7 @@
 */
 
 /** 插件脚本 */
-export default class PluginScript implements Script<Plugin> {
+export default class PluginScript implements Script<PluginScriptKind> {
   onStart(): void {
     console.log('onStart')
   }

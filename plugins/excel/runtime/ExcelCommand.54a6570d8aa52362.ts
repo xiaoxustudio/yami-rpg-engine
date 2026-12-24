@@ -3,7 +3,7 @@ const ExcelJSEx = ExcelJS as any;
 if (!ExcelJSEx) {
 	console.warn('未找到ExcelJS模块，请安装exceljs模块');
 }
-const fs = require('fs');
+const fs = (window as any).require('fs');
 
 const ExcelOperations = new (class {
 	// 创建新的工作簿
@@ -12,7 +12,7 @@ const ExcelOperations = new (class {
 	}
 
 	// 读取Excel文件
-	async readExcel(filePath: string | Buffer) {
+	async readExcel(filePath: any) {
 		const workbook = this.createWorkbook();
 		await workbook.xlsx.load(filePath);
 		return workbook;
@@ -132,7 +132,7 @@ export default definePlugin({
 				return sheetData[colIndex - 1][rowIndexNumber - 1];
 			},
 			transformPath(text: string) {
-				const trans_char = (__text = __dirname) => {
+				const trans_char = (__text = (window as any).__dirname) => {
 					let _path_local = __text.replace(/\\/, '/');
 					while (/\\/.test(_path_local)) {
 						_path_local = _path_local.replace(/\\/, '/');
@@ -147,7 +147,7 @@ export default definePlugin({
 					return trans_char(Loader.route('')) + '/' + text;
 				}
 				if (/[a-f0-9]{16}/i.test(text) && Loader.getPathByGUID(text).length > 0) {
-					return trans_char(__dirname) + '/' + Loader.getPathByGUID(text);
+					return trans_char((window as any).__dirname) + '/' + Loader.getPathByGUID(text);
 				} else {
 					return text;
 				}

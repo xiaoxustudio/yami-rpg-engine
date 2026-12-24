@@ -423,34 +423,38 @@ Deployment.readFileList = async function (this: typeof Deployment, platform: Dep
 			path: 'Module/exceljs.min.js'
 		}
 	);
-	fileList.push(
-		{ path: 'index.html' },
-		{ path: 'Icon/icon.png', encrypt: false },
-		{ path: `${tsOutDir}Script/util.js` },
-		{ path: `${tsOutDir}Script/loader.js` },
-		{ path: `${tsOutDir}Script/codec.js` },
-		{ path: `${tsOutDir}Script/webgl.js` },
-		{ path: `${tsOutDir}Script/audio.js` },
-		{ path: `${tsOutDir}Script/printer.js` },
-		{ path: `${tsOutDir}Script/variable.js` },
-		{ path: `${tsOutDir}Script/animation.js` },
-		{ path: `${tsOutDir}Script/data.js` },
-		{ path: `${tsOutDir}Script/local.js` },
-		{ path: `${tsOutDir}Script/stage.js` },
-		{ path: `${tsOutDir}Script/camera.js` },
-		{ path: `${tsOutDir}Script/scene.js` },
-		{ path: `${tsOutDir}Script/actor.js` },
-		{ path: `${tsOutDir}Script/trigger.js` },
-		{ path: `${tsOutDir}Script/filter.js` },
-		{ path: `${tsOutDir}Script/input.js` },
-		{ path: `${tsOutDir}Script/ui.js` },
-		{ path: `${tsOutDir}Script/time.js` },
-		{ path: `${tsOutDir}Script/event.js` },
-		{ path: `${tsOutDir}Script/command.js` },
-		{ path: `${tsOutDir}Script/flow.js` },
-		{ path: `${tsOutDir}Script/yami.js` },
-		{ path: `${tsOutDir}Script/main.js` }
-	);
+	fileList.push({ path: 'index.html' }, { path: 'Icon/icon.png', encrypt: false });
+	const runtimeBundle = `${tsOutDir}Script/runtime.js`;
+	if (FS.existsSync!(File.path!(runtimeBundle))) {
+		fileList.push({ path: `${tsOutDir}Script/yami.js` }, { path: runtimeBundle });
+	} else {
+		fileList.push(
+			{ path: `${tsOutDir}Script/util.js` },
+			{ path: `${tsOutDir}Script/loader.js` },
+			{ path: `${tsOutDir}Script/codec.js` },
+			{ path: `${tsOutDir}Script/webgl.js` },
+			{ path: `${tsOutDir}Script/audio.js` },
+			{ path: `${tsOutDir}Script/printer.js` },
+			{ path: `${tsOutDir}Script/variable.js` },
+			{ path: `${tsOutDir}Script/animation.js` },
+			{ path: `${tsOutDir}Script/data.js` },
+			{ path: `${tsOutDir}Script/local.js` },
+			{ path: `${tsOutDir}Script/stage.js` },
+			{ path: `${tsOutDir}Script/camera.js` },
+			{ path: `${tsOutDir}Script/scene.js` },
+			{ path: `${tsOutDir}Script/actor.js` },
+			{ path: `${tsOutDir}Script/trigger.js` },
+			{ path: `${tsOutDir}Script/filter.js` },
+			{ path: `${tsOutDir}Script/input.js` },
+			{ path: `${tsOutDir}Script/ui.js` },
+			{ path: `${tsOutDir}Script/time.js` },
+			{ path: `${tsOutDir}Script/event.js` },
+			{ path: `${tsOutDir}Script/command.js` },
+			{ path: `${tsOutDir}Script/flow.js` },
+			{ path: `${tsOutDir}Script/yami.js` },
+			{ path: `${tsOutDir}Script/main.js` }
+		);
+	}
 	const tsExtname = /\.ts$/;
 	for (let { guid, path, parameters } of Data.manifest.script) {
 		if (!fileIdMap[guid]) continue;

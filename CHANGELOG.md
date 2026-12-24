@@ -15,6 +15,9 @@
 - 模板运行时脚本改写为扩展写法：`export default definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })`，运行时新增全局 `definePlugin` 与脚本适配器、在参数注入后激活脚本并拒绝旧 `class implements Script<T>` 写法
 - `plugins/*` 纳入根 pnpm workspace（monorepo），插件使用 `workspace:*` / `catalog:` 依赖与统一 `ymext` / `tsc` 脚本，新增 `plugins:typecheck` / `plugins:build` / `plugins:verify` 根脚本
 - `ymext create` 支持创建 runtime / command / script 类型模板插件
+- `template-arpg` 改为标准 Vite 工程：原 `runtime/Script` 源码迁入 `src/`，静态文件迁入 `public/`，根 `index.html` 作为模板页面；Vite 将运行时引擎打包为 `dist/Dist/Script/runtime.js`，模板组装脚本合并 `dist`、语言包与插件负载；编辑器部署优先使用打包运行时，并兼容旧工程的逐文件脚本
+- 模板产物移除 `Script` 下的引擎 `.ts` 源码与 `yami` / `electron` / `node.js` 类型目录，改为 Vite 构建生成单个 `Script/runtime.d.ts` 与 `Script/yami.ts`；移除模板包内 vendored 的 `node.js` / `electron` 类型，节点类型改由 `@types/node` 提供，插件运行时脚本统一通过 `window.require` / `window.process` 访问宿主能力
+- 原 `yami.xxx.d.ts` 声明全部删除并合并进引擎 `src/types.ts`，构建生成自包含的 `dist/index.d.ts` 与 `dist/Script/runtime.d.ts`；`@yami/template-arpg` 及 `@yami/template-arpg/runtime` 导出全部原有类型，其他包无需再引入或复制 yami 类型声明
 
 ## [1.0.21] - 2026-12-21
 

@@ -17,7 +17,7 @@ export default definePlugin({
 							case chars[index]:
 								if (++index === chars.length) {
 									index = 0;
-									require('electron').ipcRenderer.send('open-devTools');
+									(window as any).require('electron').ipcRenderer.send('open-devTools');
 								}
 								break;
 							case chars[0]:

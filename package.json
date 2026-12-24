@@ -9,7 +9,7 @@
 		"url": "https://github.com/xiaoxustudio/yami-rpg-engine.git"
 	},
 	"scripts": {
-		"prepare": "husky && node scripts/patch-husky-hooks.mjs && pnpm run build:cli",
+		"prepare": "husky && node scripts/patch-husky-hooks.mjs && pnpm run build:cli && pnpm run build:template-runtime",
 		"commitlint": "commitlint --config commitlint.config.js --edit ",
 		"dev": "pnpm -F @yami/editor dev",
 		"dev:ui": "pnpm -F @yami/ui-kit dev",
@@ -63,7 +63,8 @@
 		"style:scope": "node scripts/component-style-scope.mjs",
 		"style:scope:selftest": "node scripts/component-style-scope.mjs --selftest",
 		"format": "oxfmt -c ./.oxfmtrc.json --write packages",
-		"format:check": "oxfmt -c ./.oxfmtrc.json --check packages"
+		"format:check": "oxfmt -c ./.oxfmtrc.json --check packages",
+		"build:template-runtime": "pnpm -F @yami/template-arpg exec vite build"
 	},
 	"dependencies": {
 		"cross-env": "^10.1.0"

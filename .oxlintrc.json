@@ -29,10 +29,11 @@
 		"packages/export-electron/node_modules/**",
 		"packages/export-electron/out/**",
 		"packages/export-electron/dist/**",
-		"packages/template-arpg/runtime/**",
+		"packages/template-arpg/src/**",
 		"packages/template-arpg/languages/**",
 		"packages/template-arpg/out/**",
 		"packages/template-arpg/build/**",
+		"packages/template-arpg/dist/**",
 		"packages/script/template/**",
 		"packages/plugin-cli/template/**",
 		"build/**"

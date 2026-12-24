@@ -24,7 +24,7 @@
 		"Project/Images/",
 		"Project/Locales/",
 		"Project/Templates/",
-		"packages/template-arpg/runtime/",
+		"packages/template-arpg/src/",
 		"packages/template-arpg/languages/",
 		"packages/script/template/",
 		"packages/editor/extension/",

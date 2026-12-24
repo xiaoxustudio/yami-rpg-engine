@@ -5,9 +5,9 @@ export default definePlugin({
 			appId: undefined as unknown as number,
 			verify: undefined as unknown as boolean,
 			onStart(): void {
-				if (window.process) {
+				if ((window as any).process) {
 					try {
-						const steamworks = require(this.getSteamworksPath());
+						const steamworks = (window as any).require(this.getSteamworksPath());
 						const client = steamworks.init(this.appId);
 						Object.setPrototypeOf(this, client);
 					} catch (error) {
@@ -23,9 +23,9 @@ export default definePlugin({
 				if (Stats.debug) {
 					let match;
 					const regexp = /^--app-path=(.+)$/;
-					for (const arg of process.argv) {
+					for (const arg of (window as any).process.argv) {
 						if ((match = arg.match(regexp))) {
-							return require('path').resolve(
+							return (window as any).require('path').resolve(
 								match[1],
 								'node_modules',
 								'steamworks.js'
