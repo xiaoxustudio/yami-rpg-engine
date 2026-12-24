@@ -5,9 +5,11 @@
 	"description": "__PLUGIN_DESCRIPTION__",
 	"type": "module",
 	"scripts": {
+		"dev": "ymext dev",
 		"build": "ymext build",
 		"verify": "ymext verify",
-		"pack": "ymext pack"
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {},
 	"yami": {
@@ -25,8 +27,9 @@
 				"core": "^1.0.0",
 				"pluginApi": "^2.0.0"
 			},
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.commands": [

@@ -8,8 +8,12 @@
 
 - 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.scripts`
 - 移除旧版插件窗口（F9）、自定义指令窗口（F10）、JSDoc 插件元数据解析与旧版 `manifestVersion: 1` 插件兼容
-- `template-arpg` 的插件迁移到仓库根 `plugins/` 独立仓库维护，脚本移除 JSDoc 元数据，参数/指令/脚本元数据统一由扩展 manifest 声明
+- `template-arpg` 的插件迁移到仓库根 `plugins/` 独立仓库维护，统一为 minimal 模板写法（`src/index.ts` `definePlugin` + `ctx.register` 注册运行时贡献、`devEntry`/`entries.editor` 构建入口），脚本移除 JSDoc 元数据，参数/指令/脚本元数据声明在扩展 manifest
 - 模板构建生成 `Data/runtime-plugins.json`，模板运行时与编辑器扩展共用运行时元数据；编辑器运行时页的启停与参数修改写回 `Data/plugins.json` / `Data/commands.json`
+- 扩展窗口各贡献页签按当前选中插件筛选；插件 CLI 支持带编辑器入口的模板插件构建、校验与安装
+- 模板插件仓库移除 `zh-CN` / `en-US` 语言子目录，负载收敛为单一规范路径并以 `src/`（编辑器扩展 + i18n）、`runtime/`（运行时脚本）、`assets/`（模板资源）重新组织；构建按 manifest `script` 路径生成 `dist/template/Assets/Extensions/<plugin>/...`；插件元数据 i18n 改用扩展内置 i18n（`src/i18n.ts` + `ctx.i18n.addMessages` / `ctx.i18n.t`），消息键由 manifest 贡献声明 `i18nKey` 或参数级 `titleKey` / `descriptionKey` / `labelKey` 决定，不再生成带 GUID 的键名
+- 模板运行时脚本改写为扩展写法：`export default definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })`，运行时新增全局 `definePlugin` 与脚本适配器、在参数注入后激活脚本并拒绝旧 `class implements Script<T>` 写法
+- `plugins/*` 纳入根 pnpm workspace（monorepo），插件使用 `workspace:*` / `catalog:` 依赖与统一 `ymext` / `tsc` 脚本，新增 `plugins:typecheck` / `plugins:build` / `plugins:verify` 根脚本
 - `ymext create` 支持创建 runtime / command / script 类型模板插件
 
 ## [1.0.21] - 2026-12-21

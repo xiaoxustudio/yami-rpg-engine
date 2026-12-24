@@ -188,8 +188,21 @@ const packageManagerCommands = (packageManager: PackageManager): PackageManagerC
 	return { installArgs, runPrefix, installCommand };
 };
 
+const isPluginWorkspaceTarget = (directory: string): boolean => {
+	if (!isInsideRepo(directory)) return false;
+	const relative = toPosix(path.relative(REPO_ROOT, path.resolve(directory)));
+	return relative === 'plugins' || relative.startsWith('plugins/');
+};
+
 const templateSpecifiers = (directory: string): TemplateSpecifiers => {
 	if (!isInsideRepo(directory)) {
+		return {
+			vite: 'vite',
+			pluginVue: '@vitejs/plugin-vue',
+			pluginCli: '@yami/plugin-cli'
+		};
+	}
+	if (isPluginWorkspaceTarget(directory)) {
 		return {
 			vite: 'vite',
 			pluginVue: '@vitejs/plugin-vue',
@@ -214,18 +227,21 @@ const templateSpecifiers = (directory: string): TemplateSpecifiers => {
 
 const devDependencies = (directory: string, template: TemplateName): Record<string, string> => {
 	const insideRepo = isInsideRepo(directory);
+	const workspaceTarget = isPluginWorkspaceTarget(directory);
 	const dependencies: Record<string, string> = {
-		'@yami/plugin-cli': insideRepo
-			? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-cli')))}`
-			: '^1.0.0',
-		typescript: '^6.0.3'
+		'@yami/plugin-cli': workspaceTarget
+			? 'workspace:*'
+			: insideRepo
+				? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-cli')))}`
+				: '^1.0.0',
+		'@yami/plugin-sdk': workspaceTarget
+			? 'workspace:*'
+			: insideRepo
+				? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-sdk')))}`
+				: '^1.0.0',
+		typescript: workspaceTarget ? 'catalog:' : '^6.0.3',
+		vite: '^8.1.5'
 	};
-	if (TEMPLATE_KINDS[template] === 'editor') {
-		dependencies['@yami/plugin-sdk'] = insideRepo
-			? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-sdk')))}`
-			: '^1.0.0';
-		dependencies.vite = '^8.1.5';
-	}
 	if (template === 'vue') {
 		dependencies.vue = '^3.6.0-rc.19';
 		dependencies['@vitejs/plugin-vue'] = '^6.0.8';

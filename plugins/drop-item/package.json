@@ -5,9 +5,17 @@
 	"description": "Drop Item template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Drop Item",
 			"description": "Drop Item extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -182,9 +192,10 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/全局插件/掉落物品/掉落物品.180a5e540780b997.ts",
+						"script": "Assets/Extensions/drop-item/DropItem.180a5e540780b997.ts",
 						"version": "1.2",
-						"requires": []
+						"requires": [],
+						"i18nKey": "dropItem"
 					}
 				],
 				"runtime.commands": [
@@ -282,10 +293,11 @@
 								"default": 1
 							}
 						],
-						"script": "Assets/插件/自定义指令/掉落物品.指令.249c9c9d4de177c9.ts",
+						"script": "Assets/Extensions/drop-item/DropItem.Command.249c9c9d4de177c9.ts",
 						"alias": "",
 						"keywords": "dropItem",
-						"enabled": true
+						"enabled": true,
+						"i18nKey": "dropItemCommand"
 					}
 				]
 			}

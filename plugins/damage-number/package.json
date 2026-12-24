@@ -5,9 +5,17 @@
 	"description": "Damage Number template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Damage Number",
 			"description": "Damage Number extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -230,9 +240,10 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/插件/全局插件/伤害数字/伤害数字.ad08a4def6200207.ts",
+						"script": "Assets/Extensions/damage-number/DamageNumber.ad08a4def6200207.ts",
 						"version": "1.0",
-						"requires": []
+						"requires": [],
+						"i18nKey": "damageNumber"
 					}
 				],
 				"runtime.commands": [
@@ -289,10 +300,11 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/自定义指令/伤害数字.指令.5fda2218f2770caf.ts",
+						"script": "Assets/Extensions/damage-number/DamageNumber.Command.5fda2218f2770caf.ts",
 						"alias": "",
 						"keywords": "popupDamageNumber",
-						"enabled": true
+						"enabled": true,
+						"i18nKey": "damageNumberCommand"
 					}
 				]
 			}

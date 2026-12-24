@@ -5,9 +5,17 @@
 	"description": "Smooth Camera Follow template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Smooth Camera Follow",
 			"description": "Smooth Camera Follow extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -44,9 +54,10 @@
 								"default": 2
 							}
 						],
-						"script": "Assets/插件/全局插件/相机平滑跟随.9c75586916ab9a5b.ts",
+						"script": "Assets/Extensions/camera-smooth-follow/SmoothCameraFollow.9c75586916ab9a5b.ts",
 						"version": "1.0",
-						"requires": []
+						"requires": [],
+						"i18nKey": "smoothCameraFollow"
 					}
 				]
 			}

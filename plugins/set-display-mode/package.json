@@ -5,9 +5,17 @@
 	"description": "Set Display Mode template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Set Display Mode",
 			"description": "Set Display Mode extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.commands": [
@@ -59,8 +69,9 @@
 								"default": "windowed"
 							}
 						],
-						"script": "Assets/插件/自定义指令/设置显示模式.指令.980f97b3d02a6b0f.ts",
-						"enabled": true
+						"script": "Assets/Extensions/set-display-mode/SetDisplayMode.Command.980f97b3d02a6b0f.ts",
+						"enabled": true,
+						"i18nKey": "setDisplayModeCommand"
 					}
 				]
 			}

@@ -5,9 +5,17 @@
 	"description": "Scene Blur template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Scene Blur",
 			"description": "Scene Blur extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.commands": [
@@ -76,8 +86,9 @@
 								"default": 500
 							}
 						],
-						"script": "Assets/插件/自定义指令/场景模糊.指令.78ad4052c278d184.ts",
-						"enabled": true
+						"script": "Assets/Extensions/scene-blur/SceneBlur.Command.78ad4052c278d184.ts",
+						"enabled": true,
+						"i18nKey": "sceneBlurCommand"
 					}
 				]
 			}

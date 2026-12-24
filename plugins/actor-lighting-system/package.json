@@ -5,9 +5,17 @@
 	"description": "Actor Lighting System template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Actor Lighting System",
 			"description": "Actor Lighting System extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -69,9 +79,10 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/全局插件/角色照明系统.2550bcb8a6e279ae.ts",
+						"script": "Assets/Extensions/actor-lighting-system/ActorLightSystem.2550bcb8a6e279ae.ts",
 						"version": "1.1",
-						"requires": []
+						"requires": [],
+						"i18nKey": "actorLightSystem"
 					}
 				]
 			}

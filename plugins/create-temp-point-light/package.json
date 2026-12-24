@@ -5,9 +5,17 @@
 	"description": "Create Temp Point Light template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Create Temp Point Light",
 			"description": "Create Temp Point Light extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.commands": [
@@ -131,8 +141,9 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/自定义指令/创建临时点光源.指令.f4b25e9faf168b8d.ts",
-						"enabled": true
+						"script": "Assets/Extensions/create-temp-point-light/CreateTempPointLight.Command.f4b25e9faf168b8d.ts",
+						"enabled": true,
+						"i18nKey": "createTempPointLightCommand"
 					}
 				]
 			}

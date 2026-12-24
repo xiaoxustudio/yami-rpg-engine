@@ -146,11 +146,26 @@ import {
 	type RuntimeFieldDescriptor
 } from '@app/plugins/runtime-plugin-adapter';
 
+const props = defineProps<{ pluginId?: string }>();
 const { t } = useI18n();
-const runtimePlugins = computed(() => activeRuntimePlugins());
-const runtimeCommands = computed(() => activeRuntimeCommands());
-const runtimeScripts = computed(() => activeRuntimeScripts());
-const runtimeSystems = computed(() => runtimeRegistryState.systems.filter(matchesRuntimeTemplate));
+const runtimePlugins = computed(() => {
+	const pluginId = props.pluginId ?? '';
+	return activeRuntimePlugins().filter((plugin) => !pluginId || plugin.pluginId === pluginId);
+});
+const runtimeCommands = computed(() => {
+	const pluginId = props.pluginId ?? '';
+	return activeRuntimeCommands().filter((command) => !pluginId || command.pluginId === pluginId);
+});
+const runtimeScripts = computed(() => {
+	const pluginId = props.pluginId ?? '';
+	return activeRuntimeScripts().filter((script) => !pluginId || script.pluginId === pluginId);
+});
+const runtimeSystems = computed(() => {
+	const pluginId = props.pluginId ?? '';
+	return runtimeRegistryState.systems.filter(
+		(system) => matchesRuntimeTemplate(system) && (!pluginId || system.pluginId === pluginId)
+	);
+});
 const currentTemplate = computed(() => runtimeTemplate.value);
 const host = shallowRef<PluginHost | null>(null);
 const plugins = reactive<Record<string, string>>({});

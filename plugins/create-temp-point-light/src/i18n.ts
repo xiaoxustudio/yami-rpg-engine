@@ -1,0 +1,50 @@
+export const messages: Record<string, Record<string, string>> = {
+	"en-US": {
+		"createTempPointLightCommand.title": "Create Temp Point Light",
+		"createTempPointLightCommand.description": "Render a point light at the location of the trigger",
+		"createTempPointLightCommand.parameters.mode.title": "Mode",
+		"createTempPointLightCommand.parameters.mode.options.0": "Specify Position",
+		"createTempPointLightCommand.parameters.mode.options.1": "Bind Actor",
+		"createTempPointLightCommand.parameters.position.title": "Position",
+		"createTempPointLightCommand.parameters.actor.title": "Actor",
+		"createTempPointLightCommand.parameters.lightColor.title": "Light Color",
+		"createTempPointLightCommand.parameters.lightRadius.title": "Light Radius",
+		"createTempPointLightCommand.parameters.intensity.title": "Intensity",
+		"createTempPointLightCommand.parameters.direct.title": "Direct Light Ratio",
+		"createTempPointLightCommand.parameters.duration.title": "Duration (ms)",
+		"createTempPointLightCommand.parameters.fadein.title": "Fadein (ms)",
+		"createTempPointLightCommand.parameters.fadeout.title": "Fadeout (ms)"
+	},
+	"zh-CN": {
+		"createTempPointLightCommand.title": "创建临时点光源",
+		"createTempPointLightCommand.description": "在触发器的位置渲染一个点光源",
+		"createTempPointLightCommand.parameters.mode.title": "模式",
+		"createTempPointLightCommand.parameters.mode.options.0": "指定位置",
+		"createTempPointLightCommand.parameters.mode.options.1": "绑定角色",
+		"createTempPointLightCommand.parameters.position.title": "位置",
+		"createTempPointLightCommand.parameters.actor.title": "角色",
+		"createTempPointLightCommand.parameters.lightColor.title": "照明颜色",
+		"createTempPointLightCommand.parameters.lightRadius.title": "照明半径",
+		"createTempPointLightCommand.parameters.intensity.title": "强度",
+		"createTempPointLightCommand.parameters.direct.title": "直射率",
+		"createTempPointLightCommand.parameters.duration.title": "持续时间(ms)",
+		"createTempPointLightCommand.parameters.fadein.title": "渐入时间(ms)",
+		"createTempPointLightCommand.parameters.fadeout.title": "渐出时间(ms)"
+	},
+	"ru": {
+		"createTempPointLightCommand.title": "Временный точечный источник света",
+		"createTempPointLightCommand.description": "Создает точечный источник света в месте расположения триггера.",
+		"createTempPointLightCommand.parameters.mode.title": "Режим",
+		"createTempPointLightCommand.parameters.mode.options.0": "Указать позицию",
+		"createTempPointLightCommand.parameters.mode.options.1": "Актер",
+		"createTempPointLightCommand.parameters.position.title": "Позиция",
+		"createTempPointLightCommand.parameters.actor.title": "Актер",
+		"createTempPointLightCommand.parameters.lightColor.title": "Цвет освещения",
+		"createTempPointLightCommand.parameters.lightRadius.title": "Радиус освещения",
+		"createTempPointLightCommand.parameters.intensity.title": "Интенсивность",
+		"createTempPointLightCommand.parameters.direct.title": "Коэф. освещения",
+		"createTempPointLightCommand.parameters.duration.title": "Продолж-сть(ms)",
+		"createTempPointLightCommand.parameters.fadein.title": "Появление (ms)",
+		"createTempPointLightCommand.parameters.fadeout.title": "Затухание (ms)"
+	}
+};

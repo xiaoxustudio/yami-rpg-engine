@@ -557,7 +557,7 @@
       "size": 312
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem_Get.552ccea726c420e0.event",
+      "path": "Assets/Extensions/drop-item/DropItem_Get.552ccea726c420e0.event",
       "size": 21266
     },
     {
@@ -691,7 +691,7 @@
       "size": 17155
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem_MessageBox.df0588892edaf007.ui",
+      "path": "Assets/Extensions/drop-item/DropItem_MessageBox.df0588892edaf007.ui",
       "size": 13335
     }
   ],
@@ -725,11 +725,11 @@
       "size": 20323
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem_Anim.8dec01bcad1be144.anim",
+      "path": "Assets/Extensions/drop-item/DropItem_Anim.8dec01bcad1be144.anim",
       "size": 20203
     },
     {
-      "path": "Assets/Plugins/Global Plugins/MapMarker/MapMarker_Anim.9870648f11eebb64.anim",
+      "path": "Assets/Extensions/map-marker/MapMarker_Anim.9870648f11eebb64.anim",
       "size": 2674
     },
     {
@@ -803,7 +803,7 @@
       "size": 1990
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem_Particle.1600ed24ed6e9f72.particle",
+      "path": "Assets/Extensions/drop-item/DropItem_Particle.1600ed24ed6e9f72.particle",
       "size": 2134
     },
     {
@@ -4041,47 +4041,47 @@
       "size": 0
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_Critical.4a04123cc7bb302f.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_Critical.4a04123cc7bb302f.png",
       "size": 15779
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_HP_Damage.78ebb3bb4a63384c.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_HP_Damage.78ebb3bb4a63384c.png",
       "size": 15762
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_HP_Recovery.080fc8dd5a6fdda8.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_HP_Recovery.080fc8dd5a6fdda8.png",
       "size": 15787
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_MP_Damage.b595179462dc6267.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_MP_Damage.b595179462dc6267.png",
       "size": 15767
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_MP_Recovery.549197775744222a.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_MP_Recovery.549197775744222a.png",
       "size": 15779
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber_Miss.ea604fd77664b4be.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_Miss.ea604fd77664b4be.png",
       "size": 15454
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem_Glow.0fcd4a92ddf48a12.png",
+      "path": "Assets/Extensions/drop-item/DropItem_Glow.0fcd4a92ddf48a12.png",
       "size": 7853
     },
     {
-      "path": "Assets/Plugins/Global Plugins/HealthBar/HealthBar_Background.92144fc3fc32fdbf.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Background.92144fc3fc32fdbf.png",
       "size": 15559
     },
     {
-      "path": "Assets/Plugins/Global Plugins/HealthBar/HealthBar_Enemy.2b481ebc2d529fe4.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Enemy.2b481ebc2d529fe4.png",
       "size": 15694
     },
     {
-      "path": "Assets/Plugins/Global Plugins/HealthBar/HealthBar_Friendly.7c621804d5559957.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Friendly.7c621804d5559957.png",
       "size": 15680
     },
     {
-      "path": "Assets/Plugins/Global Plugins/HealthBar/HealthBar_Special.1eb77a9949439cd9.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Special.1eb77a9949439cd9.png",
       "size": 15843
     },
     {
@@ -4641,7 +4641,7 @@
       "size": 0
     },
     {
-      "path": "Assets/Plugins/Global Plugins/MapMarker/MapMarker_Pointer.60868f0235927990.png",
+      "path": "Assets/Extensions/map-marker/MapMarker_Pointer.60868f0235927990.png",
       "size": 15437
     },
     {
@@ -6087,163 +6087,163 @@
   "fonts": [],
   "script": [
     {
-      "path": "Assets/Plugins/Scene Objects/Actor_Charger.f8d98d5c407a7b96.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Actor_Charger.f8d98d5c407a7b96.ts",
       "size": 2392
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Light_FollowActor.a078df496c5e52e7.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Light_FollowActor.a078df496c5e52e7.ts",
       "size": 669
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_AnimTint.9219becd88ad0d59.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_AnimTint.9219becd88ad0d59.ts",
       "size": 1941
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_BindCasterActor.c5c6d838fb26afda.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_BindCasterActor.c5c6d838fb26afda.ts",
       "size": 763
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_PointLight.4acd97b2c159796f.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_PointLight.4acd97b2c159796f.ts",
       "size": 9006
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_RandomParameters.e6bc00a65d2cb60d.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_RandomParameters.e6bc00a65d2cb60d.ts",
       "size": 1580
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_ReboundOnHitWalls.1d9044015c233aaf.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_ReboundOnHitWalls.1d9044015c233aaf.ts",
       "size": 3015
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_RotateAroundTheCaster.dff6b51e230af1d3.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_RotateAroundTheCaster.dff6b51e230af1d3.ts",
       "size": 1571
     },
     {
-      "path": "Assets/Plugins/Scene Objects/Trigger_Tracker.720160a78c089a18.ts",
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_Tracker.720160a78c089a18.ts",
       "size": 3455
     },
     {
-      "path": "Assets/Plugins/UI Elements/Button_HoverImage_Transition.e0a9d9f1709b2096.ts",
+      "path": "Assets/Extensions/ui-element-scripts/Button_HoverImage_Transition.e0a9d9f1709b2096.ts",
       "size": 2305
     },
     {
-      "path": "Assets/Plugins/UI Elements/Image_Scroll.ca47167633407b36.ts",
+      "path": "Assets/Extensions/ui-element-scripts/Image_Scroll.ca47167633407b36.ts",
       "size": 1065
     },
     {
-      "path": "Assets/Plugins/Global Plugins/ActorLightSystem.2550bcb8a6e279ae.ts",
+      "path": "Assets/Extensions/actor-lighting-system/ActorLightSystem.2550bcb8a6e279ae.ts",
       "size": 7292
     },
     {
-      "path": "Assets/Plugins/Global Plugins/ActorTextDisplay.51274497cfdf6459.ts",
+      "path": "Assets/Extensions/actor-text-display/ActorTextDisplay.51274497cfdf6459.ts",
       "size": 9831
     },
     {
-      "path": "Assets/Plugins/Custom Commands/CreateTempPointLight.Command.f4b25e9faf168b8d.ts",
+      "path": "Assets/Extensions/create-temp-point-light/CreateTempPointLight.Command.f4b25e9faf168b8d.ts",
       "size": 4813
     },
     {
-      "path": "Assets/Plugins/Custom Commands/DamageNumber.Command.5fda2218f2770caf.ts",
+      "path": "Assets/Extensions/damage-number/DamageNumber.Command.5fda2218f2770caf.ts",
       "size": 1034
     },
     {
-      "path": "Assets/Plugins/Custom Commands/Debug.Command.ab2766d247b75dbf.ts",
+      "path": "Assets/Extensions/debug/Debug.Command.ab2766d247b75dbf.ts",
       "size": 7221
     },
     {
-      "path": "Assets/Plugins/Custom Commands/DialogueSystem.Command.ed78b4463988fe8a.ts",
+      "path": "Assets/Extensions/dialogue-system/DialogueSystem.Command.ed78b4463988fe8a.ts",
       "size": 1859
     },
     {
-      "path": "Assets/Plugins/Custom Commands/DropItem.Command.249c9c9d4de177c9.ts",
+      "path": "Assets/Extensions/drop-item/DropItem.Command.249c9c9d4de177c9.ts",
       "size": 3531
     },
     {
-      "path": "Assets/Plugins/Custom Commands/ExitTheGame.Command.bc72195fc998f0af.ts",
+      "path": "Assets/Extensions/exit-game/ExitTheGame.Command.bc72195fc998f0af.ts",
       "size": 435
     },
     {
-      "path": "Assets/Plugins/Custom Commands/FlashEffect.Command.d0570fb007a2bef5.ts",
+      "path": "Assets/Extensions/flash-effect/FlashEffect.Command.d0570fb007a2bef5.ts",
       "size": 2027
     },
     {
-      "path": "Assets/Plugins/Custom Commands/GamepadVibration.Command.a04c0d2e54c10205.ts",
+      "path": "Assets/Extensions/gamepad-vibration/GamepadVibration.Command.a04c0d2e54c10205.ts",
       "size": 3932
     },
     {
-      "path": "Assets/Plugins/Custom Commands/HealthBar.Command.70f90f984b009277.ts",
+      "path": "Assets/Extensions/health-bar/HealthBar.Command.70f90f984b009277.ts",
       "size": 881
     },
     {
-      "path": "Assets/Plugins/Custom Commands/MapMarker.Command.416c90ddca8ee448.ts",
+      "path": "Assets/Extensions/map-marker/MapMarker.Command.416c90ddca8ee448.ts",
       "size": 695
     },
     {
-      "path": "Assets/Plugins/Custom Commands/MovementPath.Command.64fc5a82cef100f5.ts",
+      "path": "Assets/Extensions/movement-path/MovementPath.Command.64fc5a82cef100f5.ts",
       "size": 928
     },
     {
-      "path": "Assets/Plugins/Custom Commands/SceneBlur.Command.78ad4052c278d184.ts",
+      "path": "Assets/Extensions/scene-blur/SceneBlur.Command.78ad4052c278d184.ts",
       "size": 6327
     },
     {
-      "path": "Assets/Plugins/Custom Commands/SetDisplayMode.Command.980f97b3d02a6b0f.ts",
+      "path": "Assets/Extensions/set-display-mode/SetDisplayMode.Command.980f97b3d02a6b0f.ts",
       "size": 1221
     },
     {
-      "path": "Assets/Plugins/Custom Commands/Steamworks.Command.9129c45f4cab8900.ts",
+      "path": "Assets/Extensions/steamworks/Steamworks.Command.9129c45f4cab8900.ts",
       "size": 3582
     },
     {
-      "path": "Assets/Plugins/Custom Commands/TriggerShapeRenderer.Command.24087480f46b320c.ts",
+      "path": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.Command.24087480f46b320c.ts",
       "size": 1005
     },
     {
-      "path": "Assets/UI/Scroll Bar/Vertical Scroll Bar - Script.04b2af9e637269cc.ts",
+      "path": "Assets/Extensions/ui-element-scripts/Vertical Scroll Bar - Script.04b2af9e637269cc.ts",
       "size": 5491
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DamageNumber/DamageNumber.ad08a4def6200207.ts",
+      "path": "Assets/Extensions/damage-number/DamageNumber.ad08a4def6200207.ts",
       "size": 23904
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DevToolsPassword.812784b903077a6a.ts",
+      "path": "Assets/Extensions/dev-tools-password/DevToolsPassword.812784b903077a6a.ts",
       "size": 1372
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DialogueSystem.aa20eb36e72e9e90.ts",
+      "path": "Assets/Extensions/dialogue-system/DialogueSystem.aa20eb36e72e9e90.ts",
       "size": 12245
     },
     {
-      "path": "Assets/Plugins/Global Plugins/DropItem/DropItem.180a5e540780b997.ts",
+      "path": "Assets/Extensions/drop-item/DropItem.180a5e540780b997.ts",
       "size": 22841
     },
     {
-      "path": "Assets/Plugins/Global Plugins/FlashEffect.2f719d2d4b4cc48a.ts",
+      "path": "Assets/Extensions/flash-effect/FlashEffect.2f719d2d4b4cc48a.ts",
       "size": 3113
     },
     {
-      "path": "Assets/Plugins/Global Plugins/HealthBar/HealthBar.f0ee6c16284dcf99.ts",
+      "path": "Assets/Extensions/health-bar/HealthBar.f0ee6c16284dcf99.ts",
       "size": 18788
     },
     {
-      "path": "Assets/Plugins/Global Plugins/MapMarker/MapMarker.bea0a4d7621c5076.ts",
+      "path": "Assets/Extensions/map-marker/MapMarker.bea0a4d7621c5076.ts",
       "size": 2520
     },
     {
-      "path": "Assets/Plugins/Global Plugins/MovementPath.c272524ebdfb8a4f.ts",
+      "path": "Assets/Extensions/movement-path/MovementPath.c272524ebdfb8a4f.ts",
       "size": 13592
     },
     {
-      "path": "Assets/Plugins/Global Plugins/SmoothCameraFollow.9c75586916ab9a5b.ts",
+      "path": "Assets/Extensions/camera-smooth-follow/SmoothCameraFollow.9c75586916ab9a5b.ts",
       "size": 1902
     },
     {
-      "path": "Assets/Plugins/Global Plugins/Steamworks.2aafc4d56d4590d8.ts",
+      "path": "Assets/Extensions/steamworks/Steamworks.2aafc4d56d4590d8.ts",
       "size": 3236
     },
     {
-      "path": "Assets/Plugins/Global Plugins/TriggerShapeRenderer.905fbd1443c9caf5.ts",
+      "path": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.905fbd1443c9caf5.ts",
       "size": 11517
     }
   ],

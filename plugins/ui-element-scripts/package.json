@@ -5,9 +5,17 @@
 	"description": "UI Element Scripts template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "UI Element Scripts",
 			"description": "UI Element Scripts extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.scripts": [
@@ -50,7 +60,8 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/界面元素脚本/图像_滚动.ca47167633407b36.ts"
+						"script": "Assets/Extensions/ui-element-scripts/Image_Scroll.ca47167633407b36.ts",
+						"i18nKey": "imageScroll"
 					},
 					{
 						"id": "e0a9d9f1709b2096",
@@ -75,7 +86,8 @@
 								"default": 0.5
 							}
 						],
-						"script": "Assets/插件/界面元素脚本/按钮_选中图片渐变.e0a9d9f1709b2096.ts"
+						"script": "Assets/Extensions/ui-element-scripts/Button_HoverImage_Transition.e0a9d9f1709b2096.ts",
+						"i18nKey": "buttonHoverImageTransition"
 					},
 					{
 						"id": "04b2af9e637269cc",
@@ -91,7 +103,8 @@
 								"default": 64
 							}
 						],
-						"script": "Assets/UI/滚动条组件/垂直滚动条_脚本.04b2af9e637269cc.ts"
+						"script": "Assets/Extensions/ui-element-scripts/Vertical Scroll Bar - Script.04b2af9e637269cc.ts",
+						"i18nKey": "verticalScrollBarScript"
 					}
 				]
 			}

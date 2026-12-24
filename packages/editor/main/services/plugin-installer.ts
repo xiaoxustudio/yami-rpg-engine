@@ -321,10 +321,13 @@ async function verifyPackage(
 	if (engineIssues.some((issue) => issue.severity === 'error')) {
 		throw new Error(`插件与当前宿主编译不兼容: ${engineIssues[0]!.message}`);
 	}
-	const entryPath =
-		manifest.kind === 'editor' ? normalizeRelativeEntry(manifest.entries?.editor) : null;
+	const editorEntryRaw = manifest.entries?.editor;
+	const entryPath = editorEntryRaw === undefined ? null : normalizeRelativeEntry(editorEntryRaw);
 	if (manifest.kind === 'editor' && entryPath === null) {
 		throw new Error('manifest 缺少合法的 entries.editor');
+	}
+	if (editorEntryRaw !== undefined && entryPath === null) {
+		throw new Error('manifest 的 entries.editor 非法');
 	}
 	if (entryPath !== null && !fsSync.existsSync(path.join(staging, ...entryPath.split('/')))) {
 		throw new Error(`入口文件不存在: ${entryPath}`);

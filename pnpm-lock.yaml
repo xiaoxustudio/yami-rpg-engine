@@ -465,6 +465,336 @@ importers:
         specifier: ^3.3.9
         version: 3.3.14(typescript@6.0.3)
 
+  plugins/actor-lighting-system:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/actor-text-display:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/camera-smooth-follow:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/create-temp-point-light:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/damage-number:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/debug:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/dev-tools-password:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/dialogue-system:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/drop-item:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/excel:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/exit-game:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/flash-effect:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/gamepad-vibration:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/health-bar:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/map-marker:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/movement-path:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/scene-blur:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/scene-object-scripts:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/set-display-mode:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/steamworks:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/trigger-shape-renderer:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
+  plugins/ui-element-scripts:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
 packages:
 
   7zip-bin@5.2.0:

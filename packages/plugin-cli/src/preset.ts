@@ -40,14 +40,17 @@ export function resolveSourceEntry(root: string, manifest: Record<string, unknow
 	);
 }
 
-export function builtManifest(manifest: Record<string, unknown>): Record<string, unknown> {
+export function builtManifest(
+	manifest: Record<string, unknown>,
+	options: { editor?: boolean } = {}
+): Record<string, unknown> {
 	const entries =
 		manifest.entries && typeof manifest.entries === 'object' && !Array.isArray(manifest.entries)
 			? (manifest.entries as Record<string, unknown>)
 			: {};
 	const next: Record<string, unknown> = {
 		...manifest,
-		entries: manifest.kind === 'editor' ? { ...entries, editor: './editor.js' } : { ...entries }
+		entries: options.editor === true ? { ...entries, editor: './editor.js' } : { ...entries }
 	};
 	delete next.devEntry;
 	return next;
@@ -94,14 +97,66 @@ export function yamiPlugin(): {
 		},
 		writeBundle(options) {
 			const root = options.dir ? path.resolve(options.dir) : path.resolve('dist');
-			const manifest = readPluginManifest(path.resolve(root, '..'));
-			const next = builtManifest(manifest);
+			const pluginRoot = path.resolve(root, '..');
+			const manifest = readPluginManifest(pluginRoot);
+			const next = builtManifest(manifest, { editor: true });
+			const contributes =
+				manifest.contributes && typeof manifest.contributes === 'object'
+					? (manifest.contributes as Record<string, unknown>)
+					: {};
+			const runtimeScripts: string[] = [];
+			for (const point of ['runtime.plugins', 'runtime.commands', 'runtime.scripts']) {
+				const entries = contributes[point];
+				if (!Array.isArray(entries)) continue;
+				for (const entry of entries) {
+					if (
+						entry &&
+						typeof entry === 'object' &&
+						typeof (entry as { script?: unknown }).script === 'string'
+					) {
+						runtimeScripts.push((entry as { script: string }).script);
+					}
+				}
+			}
+			if (manifest.kind !== 'editor') {
+				const templateRoot = path.resolve(root, 'template');
+				let targetDir = '';
+				for (const script of runtimeScripts) {
+					targetDir = path.posix.dirname(script);
+					const source = path.resolve(pluginRoot, 'runtime', path.basename(script));
+					if (!fs.existsSync(source)) {
+						throw new Error(
+							`[yami] runtime script "${script}" source is missing (${source})`
+						);
+					}
+					const destination = path.resolve(templateRoot, ...script.split('/'));
+					fs.mkdirSync(path.dirname(destination), { recursive: true });
+					fs.copyFileSync(source, destination);
+				}
+				const assetsDir = path.resolve(pluginRoot, 'assets');
+				if (fs.existsSync(assetsDir) && targetDir) {
+					const assetsTarget = path.resolve(templateRoot, ...targetDir.split('/'));
+					fs.mkdirSync(assetsTarget, { recursive: true });
+					for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
+						if (!entry.isFile()) continue;
+						fs.copyFileSync(
+							path.join(assetsDir, entry.name),
+							path.join(assetsTarget, entry.name)
+						);
+					}
+				}
+				next.entries = {
+					...(next.entries as Record<string, unknown>),
+					editor: './editor.js',
+					template: './template'
+				};
+			}
 			if (manifest.kind === 'editor' && fs.existsSync(path.join(root, 'editor.css'))) {
 				const entries =
 					next.entries && typeof next.entries === 'object'
 						? (next.entries as Record<string, unknown>)
 						: {};
-				next.entries = { ...entries, style: './editor.css' };
+				next.entries = { ...entries, editor: './editor.js', style: './editor.css' };
 			}
 			fs.writeFileSync(
 				path.join(root, 'manifest.json'),

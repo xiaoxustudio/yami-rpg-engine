@@ -1284,6 +1284,9 @@ class ScriptManager {
 					}
 					instance[key] = value
 				}
+				if (typeof instance.__activateRuntimePlugin === 'function') {
+					instance.__activateRuntimePlugin()
+				}
 				manager.add(instance)
 			}
 		}

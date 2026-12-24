@@ -1,3 +1,26 @@
+/** 运行时扩展脚本实现 */
+interface RuntimeScriptImplementation {
+  setup?(this: any, owner: any): void
+  [key: string]: any
+}
+
+/** 运行时扩展上下文 */
+interface RuntimePluginContext {
+  readonly name: string
+  readonly owner: any
+  register<T extends RuntimeScriptImplementation>(point: 'script', implementation: T): void
+}
+
+/** 运行时扩展定义 */
+interface RuntimePluginDefinition {
+  name: string
+  activate(ctx: RuntimePluginContext): void
+  deactivate?(): void
+  readonly __yamiRuntimePlugin?: true
+}
+
+declare function definePlugin(definition: RuntimePluginDefinition): RuntimePluginDefinition
+
 /** 脚本实现 */
 type Script<T> = 1 extends 0 ? 0
 : T extends Plugin ? YamiPluginScript

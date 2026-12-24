@@ -1,5 +1,59 @@
 /** ******************************** 数据管理器 ******************************** */
 
+/** 定义运行时扩展 */
+function definePlugin(definition: RuntimePluginDefinition): RuntimePluginDefinition {
+  Object.defineProperty(definition, '__yamiRuntimePlugin', { value: true })
+  return definition
+}
+;(globalThis as any).definePlugin = definePlugin
+
+/** 创建运行时扩展脚本构造函数 */
+function createRuntimeScriptConstructor(definition: RuntimePluginDefinition): any {
+  class RuntimeExtensionScript {
+    private __owner: any
+    private __activated: boolean = false
+    private __implementation: RuntimeScriptImplementation | null = null
+
+    constructor(owner: any) {
+      this.__owner = owner
+    }
+
+    public __activateRuntimePlugin(): void {
+      if (this.__activated) return
+      this.__activated = true
+      const ctx: RuntimePluginContext = {
+        name: definition.name,
+        owner: this.__owner,
+        register: (point, implementation) => {
+          if (point !== 'script') {
+            throw new Error(`[yami] runtime plugin "${definition.name}" registered unsupported point "${point}"`)
+          }
+          this.__implementation = implementation
+        }
+      }
+      definition.activate(ctx)
+      const implementation = this.__implementation
+      if (!implementation) {
+        throw new Error(`[yami] runtime plugin "${definition.name}" did not register a script`)
+      }
+      for (const key of Object.keys(implementation)) {
+        if (key === 'setup') continue
+        if (!(key in this)) {
+          ;(this as any)[key] = implementation[key]
+        }
+      }
+      if (typeof implementation.setup === 'function') {
+        implementation.setup.call(this, this.__owner)
+      }
+    }
+  }
+  Object.defineProperty(RuntimeExtensionScript, 'name', {
+    value: definition.name,
+    configurable: true
+  })
+  return RuntimeExtensionScript
+}
+
 let Data = new class DataManager {
   /** 文件元数据清单 */
   public manifest!: Manifest
@@ -608,16 +662,25 @@ let Data = new class DataManager {
     }
     for (const promise of promises) {
       try {
-        // 等待导入完成，获取构造函数
+        // 等待导入完成，获取扩展定义
         const module = await promise
-        const constructor = module.default
-        if (typeof constructor === 'function') {
-          const {meta} = promise
-          constructor.guid = meta.guid
-          scripts[meta.guid] = {
-            constructor: constructor,
-            parameters: this.getScriptParameters(meta.guid),
-          }
+        const candidate = module.default
+        if (
+          !candidate ||
+          typeof candidate !== 'object' ||
+          candidate.__yamiRuntimePlugin !== true ||
+          typeof candidate.activate !== 'function'
+        ) {
+          throw new Error(
+            `[yami] runtime script "${promise.meta.path}" must use definePlugin()`
+          )
+        }
+        const {meta} = promise
+        const constructor = createRuntimeScriptConstructor(candidate)
+        constructor.guid = meta.guid
+        scripts[meta.guid] = {
+          constructor: constructor,
+          parameters: this.getScriptParameters(meta.guid),
         }
       } catch (error) {
         console.error(error)

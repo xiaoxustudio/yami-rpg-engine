@@ -5,9 +5,17 @@
 	"description": "Movement Path template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Movement Path",
 			"description": "Movement Path extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -106,9 +116,10 @@
 								"default": "ffff00c0"
 							}
 						],
-						"script": "Assets/插件/全局插件/移动路径.c272524ebdfb8a4f.ts",
+						"script": "Assets/Extensions/movement-path/MovementPath.c272524ebdfb8a4f.ts",
 						"version": "1.1",
-						"requires": []
+						"requires": [],
+						"i18nKey": "movementPath"
 					}
 				],
 				"runtime.commands": [
@@ -138,10 +149,11 @@
 								"default": "enable"
 							}
 						],
-						"script": "Assets/插件/自定义指令/移动路径.指令.64fc5a82cef100f5.ts",
+						"script": "Assets/Extensions/movement-path/MovementPath.Command.64fc5a82cef100f5.ts",
 						"alias": "",
 						"keywords": "switchMovementPath",
-						"enabled": true
+						"enabled": true,
+						"i18nKey": "movementPathCommand"
 					}
 				]
 			}

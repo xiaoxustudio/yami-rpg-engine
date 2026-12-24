@@ -274,19 +274,52 @@ export function ensureEditorPluginHost(): Promise<PluginHost> {
 	return hostPromise;
 }
 
+async function inferProjectTemplate(host: PluginHost): Promise<string | undefined> {
+	const { Data } = await import('@app/data/data-object.ts');
+	const projectIds = new Set<string>();
+	for (const list of [Data.plugins, Data.commands]) {
+		if (!Array.isArray(list)) continue;
+		for (const item of list) {
+			if (item && typeof item === 'object' && typeof item.id === 'string') {
+				projectIds.add(item.id);
+			}
+		}
+	}
+	if (projectIds.size === 0) return undefined;
+	const candidates = new Map<string, number>();
+	for (const point of ['runtime.plugins', 'runtime.commands', 'runtime.scripts'] as const) {
+		for (const record of host.registry.list(point)) {
+			if (!projectIds.has(record.id)) continue;
+			const template = host.get(record.pluginId)?.template;
+			if (!template) continue;
+			candidates.set(template, (candidates.get(template) ?? 0) + 1);
+		}
+	}
+	let selected: string | undefined;
+	let best = 0;
+	for (const [template, count] of candidates) {
+		if (count > best) {
+			best = count;
+			selected = template;
+		}
+	}
+	return selected;
+}
+
 export async function notifyProjectOpened(): Promise<void> {
 	const host = await ensureEditorPluginHost();
 	const summary = currentProjectSummary();
+	const template = summary.template ?? (await inferProjectTemplate(host));
 	setHmrSessionProjectPath(summary.path);
 	const { setRuntimeTemplate } = await import('./runtime-bridge');
-	setRuntimeTemplate(summary.template);
+	setRuntimeTemplate(template);
 	host.emit('project:opened', {
 		name: summary.name,
 		path: summary.path,
-		template: summary.template
+		template
 	});
-	if (summary.template) {
-		void host.fireActivationEvent(`onTemplate:${summary.template}`);
+	if (template) {
+		void host.fireActivationEvent(`onTemplate:${template}`);
 	}
 }
 

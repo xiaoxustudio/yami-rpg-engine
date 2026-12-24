@@ -1,14 +1,30 @@
 # Template Plugins
 
-`template-arpg` 的插件按独立仓库维护在本目录下，每个子目录是一个可单独初始化 git 仓库、单独 `ymext build/verify/pack` 的扩展工程。
+`template-arpg` 的插件作为根仓库 pnpm workspace 的 monorepo 成员维护在本目录下，统一参与根仓库的依赖安装、类型检查与构建脚本：
 
-- 插件 manifest：`package.json` 的 `yami.plugin`（`manifestVersion: 2`）
+```shell
+pnpm install
+pnpm plugins:typecheck
+pnpm plugins:build
+pnpm plugins:verify
+```
+
+每个子目录仍可单独 `ymext build/verify/pack` 或 `pnpm -F <package> run build`。
+
+- 工程格式：与 `ymext create --template minimal` 一致，`src/index.ts` 使用 `definePlugin`，在 `activate(ctx)` 里通过 `ctx.register('runtime.plugins' | 'runtime.commands' | 'runtime.scripts', ...)` 注册扩展贡献
+- 插件 manifest：`package.json` 的 `yami.plugin`（`manifestVersion: 2`），声明 `devEntry: "./src/index.ts"` 与 `entries: { editor: "./dist/editor.js" }`
+- 插件目录：
+  - `src/`：编辑器扩展入口 `index.ts`、内置 i18n 文案 `i18n.ts`
+  - `runtime/`：模板运行时脚本源码，写法同样是 `definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })`
+  - `assets/`：模板工程资源文件（图片 / 动画 / 界面 / 事件等）
+- 构建输出：`ymext build` 生成 `dist/editor.js` 与 `dist/template/Assets/Extensions/<plugin>/<file>`；运行时脚本按 manifest 贡献里的 `script` 路径映射，资源按同目录输出
 - 类型：`runtime`（模板运行时插件）、`command`（模板指令）、`script`（模板场景/界面脚本）
 - 模板联动：`"template": "template-arpg"`
-- 指令注册：`contributes['runtime.commands']`（或 `ctx.register('runtime.commands', ...)` / `ctx.commands.register`）
-- 负载：`template/<lang>/...`，由 `template-arpg` 构建时按 `yami.plugins` 列表注入工程，并汇总为 `Data/runtime-plugins.json`
-- 脚本不含 `@plugin` JSDoc 元数据；运行时脚本参数、指令与脚本定义来自扩展 manifest，模板运行时通过生成的 `Data/runtime-plugins.json` 加载
+- 指令注册：`contributes['runtime.commands']` / `ctx.register('runtime.commands', ...)`
+- i18n：消息通过扩展内置 `ctx.i18n.addMessages(locale, entries)` 手动注册，键名不再带 GUID；贡献在 manifest 中用 `i18nKey` 声明命名空间（自动对应 `.title`、`.description`、`.parameters.<key>.title`、`.parameters.<key>.description`、`.options.<index>`），也可在贡献/参数上用 `titleKey`、`descriptionKey` 或选项上的 `labelKey` 显式指定键名；`src/index.ts` 在 `ctx.register` 前用 `ctx.i18n.t` 取词并以 manifest 字符串作为 fallback
+- 模板负载：单一语言无关，模板构建时按 manifest 贡献路径从 `runtime/` / `assets/` 注入工程并汇总为 `Data/runtime-plugins.json`；模板语言包仅保留确实需要本地化的项目资源覆盖
+- 运行时脚本写法：不再使用 `export default class X implements Script<T>` 旧类写法，统一为 `definePlugin({ name, activate(ctx) { ctx.register('script', { ...方法/字段, setup(owner) {} }) } })`；模板运行时 `Data.loadScripts` 会拒绝未使用 `definePlugin` 的旧脚本
 - 工程配置（插件启停、参数值、指令启停）保存在工程 `Data/plugins.json` / `Data/commands.json`，编辑器「扩展 → 运行时」页直接读写
-- 开发态：编辑器 Vite 开发服务器会自动扫描本目录并挂载为扩展
+- 开发态：编辑器 Vite 开发服务器会自动扫描本目录并挂载为扩展；单个插件可用 `node packages/plugin-cli/bin/ymext.mjs dev --dir plugins/<name>` 调试
 
 旧版直接放在模板 `languages/<lang>/Assets/插件` 下的 JSDoc 插件不受支持。

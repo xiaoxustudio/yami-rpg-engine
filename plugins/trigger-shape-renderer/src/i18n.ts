@@ -1,0 +1,53 @@
+export const messages: Record<string, Record<string, string>> = {
+	"en-US": {
+		"triggerShapeRenderer.title": "Trigger Shape Renderer",
+		"triggerShapeRenderer.description": "Debugging tool for drawing trigger shapes\n\nScript methods:\nPluginManager.TriggerShapeRenderer.enable()\nPluginManager.TriggerShapeRenderer.disable()\nPluginManager.TriggerShapeRenderer.switch()",
+		"triggerShapeRenderer.parameters.state.title": "Initial State",
+		"triggerShapeRenderer.parameters.state.options.0": "Enabled",
+		"triggerShapeRenderer.parameters.state.options.1": "Disabled",
+		"triggerShapeRenderer.parameters.triggerShapeColor.title": "Trigger Shape Color",
+		"triggerShapeRenderer.parameters.actorAnchorColor.title": "Actor Anchor Color",
+		"triggerShapeRenderer.parameters.actorColliderColor.title": "Actor Collider Color",
+		"triggerShapeRenderer.parameters.actorAnchorSize.title": "Actor Anchor Size",
+		"triggerShapeRendererCommand.title": "Switch Trigger Shape Renderer",
+		"triggerShapeRendererCommand.description": "A Command for Trigger Shape Renderer Plugin",
+		"triggerShapeRendererCommand.parameters.operation.title": "Operation",
+		"triggerShapeRendererCommand.parameters.operation.options.0": "Enable",
+		"triggerShapeRendererCommand.parameters.operation.options.1": "Disable",
+		"triggerShapeRendererCommand.parameters.operation.options.2": "Switch"
+	},
+	"zh-CN": {
+		"triggerShapeRenderer.title": "触发器形状渲染器",
+		"triggerShapeRenderer.description": "用于绘制触发器形状的调试工具\n\n脚本方法:\nPluginManager.TriggerShapeRenderer.enable()\nPluginManager.TriggerShapeRenderer.disable()\nPluginManager.TriggerShapeRenderer.switch()",
+		"triggerShapeRenderer.parameters.state.title": "初始状态",
+		"triggerShapeRenderer.parameters.state.options.0": "开启",
+		"triggerShapeRenderer.parameters.state.options.1": "关闭",
+		"triggerShapeRenderer.parameters.triggerShapeColor.title": "触发器形状颜色",
+		"triggerShapeRenderer.parameters.actorAnchorColor.title": "角色锚点颜色",
+		"triggerShapeRenderer.parameters.actorColliderColor.title": "角色碰撞器颜色",
+		"triggerShapeRenderer.parameters.actorAnchorSize.title": "角色锚点大小",
+		"triggerShapeRendererCommand.title": "开关触发器形状渲染",
+		"triggerShapeRendererCommand.description": "触发器形状渲染器插件的相关指令",
+		"triggerShapeRendererCommand.parameters.operation.title": "操作",
+		"triggerShapeRendererCommand.parameters.operation.options.0": "开启",
+		"triggerShapeRendererCommand.parameters.operation.options.1": "关闭",
+		"triggerShapeRendererCommand.parameters.operation.options.2": "切换"
+	},
+	"ru": {
+		"triggerShapeRenderer.title": "Рендерер формы триггера",
+		"triggerShapeRenderer.description": "Инструмент для отладки при рисовании форм триггеров\n\nМетоды написания Скрипта:\nPluginManager.TriggerShapeRenderer.enable()\nPluginManager.TriggerShapeRenderer.disable()\nPluginManager.TriggerShapeRenderer.switch()",
+		"triggerShapeRenderer.parameters.state.title": "Исход. состояние",
+		"triggerShapeRenderer.parameters.state.options.0": "Включить",
+		"triggerShapeRenderer.parameters.state.options.1": "Выключить",
+		"triggerShapeRenderer.parameters.triggerShapeColor.title": "Формы триггера",
+		"triggerShapeRenderer.parameters.actorAnchorColor.title": "Привязка",
+		"triggerShapeRenderer.parameters.actorColliderColor.title": "Коллайдер(контур)",
+		"triggerShapeRenderer.parameters.actorAnchorSize.title": "Размер привязки",
+		"triggerShapeRendererCommand.title": "Рендерер формы переключателя триггера",
+		"triggerShapeRendererCommand.description": "Команда для плагина визуализации формы триггера",
+		"triggerShapeRendererCommand.parameters.operation.title": "Операция",
+		"triggerShapeRendererCommand.parameters.operation.options.0": "Включить",
+		"triggerShapeRendererCommand.parameters.operation.options.1": "Выключить",
+		"triggerShapeRendererCommand.parameters.operation.options.2": "Переключить"
+	}
+};

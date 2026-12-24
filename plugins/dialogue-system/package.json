@@ -5,9 +5,17 @@
 	"description": "Dialogue System template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Dialogue System",
 			"description": "Dialogue System extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -119,9 +129,10 @@
 								"default": "ffff00ff"
 							}
 						],
-						"script": "Assets/插件/全局插件/对话系统.aa20eb36e72e9e90.ts",
+						"script": "Assets/Extensions/dialogue-system/DialogueSystem.aa20eb36e72e9e90.ts",
 						"version": "1.0",
-						"requires": []
+						"requires": [],
+						"i18nKey": "dialogueSystem"
 					}
 				],
 				"runtime.commands": [
@@ -173,10 +184,11 @@
 								}
 							}
 						],
-						"script": "Assets/插件/自定义指令/对话系统.指令.ed78b4463988fe8a.ts",
+						"script": "Assets/Extensions/dialogue-system/DialogueSystem.Command.ed78b4463988fe8a.ts",
 						"alias": "",
 						"keywords": "dialogueSystem",
-						"enabled": true
+						"enabled": true,
+						"i18nKey": "dialogueSystemCommand"
 					}
 				]
 			}

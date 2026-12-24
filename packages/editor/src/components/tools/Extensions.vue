@@ -39,7 +39,7 @@
 							selected: plugin.id === selectedId,
 							disabled: !plugin.enabled
 						}"
-						@click="selectedId = plugin.id"
+						@click="selectPlugin(plugin.id)"
 					>
 						<div class="extensions-item-name">
 							<span class="extensions-item-title">{{ plugin.displayName }}</span>
@@ -190,12 +190,12 @@
 					</div>
 
 					<div v-else-if="tabId === 'views'" class="extensions-pane">
-						<p v-if="viewRecords.length === 0" class="extensions-hint">
+						<p v-if="selectedViewRecords.length === 0" class="extensions-hint">
 							{{ t('components.extensions.no-views') }}
 						</p>
 						<ul v-else class="extensions-rows">
 							<li
-								v-for="record in viewRecords"
+								v-for="record in selectedViewRecords"
 								:key="record.pluginId + ':' + record.id"
 								class="extensions-row"
 							>
@@ -268,12 +268,12 @@
 					</div>
 
 					<div v-else-if="tabId === 'commands'" class="extensions-pane">
-						<p v-if="commandRecords.length === 0" class="extensions-hint">
+						<p v-if="selectedCommandRecords.length === 0" class="extensions-hint">
 							{{ t('components.extensions.no-commands') }}
 						</p>
 						<ul v-else class="extensions-rows">
 							<li
-								v-for="record in commandRecords"
+								v-for="record in selectedCommandRecords"
 								:key="record.id"
 								class="extensions-row"
 							>
@@ -309,12 +309,12 @@
 
 					<div v-else-if="tabId === 'fields'" class="extensions-pane">
 						<p class="extensions-hint">{{ t('components.extensions.fields-hint') }}</p>
-						<p v-if="fieldRecords.length === 0" class="extensions-hint">
+						<p v-if="selectedFieldRecords.length === 0" class="extensions-hint">
 							{{ t('components.extensions.no-fields') }}
 						</p>
 						<ul v-else class="extensions-rows">
 							<li
-								v-for="record in fieldRecords"
+								v-for="record in selectedFieldRecords"
 								:key="record.pluginId + ':' + record.id"
 								class="extensions-row"
 							>
@@ -342,11 +342,11 @@
 						<p class="extensions-hint">
 							{{ t('components.extensions.settings-hint') }}
 						</p>
-						<p v-if="settingRecords.length === 0" class="extensions-hint">
+						<p v-if="selectedSettingRecords.length === 0" class="extensions-hint">
 							{{ t('components.extensions.no-settings') }}
 						</p>
 						<div
-							v-for="record in settingRecords"
+							v-for="record in selectedSettingRecords"
 							:key="record.pluginId + ':' + record.id"
 							class="extensions-setting"
 						>
@@ -430,7 +430,7 @@
 					</div>
 
 					<div v-else-if="tabId === 'runtime'" class="extensions-pane">
-						<RuntimePluginsPanel />
+						<RuntimePluginsPanel :plugin-id="selectedId" />
 					</div>
 				</div>
 			</section>
@@ -516,6 +516,25 @@ const tabs = computed<Array<{ id: TabId; label: string }>>(() => [
 const selected = computed(
 	() => plugins.value.find((plugin) => plugin.id === selectedId.value) ?? null
 );
+
+const selectedViewRecords = computed(() =>
+	viewRecords.value.filter((record) => record.pluginId === selectedId.value)
+);
+const selectedCommandRecords = computed(() =>
+	commandRecords.value.filter((record) => record.pluginId === selectedId.value)
+);
+const selectedFieldRecords = computed(() =>
+	fieldRecords.value.filter((record) => record.pluginId === selectedId.value)
+);
+const selectedSettingRecords = computed(() =>
+	settingRecords.value.filter((record) => record.pluginId === selectedId.value)
+);
+
+function selectPlugin(pluginId: string): void {
+	if (selectedId.value === pluginId) return;
+	selectedId.value = pluginId;
+	closeView();
+}
 
 function messageOf(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);

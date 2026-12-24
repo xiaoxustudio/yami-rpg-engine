@@ -5,9 +5,17 @@
 	"description": "Map Marker template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Map Marker",
 			"description": "Map Marker extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.plugins": [
@@ -58,9 +68,10 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/全局插件/地图标记/地图标记.bea0a4d7621c5076.ts",
+						"script": "Assets/Extensions/map-marker/MapMarker.bea0a4d7621c5076.ts",
 						"version": "1.0",
-						"requires": []
+						"requires": [],
+						"i18nKey": "mapMarker"
 					}
 				],
 				"runtime.commands": [
@@ -81,10 +92,11 @@
 								}
 							}
 						],
-						"script": "Assets/插件/自定义指令/地图标记.指令.416c90ddca8ee448.ts",
+						"script": "Assets/Extensions/map-marker/MapMarker.Command.416c90ddca8ee448.ts",
 						"alias": "",
 						"keywords": "setMapMarker",
-						"enabled": true
+						"enabled": true,
+						"i18nKey": "mapMarkerCommand"
 					}
 				]
 			}

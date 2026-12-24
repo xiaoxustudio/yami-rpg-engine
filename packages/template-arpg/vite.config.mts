@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin, type UserConfig, type ConfigEnv } from 'vite';
 import { fileURLToPath } from 'url';
-import { resolve } from 'path';
+import path, { resolve } from 'path';
 import fs from 'fs';
 import { hashFile, zipFolder } from '../../scripts/lib/resource-pack.mjs';
 
@@ -56,7 +56,11 @@ function collectTemplatePlugin(
 			`template plugin "${name}" targets "${String(manifest.template)}" instead of "${templateId}"`
 		);
 	}
-	const contributes = manifest.contributes ?? {};
+	const contributes =
+		manifest.contributes && typeof manifest.contributes === 'object'
+			? (manifest.contributes as Record<string, unknown>)
+			: {};
+	const runtimeScripts: string[] = [];
 	for (const [point, key] of [
 		['runtime.plugins', 'plugins'],
 		['runtime.commands', 'commands'],
@@ -71,16 +75,32 @@ function collectTemplatePlugin(
 				pluginId: manifest.id,
 				template: manifest.template
 			});
+			if (typeof (entry as { script?: unknown }).script === 'string') {
+				runtimeScripts.push((entry as { script: string }).script);
+			}
 		}
 	}
-	const payloadEntry =
-		typeof manifest.entries?.template === 'string' ? manifest.entries.template : './template';
-	const payloadDir = resolve(pluginDir, payloadEntry);
-	const langDir = resolve(payloadDir, lang);
-	if (fs.existsSync(langDir)) {
-		copyDirRecursive(langDir, assembleDir);
-		console.log(`plugin: ${name} -> ${assembleDir} (${lang})`);
+	let targetDir = '';
+	for (const script of runtimeScripts) {
+		targetDir = path.posix.dirname(script);
+		const source = resolve(pluginDir, 'runtime', path.basename(script));
+		if (!fs.existsSync(source)) {
+			throw new Error(`template plugin "${name}" runtime script is missing: ${source}`);
+		}
+		const destination = resolve(assembleDir, ...script.split('/'));
+		fs.mkdirSync(path.dirname(destination), { recursive: true });
+		fs.copyFileSync(source, destination);
 	}
+	const assetsDir = resolve(pluginDir, 'assets');
+	if (fs.existsSync(assetsDir) && targetDir) {
+		const target = resolve(assembleDir, ...targetDir.split('/'));
+		fs.mkdirSync(target, { recursive: true });
+		for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
+			if (!entry.isFile()) continue;
+			fs.copyFileSync(resolve(assetsDir, entry.name), resolve(target, entry.name));
+		}
+	}
+	console.log(`plugin: ${name} -> ${assembleDir} (${lang})`);
 }
 
 function copyTemplatePlugins(assembleDir: string, lang: string): void {
@@ -145,8 +165,8 @@ function assembleAndPackPlugin(): Plugin {
 			const assembleDir = resolve(ROOT, `out/${target.resource}`);
 			fs.rmSync(assembleDir, { recursive: true, force: true });
 			copyDirRecursive(resolve(ROOT, 'runtime'), assembleDir);
-			copyDirRecursive(resolve(ROOT, `languages/${target.id}`), assembleDir);
 			copyTemplatePlugins(assembleDir, target.id);
+			copyDirRecursive(resolve(ROOT, `languages/${target.id}`), assembleDir);
 			console.log(`assembled: ${target.resource} -> ${assembleDir}`);
 
 			// YAMI_DEV_ASSEMBLE=1：仅组装（调试用，跳过 zip/哈希，速度快）

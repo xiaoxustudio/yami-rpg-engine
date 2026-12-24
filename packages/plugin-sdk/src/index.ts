@@ -285,6 +285,7 @@ export interface IdentifiedContribution {
 
 export interface RuntimeParameterOption {
 	label?: string;
+	labelKey?: string;
 	value: string | number | boolean;
 }
 
@@ -292,7 +293,9 @@ export interface RuntimeParameterSchema {
 	key: string;
 	type: string;
 	title?: string;
+	titleKey?: string;
 	description?: string;
+	descriptionKey?: string;
 	group?: string | null;
 	alias?: string;
 	default?: unknown;
@@ -320,8 +323,11 @@ export interface RuntimePluginDependency {
 
 export interface RuntimePluginSchema {
 	id: string;
+	i18nKey?: string;
 	title?: string;
+	titleKey?: string;
 	description?: string;
+	descriptionKey?: string;
 	author?: string;
 	version?: string;
 	link?: string;
@@ -340,8 +346,11 @@ export interface RuntimePluginSchema {
 
 export interface RuntimeCommandSchema {
 	id: string;
+	i18nKey?: string;
 	title?: string;
+	titleKey?: string;
 	description?: string;
+	descriptionKey?: string;
 	pluginId?: string;
 	parameters?: RuntimeParameterSchema[];
 	order?: number;
@@ -357,8 +366,11 @@ export interface RuntimeCommandSchema {
 
 export interface RuntimeScriptSchema {
 	id: string;
+	i18nKey?: string;
 	title?: string;
+	titleKey?: string;
 	description?: string;
+	descriptionKey?: string;
 	role?: string;
 	script?: string;
 	code?: string;
@@ -370,8 +382,11 @@ export interface RuntimeScriptSchema {
 
 export interface RuntimeSystemSchema {
 	id: string;
+	i18nKey?: string;
 	title?: string;
+	titleKey?: string;
 	description?: string;
+	descriptionKey?: string;
 	order?: number;
 	template?: string;
 	[k: string]: unknown;

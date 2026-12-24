@@ -5,9 +5,17 @@
 	"description": "Scene Object Scripts template-arpg extension",
 	"type": "module",
 	"scripts": {
-		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
-		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify",
-		"pack": "node ../../packages/plugin-cli/bin/ymext.mjs pack"
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@yami/plugin-cli": "workspace:*",
+		"@yami/plugin-sdk": "workspace:*",
+		"typescript": "catalog:",
+		"vite": "^8.1.5"
 	},
 	"yami": {
 		"plugin": {
@@ -17,6 +25,7 @@
 			"template": "template-arpg",
 			"displayName": "Scene Object Scripts",
 			"description": "Scene Object Scripts extension for template-arpg",
+			"author": "",
 			"version": "1.0.0",
 			"engines": {
 				"editor": "^1.0.0",
@@ -26,8 +35,9 @@
 			"activationEvents": [
 				"onTemplate:template-arpg"
 			],
+			"devEntry": "./src/index.ts",
 			"entries": {
-				"template": "./template"
+				"editor": "./dist/editor.js"
 			},
 			"contributes": {
 				"runtime.scripts": [
@@ -43,7 +53,8 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/光源_跟随角色.a078df496c5e52e7.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Light_FollowActor.a078df496c5e52e7.ts",
+						"i18nKey": "lightFollowActor"
 					},
 					{
 						"id": "f8d98d5c407a7b96",
@@ -76,7 +87,8 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/角色_充电宝.f8d98d5c407a7b96.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Actor_Charger.f8d98d5c407a7b96.ts",
+						"i18nKey": "actorCharger"
 					},
 					{
 						"id": "9219becd88ad0d59",
@@ -148,14 +160,16 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/触发器_动画色调.9219becd88ad0d59.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_AnimTint.9219becd88ad0d59.ts",
+						"i18nKey": "triggerAnimTint"
 					},
 					{
 						"id": "1d9044015c233aaf",
 						"title": "Trigger - Rebound on Hit Walls",
 						"role": "scene",
 						"parameters": [],
-						"script": "Assets/插件/场景对象脚本/触发器_撞墙反弹.1d9044015c233aaf.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_ReboundOnHitWalls.1d9044015c233aaf.ts",
+						"i18nKey": "triggerReboundOnHitWalls"
 					},
 					{
 						"id": "4acd97b2c159796f",
@@ -212,7 +226,8 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/触发器_点光源.4acd97b2c159796f.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_PointLight.4acd97b2c159796f.ts",
+						"i18nKey": "triggerPointLight"
 					},
 					{
 						"id": "c5c6d838fb26afda",
@@ -220,7 +235,8 @@
 						"description": "Always in the same position as the skill casting actor",
 						"role": "scene",
 						"parameters": [],
-						"script": "Assets/插件/场景对象脚本/触发器_绑定施放角色.c5c6d838fb26afda.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_BindCasterActor.c5c6d838fb26afda.ts",
+						"i18nKey": "triggerBindCasterActor"
 					},
 					{
 						"id": "dff6b51e230af1d3",
@@ -236,7 +252,8 @@
 								"default": 90
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/触发器_绕施放者旋转.dff6b51e230af1d3.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_RotateAroundTheCaster.dff6b51e230af1d3.ts",
+						"i18nKey": "triggerRotateAroundTheCaster"
 					},
 					{
 						"id": "720160a78c089a18",
@@ -269,7 +286,8 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/触发器_追踪器.720160a78c089a18.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_Tracker.720160a78c089a18.ts",
+						"i18nKey": "triggerTracker"
 					},
 					{
 						"id": "e6bc00a65d2cb60d",
@@ -301,7 +319,8 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/插件/场景对象脚本/触发器_随机参数.e6bc00a65d2cb60d.ts"
+						"script": "Assets/Extensions/scene-object-scripts/Trigger_RandomParameters.e6bc00a65d2cb60d.ts",
+						"i18nKey": "triggerRandomParameters"
 					}
 				]
 			}

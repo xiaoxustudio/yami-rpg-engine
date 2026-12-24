@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Command, type OptionValues } from 'commander';
 import pc from 'picocolors';
-import { SHARED_MODULES, builtManifest, readPluginManifest, yamiPlugin } from './preset.js';
+import { SHARED_MODULES, readPluginManifest, yamiPlugin } from './preset.js';
 import { buildRegistryIndex, packPlugin } from './package.js';
 import { registerCreateCommand } from './create.js';
 
@@ -112,40 +112,8 @@ function findViteConfig(pluginDir: string): string | undefined {
 	].find((name) => fs.existsSync(path.join(pluginDir, name)));
 }
 
-function copyDirectory(source: string, destination: string): void {
-	if (!fs.existsSync(source)) return;
-	fs.mkdirSync(destination, { recursive: true });
-	for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
-		const from = path.join(source, entry.name);
-		const to = path.join(destination, entry.name);
-		if (entry.isDirectory()) copyDirectory(from, to);
-		else if (entry.isFile()) fs.copyFileSync(from, to);
-	}
-}
-
 async function buildCommand(pluginDir: string): Promise<void> {
-	const manifest = readPluginManifest(pluginDir);
-	if (manifest.kind !== 'editor') {
-		const distDir = path.join(pluginDir, 'dist');
-		fs.rmSync(distDir, { recursive: true, force: true });
-		const entries =
-			manifest.entries &&
-			typeof manifest.entries === 'object' &&
-			!Array.isArray(manifest.entries)
-				? (manifest.entries as Record<string, unknown>)
-				: {};
-		const payload = typeof entries.template === 'string' ? entries.template : './template';
-		copyDirectory(path.resolve(pluginDir, payload), path.join(distDir, 'template'));
-		const next = builtManifest(manifest);
-		next.entries = { ...entries, template: './template' };
-		fs.mkdirSync(distDir, { recursive: true });
-		fs.writeFileSync(
-			path.join(distDir, 'manifest.json'),
-			`${JSON.stringify(next, null, '\t')}\n`
-		);
-		console.log(pc.green(`[yami] built plugin payload at ${distDir}`));
-		return;
-	}
+	readPluginManifest(pluginDir);
 	const { build, vue } = await loadBuildTools(pluginDir);
 	const configFile = findViteConfig(pluginDir);
 	if (configFile) {
@@ -211,11 +179,14 @@ async function verifyCommand(pluginDir: string): Promise<void> {
 		manifest.entries && typeof manifest.entries === 'object' && !Array.isArray(manifest.entries)
 			? (manifest.entries as Record<string, unknown>)
 			: {};
-	if (kind === 'editor') {
-		const entry = typeof entries.editor === 'string' ? entries.editor : './editor.js';
-		const entryPath = path.resolve(distDir, entry);
+	const editorEntry = typeof entries.editor === 'string' ? entries.editor : null;
+	if (editorEntry === null) {
+		issues.push('manifest 缺少 entries.editor');
+	}
+	if (editorEntry !== null) {
+		const entryPath = path.resolve(distDir, editorEntry);
 		if (!fs.existsSync(entryPath)) {
-			issues.push(`入口不存在: ${entry}`);
+			issues.push(`入口不存在: ${editorEntry}`);
 		} else {
 			const code = fs.readFileSync(entryPath, 'utf8');
 			const specifiers = collectImports(code);
@@ -236,10 +207,11 @@ async function verifyCommand(pluginDir: string): Promise<void> {
 				);
 			}
 			console.log(
-				`[yami] ${manifestId}@${manifestVersion} entry=${entry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
+				`[yami] ${manifestId}@${manifestVersion} entry=${editorEntry} raw=${(code.length / 1024).toFixed(1)}KB gzip=${(gzipSize / 1024).toFixed(1)}KB`
 			);
 		}
-	} else {
+	}
+	if (kind !== 'editor') {
 		const templateEntry =
 			typeof entries.template === 'string' ? entries.template : './template';
 		const templatePath = path.resolve(distDir, templateEntry);
@@ -249,7 +221,6 @@ async function verifyCommand(pluginDir: string): Promise<void> {
 	}
 	for (const relative of collectDistFiles(distDir)) {
 		if (!/\.(?:m?js|cjs)$/i.test(relative)) continue;
-		if (kind !== 'editor') continue;
 		const code = fs.readFileSync(path.join(distDir, relative), 'utf8');
 		const violation = findForbiddenHostAccess(code);
 		if (violation) issues.push(`dist/${relative} 包含禁止的宿主访问: ${violation}`);
