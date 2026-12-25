@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 修复 CI：补齐 ui-kit `paramList` 控件类型夹具与 `param-list` 类型注册测试、修正开发插件测试跨平台 `/@fs` 路径断言、E2E 扩展宿主/命令面板用例改用已安装示例插件，并修复沙箱组件在布局停靠移动时挂载目标尚未连接的竞态
+
 ### Changed
 
 - 移除内置示例插件 `yami.builtin.welcome` 及其欢迎页、示例设置/检查器字段、状态栏与主题贡献；原来的「网络」指令组迁移到独立插件 `plugins/network`（`runtime.commandGroups` + 7 个运行时脚本指令），核心引擎与编辑器移除网络指令实现、命令窗口、表单 composable 与默认命令组，并支持插件指令组在指令建议列表中显示为分组、`repeatable-group` 参数字段；修复插件指令组文件夹与组内指令被命令建议列表本地化逻辑覆盖成 `command.group:*` / `command.<guid>` 键名的问题

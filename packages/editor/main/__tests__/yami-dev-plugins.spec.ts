@@ -10,7 +10,7 @@ const demoDir = path.resolve(editorRoot, '../../examples/demo-plugin');
 const demoEntry = path.join(demoDir, 'src', 'index.ts');
 
 function toFsUrl(file: string): string {
-	return '/@fs/' + file.replace(/\\/g, '/');
+	return '/@fs/' + file.replace(/\\/g, '/').replace(/^\/+/, '');
 }
 
 describe('yami-dev-plugins vite plugin', () => {

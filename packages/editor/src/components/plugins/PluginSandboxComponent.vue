@@ -1,5 +1,5 @@
 <template>
-	<div class="plugin-sandbox-component" :data-yami-sandbox-mount="mountId">
+	<div ref="root" class="plugin-sandbox-component" :data-yami-sandbox-mount="mountId">
 		<span v-if="error" class="plugin-component-error">{{ error }}</span>
 	</div>
 </template>
@@ -20,17 +20,27 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [value: unknown] }>();
 
 const mountId = `${props.marker.pluginId}:${crypto.randomUUID()}`;
+const root = ref<HTMLElement | null>(null);
 const mounted = ref(false);
 const error = ref('');
+let stopped = false;
 
 function messageOf(err: unknown): string {
 	return err instanceof Error ? err.message : String(err);
 }
 
+async function waitUntilConnected(): Promise<boolean> {
+	await nextTick();
+	if (stopped) return false;
+	if (root.value?.isConnected) return true;
+	await new Promise((resolve) => setTimeout(resolve, 16));
+	return waitUntilConnected();
+}
+
 onMounted(() => {
 	void (async () => {
 		try {
-			await nextTick();
+			if (!(await waitUntilConnected())) return;
 			await mountSandboxComponent({
 				pluginId: props.marker.pluginId,
 				point: props.marker.point,
@@ -56,6 +66,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+	stopped = true;
 	unmountSandboxComponent(mountId);
 });
 </script>

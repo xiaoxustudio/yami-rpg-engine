@@ -63,7 +63,8 @@ const makeControls = () => ({
 	numberBox: MockControl,
 	numberVar: MockControl,
 	selectBox: MockControl,
-	textBox: MockControl
+	textBox: MockControl,
+	paramList: MockControl
 });
 
 const makeTypeRegistry = () => ({

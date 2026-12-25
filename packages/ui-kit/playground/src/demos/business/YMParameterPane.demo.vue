@@ -9,6 +9,7 @@ import {
 	YMNumberBox,
 	YMNumberVar,
 	YMParameterPane,
+	YMParamList,
 	YMSelectBox,
 	YMTextBox,
 	createTypeRegistry,
@@ -49,7 +50,8 @@ const controls = {
 	numberBox: YMNumberBox,
 	numberVar: YMNumberVar,
 	selectBox: YMSelectBox,
-	textBox: YMTextBox
+	textBox: YMTextBox,
+	paramList: YMParamList
 };
 
 const typeRegistry = createTypeRegistry({
