@@ -86,7 +86,7 @@
 								"default": 500
 							}
 						],
-						"script": "Assets/Extensions/scene-blur/SceneBlur.Command.78ad4052c278d184.ts",
+						"script": "Assets/Extensions/scene-blur/SceneBlur.Command.ts",
 						"enabled": true,
 						"i18nKey": "sceneBlurCommand"
 					}

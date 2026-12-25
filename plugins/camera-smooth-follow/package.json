@@ -54,7 +54,7 @@
 								"default": 2
 							}
 						],
-						"script": "Assets/Extensions/camera-smooth-follow/SmoothCameraFollow.9c75586916ab9a5b.ts",
+						"script": "Assets/Extensions/camera-smooth-follow/SmoothCameraFollow.ts",
 						"version": "1.0",
 						"requires": [],
 						"i18nKey": "smoothCameraFollow"

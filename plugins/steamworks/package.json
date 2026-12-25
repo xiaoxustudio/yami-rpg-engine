@@ -63,7 +63,7 @@
 								"default": true
 							}
 						],
-						"script": "Assets/Extensions/steamworks/Steamworks.2aafc4d56d4590d8.ts",
+						"script": "Assets/Extensions/steamworks/Steamworks.ts",
 						"version": "1.0.0",
 						"requires": [],
 						"i18nKey": "steamworks"
@@ -131,7 +131,7 @@
 								}
 							}
 						],
-						"script": "Assets/Extensions/steamworks/Steamworks.Command.9129c45f4cab8900.ts",
+						"script": "Assets/Extensions/steamworks/Steamworks.Command.ts",
 						"alias": "",
 						"keywords": "steamworks",
 						"enabled": true,

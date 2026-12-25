@@ -192,7 +192,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/drop-item/DropItem.180a5e540780b997.ts",
+						"script": "Assets/Extensions/drop-item/DropItem.ts",
 						"version": "1.2",
 						"requires": [],
 						"i18nKey": "dropItem"
@@ -293,7 +293,7 @@
 								"default": 1
 							}
 						],
-						"script": "Assets/Extensions/drop-item/DropItem.Command.249c9c9d4de177c9.ts",
+						"script": "Assets/Extensions/drop-item/DropItem.Command.ts",
 						"alias": "",
 						"keywords": "dropItem",
 						"enabled": true,

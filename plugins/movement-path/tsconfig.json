@@ -17,6 +17,8 @@
 	},
 	"include": [
 		"src/**/*.ts",
-		"vite.config.ts"
+		"runtime/**/*.ts",
+		"vite.config.ts",
+		"../../packages/template-arpg/dist/Script/runtime.d.ts"
 	]
 }

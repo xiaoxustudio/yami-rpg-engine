@@ -68,7 +68,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/map-marker/MapMarker.bea0a4d7621c5076.ts",
+						"script": "Assets/Extensions/map-marker/MapMarker.ts",
 						"version": "1.0",
 						"requires": [],
 						"i18nKey": "mapMarker"
@@ -92,7 +92,7 @@
 								}
 							}
 						],
-						"script": "Assets/Extensions/map-marker/MapMarker.Command.416c90ddca8ee448.ts",
+						"script": "Assets/Extensions/map-marker/MapMarker.Command.ts",
 						"alias": "",
 						"keywords": "setMapMarker",
 						"enabled": true,

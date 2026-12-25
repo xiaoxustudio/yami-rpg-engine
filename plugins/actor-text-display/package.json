@@ -114,7 +114,7 @@
 								"default": -24
 							}
 						],
-						"script": "Assets/Extensions/actor-text-display/ActorTextDisplay.51274497cfdf6459.ts",
+						"script": "Assets/Extensions/actor-text-display/ActorTextDisplay.ts",
 						"version": "1.4",
 						"requires": [],
 						"i18nKey": "actorTextDisplay"

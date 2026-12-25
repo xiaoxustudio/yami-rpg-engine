@@ -129,7 +129,7 @@
 								"default": "ffff00ff"
 							}
 						],
-						"script": "Assets/Extensions/dialogue-system/DialogueSystem.aa20eb36e72e9e90.ts",
+						"script": "Assets/Extensions/dialogue-system/DialogueSystem.ts",
 						"version": "1.0",
 						"requires": [],
 						"i18nKey": "dialogueSystem"
@@ -184,7 +184,7 @@
 								}
 							}
 						],
-						"script": "Assets/Extensions/dialogue-system/DialogueSystem.Command.ed78b4463988fe8a.ts",
+						"script": "Assets/Extensions/dialogue-system/DialogueSystem.Command.ts",
 						"alias": "",
 						"keywords": "dialogueSystem",
 						"enabled": true,

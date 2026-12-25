@@ -240,7 +240,7 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/Extensions/damage-number/DamageNumber.ad08a4def6200207.ts",
+						"script": "Assets/Extensions/damage-number/DamageNumber.ts",
 						"version": "1.0",
 						"requires": [],
 						"i18nKey": "damageNumber"
@@ -300,7 +300,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/damage-number/DamageNumber.Command.5fda2218f2770caf.ts",
+						"script": "Assets/Extensions/damage-number/DamageNumber.Command.ts",
 						"alias": "",
 						"keywords": "popupDamageNumber",
 						"enabled": true,

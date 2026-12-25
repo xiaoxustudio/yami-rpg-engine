@@ -89,7 +89,7 @@
 								"default": 1
 							}
 						],
-						"script": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.905fbd1443c9caf5.ts",
+						"script": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.ts",
 						"version": "1.1",
 						"requires": [],
 						"i18nKey": "triggerShapeRenderer"
@@ -122,7 +122,7 @@
 								"default": "enable"
 							}
 						],
-						"script": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.Command.24087480f46b320c.ts",
+						"script": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.Command.ts",
 						"alias": "",
 						"keywords": "switchTriggerShapeRenderer",
 						"enabled": true,

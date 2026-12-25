@@ -34,7 +34,7 @@
 			"contributes": {
 				"runtime.scripts": [
 					{
-						"id": "__PLUGIN_ID__.script",
+						"id": "__PLUGIN_SCRIPT_ID__",
 						"title": "__PLUGIN_NAME__",
 						"description": "__PLUGIN_DESCRIPTION__",
 						"role": "scene",

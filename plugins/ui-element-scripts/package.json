@@ -60,7 +60,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/ui-element-scripts/Image_Scroll.ca47167633407b36.ts",
+						"script": "Assets/Extensions/ui-element-scripts/Image_Scroll.ts",
 						"i18nKey": "imageScroll"
 					},
 					{
@@ -86,7 +86,7 @@
 								"default": 0.5
 							}
 						],
-						"script": "Assets/Extensions/ui-element-scripts/Button_HoverImage_Transition.e0a9d9f1709b2096.ts",
+						"script": "Assets/Extensions/ui-element-scripts/Button_HoverImage_Transition.ts",
 						"i18nKey": "buttonHoverImageTransition"
 					},
 					{
@@ -103,7 +103,7 @@
 								"default": 64
 							}
 						],
-						"script": "Assets/Extensions/ui-element-scripts/Vertical Scroll Bar - Script.04b2af9e637269cc.ts",
+						"script": "Assets/Extensions/ui-element-scripts/Vertical Scroll Bar - Script.ts",
 						"i18nKey": "verticalScrollBarScript"
 					}
 				]

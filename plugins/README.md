@@ -16,8 +16,9 @@ pnpm plugins:verify
 - 插件目录：
   - `src/`：编辑器扩展入口 `index.ts`、内置 i18n 文案 `i18n.ts`
   - `runtime/`：模板运行时脚本源码，写法同样是 `definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })`
+  - 插件 `tsconfig.json` 同时包含 `runtime/**/*.ts` 与模板构建生成的 `packages/template-arpg/dist/Script/runtime.d.ts`，编辑器与 `pnpm plugins:typecheck` 均会校验运行时脚本的全局引擎类型
   - `assets/`：模板工程资源文件（图片 / 动画 / 界面 / 事件等）
-- 构建输出：`ymext build` 生成 `dist/editor.js` 与 `dist/template/Assets/Extensions/<plugin>/<file>`；运行时脚本按 manifest 贡献里的 `script` 路径映射，资源按同目录输出
+- 构建输出：`ymext build` 生成 `dist/editor.js` 与 `dist/template/Assets/Extensions/<plugin>/<file>`；运行时脚本源文件与 manifest 的 `script` 路径不带 GUID（如 `runtime/ActorTextDisplay.ts`），构建/打包时按贡献的 `id` 注入 GUID 生成目标文件（`ActorTextDisplay.<id>.ts`），资源按同目录输出
 - 类型：`runtime`（模板运行时插件）、`command`（模板指令）、`script`（模板场景/界面脚本）
 - 模板联动：`"template": "template-arpg"`
 - 指令注册：`contributes['runtime.commands']` / `ctx.register('runtime.commands', ...)`

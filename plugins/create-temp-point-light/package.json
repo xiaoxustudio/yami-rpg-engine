@@ -141,7 +141,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/create-temp-point-light/CreateTempPointLight.Command.f4b25e9faf168b8d.ts",
+						"script": "Assets/Extensions/create-temp-point-light/CreateTempPointLight.Command.ts",
 						"enabled": true,
 						"i18nKey": "createTempPointLightCommand"
 					}

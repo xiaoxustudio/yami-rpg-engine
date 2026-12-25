@@ -165,7 +165,7 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/Extensions/excel/ExcelCommand.54a6570d8aa52362.ts",
+						"script": "Assets/Extensions/excel/ExcelCommand.ts",
 						"enabled": true,
 						"i18nKey": "excelCommand"
 					}

@@ -95,7 +95,7 @@
 								"default": 200
 							}
 						],
-						"script": "Assets/Extensions/flash-effect/FlashEffect.2f719d2d4b4cc48a.ts",
+						"script": "Assets/Extensions/flash-effect/FlashEffect.ts",
 						"version": "1.0",
 						"requires": [],
 						"i18nKey": "flashEffect"
@@ -144,7 +144,7 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/Extensions/flash-effect/FlashEffect.Command.d0570fb007a2bef5.ts",
+						"script": "Assets/Extensions/flash-effect/FlashEffect.Command.ts",
 						"alias": "",
 						"keywords": "playFlashEffect",
 						"enabled": true,

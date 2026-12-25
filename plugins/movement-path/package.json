@@ -116,7 +116,7 @@
 								"default": "ffff00c0"
 							}
 						],
-						"script": "Assets/Extensions/movement-path/MovementPath.c272524ebdfb8a4f.ts",
+						"script": "Assets/Extensions/movement-path/MovementPath.ts",
 						"version": "1.1",
 						"requires": [],
 						"i18nKey": "movementPath"
@@ -149,7 +149,7 @@
 								"default": "enable"
 							}
 						],
-						"script": "Assets/Extensions/movement-path/MovementPath.Command.64fc5a82cef100f5.ts",
+						"script": "Assets/Extensions/movement-path/MovementPath.Command.ts",
 						"alias": "",
 						"keywords": "switchMovementPath",
 						"enabled": true,

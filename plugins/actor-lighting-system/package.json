@@ -79,7 +79,7 @@
 								"default": 0
 							}
 						],
-						"script": "Assets/Extensions/actor-lighting-system/ActorLightSystem.2550bcb8a6e279ae.ts",
+						"script": "Assets/Extensions/actor-lighting-system/ActorLightSystem.ts",
 						"version": "1.1",
 						"requires": [],
 						"i18nKey": "actorLightSystem"

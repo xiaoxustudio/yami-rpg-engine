@@ -53,7 +53,7 @@
 								"default": "9527"
 							}
 						],
-						"script": "Assets/Extensions/dev-tools-password/DevToolsPassword.812784b903077a6a.ts",
+						"script": "Assets/Extensions/dev-tools-password/DevToolsPassword.ts",
 						"requires": [],
 						"i18nKey": "devToolsPassword"
 					}

@@ -228,7 +228,7 @@
 								"default": 1
 							}
 						],
-						"script": "Assets/Extensions/health-bar/HealthBar.f0ee6c16284dcf99.ts",
+						"script": "Assets/Extensions/health-bar/HealthBar.ts",
 						"version": "1.4",
 						"requires": [],
 						"i18nKey": "healthBar"
@@ -261,7 +261,7 @@
 								"default": "enable"
 							}
 						],
-						"script": "Assets/Extensions/health-bar/HealthBar.Command.70f90f984b009277.ts",
+						"script": "Assets/Extensions/health-bar/HealthBar.Command.ts",
 						"alias": "",
 						"keywords": "switchHealthBar",
 						"enabled": true,

@@ -325,7 +325,7 @@
 								"default": ""
 							}
 						],
-						"script": "Assets/Extensions/debug/Debug.Command.ab2766d247b75dbf.ts",
+						"script": "Assets/Extensions/debug/Debug.Command.ts",
 						"enabled": true,
 						"i18nKey": "debugCommand"
 					}

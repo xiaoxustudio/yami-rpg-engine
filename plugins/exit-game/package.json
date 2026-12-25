@@ -48,7 +48,7 @@
 						"alias": "",
 						"keywords": "exitTheGame",
 						"parameters": [],
-						"script": "Assets/Extensions/exit-game/ExitTheGame.Command.bc72195fc998f0af.ts",
+						"script": "Assets/Extensions/exit-game/ExitTheGame.Command.ts",
 						"enabled": true,
 						"i18nKey": "exitTheGameCommand"
 					}

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 export const SHARED_MODULES: Record<string, string> = {
 	vue: '@yami-shared/vue',
@@ -10,6 +11,20 @@ export const SHARED_MODULES: Record<string, string> = {
 	'@yami/plugin-host': '@yami-shared/plugin-host',
 	'@yami/ui-kit': '@yami-shared/ui-kit'
 };
+
+const RUNTIME_SCRIPT_GUID_RE = /^[0-9a-f]{16}$/;
+
+function runtimeScriptTarget(script: string, id: string): string {
+	const directory = path.posix.dirname(script);
+	const filename = path.posix.basename(script);
+	if (/\.[0-9a-f]{16}\.\w+$/.test(filename)) return script;
+	const extension = path.posix.extname(filename);
+	const stem = filename.slice(0, filename.length - extension.length);
+	const guid = RUNTIME_SCRIPT_GUID_RE.test(id)
+		? id
+		: createHash('sha256').update(`${id}:${script}`).digest('hex').slice(0, 16);
+	return path.posix.join(directory, `${stem}.${guid}${extension}`);
+}
 
 export function readPluginManifest(root: string): Record<string, unknown> {
 	const pkgPath = path.join(root, 'package.json');
@@ -104,32 +119,45 @@ export function yamiPlugin(): {
 				manifest.contributes && typeof manifest.contributes === 'object'
 					? (manifest.contributes as Record<string, unknown>)
 					: {};
-			const runtimeScripts: string[] = [];
+			const runtimeScripts: Array<{ source: string; target: string }> = [];
 			for (const point of ['runtime.plugins', 'runtime.commands', 'runtime.scripts']) {
 				const entries = contributes[point];
 				if (!Array.isArray(entries)) continue;
 				for (const entry of entries) {
 					if (
-						entry &&
-						typeof entry === 'object' &&
-						typeof (entry as { script?: unknown }).script === 'string'
+						!entry ||
+						typeof entry !== 'object' ||
+						typeof (entry as { script?: unknown }).script !== 'string'
 					) {
-						runtimeScripts.push((entry as { script: string }).script);
+						continue;
 					}
+					const script = (entry as { script: string }).script;
+					const id =
+						typeof (entry as { id?: unknown }).id === 'string'
+							? (entry as { id: string }).id
+							: '';
+					runtimeScripts.push({
+						source: script,
+						target: runtimeScriptTarget(script, id)
+					});
 				}
 			}
 			if (manifest.kind !== 'editor') {
 				const templateRoot = path.resolve(root, 'template');
 				let targetDir = '';
 				for (const script of runtimeScripts) {
-					targetDir = path.posix.dirname(script);
-					const source = path.resolve(pluginRoot, 'runtime', path.basename(script));
+					targetDir = path.posix.dirname(script.target);
+					const source = path.resolve(
+						pluginRoot,
+						'runtime',
+						path.basename(script.source)
+					);
 					if (!fs.existsSync(source)) {
 						throw new Error(
-							`[yami] runtime script "${script}" source is missing (${source})`
+							`[yami] runtime script "${script.source}" source is missing (${source})`
 						);
 					}
-					const destination = path.resolve(templateRoot, ...script.split('/'));
+					const destination = path.resolve(templateRoot, ...script.target.split('/'));
 					fs.mkdirSync(path.dirname(destination), { recursive: true });
 					fs.copyFileSync(source, destination);
 				}

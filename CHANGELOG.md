@@ -21,6 +21,12 @@
 - 模板运行时依赖 `axios`、`exceljs` 改由 pnpm 安装并随 Vite 打包进单一 ESM 运行时文件，移除 `public/Module`、部署时的手动脚本复制及 `index.html` 中的手动脚本标签；引擎与插件共享运行时注入的全局对象
 - 模板运行时引擎全局对象改为实时 getter/setter 映射，修复 WebGL 初始化后才赋值的 `GL`、事件执行中更新的 `CurrentEvent` 等可变绑定在插件脚本中读到旧值的问题；`dev:assemble:*` 脚本补充执行工程 `tsc` 编译，保证组装产物可直接运行
 - `@yami/export-electron` 的 `dev` 入口改为与 `@yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
+- 各插件的 `tsconfig.json` 纳入 `runtime/**/*.ts` 并引用模板构建生成的 `dist/Script/runtime.d.ts`，修复编辑器打开插件运行时脚本时缺少 `HashMap`、`Actor`、`definePlugin` 等全局类型的问题
+- 插件 `runtime/` 下运行时脚本源文件与 manifest `script` 路径移除 GUID 后缀，改由 `ymext build/pack` 与模板组装按贡献 `id` 注入目标文件名；`ymext create` 为运行时脚本贡献单独生成 16 位脚本 GUID
+
+### Fixed
+
+- 编辑器开发模式 `local-file` 代理兼容带小数的时间戳版本参数，修复 Windows 复制模板工程后图片路径 `?ver=<mtimeMs>` 无法去除、加载 404 的问题
 
 ## [1.0.21] - 2026-12-21
 

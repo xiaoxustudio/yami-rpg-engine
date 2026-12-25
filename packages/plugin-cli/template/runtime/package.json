@@ -34,7 +34,7 @@
 			"contributes": {
 				"runtime.plugins": [
 					{
-						"id": "__PLUGIN_ID__.runtime",
+						"id": "__PLUGIN_SCRIPT_ID__",
 						"title": "__PLUGIN_NAME__",
 						"description": "__PLUGIN_DESCRIPTION__",
 						"script": "Assets/Extensions/__PLUGIN_SLUG__/runtime.ts"

@@ -69,7 +69,7 @@
 								"default": "windowed"
 							}
 						],
-						"script": "Assets/Extensions/set-display-mode/SetDisplayMode.Command.980f97b3d02a6b0f.ts",
+						"script": "Assets/Extensions/set-display-mode/SetDisplayMode.Command.ts",
 						"enabled": true,
 						"i18nKey": "setDisplayModeCommand"
 					}

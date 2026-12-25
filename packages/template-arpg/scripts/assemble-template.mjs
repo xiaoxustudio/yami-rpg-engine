@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,20 @@ const target = languages.find((entry) => entry.id === lang);
 if (!target) {
 	console.error(`unknown language: ${lang}`);
 	process.exit(1);
+}
+
+const RUNTIME_SCRIPT_GUID_RE = /^[0-9a-f]{16}$/;
+
+function runtimeScriptTarget(script, id) {
+	const directory = path.posix.dirname(script);
+	const filename = path.posix.basename(script);
+	if (/\.[0-9a-f]{16}\.\w+$/.test(filename)) return script;
+	const extension = path.posix.extname(filename);
+	const stem = filename.slice(0, filename.length - extension.length);
+	const guid = RUNTIME_SCRIPT_GUID_RE.test(id)
+		? id
+		: createHash('sha256').update(`${id}:${script}`).digest('hex').slice(0, 16);
+	return path.posix.join(directory, `${stem}.${guid}${extension}`);
 }
 
 function copyDir(source, destination) {
@@ -75,18 +90,32 @@ function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
 		if (!Array.isArray(entries)) continue;
 		for (const entry of entries) {
 			if (!entry || typeof entry !== 'object') continue;
-			extensions[key].push({ ...entry, pluginId: manifest.id, template: manifest.template });
-			if (typeof entry.script === 'string') runtimeScripts.push(entry.script);
+			const target =
+				typeof entry.script === 'string'
+					? runtimeScriptTarget(
+							entry.script,
+							typeof entry.id === 'string' ? entry.id : ''
+						)
+					: undefined;
+			extensions[key].push({
+				...entry,
+				script: target ?? entry.script,
+				pluginId: manifest.id,
+				template: manifest.template
+			});
+			if (target && typeof entry.script === 'string') {
+				runtimeScripts.push({ source: entry.script, target });
+			}
 		}
 	}
 	let targetDir = '';
 	for (const script of runtimeScripts) {
-		targetDir = path.posix.dirname(script);
-		const source = path.join(pluginDir, 'runtime', path.basename(script));
+		targetDir = path.posix.dirname(script.target);
+		const source = path.join(pluginDir, 'runtime', path.basename(script.source));
 		if (!fs.existsSync(source)) {
 			throw new Error(`template plugin "${name}" runtime script is missing: ${source}`);
 		}
-		const destination = path.join(assembleDir, ...script.split('/'));
+		const destination = path.join(assembleDir, ...script.target.split('/'));
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(source, destination);
 	}

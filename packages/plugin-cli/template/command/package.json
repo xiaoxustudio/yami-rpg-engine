@@ -34,7 +34,7 @@
 			"contributes": {
 				"runtime.commands": [
 					{
-						"id": "__PLUGIN_ID__.command",
+						"id": "__PLUGIN_SCRIPT_ID__",
 						"title": "__PLUGIN_NAME__",
 						"description": "__PLUGIN_DESCRIPTION__",
 						"script": "Assets/Extensions/__PLUGIN_SLUG__/command.ts"

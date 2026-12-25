@@ -165,7 +165,7 @@ File.get = function (this: FileSystemCore, descriptor: FileDescriptor) {
 						resolve(type === 'json' ? {} : '');
 						return;
 					}
-					const cleanPath = path!.replace(/\?ver=\d+$/, '');
+					const cleanPath = path!.replace(/\?ver=[\d.]+$/, '');
 					const absPath = /^[A-Za-z]:[\\/]|^[/\\]/.test(cleanPath)
 						? cleanPath
 						: typeof Path.resolve === 'function'
@@ -384,7 +384,7 @@ File.route = function (this: FileSystemCore, relativePath: string): string {
 		'/'
 	);
 	if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
-		return `/local-file/?path=${route.replace(/\?ver=(\d+)$/, '#ver=$1')}`;
+		return `/local-file/?path=${route.replace(/\?ver=([\d.]+)$/, '#ver=$1')}`;
 	}
 	return route;
 };

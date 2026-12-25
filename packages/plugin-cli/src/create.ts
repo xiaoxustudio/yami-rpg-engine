@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import type { Command } from 'commander';
 import prompts from 'prompts';
 import pc from 'picocolors';
@@ -558,6 +559,7 @@ const runCreate = async (target: string | undefined, options: CliOptions): Promi
 		PLUGIN_DESCRIPTION: answers.description,
 		PLUGIN_KIND: answers.kind,
 		PLUGIN_TEMPLATE_ID: answers.templateId,
+		PLUGIN_SCRIPT_ID: randomBytes(8).toString('hex'),
 		VITE_IMPORT: specifiers.vite,
 		PLUGIN_VUE_IMPORT: specifiers.pluginVue,
 		PLUGIN_CLI_IMPORT: specifiers.pluginCli,
