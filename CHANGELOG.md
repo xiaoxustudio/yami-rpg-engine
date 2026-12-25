@@ -6,6 +6,7 @@
 
 ### Changed
 
+- 移除内置示例插件 `yami.builtin.welcome` 及其欢迎页、示例设置/检查器字段、状态栏与主题贡献；原来的「网络」指令组迁移到独立插件 `plugins/network`（`runtime.commandGroups` + 7 个运行时脚本指令），核心引擎与编辑器移除网络指令实现、命令窗口、表单 composable 与默认命令组，并支持插件指令组在指令建议列表中显示为分组、`repeatable-group` 参数字段；修复插件指令组文件夹与组内指令被命令建议列表本地化逻辑覆盖成 `command.group:*` / `command.<guid>` 键名的问题
 - 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.commandGroups` / `runtime.scripts`；新增运行时指令组贡献点，支持组内嵌套指令或 `groupId` 归组，并在编辑器运行时页、命令面板、模板组装与部署导出中统一管理
 - 移除旧版插件窗口（F9）、自定义指令窗口（F10）、JSDoc 插件元数据解析与旧版 `manifestVersion: 1` 插件兼容
 - `template-arpg` 的插件迁移到仓库根 `plugins/` 独立仓库维护，统一为 minimal 模板写法（`src/index.ts` `definePlugin` + `ctx.register` 注册运行时贡献、`devEntry`/`entries.editor` 构建入口），脚本移除 JSDoc 元数据，参数/指令/脚本元数据声明在扩展 manifest
@@ -28,6 +29,7 @@
 ### Fixed
 
 - 编辑器开发模式 `local-file` 代理兼容带小数的时间戳版本参数，修复 Windows 复制模板工程后图片路径 `?ver=<mtimeMs>` 无法去除、加载 404 的问题
+- 插件运行时指令新增 `param-list` 参数类型：编辑器通用参数面板改用 Yami `ParamList` 渲染并恢复键值编辑窗口，网络插件 RequestURL / DownloadFile / UploadFile / HttpRequest 的 headers 与 data 参数改用 ParamList；修复 WebSocketSend 的 data 被误标为列表的问题
 
 ## [1.0.21] - 2026-12-21
 

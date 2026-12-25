@@ -27,6 +27,7 @@ import KeyboardBox from '@app/components/common/KeyboardBox.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
+import ParamListControl from '@app/components/common/ParamListControl.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import { TypeRegistry } from '@app/components/type-registry';
@@ -57,7 +58,8 @@ const controls = {
 	numberBox: NumberBox,
 	numberVar: NumberVar,
 	selectBox: SelectBox,
-	textBox: TextBox
+	textBox: TextBox,
+	paramList: ParamListControl
 };
 
 const dataManifest = (): { guidMap: Record<string, ManifestEntry> } => {

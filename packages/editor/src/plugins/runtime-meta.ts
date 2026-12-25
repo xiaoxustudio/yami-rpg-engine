@@ -41,6 +41,7 @@ export type RuntimeMetaParameterShape = {
 	prefix?: string;
 	suffix?: string;
 	itemType?: string;
+	repeatableGroup?: { parameters: RuntimeMetaParameterShape[] };
 	validate?: {
 		pattern: RegExp | null;
 		notEmpty: boolean | null;
@@ -140,6 +141,11 @@ export function runtimeParameterToMeta(
 	if (parameter.itemType !== undefined) {
 		meta.itemType = parameter.itemType;
 	}
+	if (parameter.repeatableGroup && Array.isArray(parameter.repeatableGroup.parameters)) {
+		meta.repeatableGroup = {
+			parameters: parameter.repeatableGroup.parameters.map(runtimeParameterToMeta)
+		};
+	}
 	return meta;
 }
 
@@ -226,6 +232,7 @@ function typeDefault(parameter: RuntimeMetaParameterShape): unknown {
 			return 0;
 		case 'number[]':
 		case 'string[]':
+		case 'param-list':
 		case 'repeatable-group':
 			return [];
 		case 'color':
@@ -257,6 +264,7 @@ function checkParameterValue(parameter: RuntimeMetaParameterShape, value: unknow
 			);
 		case 'string[]':
 			return Array.isArray(value) && value.every((item) => typeof item === 'string');
+		case 'param-list':
 		case 'repeatable-group':
 			return Array.isArray(value);
 		default:

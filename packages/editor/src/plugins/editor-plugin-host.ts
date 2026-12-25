@@ -3,7 +3,6 @@ import { PluginHost } from '@yami/plugin-host';
 import type { PluginManifest } from '@yami/plugin-sdk';
 import { Toast } from '@app/components/toast';
 import { getYamiI18n } from '@app/i18n';
-import { builtinPluginSources } from './builtin';
 import { loadDevPluginSources } from './dev-plugin-sources';
 import { discoverInstalledPlugins } from './installed-plugin-sources';
 import {
@@ -202,10 +201,6 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 		}
 	});
 
-	for (const source of builtinPluginSources) {
-		await host.addSource(source);
-	}
-
 	let devPlugins: Awaited<ReturnType<typeof loadDevPluginSources>> = [];
 	try {
 		devPlugins = await loadDevPluginSources();
@@ -215,9 +210,7 @@ async function createEditorPluginHost(): Promise<PluginHost> {
 	allowedDevPluginDirs.clear();
 	for (const dev of devPlugins) allowedDevPluginDirs.add(dev.dir);
 	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
-	const builtinIds = new Set(
-		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
-	);
+	const builtinIds = new Set<string>();
 	await registerInstalledSources(host, devIds, builtinIds);
 	for (const dev of devPlugins) {
 		try {
@@ -362,8 +355,6 @@ export async function refreshInstalledPlugins(): Promise<void> {
 	allowedDevPluginDirs.clear();
 	for (const dev of devPlugins) allowedDevPluginDirs.add(dev.dir);
 	const devIds = new Set(devPlugins.map((plugin) => plugin.id));
-	const builtinIds = new Set(
-		builtinPluginSources.map((source) => String((source.manifest as { id?: unknown }).id))
-	);
+	const builtinIds = new Set<string>();
 	await registerInstalledSources(host, devIds, builtinIds);
 }

@@ -17,7 +17,7 @@ import type { YamiElement } from '@app/types/element-api';
 import { compress } from '@app/utils/string';
 import { clone as deepClone } from '@app/utils/object';
 import { getLogStore } from '@app/stores/log';
-import { activeRuntimeCommands } from '@app/plugins/runtime-bridge';
+import { activeRuntimeCommandGroups, activeRuntimeCommands } from '@app/plugins/runtime-bridge';
 import { lookupRuntimeMeta, reconstructRuntimeScript } from '@app/plugins/runtime-meta';
 
 const t = (key: string, named?: Record<string, unknown>) =>
@@ -42,6 +42,12 @@ interface CustomFolder {
 	value: string;
 	expanded?: boolean;
 	children: CustomCommandItem[] | null;
+}
+
+interface CustomGroupFolder extends CustomFolder {
+	name: string;
+	desc?: string;
+	children: CustomCommandItem[];
 }
 
 interface CustomCommandItem {
@@ -228,6 +234,12 @@ Command.custom = {
 				case 'position-getter':
 					words.push(Command.parsePosition!(value));
 					continue;
+				case 'param-list':
+				case 'repeatable-group': {
+					const rows = Array.isArray(value) ? value : [];
+					words.push(Token(`{ ${rows.length} rows}`));
+					continue;
+				}
 				case 'number[]': {
 					const numbers: (number | string)[] = (value as number[]).slice(0, 5);
 					for (let i = 0; i < numbers.length; i++) {
@@ -309,7 +321,10 @@ export async function loadCustomCommandList(): Promise<void> {
 			})
 		);
 	}
-	const commands: CustomCommandItem[] = [];
+	const groups = new Map(activeRuntimeCommandGroups().map((group) => [group.id, group]));
+	const groupFolders = new Map<string, CustomGroupFolder>();
+	const orderedGroups: CustomGroupFolder[] = [];
+	const ungrouped: CustomCommandItem[] = [];
 	const commandNameMap: Record<string, string> = {};
 	const projectCommands = Array.isArray(Data.commands) ? Data.commands : [];
 	for (const command of activeRuntimeCommands()) {
@@ -327,19 +342,60 @@ export async function loadCustomCommandList(): Promise<void> {
 		const keywords = projectItem?.keywords || command.keywords;
 		const name = alias || map.get(meta.overview.plugin) || Command.parseFileName!(id);
 		commandNameMap[id] = name;
-		commands.push({
+		const item = {
 			class: 'custom',
 			value: id,
 			name,
 			desc: map.get(meta.overview.desc),
 			keywords,
 			unspacedName: compress(name)
-		});
+		} as CustomCommandItem;
+		const group = command.groupId ? groups.get(command.groupId) : undefined;
+		if (group) {
+			let folder = groupFolders.get(group.id);
+			if (!folder) {
+				folder = {
+					class: 'folder',
+					value: `group:${group.id}`,
+					name: group.title ?? group.id,
+					desc: group.description,
+					expanded: true,
+					children: []
+				};
+				groupFolders.set(group.id, folder);
+				orderedGroups.push(folder);
+			}
+			folder.children!.push(item);
+		} else {
+			ungrouped.push(item);
+		}
 	}
-	Command.custom.customFolder.children = commands;
+	Command.custom.customFolder.children =
+		ungrouped.length > 0 || orderedGroups.length === 0 ? ungrouped : [];
 	Command.custom.commandNameMap = commandNameMap;
+	if (orderedGroups.length > 0) {
+		const root = list.data as unknown as CommandSuggestionItem[];
+		for (let index = root.length - 1; index >= 0; index--) {
+			const item = root[index];
+			if (item.class === 'folder' && item.value.startsWith('group:')) root.splice(index, 1);
+		}
+		const customIndex = root.indexOf(
+			Command.custom.customFolder as unknown as CommandSuggestionItem
+		);
+		if (customIndex >= 0)
+			root.splice(customIndex, 0, ...(orderedGroups as unknown as CommandSuggestionItem[]));
+		else root.push(...(orderedGroups as unknown as CommandSuggestionItem[]));
+	}
 	CommandSuggestion.windowLocalize!(new Event('localize'));
-	TreeList.createParents(commands, Command.custom.customFolder);
+	if (Command.custom.customFolder.children) {
+		TreeList.createParents(
+			Command.custom.customFolder.children as object[],
+			Command.custom.customFolder as object
+		);
+	}
+	for (const folder of orderedGroups) {
+		if (folder.children) TreeList.createParents(folder.children as object[], folder as object);
+	}
 }
 
 let commandRegistryBound = false;

@@ -7,6 +7,7 @@ export type ParamControlTag =
 	| 'select-box'
 	| 'color-box'
 	| 'custom-box'
+	| 'param-list'
 	| 'repeatable-group';
 
 export interface ParamControlSpec {
@@ -186,6 +187,7 @@ export function createTypeRegistry(dataSource: TypeRegistryDataSource): TypeRegi
 	registerSpec('number[]', 'custom-box', () => customSpec('array', 'number'));
 	registerSpec('string[]', 'custom-box', () => customSpec('array', 'string'));
 
+	registerSpec('param-list', 'param-list', () => ({ tag: 'param-list' }));
 	registerSpec('repeatable-group', 'custom-box', () => ({ tag: 'repeatable-group' }));
 	registerSpec('keycode', 'keyboard-box', () => ({ tag: 'keyboard-box' }));
 	registerSpec('color', 'color-box', () => ({ tag: 'color-box' }));

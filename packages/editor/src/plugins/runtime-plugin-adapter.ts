@@ -15,6 +15,7 @@ export interface RuntimeParameterSource {
 	max?: number;
 	decimals?: number;
 	filter?: string;
+	repeatableGroup?: { parameters: RuntimeParameterSource[] };
 	alias?: string;
 	desc?: string;
 	placeholder?: string;
@@ -95,6 +96,11 @@ export function parameterToRuntimeSchema(
 			? parameter.type.slice(0, -2)
 			: 'repeatable-group';
 	}
+	if (parameter.repeatableGroup && Array.isArray(parameter.repeatableGroup.parameters)) {
+		schema.repeatableGroup = {
+			parameters: parameter.repeatableGroup.parameters.map(parameterToRuntimeSchema)
+		};
+	}
 	return schema;
 }
 
@@ -131,7 +137,7 @@ export function metaToRuntimePlugin(input: {
 
 export interface RuntimeFieldDescriptor {
 	key: string;
-	kind: 'string' | 'number' | 'boolean' | 'select' | 'color' | 'custom';
+	kind: 'string' | 'number' | 'boolean' | 'select' | 'color' | 'param-list' | 'custom';
 	title: string;
 	description?: string;
 	default?: unknown;
@@ -178,6 +184,10 @@ export function parameterToFieldDescriptor(
 			break;
 		case 'color':
 			descriptor.kind = 'color';
+			break;
+		case 'param-list':
+			descriptor.kind = 'param-list';
+			descriptor.default = Array.isArray(parameter.value) ? parameter.value : [];
 			break;
 		case 'string':
 		case 'keycode':

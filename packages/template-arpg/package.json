@@ -61,7 +61,8 @@
 			"debug",
 			"exit-game",
 			"scene-object-scripts",
-			"ui-element-scripts"
+			"ui-element-scripts",
+			"network"
 		]
 	}
 }

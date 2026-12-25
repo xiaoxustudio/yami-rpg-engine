@@ -103,7 +103,7 @@ pnpm debug:template --inspect
 `template-arpg` 的插件已迁移到仓库根目录 [`plugins/`](./plugins)（根 pnpm workspace 的 monorepo 成员）下按独立包维护，编写格式与 `ymext create --template minimal` 一致：`src/index.ts` 用 `definePlugin` 注册编辑器扩展与运行时元数据，`src/i18n.ts` 通过扩展内置 i18n（`ctx.i18n.addMessages` / `ctx.i18n.t`）手动注册语义化键名，contributions 在 manifest 中通过 `i18nKey` / `titleKey` / `descriptionKey` / `labelKey` 声明对应的 i18n 字段，不再生成带 GUID 的消息键，`runtime/` 下的模板运行时脚本同样采用 `definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })` 写法，`assets/` 存放模板资源；构建时按 manifest 贡献路径生成 `dist/template/Assets/Extensions/<plugin>/...`，模板组装注入负载并生成 `Data/runtime-plugins.json` 供模板运行时加载脚本参数定义与指令/脚本元数据。
 
 ```shell
-# 启动编辑器并挂载示例插件（改插件源码即热更新）；菜单「窗口 → 扩展」查看
+# 启动编辑器并挂载扩展（改插件源码即热更新）；菜单「窗口 → 扩展」查看
 node packages/plugin-cli/bin/ymext.mjs dev --dir examples/demo-plugin
 
 # 仓库根 plugins/ 下的模板插件在开发态自动加载

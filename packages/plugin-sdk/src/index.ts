@@ -310,6 +310,7 @@ export interface RuntimeParameterSchema {
 	minLength?: number;
 	maxLength?: number;
 	itemType?: string;
+	repeatableGroup?: { parameters: RuntimeParameterSchema[] };
 	readonly?: boolean;
 	hidden?: boolean;
 	placeholder?: string;

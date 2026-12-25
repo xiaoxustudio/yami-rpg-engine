@@ -715,6 +715,21 @@ importers:
         specifier: ^8.1.5
         version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
 
+  plugins/network:
+    devDependencies:
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../../packages/plugin-cli
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
+
   plugins/scene-blur:
     devDependencies:
       '@yami/plugin-cli':

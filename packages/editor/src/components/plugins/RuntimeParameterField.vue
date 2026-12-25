@@ -39,6 +39,11 @@
 				:disabled="descriptor.readonly"
 				@update:model-value="emit('update:modelValue', $event)"
 			/>
+			<ParamListControl
+				v-else-if="descriptor.kind === 'param-list'"
+				:model-value="modelValue ?? descriptor.default ?? []"
+				@update:model-value="emit('update:modelValue', $event)"
+			/>
 			<SelectBox
 				v-else-if="descriptor.kind === 'select'"
 				:id="fieldId"
@@ -73,6 +78,7 @@ import { computed } from 'vue';
 import CheckBox from '@app/components/common/CheckBox.vue';
 import ColorBox from '@app/components/common/ColorBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
+import ParamListControl from '@app/components/common/ParamListControl.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import TextArea from '@app/components/common/TextArea.vue';
 import TextBox from '@app/components/common/TextBox.vue';

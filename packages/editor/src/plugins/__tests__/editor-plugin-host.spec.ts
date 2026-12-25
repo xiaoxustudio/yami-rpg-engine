@@ -24,52 +24,92 @@ const PROBE_MANIFEST: PluginManifest = {
 };
 
 describe('editor plugin host integration', () => {
-	it('registers the builtin plugin lazily and executes its command with the project read capability', async () => {
+	it('registers added plugins lazily and executes their commands with project context', async () => {
 		const store = getEditorStore();
 		store.setConfig({ project: 'F:/demo/MyGame.yamirpg' });
 		store.setState('open');
-
 		const host = await ensureEditorPluginHost();
-		const plugin = host.get('yami.builtin.welcome');
-		expect(plugin?.builtin).toBe(true);
+		await host.addSource({
+			manifest: {
+				manifestVersion: 2,
+				kind: 'editor',
+				id: 'acme.host.probe',
+				version: '1.0.0',
+				permissions: ['project:read'],
+				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
+				contributes: { commands: [{ id: 'acme.host.probe.about', title: 'About' }] }
+			},
+			load: () => ({
+				default: definePlugin({
+					activate(ctx) {
+						ctx.commands.register({
+							id: 'acme.host.probe.about',
+							run: () => ({
+								pluginApi: ctx.core.info.pluginApi,
+								project: ctx.core.project.summary()
+							})
+						});
+					}
+				})
+			})
+		});
+		const plugin = host.get('acme.host.probe');
 		expect(plugin?.state).toBe('inactive');
-		expect(host.registry.get('views', 'yami.builtin.welcome')?.declarative).toBe(true);
-
-		const result = await host.executeCommand('yami.builtin.about');
+		const result = await host.executeCommand('acme.host.probe.about');
 		expect(result).toEqual({
 			pluginApi: '2.0.0',
-			showVersion: true,
 			project: { open: true, name: 'MyGame.yamirpg', path: 'F:/demo/MyGame.yamirpg' }
 		});
-		expect(host.get('yami.builtin.welcome')?.state).toBe('active');
-
-		const view = host.registry.get('views', 'yami.builtin.welcome');
-		expect(view?.declarative).toBe(false);
-		expect(view?.contribution.title).toBe('开始使用');
-		expect(typeof view?.contribution.component).toBe('function');
-		const loader = view!.contribution.component as () => Promise<{ default?: unknown }>;
-		const module = await loader();
-		expect(module.default).toBeTruthy();
+		expect(host.get('acme.host.probe')?.state).toBe('active');
 	});
 
 	it('exposes declarative menu contributions and runs commands through the menu bridge', async () => {
 		const host = await ensureEditorPluginHost();
+		await host.addSource({
+			manifest: {
+				manifestVersion: 2,
+				kind: 'editor',
+				id: 'acme.menu.bridge',
+				version: '1.0.0',
+				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
+				contributes: {
+					commands: [{ id: 'acme.menu.bridge.run', title: 'Bridge Run' }],
+					menus: [
+						{
+							id: 'acme.menu.bridge.root',
+							slot: 'window',
+							command: 'acme.menu.bridge.run',
+							title: 'Bridge Menu'
+						}
+					]
+				}
+			},
+			load: () => ({
+				default: definePlugin({
+					activate(ctx) {
+						ctx.commands.register({
+							id: 'acme.menu.bridge.run',
+							run: () => ({ pluginApi: ctx.core.info.pluginApi })
+						});
+					}
+				})
+			})
+		});
 		startPluginMenuBridge();
 		await vi.waitFor(() => {
 			expect(
 				getPluginMenuEntries('window').some(
-					(entry) => entry.commandId === 'yami.builtin.about'
+					(entry) => entry.commandId === 'acme.menu.bridge.run'
 				)
 			).toBe(true);
 		});
 		const entry = getPluginMenuEntries('window').find(
-			(candidate) => candidate.commandId === 'yami.builtin.about'
+			(candidate) => candidate.commandId === 'acme.menu.bridge.run'
 		);
-		expect(entry?.title).toBe('Extension Host Info');
-
-		const result = await runPluginCommand('yami.builtin.about');
+		expect(entry?.title).toBe('Bridge Menu');
+		const result = await runPluginCommand('acme.menu.bridge.run');
 		expect(result).toMatchObject({ pluginApi: '2.0.0' });
-		expect(host.get('yami.builtin.welcome')?.state).toBe('active');
+		expect(host.get('acme.menu.bridge')?.state).toBe('active');
 	});
 
 	it('maps submenu and separator menu contributions', async () => {
@@ -155,16 +195,36 @@ describe('editor plugin host integration', () => {
 
 	it('routes hot reloads dispatched by the dev plugin boundary', async () => {
 		const host = await ensureEditorPluginHost();
-		await host.executeCommand('yami.builtin.about');
+		await host.addSource({
+			manifest: {
+				manifestVersion: 2,
+				kind: 'editor',
+				id: 'acme.hot.probe',
+				version: '1.0.0',
+				engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
+				contributes: { commands: [{ id: 'acme.hot.probe', title: 'Hot' }] }
+			},
+			load: () => ({
+				default: definePlugin({
+					activate(ctx) {
+						ctx.commands.register({
+							id: 'acme.hot.probe',
+							run: () => 'cold'
+						});
+					}
+				})
+			})
+		});
+		expect(await host.executeCommand('acme.hot.probe')).toBe('cold');
 		window.dispatchEvent(
 			new CustomEvent('yami:plugin-hot', {
 				detail: {
-					pluginId: 'yami.builtin.welcome',
+					pluginId: 'acme.hot.probe',
 					module: {
 						default: definePlugin({
 							activate(ctx) {
 								ctx.commands.register({
-									id: 'yami.builtin.about',
+									id: 'acme.hot.probe',
 									run: () => 'hot'
 								});
 							}
@@ -174,7 +234,7 @@ describe('editor plugin host integration', () => {
 			})
 		);
 		await new Promise((resolve) => setTimeout(resolve, 0));
-		expect(await host.executeCommand('yami.builtin.about')).toBe('hot');
-		expect(host.get('yami.builtin.welcome')?.state).toBe('active');
+		expect(await host.executeCommand('acme.hot.probe')).toBe('hot');
+		expect(host.get('acme.hot.probe')?.state).toBe('active');
 	});
 });

@@ -3,7 +3,6 @@ import { isReactive } from 'vue';
 import { getCommandFormsStore } from '@app/stores/command-forms';
 import { getPaletteStore } from '@app/stores/palette';
 import { indexForm } from '@app/composables/commands/useGetObjectPropertyCommandSchema';
-import { requestKeyValueForm } from '@app/composables/commands/useRequestURLCommandSchema';
 import { form as switchConditionForm } from '@app/composables/useSwitchConditionSchema';
 import { FrameGenerator } from '@app/palette/tile-frame-generator.ts';
 
@@ -11,8 +10,6 @@ describe('command-forms 三份表单 → stores/commandForms', () => {
 	beforeEach(() => {
 		const s = getCommandFormsStore();
 		s.indexForm.name = '';
-		s.requestKeyValueForm.key = '';
-		s.requestKeyValueForm.value = '';
 		s.switchConditionForm.type = 'number';
 		s.switchConditionForm.numberValue = 0;
 		s.switchConditionForm.variable = { type: 'local', key: '' };
@@ -23,14 +20,6 @@ describe('command-forms 三份表单 → stores/commandForms', () => {
 		expect(getCommandFormsStore().indexForm.name).toBe('index-1');
 		getCommandFormsStore().indexForm.name = 'index-2';
 		expect(indexForm.name).toBe('index-2');
-	});
-
-	it('requestKeyValueForm：key/value 双向一致', () => {
-		requestKeyValueForm.key = 'token';
-		requestKeyValueForm.value = 'abc';
-		const stored = getCommandFormsStore().requestKeyValueForm;
-		expect(stored.key).toBe('token');
-		expect(stored.value).toBe('abc');
 	});
 
 	it('switchConditionForm：普通字段与嵌套 variable 都落在 store 上', () => {
@@ -57,7 +46,6 @@ describe('command-forms 三份表单 → stores/commandForms', () => {
 	it('四份切片都是 reactive（模板 v-model 依赖深层响应性）', () => {
 		const s = getCommandFormsStore();
 		expect(isReactive(s.indexForm)).toBe(true);
-		expect(isReactive(s.requestKeyValueForm)).toBe(true);
 		expect(isReactive(s.switchConditionForm)).toBe(true);
 		expect(isReactive(s.objectPropertyForm)).toBe(true);
 	});

@@ -2,11 +2,6 @@ import { defineStore } from 'pinia';
 import { reactive } from 'vue';
 import { pinia } from './pinia';
 
-export type RequestKeyValueForm = {
-	key: string | { key: string };
-	value: string | { key: string };
-};
-
 export type SwitchConditionType =
 	| 'none'
 	| 'boolean'
@@ -39,8 +34,6 @@ export interface SetObjectPropertyForm {
 export const useCommandFormsStore = defineStore('commandForms', () => {
 	const indexForm = reactive<{ name: string }>({ name: '' });
 
-	const requestKeyValueForm = reactive<RequestKeyValueForm>({ key: '', value: '' });
-
 	const switchConditionForm = reactive<SwitchConditionForm>({
 		type: 'number',
 		booleanValue: false,
@@ -57,7 +50,7 @@ export const useCommandFormsStore = defineStore('commandForms', () => {
 		valueVariable: { type: 'local', key: '' }
 	});
 
-	return { indexForm, requestKeyValueForm, switchConditionForm, objectPropertyForm };
+	return { indexForm, switchConditionForm, objectPropertyForm };
 });
 
 export function getCommandFormsStore() {

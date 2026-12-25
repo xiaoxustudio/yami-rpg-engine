@@ -20,6 +20,7 @@ interface PaneControlComponents {
 	numberVar: Component;
 	selectBox: Component;
 	textBox: Component;
+	paramList: Component;
 }
 
 interface ScriptDef {
@@ -114,6 +115,7 @@ const controlKeys: Record<ParamControlTag, keyof PaneControlComponents | null> =
 	'number-var': 'numberVar',
 	'select-box': 'selectBox',
 	'text-box': 'textBox',
+	'param-list': 'paramList',
 	'repeatable-group': null
 };
 
