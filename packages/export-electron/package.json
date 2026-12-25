@@ -5,8 +5,8 @@
 	"author": "Yami",
 	"main": "./out/main/index.js",
 	"scripts": {
-		"dev": "electron-vite dev --sourcemap",
-		"dev:inspect": "electron-vite dev --sourcemap --inspect",
+		"dev": "node scripts/dev.mjs",
+		"dev:inspect": "node scripts/dev.mjs --inspect",
 		"build": "electron-vite build",
 		"build:watch": "electron-vite build --watch",
 		"typecheck": "tsc --noEmit -p tsconfig.node.json",
@@ -23,6 +23,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^22.19.19",
+		"@yami/template-arpg": "workspace:*",
 		"electron": "catalog:",
 		"electron-builder": "^25.1.8",
 		"electron-vite": "^5.0.0",

@@ -137,6 +137,7 @@ async function assemble() {
 		);
 		if (result.status !== 0) process.exit(result.status ?? 1);
 	}
+	process.stdout.write(`ready: ${assembleDir}` + '\n');
 	if (pack) {
 		const zipPath = path.join(ROOT, 'build', `${target.resource}_pack.zip`);
 		await zipFolder(assembleDir, zipPath, {

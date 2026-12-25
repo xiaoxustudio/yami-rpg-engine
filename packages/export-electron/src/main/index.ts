@@ -24,6 +24,15 @@ if (!debug && process.env.YAMI_PLAYER_DIR) {
 	dirname = path.resolve(dirname, process.env.YAMI_PLAYER_DIR);
 	debug = true;
 }
+if (!debug && !app.isPackaged) {
+	const lang = process.env.YAMI_TEMPLATE_LANG ?? 'zh-CN';
+	const resource = lang === 'en-US' ? 'arpg-ts-english' : 'arpg-ts-chinese';
+	const templateProject = path.resolve(app.getAppPath(), '../template-arpg/out', resource);
+	if (fs.existsSync(path.join(templateProject, 'Data/config.json'))) {
+		dirname = templateProject;
+		debug = true;
+	}
+}
 
 // 开启叠加渲染模式，支持在游戏中启用 steam ui
 // 目前存在以下小问题：
@@ -104,6 +113,10 @@ app.on('window-all-closed', () => {
 // 阻止退出直到写入完成
 app.on('before-quit', async (event) => {
 	event.preventDefault();
+	templateOutputWatcher?.close();
+	templateOutputWatcher = null;
+	if (templateReloadMarker) fs.unwatchFile(templateReloadMarker);
+	if (templateReloadTimer) clearTimeout(templateReloadTimer);
 	await Promise.allSettled(promises);
 	app.exit();
 });
@@ -142,6 +155,47 @@ const createPlayerMenu = function () {
 };
 
 // ******************************** 创建播放器窗口 ********************************
+
+let templateOutputWatcher: ReturnType<typeof fs.watch> | null = null;
+let templateReloadTimer: ReturnType<typeof setTimeout> | null = null;
+let templateReloadMarker: string | null = null;
+
+const watchTemplateOutput = function (window: BrowserWindow): void {
+	if (!debug) return;
+	const markerFile = process.env.YAMI_PLAYER_RELOAD_FILE;
+	if (markerFile) {
+		templateReloadMarker = markerFile;
+		fs.watchFile(markerFile, { interval: 200 }, (current, previous) => {
+			if (current.mtimeMs === previous.mtimeMs) return;
+			if (window.isDestroyed()) return;
+			console.warn('[player] template changed, reloading');
+			window.webContents.reloadIgnoringCache();
+		});
+		return;
+	}
+	const projectDir = dirname;
+	const parent = path.dirname(projectDir);
+	const projectName = path.basename(projectDir);
+	try {
+		templateOutputWatcher = fs.watch(parent, { recursive: true }, (_event, filename) => {
+			if (!filename) return;
+			const relative = filename.toString().replace(/\\/g, '/');
+			if (relative !== projectName && !relative.startsWith(`${projectName}/`)) return;
+			const inner = relative.slice(projectName.length + 1);
+			if (inner.startsWith('Save/')) return;
+			if (templateReloadTimer) clearTimeout(templateReloadTimer);
+			templateReloadTimer = setTimeout(() => {
+				templateReloadTimer = null;
+				if (!window.isDestroyed()) {
+					console.warn('[player] template changed, reloading');
+					window.webContents.reloadIgnoringCache();
+				}
+			}, 800);
+		});
+	} catch (error) {
+		console.warn('[player] failed to watch template output', error);
+	}
+};
 
 const createPlayerWindow = function (): PlayerWindow {
 	// 加载配置文件
@@ -227,6 +281,7 @@ const createPlayerWindow = function (): PlayerWindow {
 			}, 2000);
 		}
 	});
+	watchTemplateOutput(player);
 	return player;
 };
 

@@ -63,10 +63,15 @@ pnpm -F @yami/export-electron run pack:templates -- --platform=mac-universal
 ## 调试游戏模板与导出模板
 
 ```shell
-# 组装 template-arpg（中文）→ tsc 编译 Dist → 启动导出模板 dev（自动开 DevTools）
+# 直接启动导出模板开发（自动组装/编译 template-arpg，并开启热更）
+pnpm -F @yami/export-electron dev
+pnpm -F @yami/export-electron dev -- --lang=en-US
+
+# 现有调试入口：委托 export-electron dev，自动组装/编译 template-arpg 并开启热更
+# 支持 --lang=zh-CN|en-US、--inspect、--player-only（跳过重建）
 pnpm debug:template --lang=zh-CN
 
-# 监听模式：修改 src/ 或 languages/<lang>/ 后自动重组装 + 重编译（导出 DevTools 手动刷新）
+# 监听模式为默认行为（保留 --watch 兼容参数）；模板变化自动重组装/重编译/刷新
 pnpm debug:template:watch --lang=en-US
 
 # 组装并编译模板（不打 zip，用于单独迭代模板内容）

@@ -20,6 +20,7 @@
 - 原 `yami.xxx.d.ts` 声明全部删除并合并进引擎 `src/types.ts`，构建生成自包含的 `dist/index.d.ts` 与 `dist/Script/runtime.d.ts`；`@yami/template-arpg` 及 `@yami/template-arpg/runtime` 导出全部原有类型，其他包无需再引入或复制 yami 类型声明
 - 模板运行时依赖 `axios`、`exceljs` 改由 pnpm 安装并随 Vite 打包进单一 ESM 运行时文件，移除 `public/Module`、部署时的手动脚本复制及 `index.html` 中的手动脚本标签；引擎与插件共享运行时注入的全局对象
 - 模板运行时引擎全局对象改为实时 getter/setter 映射，修复 WebGL 初始化后才赋值的 `GL`、事件执行中更新的 `CurrentEvent` 等可变绑定在插件脚本中读到旧值的问题；`dev:assemble:*` 脚本补充执行工程 `tsc` 编译，保证组装产物可直接运行
+- `@yami/export-electron` 的 `dev` 入口改为与 `@yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
 
 ## [1.0.21] - 2026-12-21
 
