@@ -170,8 +170,11 @@ function createRuntimeDeclarations(): { ambient: string; module: string } {
 	return { ambient, module };
 }
 
-function collectTopLevelNames(source: string, file: string): string[] {
-	const names: string[] = [];
+function collectTopLevelBindings(
+	source: string,
+	file: string
+): Array<{ name: string; writable: boolean }> {
+	const bindings: Array<{ name: string; writable: boolean }> = [];
 	const sourceFile = ts.createSourceFile(
 		file,
 		source,
@@ -179,8 +182,10 @@ function collectTopLevelNames(source: string, file: string): string[] {
 		true,
 		ts.ScriptKind.TS
 	);
-	const addName = (name: string): void => {
-		if (!names.includes(name)) names.push(name);
+	const addName = (name: string, writable: boolean): void => {
+		const existing = bindings.find((binding) => binding.name === name);
+		if (existing) existing.writable ||= writable;
+		else bindings.push({ name, writable });
 	};
 	for (const statement of sourceFile.statements) {
 		if (
@@ -194,7 +199,7 @@ function collectTopLevelNames(source: string, file: string): string[] {
 					(modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword
 				)
 			) {
-				addName(statement.name.text);
+				addName(statement.name.text, false);
 			}
 			continue;
 		}
@@ -202,10 +207,11 @@ function collectTopLevelNames(source: string, file: string): string[] {
 			ts.isVariableStatement(statement) &&
 			!statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword)
 		) {
+			const writable = (statement.declarationList.flags & ts.NodeFlags.Const) === 0;
 			for (const declaration of statement.declarationList.declarations) {
 				const collect = (name: ts.BindingName): void => {
 					if (ts.isIdentifier(name)) {
-						addName(name.text);
+						addName(name.text, writable);
 					} else {
 						for (const element of name.elements) {
 							if (ts.isBindingElement(element)) collect(element.name);
@@ -216,18 +222,23 @@ function collectTopLevelNames(source: string, file: string): string[] {
 			}
 		}
 	}
-	return names;
+	return bindings;
 }
 
 function createRuntimeSource(): string {
 	const fileNames = [...RUNTIME_FILES, 'main'];
-	const names: string[] = [];
-	const chunks: string[] = [];
+	const bindings: Array<{ name: string; writable: boolean }> = [
+		{ name: 'axios', writable: false },
+		{ name: 'ExcelJS', writable: false }
+	];
+	const chunks: string[] = ["import axios from 'axios';", "import ExcelJS from 'exceljs';"];
 	for (const name of fileNames) {
 		const file = resolve(ROOT, 'src', `${name}.ts`);
 		const source = fs.readFileSync(file, 'utf8');
-		for (const identifier of collectTopLevelNames(source, file)) {
-			if (!names.includes(identifier)) names.push(identifier);
+		for (const binding of collectTopLevelBindings(source, file)) {
+			const existing = bindings.find((item) => item.name === binding.name);
+			if (existing) existing.writable ||= binding.writable;
+			else bindings.push(binding);
 		}
 		if (name !== 'main') chunks.push(source);
 		else {
@@ -236,7 +247,11 @@ function createRuntimeSource(): string {
 			chunks.push(index === -1 ? source : source.slice(0, index));
 		}
 	}
-	chunks.push(`Object.assign(globalThis, { ${names.join(', ')} });`);
+	const descriptors = bindings.map(({ name, writable }) => {
+		const setter = writable ? `, set: (value) => { ${name} = value }` : '';
+		return `\t${name}: { configurable: true, enumerable: true, get: () => ${name}${setter} }`;
+	});
+	chunks.push(`Object.defineProperties(globalThis, {\n${descriptors.join(',\n')}\n});`);
 	chunks.push('Game.initialize();');
 	return chunks.join('\n');
 }
@@ -267,7 +282,6 @@ function templateSkeletonPlugin(): Plugin {
 			const declarations = createRuntimeDeclarations();
 			fs.writeFileSync(resolve(scriptDir, 'runtime.d.ts'), declarations.ambient);
 			fs.writeFileSync(resolve(dist, 'index.d.ts'), declarations.module);
-			fs.writeFileSync(resolve(dist, 'index.js'), 'export {};\n');
 			fs.copyFileSync(resolve(ROOT, 'index.html'), resolve(dist, 'index.html'));
 		}
 	};
@@ -288,8 +302,7 @@ export default defineConfig({
 			input: 'virtual:runtime.ts',
 			external: ['electron', 'fs', 'fs/promises', 'path', 'os'],
 			output: {
-				format: 'iife',
-				name: 'YamiRuntime',
+				format: 'es',
 				entryFileNames: 'Dist/Script/runtime.js'
 			}
 		}

@@ -720,5 +720,5 @@ window.on('dragstart', function (event) {
 
 // 本地运行游戏且非100%缩放时，自动调整设备像素比率
 if (Stats.shell === 'electron' && window.devicePixelRatio !== 1) {
-  require('electron').ipcRenderer.send('set-device-pixel-ratio', window.devicePixelRatio)
+  (window as any).require('electron').ipcRenderer.send('set-device-pixel-ratio', window.devicePixelRatio)
 }

@@ -226,7 +226,7 @@ let Game = new class GameManager {
   public registerExitEvent(): void {
     switch (Stats.shell) {
       case 'electron': {
-        const {ipcRenderer} = require('electron')
+        const {ipcRenderer} = (window as any).require('electron')
         ipcRenderer.on('before-close-window', () => {
           Game.emit('quit')
           ipcRenderer.send('force-close-window')

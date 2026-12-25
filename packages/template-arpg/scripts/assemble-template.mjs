@@ -110,6 +110,9 @@ async function assemble() {
 	const assembleDir = path.join(ROOT, 'out', target.resource);
 	fs.rmSync(assembleDir, { recursive: true, force: true });
 	copyDir(dist, assembleDir);
+	for (const skip of ['index.d.ts', 'index.js']) {
+		fs.rmSync(path.join(assembleDir, skip), { force: true });
+	}
 
 	const plugins = Array.isArray(pkg.yami?.plugins) ? pkg.yami.plugins : [];
 	const templateId = typeof pkg.yami?.template === 'string' ? pkg.yami.template : '';

@@ -184,7 +184,7 @@ let Loader = new class FileLoader {
    * @returns 绝对路径
    */
   public route(relativePath: string): string {
-    return require('path').resolve(__dirname, relativePath)
+    return (window as any).require('path').resolve((window as any).__dirname, relativePath)
   }
 
   /**
@@ -193,7 +193,7 @@ let Loader = new class FileLoader {
    * @returns 绝对路径
    */
   public routeSave(relativePath: string): string {
-    return require('path').resolve(Data.saveDir, relativePath)
+    return (window as any).require('path').resolve(Data.saveDir, relativePath)
   }
 
   /**

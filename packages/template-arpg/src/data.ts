@@ -780,7 +780,7 @@ let Data = new class DataManager {
    * @returns 等待操作结束
    */
   public async writeFile(filePath: string, content: string): Promise<void> {
-    return require('electron').ipcRenderer.invoke('write-file', filePath, content)
+    return (window as any).require('electron').ipcRenderer.invoke('write-file', filePath, content)
   }
 
   /**
@@ -889,7 +889,7 @@ let Data = new class DataManager {
         const dataText = Stats.debug
         ? JSON.stringify(data, null, 2)
         : JSON.stringify(data)
-        const fsp = require('fs').promises
+        const fsp = (window as any).require('fs').promises
         // 如果不存在存档文件夹，创建它
         try {
           await fsp.stat(saveDir)
@@ -929,7 +929,7 @@ let Data = new class DataManager {
         try {
           // 同步读取存档数据文件
           const path = Loader.routeSave(`Save/save${suffix}.save`)
-          const json = require('fs').readFileSync(path)
+          const json = (window as any).require('fs').readFileSync(path)
           data = JSON.parse(json)
         } catch (error) {
           console.warn(error)
@@ -973,7 +973,7 @@ let Data = new class DataManager {
     switch (Stats.shell) {
       case 'electron': {
         const saveDir = Loader.routeSave('Save')
-        const fsp = require('fs').promises
+        const fsp = (window as any).require('fs').promises
         // 如果不存在存档文件夹，获取空文件列表
         const files = await fsp.readdir(
           saveDir, {withFileTypes: true},
@@ -1034,7 +1034,7 @@ let Data = new class DataManager {
       case 'electron': {
         const metaPath = Loader.routeSave(`Save/save${suffix}.meta`)
         const dataPath = Loader.routeSave(`Save/save${suffix}.save`)
-        const fsp = require('fs').promises
+        const fsp = (window as any).require('fs').promises
         await Promise.all([
           // 异步删除元数据和存档数据
           fsp.unlink(metaPath).catch((error: Error) => {console.warn(error)}),
@@ -1068,7 +1068,7 @@ let Data = new class DataManager {
     }
     switch (Stats.shell) {
       case 'electron': {
-        const fs = require('fs')
+        const fs = (window as any).require('fs')
         const saveDir = Loader.routeSave('Save')
         const savePath = Loader.routeSave('Save/global.save')
         // 调试模式下输出格式化的JSON
@@ -1100,7 +1100,7 @@ let Data = new class DataManager {
       case 'electron':
         try {
           // 读取数据文件
-          const fsp = require('fs').promises
+          const fsp = (window as any).require('fs').promises
           const path = Loader.routeSave('Save/global.save')
           const json = await fsp.readFile(path)
           this.globalData = JSON.parse(json)
@@ -1184,13 +1184,13 @@ let Data = new class DataManager {
     if (Stats.shell === 'electron') {
       const {location, subdir} = this.config.save
       if (location === 'local') {
-        this.saveDir = __dirname
+        this.saveDir = (window as any).__dirname
       } else {
         const dirname = await
-        require('electron').ipcRenderer
+        (window as any).require('electron').ipcRenderer
         .invoke('get-dir-path', location)
         const folder = this.sanitizeFolderName(subdir)
-        this.saveDir = require('path').resolve(dirname, folder)
+        this.saveDir = (window as any).require('path').resolve(dirname, folder)
       }
     }
   }

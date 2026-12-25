@@ -9313,9 +9313,9 @@ let Command = new (class CommandCompiler {
 								response.data
 									.arrayBuffer()
 									.then((buffer: ArrayBuffer) => {
-										require('fs').writeFileSync(
+										(window as any).require('fs').writeFileSync(
 											pathString,
-											Buffer.from(buffer)
+											(window as any).Buffer.from(buffer)
 										)
 									})
 							} else
@@ -9371,7 +9371,7 @@ let Command = new (class CommandCompiler {
 				typeof path === 'string'
 					? path
 					: Command.compileVariable(path, Attribute.GET)()
-			const fs = require('fs')
+			const fs = (window as any).require('fs')
 			const buffer = fs.readFileSync(pathString)
 			const fileName = pathString.split(/[\\/]/).pop() || 'file'
 			const formData = new FormData()
@@ -9952,7 +9952,7 @@ let Command = new (class CommandCompiler {
 				console.warn('Command Line only works in electron')
 				return false
 			}
-			const { ipcRenderer } = require('electron')
+			const { ipcRenderer } = (window as any).require('electron')
 			switch (type) {
 				case 'get':
 					setVariable(
@@ -9990,7 +9990,7 @@ let Command = new (class CommandCompiler {
 			if (Stats.shell !== 'electron') {
 				console.warn('Command Line only works in electron')
 			} else {
-				const { ipcRenderer } = require('electron')
+				const { ipcRenderer } = (window as any).require('electron')
 				ipcRenderer.invoke('relaunch-app')
 			}
 			return true

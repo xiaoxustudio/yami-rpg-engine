@@ -69,7 +69,7 @@ pnpm debug:template --lang=zh-CN
 # 监听模式：修改 src/ 或 languages/<lang>/ 后自动重组装 + 重编译（导出 DevTools 手动刷新）
 pnpm debug:template:watch --lang=en-US
 
-# 仅快速组装（不打 zip，用于单独迭代模板内容）
+# 组装并编译模板（不打 zip，用于单独迭代模板内容）
 pnpm -F @yami/template-arpg dev:assemble:zh-cn
 
 # 主进程调试（V8 inspector）
@@ -78,7 +78,7 @@ pnpm debug:template --inspect
 
 `--lang` 支持 `zh-CN` / `en-US`；`--player-only` 可跳过组装直接复用已有 `out/` 产物。
 
-`packages/template-arpg` 采用标准 Vite 工程结构：运行时脚本源码位于 `src/`，静态模板文件位于 `public/`，根目录 `index.html` 为模板页面；`vite build` 将引擎源码打包为单个经典脚本 `dist/Dist/Script/runtime.js`，并生成模板工程所需的 `Script/runtime.d.ts`（引擎全局 API 与脚本接口声明）和 `Script/yami.ts` 变量枚举种子；模板工程不再携带引擎 `.ts` 源码、`yami` / `electron` / `node.js` 类型目录，`scripts/assemble-template.mjs` 再把构建产物与语言包、`plugins/` 负载组装为 `out/<resource>` 并打包。原 `yami.xxx.d.ts` 声明已合并进 `src/types.ts`，模板包自身的类型检查使用 `@types/node`；构建同时生成 `dist/index.d.ts`，其他包通过引入 `@yami/template-arpg` 或 `@yami/template-arpg/runtime` 即可获得原有类型。编辑器部署时优先复制打包后的 `Dist/Script/runtime.js` 与 `yami.js`，旧工程仍回退到逐文件引擎脚本。
+`packages/template-arpg` 采用标准 Vite 工程结构：运行时脚本源码位于 `src/`，静态模板文件位于 `public/`，根目录 `index.html` 为模板页面；运行时依赖 `axios`、`exceljs` 通过 pnpm 安装并由 Vite 打包进 ESM 模块 `dist/Dist/Script/runtime.js`，页面通过 `<script type="module">` 加载，不再携带 `Module/*.min.js` 手动脚本；同时生成模板工程所需的 `Script/runtime.d.ts`（引擎全局 API 与脚本接口声明）和 `Script/yami.ts` 变量枚举种子；模板工程不再携带引擎 `.ts` 源码、`yami` / `electron` / `node.js` 类型目录，`scripts/assemble-template.mjs` 再把构建产物与语言包、`plugins/` 负载组装为 `out/<resource>` 并打包。原 `yami.xxx.d.ts` 声明已合并进 `src/types.ts`，模板包自身的类型检查使用 `@types/node`；构建同时生成 `dist/index.d.ts`，其他包通过引入 `@yami/template-arpg` 或 `@yami/template-arpg/runtime` 即可获得原有类型。编辑器部署只复制打包后的单一运行时 `Dist/Script/runtime.js` 与 `yami.js`，不再复制 `Module` 或逐文件引擎脚本。
 
 ## 外部 Browser 插件
 
