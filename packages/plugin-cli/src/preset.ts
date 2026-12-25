@@ -120,26 +120,39 @@ export function yamiPlugin(): {
 					? (manifest.contributes as Record<string, unknown>)
 					: {};
 			const runtimeScripts: Array<{ source: string; target: string }> = [];
-			for (const point of ['runtime.plugins', 'runtime.commands', 'runtime.scripts']) {
+			for (const point of [
+				'runtime.plugins',
+				'runtime.commands',
+				'runtime.commandGroups',
+				'runtime.scripts'
+			]) {
 				const entries = contributes[point];
 				if (!Array.isArray(entries)) continue;
 				for (const entry of entries) {
-					if (
-						!entry ||
-						typeof entry !== 'object' ||
-						typeof (entry as { script?: unknown }).script !== 'string'
-					) {
-						continue;
+					if (!entry || typeof entry !== 'object') continue;
+					const candidates: unknown[] = [entry];
+					if (point === 'runtime.commandGroups') {
+						const commands = (entry as { commands?: unknown }).commands;
+						if (Array.isArray(commands)) candidates.push(...commands);
 					}
-					const script = (entry as { script: string }).script;
-					const id =
-						typeof (entry as { id?: unknown }).id === 'string'
-							? (entry as { id: string }).id
-							: '';
-					runtimeScripts.push({
-						source: script,
-						target: runtimeScriptTarget(script, id)
-					});
+					for (const candidate of candidates) {
+						if (
+							!candidate ||
+							typeof candidate !== 'object' ||
+							typeof (candidate as { script?: unknown }).script !== 'string'
+						) {
+							continue;
+						}
+						const script = (candidate as { script: string }).script;
+						const id =
+							typeof (candidate as { id?: unknown }).id === 'string'
+								? (candidate as { id: string }).id
+								: '';
+						runtimeScripts.push({
+							source: script,
+							target: runtimeScriptTarget(script, id)
+						});
+					}
 				}
 			}
 			if (manifest.kind !== 'editor') {

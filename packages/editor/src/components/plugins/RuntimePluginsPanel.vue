@@ -51,40 +51,55 @@
 				{{ t('components.extensions.runtime-commands') }}
 			</div>
 			<ul class="runtime-command-list">
-				<li
-					v-for="command in runtimeCommands"
-					:key="command.id"
-					class="runtime-command-row"
-				>
-					<div class="runtime-command-main">
+				<template v-for="entry in commandEntries" :key="entry.key">
+					<li v-if="entry.kind === 'group'" class="runtime-command-group-row">
 						<CheckBox
 							class="runtime-plugin-toggle"
 							standard
-							:model-value="commandEnabled(command.id)"
-							@update:model-value="setCommandEnabled(command.id, $event)"
+							:model-value="groupEnabled(entry.group.id)"
+							@update:model-value="setGroupEnabled(entry.group.id, $event)"
 						>
 							<span class="runtime-plugin-title">{{
-								command.title ?? command.id
+								entry.group.title ?? entry.group.id
 							}}</span>
 						</CheckBox>
-						<div class="runtime-plugin-meta">
-							{{ command.id }} ·
-							{{ plugins[command.pluginId ?? ''] ?? command.pluginId }}
+						<p v-if="entry.group.description" class="runtime-plugin-desc">
+							{{ entry.group.description }}
+						</p>
+					</li>
+					<li v-else class="runtime-command-row">
+						<div class="runtime-command-main">
+							<CheckBox
+								class="runtime-plugin-toggle"
+								standard
+								:model-value="commandEnabled(entry.command.id)"
+								@update:model-value="setCommandEnabled(entry.command.id, $event)"
+							>
+								<span class="runtime-plugin-title">{{
+									entry.command.title ?? entry.command.id
+								}}</span>
+							</CheckBox>
+							<div class="runtime-plugin-meta">
+								{{ entry.command.id }} ·
+								{{
+									plugins[entry.command.pluginId ?? ''] ?? entry.command.pluginId
+								}}
+							</div>
 						</div>
-					</div>
-					<YMButton
-						v-if="isEditorRuntimeCommand(command)"
-						size="sm"
-						:disabled="runningCommand === command.id"
-						@click="runRuntimeCommand(command)"
-					>
-						{{
-							runningCommand === command.id
-								? t('components.extensions.runtime-running')
-								: t('components.extensions.runtime-run')
-						}}
-					</YMButton>
-				</li>
+						<YMButton
+							v-if="isEditorRuntimeCommand(entry.command)"
+							size="sm"
+							:disabled="runningCommand === entry.command.id"
+							@click="runRuntimeCommand(entry.command)"
+						>
+							{{
+								runningCommand === entry.command.id
+									? t('components.extensions.runtime-running')
+									: t('components.extensions.runtime-run')
+							}}
+						</YMButton>
+					</li>
+				</template>
 			</ul>
 			<pre v-if="commandOutput" class="runtime-command-output">{{ commandOutput }}</pre>
 		</template>
@@ -133,6 +148,7 @@ import { File } from '@app/file/file-system-core.ts';
 import { Command } from '@app/commands/command-object.ts';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 import {
+	activeRuntimeCommandGroups,
 	activeRuntimeCommands,
 	activeRuntimePlugins,
 	activeRuntimeScripts,
@@ -156,6 +172,27 @@ const runtimePlugins = computed(() => {
 const runtimeCommands = computed(() => {
 	const pluginId = props.pluginId ?? '';
 	return activeRuntimeCommands().filter((command) => !pluginId || command.pluginId === pluginId);
+});
+const runtimeCommandGroups = computed(() => {
+	const pluginId = props.pluginId ?? '';
+	return activeRuntimeCommandGroups().filter((group) => !pluginId || group.pluginId === pluginId);
+});
+const commandEntries = computed(() => {
+	const groups = new Map(runtimeCommandGroups.value.map((group) => [group.id, group]));
+	const seen = new Set<string>();
+	const entries: Array<
+		| { kind: 'group'; key: string; group: (typeof runtimeCommandGroups.value)[number] }
+		| { kind: 'command'; key: string; command: (typeof runtimeCommands.value)[number] }
+	> = [];
+	for (const command of runtimeCommands.value) {
+		const group = command.groupId ? groups.get(command.groupId) : undefined;
+		if (group && !seen.has(group.id)) {
+			seen.add(group.id);
+			entries.push({ kind: 'group', key: `group:${group.id}`, group });
+		}
+		entries.push({ kind: 'command', key: `command:${command.id}`, command });
+	}
+	return entries;
 });
 const runtimeScripts = computed(() => {
 	const pluginId = props.pluginId ?? '';
@@ -263,18 +300,38 @@ function commandEnabled(commandId: string): boolean {
 	return commandEnabledState[commandId] ?? true;
 }
 
-function setCommandEnabled(commandId: string, next: boolean): void {
+function commandsInGroup(groupId: string): typeof runtimeCommands.value {
+	return runtimeCommands.value.filter((command) => command.groupId === groupId);
+}
+
+function groupEnabled(groupId: string): boolean {
+	const commands = commandsInGroup(groupId);
+	return commands.length > 0 && commands.every((command) => commandEnabled(command.id));
+}
+
+function applyCommandEnabled(commandId: string, next: boolean): void {
 	commandEnabledState[commandId] = next;
-	if (Array.isArray(Data.commands)) {
-		let item = projectRuntimeCommand(commandId);
-		if (!item) {
-			item = { id: commandId, enabled: next, alias: '', keywords: '' };
-			(Data.commands as unknown as Array<unknown>).push(item);
-		}
-		item.enabled = next;
-		planProjectSave('commands');
-		Command.custom.loadCommandList?.();
+	if (!Array.isArray(Data.commands)) return;
+	let item = projectRuntimeCommand(commandId);
+	if (!item) {
+		item = { id: commandId, enabled: next, alias: '', keywords: '' };
+		(Data.commands as unknown as Array<unknown>).push(item);
 	}
+	item.enabled = next;
+}
+
+function setCommandEnabled(commandId: string, next: boolean): void {
+	applyCommandEnabled(commandId, next);
+	planProjectSave('commands');
+	Command.custom.loadCommandList?.();
+}
+
+function setGroupEnabled(groupId: string, next: boolean): void {
+	for (const command of commandsInGroup(groupId)) {
+		applyCommandEnabled(command.id, next);
+	}
+	planProjectSave('commands');
+	Command.custom.loadCommandList?.();
 }
 
 function componentFor(descriptor: RuntimeFieldDescriptor): unknown {
@@ -458,6 +515,7 @@ onBeforeUnmount(() => {
 	}
 
 	.runtime-command-row,
+	.runtime-command-group-row,
 	.runtime-system-row {
 		display: flex;
 		align-items: center;
@@ -466,6 +524,14 @@ onBeforeUnmount(() => {
 		padding: 6px 8px;
 		border: 1px solid var(--ym-color-border, #444);
 		border-radius: var(--ym-radius-md, 4px);
+	}
+
+	.runtime-command-group-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 2px;
+		padding: 4px 2px 0;
+		border: none;
 	}
 
 	.runtime-command-main {

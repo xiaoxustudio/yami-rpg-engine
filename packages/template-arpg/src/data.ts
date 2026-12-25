@@ -96,6 +96,7 @@ let Data = new class DataManager {
     schemaVersion: 2,
     plugins: [],
     commands: [],
+    commandGroups: [],
     scripts: [],
   }
   /** {ID:扩展贡献}映射表 */
@@ -693,7 +694,12 @@ let Data = new class DataManager {
     const map: HashMap<RuntimeExtensionContribution> = {}
     const extensions = this.runtimeExtensions
     if (extensions) {
-      for (const list of [extensions.plugins, extensions.commands, extensions.scripts]) {
+      for (const list of [
+        extensions.plugins,
+        extensions.commands,
+        extensions.scripts,
+        extensions.commandGroups ?? [],
+      ]) {
         if (!Array.isArray(list)) continue
         for (const contribution of list) {
           if (contribution && typeof contribution.id === 'string') {

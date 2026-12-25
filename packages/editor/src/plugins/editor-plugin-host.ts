@@ -287,13 +287,23 @@ async function inferProjectTemplate(host: PluginHost): Promise<string | undefine
 	}
 	if (projectIds.size === 0) return undefined;
 	const candidates = new Map<string, number>();
+	const pointTemplate = (record: { id: string; pluginId: string }, nestedIds?: string[]) => {
+		if (!projectIds.has(record.id) && !(nestedIds ?? []).some((id) => projectIds.has(id)))
+			return;
+		const template = host.get(record.pluginId)?.template;
+		if (!template) return;
+		candidates.set(template, (candidates.get(template) ?? 0) + 1);
+	};
 	for (const point of ['runtime.plugins', 'runtime.commands', 'runtime.scripts'] as const) {
-		for (const record of host.registry.list(point)) {
-			if (!projectIds.has(record.id)) continue;
-			const template = host.get(record.pluginId)?.template;
-			if (!template) continue;
-			candidates.set(template, (candidates.get(template) ?? 0) + 1);
-		}
+		for (const record of host.registry.list(point)) pointTemplate(record);
+	}
+	for (const record of host.registry.list('runtime.commandGroups')) {
+		const commands = Array.isArray(record.contribution.commands)
+			? record.contribution.commands
+					.map((command) => command?.id)
+					.filter((id): id is string => typeof id === 'string')
+			: [];
+		pointTemplate(record, commands);
 	}
 	let selected: string | undefined;
 	let best = 0;

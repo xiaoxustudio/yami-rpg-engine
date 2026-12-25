@@ -1314,7 +1314,19 @@ interface RuntimeExtensionContribution {
   script?: string
   template?: string
   pluginId?: string
+  groupId?: string
   parameters?: Array<RuntimeExtensionParameter>
+  [key: string]: any
+}
+
+/** 扩展指令组 */
+type RuntimeExtensionCommandGroup = {
+  id: string
+  title?: string
+  description?: string
+  order?: number
+  template?: string
+  pluginId?: string
   [key: string]: any
 }
 
@@ -1324,6 +1336,7 @@ type RuntimeExtensionsFile = {
   template?: string
   plugins: Array<RuntimeExtensionContribution>
   commands: Array<RuntimeExtensionContribution>
+  commandGroups?: Array<RuntimeExtensionCommandGroup>
   scripts: Array<RuntimeExtensionContribution>
 }
 

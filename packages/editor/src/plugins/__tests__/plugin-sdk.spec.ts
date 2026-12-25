@@ -135,6 +135,31 @@ describe('plugin manifest validation', () => {
 		expect(missing.issues.some((entry) => entry.path.includes('fieldType'))).toBe(true);
 	});
 
+	it('validates runtime command groups and nested commands', () => {
+		const valid = validateManifest(
+			manifest({
+				contributes: {
+					'runtime.commandGroups': [
+						{ id: 'group-a', commands: [{ id: 'command-a' }, { id: 'command-b' }] }
+					]
+				}
+			})
+		);
+		expect(valid.ok).toBe(true);
+		const invalid = validateManifest(
+			manifest({
+				contributes: {
+					'runtime.commandGroups': [
+						{ id: 'group-a', commands: [{ id: 'same' }, { id: 'same' }] },
+						{ id: 'group-b', commands: 'nope' }
+					] as never
+				}
+			})
+		);
+		expect(invalid.ok).toBe(false);
+		expect(invalid.issues.some((entry) => entry.path.includes('commands'))).toBe(true);
+	});
+
 	it('reads a manifest from package.json yami.plugin', () => {
 		const value = manifest();
 		expect(readManifestFromPackage({ yami: { plugin: value } })).toBe(value);

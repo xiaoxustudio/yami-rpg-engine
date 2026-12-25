@@ -19,6 +19,7 @@ export type RuntimeMetaOverviewShape = {
 	deprecated?: string | boolean;
 	desc?: string;
 	code?: string;
+	groupId?: string;
 };
 
 export type RuntimeMetaParameterShape = {
@@ -163,7 +164,8 @@ function commandOverview(command: RuntimeCommandSchema): RuntimeMetaOverviewShap
 		requires: [],
 		plugin: command.title ?? command.id,
 		desc: command.description,
-		code: command.code
+		code: command.code,
+		groupId: command.groupId
 	};
 }
 

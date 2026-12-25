@@ -62,7 +62,11 @@ import WindowFrame from '@app/components/common/WindowFrame.vue';
 import { Toast } from '@app/components/toast';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 import { executeRuntimeCommand } from '@app/plugins/runtime-bridge';
-import { activeRuntimeCommands, isEditorRuntimeCommand } from '@app/plugins/runtime-bridge';
+import {
+	activeRuntimeCommandGroups,
+	activeRuntimeCommands,
+	isEditorRuntimeCommand
+} from '@app/plugins/runtime-bridge';
 import { Window } from '@app/tools/window-object.ts';
 
 type CommandRecord = ContributionRecord<CommandContribution>;
@@ -117,11 +121,14 @@ const entries = computed<PaletteEntry[]>(() => {
 	for (const command of activeRuntimeCommands()) {
 		if (!isEditorRuntimeCommand(command)) continue;
 		if (list.some((entry) => entry.id === command.id)) continue;
+		const group = command.groupId
+			? activeRuntimeCommandGroups().find((entry) => entry.id === command.groupId)
+			: undefined;
 		list.push({
 			key: `runtime:${command.id}`,
 			id: command.id,
 			title: command.title ?? command.id,
-			category: 'runtime',
+			category: group?.title ?? 'runtime',
 			pluginId: command.pluginId ?? '',
 			runtimeCommand: command
 		});

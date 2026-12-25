@@ -109,6 +109,9 @@ function onOpenPlugins(): void {
 	}
 
 	.builtin-welcome-button {
+		position: static;
+		width: auto;
+		height: auto;
 		padding: 4px 10px;
 		border: 1px solid var(--ym-color-border, #555);
 		border-radius: var(--ym-radius-md, 4px);

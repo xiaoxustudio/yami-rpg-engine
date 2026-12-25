@@ -128,6 +128,13 @@
 			"consumers": "runtime-bridge、RuntimePluginsPanel、CommandPalette、事件编辑器"
 		},
 		{
+			"id": "runtime.commandGroups",
+			"title": "模板指令组",
+			"contribution": "RuntimeCommandGroupSchema",
+			"description": "把多个模板指令组织为指令组，支持组内嵌套 commands 或在 runtime.commands 上用 groupId 关联；供扩展窗口运行时页、命令面板与部署元数据统一管理和使用。",
+			"consumers": "runtime-bridge、RuntimePluginsPanel、CommandPalette、runtime-plugin-package、模板组装"
+		},
+		{
 			"id": "runtime.plugins",
 			"title": "运行时插件",
 			"contribution": "RuntimePluginSchema",

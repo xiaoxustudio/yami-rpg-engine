@@ -1,4 +1,5 @@
 import type {
+	RuntimeCommandGroupSchema,
 	RuntimeCommandSchema,
 	RuntimePluginSchema,
 	RuntimeScriptSchema
@@ -9,17 +10,20 @@ export interface RuntimePluginPackage {
 	template: string;
 	plugins: RuntimePluginSchema[];
 	commands: RuntimeCommandSchema[];
+	commandGroups: RuntimeCommandGroupSchema[];
 	scripts: RuntimeScriptSchema[];
 }
 
 export function buildRuntimePluginPackage(input: {
 	plugins: RuntimePluginSchema[];
 	commands: RuntimeCommandSchema[];
+	commandGroups?: RuntimeCommandGroupSchema[];
 	scripts: RuntimeScriptSchema[];
 }): RuntimePluginPackage {
 	const template =
 		input.plugins[0]?.template ??
 		input.commands[0]?.template ??
+		input.commandGroups?.[0]?.template ??
 		input.scripts[0]?.template ??
 		'';
 	return {
@@ -47,6 +51,7 @@ export function buildRuntimePluginPackage(input: {
 			title: command.title,
 			description: command.description,
 			pluginId: command.pluginId,
+			groupId: command.groupId,
 			parameters: command.parameters,
 			order: command.order,
 			template: command.template,
@@ -55,6 +60,13 @@ export function buildRuntimePluginPackage(input: {
 			code: command.code,
 			script: command.script,
 			enabled: command.enabled
+		})),
+		commandGroups: (input.commandGroups ?? []).map((group) => ({
+			id: group.id,
+			title: group.title,
+			description: group.description,
+			order: group.order,
+			template: group.template
 		})),
 		scripts: input.scripts.map((script) => ({
 			id: script.id,

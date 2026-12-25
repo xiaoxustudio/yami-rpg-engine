@@ -25,6 +25,7 @@ const t = (key: string, named?: Record<string, unknown>) =>
 import { fileURLToPath } from 'node:url';
 import { clone as deepClone } from '@app/utils/object';
 import {
+	activeRuntimeCommandGroups,
 	activeRuntimeCommands,
 	activeRuntimePlugins,
 	activeRuntimeScripts
@@ -402,6 +403,7 @@ Deployment.readFileList = async function (this: typeof Deployment, platform: Dep
 			data: buildRuntimePluginPackage({
 				plugins: activeRuntimePlugins(),
 				commands: activeRuntimeCommands(),
+				commandGroups: activeRuntimeCommandGroups(),
 				scripts: activeRuntimeScripts()
 			}),
 			path: 'Data/runtime-plugins.json'

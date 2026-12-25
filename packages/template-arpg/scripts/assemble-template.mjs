@@ -49,7 +49,14 @@ function copyDir(source, destination) {
 }
 
 function createRuntimeExtensions(templateId) {
-	return { schemaVersion: 2, template: templateId, plugins: [], commands: [], scripts: [] };
+	return {
+		schemaVersion: 2,
+		template: templateId,
+		plugins: [],
+		commands: [],
+		commandGroups: [],
+		scripts: []
+	};
 }
 
 function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
@@ -81,6 +88,23 @@ function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
 			? manifest.contributes
 			: {};
 	const runtimeScripts = [];
+	const collectContribution = (key, entry, groupId) => {
+		if (!entry || typeof entry !== 'object') return;
+		const target =
+			typeof entry.script === 'string'
+				? runtimeScriptTarget(entry.script, typeof entry.id === 'string' ? entry.id : '')
+				: undefined;
+		extensions[key].push({
+			...entry,
+			...(groupId ? { groupId: entry.groupId ?? groupId } : {}),
+			script: target ?? entry.script,
+			pluginId: manifest.id,
+			template: manifest.template
+		});
+		if (target && typeof entry.script === 'string') {
+			runtimeScripts.push({ source: entry.script, target });
+		}
+	};
 	for (const [point, key] of [
 		['runtime.plugins', 'plugins'],
 		['runtime.commands', 'commands'],
@@ -88,23 +112,23 @@ function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
 	]) {
 		const entries = contributes[point];
 		if (!Array.isArray(entries)) continue;
-		for (const entry of entries) {
-			if (!entry || typeof entry !== 'object') continue;
-			const target =
-				typeof entry.script === 'string'
-					? runtimeScriptTarget(
-							entry.script,
-							typeof entry.id === 'string' ? entry.id : ''
-						)
-					: undefined;
-			extensions[key].push({
-				...entry,
-				script: target ?? entry.script,
+		for (const entry of entries) collectContribution(key, entry);
+	}
+	const commandGroups = contributes['runtime.commandGroups'];
+	if (Array.isArray(commandGroups)) {
+		for (const group of commandGroups) {
+			if (!group || typeof group !== 'object') continue;
+			const groupMeta = { ...group };
+			delete groupMeta.commands;
+			extensions.commandGroups.push({
+				...groupMeta,
 				pluginId: manifest.id,
 				template: manifest.template
 			});
-			if (target && typeof entry.script === 'string') {
-				runtimeScripts.push({ source: entry.script, target });
+			if (Array.isArray(group.commands)) {
+				for (const command of group.commands) {
+					collectContribution('commands', command, group.id);
+				}
 			}
 		}
 	}

@@ -6,7 +6,7 @@
 
 ### Changed
 
-- 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.scripts`
+- 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.commandGroups` / `runtime.scripts`；新增运行时指令组贡献点，支持组内嵌套指令或 `groupId` 归组，并在编辑器运行时页、命令面板、模板组装与部署导出中统一管理
 - 移除旧版插件窗口（F9）、自定义指令窗口（F10）、JSDoc 插件元数据解析与旧版 `manifestVersion: 1` 插件兼容
 - `template-arpg` 的插件迁移到仓库根 `plugins/` 独立仓库维护，统一为 minimal 模板写法（`src/index.ts` `definePlugin` + `ctx.register` 注册运行时贡献、`devEntry`/`entries.editor` 构建入口），脚本移除 JSDoc 元数据，参数/指令/脚本元数据声明在扩展 manifest
 - 模板构建生成 `Data/runtime-plugins.json`，模板运行时与编辑器扩展共用运行时元数据；编辑器运行时页的启停与参数修改写回 `Data/plugins.json` / `Data/commands.json`
@@ -23,7 +23,7 @@
 - `@yami/export-electron` 的 `dev` 入口改为与 `@yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
 - 各插件的 `tsconfig.json` 纳入 `runtime/**/*.ts` 并引用模板构建生成的 `dist/Script/runtime.d.ts`，修复编辑器打开插件运行时脚本时缺少 `HashMap`、`Actor`、`definePlugin` 等全局类型的问题
 - 插件 `runtime/` 下运行时脚本源文件与 manifest `script` 路径移除 GUID 后缀，改由 `ymext build/pack` 与模板组装按贡献 `id` 注入目标文件名；`ymext create` 为运行时脚本贡献单独生成 16 位脚本 GUID
-- 扩展窗口「运行时」页的插件参数输入改为使用 Yami 表单组件（TextBox / NumberBox / SelectBox / CheckBox / ColorBox / TextArea），插件与指令开关及运行按钮也统一使用 Yami 组件；修复复杂/自定义参数字段的多行输入框高度塌陷，以及欢迎页打开已移除的 `plugin` 窗口的警告
+- 扩展窗口「运行时」页的插件参数输入改为使用 Yami 表单组件（TextBox / NumberBox / SelectBox / CheckBox / ColorBox / TextArea），插件与指令开关及运行按钮也统一使用 Yami 组件；修复复杂/自定义参数字段的多行输入框高度塌陷，以及欢迎页打开已移除的 `plugin` 窗口的警告；修复欢迎页按钮被全局按钮样式设为绝对定位导致的错位
 
 ### Fixed
 

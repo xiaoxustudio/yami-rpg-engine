@@ -352,6 +352,7 @@ export interface RuntimeCommandSchema {
 	description?: string;
 	descriptionKey?: string;
 	pluginId?: string;
+	groupId?: string;
 	parameters?: RuntimeParameterSchema[];
 	order?: number;
 	run?: (args?: Record<string, unknown>) => unknown;
@@ -361,6 +362,19 @@ export interface RuntimeCommandSchema {
 	code?: string;
 	script?: string;
 	enabled?: boolean;
+	[k: string]: unknown;
+}
+
+export interface RuntimeCommandGroupSchema {
+	id: string;
+	i18nKey?: string;
+	title?: string;
+	titleKey?: string;
+	description?: string;
+	descriptionKey?: string;
+	order?: number;
+	template?: string;
+	commands?: RuntimeCommandSchema[];
 	[k: string]: unknown;
 }
 
@@ -411,6 +425,7 @@ export interface ExtensionPointMap {
 	validators: IdentifiedContribution;
 	'project.templates': IdentifiedContribution;
 	'runtime.commands': RuntimeCommandSchema;
+	'runtime.commandGroups': RuntimeCommandGroupSchema;
 	'runtime.plugins': RuntimePluginSchema;
 	'runtime.scripts': RuntimeScriptSchema;
 	'runtime.systems': RuntimeSystemSchema;
@@ -438,6 +453,7 @@ export const EXTENSION_POINTS: readonly ExtensionPointId[] = [
 	'validators',
 	'project.templates',
 	'runtime.commands',
+	'runtime.commandGroups',
 	'runtime.plugins',
 	'runtime.scripts',
 	'runtime.systems'
@@ -678,6 +694,31 @@ export function validateManifest(raw: unknown): ManifestValidationResult {
 										`${path}.schema.properties.${property}.fieldType`,
 										'custom 字段必须声明 fieldType（对应 inspector.fields 的 type）'
 									);
+								}
+							}
+						}
+					}
+					if (point === 'runtime.commandGroups' && contribution.commands !== undefined) {
+						if (!Array.isArray(contribution.commands)) {
+							issue(issues, `${path}.commands`, '指令组 commands 必须是数组');
+						} else {
+							const commandIds = new Set<string>();
+							for (const [commandIndex, command] of contribution.commands.entries()) {
+								const commandPath = `${path}.commands[${commandIndex}]`;
+								if (!isRecord(command)) {
+									issue(issues, commandPath, '指令贡献必须是对象');
+									continue;
+								}
+								if (typeof command.id !== 'string' || command.id.length === 0) {
+									issue(issues, `${commandPath}.id`, '指令必须声明 id');
+								} else if (commandIds.has(command.id)) {
+									issue(
+										issues,
+										`${commandPath}.id`,
+										`指令 id "${command.id}" 重复`
+									);
+								} else {
+									commandIds.add(command.id);
 								}
 							}
 						}

@@ -12,6 +12,9 @@ export default definePlugin({
 		for (const contribution of contributes['runtime.commands'] ?? []) {
 			ctx.register('runtime.commands', contribution);
 		}
+		for (const contribution of contributes['runtime.commandGroups'] ?? []) {
+			ctx.register('runtime.commandGroups', contribution);
+		}
 		for (const contribution of contributes['runtime.scripts'] ?? []) {
 			ctx.register('runtime.scripts', contribution);
 		}

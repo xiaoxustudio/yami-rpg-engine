@@ -403,7 +403,7 @@ ymext index   # 扫描包目录生成仓库索引 index.json
 
 ## 运行时插件与指令
 
-模板插件通过 \`runtime.plugins\` / \`runtime.commands\` / \`runtime.scripts\` 贡献运行时插件、指令与脚本，参数使用 \`RuntimeParameterSchema\`；扩展窗口「运行时」页、命令面板与事件编辑器按当前工程的 \`template\` 过滤消费。指令沿用 \`ctx.commands.register\` / \`contributes.commands\`（编辑器指令）与 \`ctx.register('runtime.commands', ...)\` / \`contributes['runtime.commands']\`（模板指令）的注册方式；部署导出会写入 \`Data/runtime-plugins.json\`。
+模板插件通过 \`runtime.plugins\` / \`runtime.commands\` / \`runtime.commandGroups\` / \`runtime.scripts\` 贡献运行时插件、指令与脚本，参数使用 \`RuntimeParameterSchema\`；扩展窗口「运行时」页、命令面板与事件编辑器按当前工程的 \`template\` 过滤消费。指令沿用 \`ctx.commands.register\` / \`contributes.commands\`（编辑器指令）与 \`ctx.register('runtime.commands', ...)\` / \`contributes['runtime.commands']\`（模板指令）的注册方式，并可用 \`runtime.commandGroups\` 注册指令组并通过 \`groupId\` 组织多个指令；部署导出会写入 \`Data/runtime-plugins.json\`。
 
 ## 安全
 
@@ -462,7 +462,7 @@ export default definePlugin({
   }
 });</pre>
 <p>每次激活创建独立 <code>Scope</code>；停用依次 abort → deactivate → 释放作用域 → 回退声明式贡献。状态机：inactive / activating / active / deactivating / failed / incompatible。</p>
-<p><code>kind</code> 支持 <code>editor</code>（编辑器扩展）、<code>runtime</code>（模板运行时插件）、<code>command</code>（模板指令）、<code>script</code>（模板场景/界面脚本）。后三者必须声明 <code>template</code>（例如 <code>template-arpg</code>），负载通过 <code>entries.template</code> 指向 <code>template/&lt;lang&gt;/...</code>，通过 <code>runtime.plugins</code> / <code>runtime.commands</code> / <code>runtime.scripts</code> 注册；旧版 manifestVersion: 1 插件不兼容。模板仓库在 <code>template-arpg</code> 的 <code>yami.plugins</code> 中声明插件仓库列表，组装时从仓库根 <code>plugins/</code> 注入对应语言负载。</p>
+<p><code>kind</code> 支持 <code>editor</code>（编辑器扩展）、<code>runtime</code>（模板运行时插件）、<code>command</code>（模板指令）、<code>script</code>（模板场景/界面脚本）。后三者必须声明 <code>template</code>（例如 <code>template-arpg</code>），负载通过 <code>entries.template</code> 指向 <code>template/&lt;lang&gt;/...</code>，通过 <code>runtime.plugins</code> / <code>runtime.commands</code> / <code>runtime.commandGroups</code> / <code>runtime.scripts</code> 注册；旧版 manifestVersion: 1 插件不兼容。模板仓库在 <code>template-arpg</code> 的 <code>yami.plugins</code> 中声明插件仓库列表，组装时从仓库根 <code>plugins/</code> 注入对应语言负载。</p>
 <h2>扩展点</h2>
 <p>共 ${points.length} 个扩展点，详见 <a href="extension-points.html">扩展点参考</a> 或 <a href="extension-points.md">Markdown 版本</a>。</p>
 <h2>HMR</h2>

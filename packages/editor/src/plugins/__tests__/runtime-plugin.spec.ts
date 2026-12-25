@@ -6,10 +6,12 @@ import {
 import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
 import { PluginHost } from '@yami/plugin-host';
 import {
+	activeRuntimeCommandGroups,
 	activeRuntimeCommands,
 	activeRuntimePlugins,
 	activeRuntimeScripts,
 	attachRuntimeBridge,
+	executeRuntimeCommand,
 	runtimeRegistryState,
 	runtimeTemplate,
 	setRuntimeTemplate
@@ -38,6 +40,20 @@ const templateManifest: PluginManifest = {
 				title: 'Runtime Command',
 				keywords: 'runtimeCommand',
 				parameters: [{ key: 'target', type: 'actor-getter', title: 'Target' }]
+			}
+		],
+		'runtime.commandGroups': [
+			{
+				id: 'group-runtime',
+				title: 'Runtime Command Group',
+				description: 'Grouped runtime commands',
+				commands: [
+					{
+						id: 'nested-command',
+						title: 'Nested Command',
+						parameters: [{ key: 'enabled', type: 'boolean', title: 'Enabled' }]
+					}
+				]
 			}
 		],
 		'runtime.scripts': [
@@ -128,15 +144,24 @@ describe('template-linked runtime extensions', () => {
 		attachRuntimeBridge(host);
 		expect(runtimeRegistryState.commands.map((command) => command.id)).toEqual([
 			'command-runtime',
-			'editor-command'
+			'editor-command',
+			'nested-command'
+		]);
+		expect(runtimeRegistryState.commandGroups.map((group) => group.id)).toEqual([
+			'group-runtime'
 		]);
 		setRuntimeTemplate('');
 		expect(activeRuntimeCommands().map((command) => command.id)).toEqual(['editor-command']);
 		setRuntimeTemplate('template-arpg');
+		expect(activeRuntimeCommandGroups().map((group) => group.id)).toEqual(['group-runtime']);
+		expect(
+			activeRuntimeCommands().find((command) => command.id === 'nested-command')?.groupId
+		).toBe('group-runtime');
 		expect(activeRuntimePlugins().map((plugin) => plugin.id)).toEqual(['plugin-runtime']);
 		expect(activeRuntimeCommands().map((command) => command.id)).toEqual([
 			'command-runtime',
-			'editor-command'
+			'editor-command',
+			'nested-command'
 		]);
 		expect(activeRuntimeScripts().map((script) => script.id)).toEqual(['script-runtime']);
 		const meta = buildRuntimeMetaMap();
@@ -146,6 +171,10 @@ describe('template-linked runtime extensions', () => {
 			alias: 'Target'
 		});
 		expect(lookupRuntimeMeta('plugin-runtime')?.overview.plugin).toBe('Runtime Plugin');
+		expect(lookupRuntimeMeta('nested-command')?.parameters[0]).toMatchObject({
+			key: 'enabled',
+			type: 'boolean'
+		});
 		expect(runtimeTemplate.value).toBe('template-arpg');
 	});
 
@@ -161,12 +190,54 @@ describe('template-linked runtime extensions', () => {
 				}
 			],
 			commands: [{ id: 'c1', title: 'C1', template: 'template-arpg', parameters: [] }],
+			commandGroups: [
+				{ id: 'g1', title: 'G1', description: 'Group', template: 'template-arpg' }
+			],
 			scripts: [{ id: 's1', title: 'S1', template: 'template-arpg', role: 'scene' }]
 		});
 		expect(packaged.schemaVersion).toBe(2);
 		expect(packaged.template).toBe('template-arpg');
 		expect(packaged.plugins.map((entry) => entry.id)).toEqual(['p1']);
 		expect(packaged.commands.map((entry) => entry.id)).toEqual(['c1']);
+		expect(packaged.commandGroups).toMatchObject([
+			{ id: 'g1', title: 'G1', description: 'Group', template: 'template-arpg' }
+		]);
 		expect(packaged.scripts.map((entry) => entry.id)).toEqual(['s1']);
+	});
+	it('executes commands declared inside runtime command groups', async () => {
+		const host = new PluginHost({ editorVersion: '1.0.0', coreVersion: '1.0.0' });
+		await host.addSource({
+			manifest: {
+				manifestVersion: 2,
+				id: 'group.test',
+				kind: 'runtime',
+				template: 'template-arpg',
+				version: '1.0.0'
+			},
+			load: () => ({
+				default: definePlugin({
+					activate(ctx) {
+						ctx.register('runtime.commandGroups', {
+							id: 'group-live',
+							title: 'Live Group',
+							commands: [
+								{
+									id: 'grouped-command',
+									title: 'Grouped Command',
+									run: () => 'grouped'
+								}
+							]
+						});
+					}
+				})
+			})
+		});
+		attachRuntimeBridge(host);
+		setRuntimeTemplate('template-arpg');
+		await host.activate('group.test');
+		expect(activeRuntimeCommands().map((command) => command.id)).toContain('grouped-command');
+		await expect(
+			executeRuntimeCommand(host, { id: 'grouped-command', pluginId: 'group.test' })
+		).resolves.toBe('grouped');
 	});
 });
