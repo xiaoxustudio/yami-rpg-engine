@@ -10,17 +10,12 @@
 				<dd>{{ info?.core ?? '-' }} / {{ info?.editor ?? '-' }}</dd>
 			</dl>
 			<div class="builtin-welcome-actions">
-				<button
-					type="button"
-					class="builtin-welcome-button"
-					:disabled="!canRun"
-					@click="onRun"
-				>
+				<YMButton size="sm" :disabled="!canRun" @click="onRun">
 					{{ t('components.extensions.welcome-run') }}
-				</button>
-				<button type="button" class="builtin-welcome-button" @click="onOpenPlugins">
+				</YMButton>
+				<YMButton size="sm" @click="onOpenPlugins">
 					{{ t('components.extensions.welcome-project-plugins') }}
-				</button>
+				</YMButton>
 			</div>
 			<pre v-if="output" class="builtin-welcome-output">{{ output }}</pre>
 		</div>
@@ -30,6 +25,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { YMButton } from '@yami/ui-kit';
 import { Toast } from '@app/components/toast';
 import { builtinBridge } from '@app/plugins/builtin-bridge';
 import { Window } from '@app/tools/window-object.ts';
@@ -106,28 +102,6 @@ function onOpenPlugins(): void {
 		display: flex;
 		gap: 8px;
 		flex-wrap: wrap;
-	}
-
-	.builtin-welcome-button {
-		position: static;
-		width: auto;
-		height: auto;
-		padding: 4px 10px;
-		border: 1px solid var(--ym-color-border, #555);
-		border-radius: var(--ym-radius-md, 4px);
-		background-color: var(--ym-color-input-bg, #333);
-		color: var(--ym-color-text, #ddd);
-		font-size: 13px;
-		cursor: pointer;
-
-		&:hover:not(:disabled) {
-			background-color: var(--ym-color-surface-hover, #333);
-		}
-
-		&:disabled {
-			opacity: 0.5;
-			cursor: default;
-		}
 	}
 
 	.builtin-welcome-output {

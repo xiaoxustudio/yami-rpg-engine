@@ -361,7 +361,7 @@
 							<p v-if="record.contribution.description" class="extensions-hint">
 								{{ record.contribution.description }}
 							</p>
-							<label
+							<div
 								v-for="[key, schema] in settingEntries(record)"
 								:key="key"
 								class="extensions-field"
@@ -369,63 +369,69 @@
 								<span class="extensions-field-label">
 									{{ schema.title ?? key }}
 								</span>
-								<input
-									v-if="schema.type === 'string'"
-									class="extensions-input"
-									type="text"
-									:value="settingValue(record, key, schema) ?? ''"
-									:placeholder="schema.placeholder"
-									@change="onTextSetting(record, key, $event)"
-								/>
-								<input
-									v-else-if="schema.type === 'number'"
-									class="extensions-input"
-									type="number"
-									:value="settingValue(record, key, schema) ?? ''"
-									:min="schema.minimum"
-									:max="schema.maximum"
-									:step="schema.step ?? 1"
-									@change="onNumberSetting(record, key, $event)"
-								/>
-								<input
-									v-else-if="schema.type === 'boolean'"
-									type="checkbox"
-									:checked="Boolean(settingValue(record, key, schema))"
-									@change="onBooleanSetting(record, key, $event)"
-								/>
-								<select
-									v-else-if="schema.type === 'select'"
-									class="extensions-input"
-									:value="String(settingValue(record, key, schema) ?? '')"
-									@change="onSelectSetting(record, key, schema, $event)"
+								<div
+									class="extensions-field-control"
+									:class="{
+										'extensions-field-control-inline': schema.type === 'boolean'
+									}"
 								>
-									<option
-										v-for="option in schema.options ?? []"
-										:key="String(option.value)"
-										:value="String(option.value)"
-									>
-										{{ option.label }}
-									</option>
-								</select>
-								<template v-else-if="schema.type === 'custom'">
-									<PluginFieldRenderer
-										v-if="customFieldFor(schema) !== undefined"
-										:component="customFieldFor(schema)"
-										:model-value="settingValue(record, key, schema)"
-										@update:model-value="onCustomSetting(record, key, $event)"
+									<TextBox
+										v-if="schema.type === 'string'"
+										:id="settingFieldId(record, key)"
+										:model-value="
+											String(settingValue(record, key, schema) ?? '')
+										"
+										:placeholder="schema.placeholder"
+										@update:model-value="onTextSetting(record, key, $event)"
 									/>
-									<span v-else class="extensions-hint">
-										{{
-											t('components.extensions.custom-field-missing', {
-												type: schema.fieldType ?? ''
-											})
-										}}
-									</span>
-								</template>
+									<NumberBox
+										v-else-if="schema.type === 'number'"
+										:id="settingFieldId(record, key)"
+										:model-value="numberSettingValue(record, key, schema)"
+										:min="schema.minimum ?? -1000000000"
+										:max="schema.maximum ?? 1000000000"
+										:step="schema.step ?? 1"
+										decimals="10"
+										@update:model-value="onNumberSetting(record, key, $event)"
+									/>
+									<CheckBox
+										v-else-if="schema.type === 'boolean'"
+										:id="settingFieldId(record, key)"
+										standard
+										:model-value="Boolean(settingValue(record, key, schema))"
+										@update:model-value="onBooleanSetting(record, key, $event)"
+									/>
+									<SelectBox
+										v-else-if="schema.type === 'select'"
+										:id="settingFieldId(record, key)"
+										:model-value="selectSettingValue(record, key, schema)"
+										:items="selectSettingItems(schema)"
+										@update:model-value="
+											onSelectSetting(record, key, schema, $event)
+										"
+									/>
+									<template v-else-if="schema.type === 'custom'">
+										<PluginFieldRenderer
+											v-if="customFieldFor(schema) !== undefined"
+											:component="customFieldFor(schema)"
+											:model-value="settingValue(record, key, schema)"
+											@update:model-value="
+												onCustomSetting(record, key, $event)
+											"
+										/>
+										<span v-else class="extensions-hint">
+											{{
+												t('components.extensions.custom-field-missing', {
+													type: schema.fieldType ?? ''
+												})
+											}}
+										</span>
+									</template>
+								</div>
 								<span v-if="schema.description" class="extensions-field-desc">
 									{{ schema.description }}
 								</span>
-							</label>
+							</div>
 						</div>
 					</div>
 
@@ -465,6 +471,10 @@ import type {
 	PluginHost,
 	PluginRecordSnapshot
 } from '@yami/plugin-host';
+import CheckBox from '@app/components/common/CheckBox.vue';
+import NumberBox from '@app/components/common/NumberBox.vue';
+import SelectBox from '@app/components/common/SelectBox.vue';
+import TextBox from '@app/components/common/TextBox.vue';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
@@ -579,6 +589,48 @@ function settingValue(
 	const values = settingValues[settingKey(record)];
 	if (values && key in values) return values[key];
 	return schema.default;
+}
+
+function settingFieldId(record: ContributionRecord<SettingsContribution>, key: string): string {
+	return `extensions-setting-${record.pluginId}-${record.id}-${key}`.replace(
+		/[^a-zA-Z0-9_-]/g,
+		'-'
+	);
+}
+
+function numberSettingValue(
+	record: ContributionRecord<SettingsContribution>,
+	key: string,
+	schema: SettingsPropertySchema
+): number {
+	const value = settingValue(record, key, schema);
+	if (typeof value === 'number') return value;
+	if (typeof value === 'string' && value.trim() !== '') {
+		const number = Number(value);
+		if (Number.isFinite(number)) return number;
+	}
+	return 0;
+}
+
+function selectSettingItems(
+	schema: SettingsPropertySchema
+): Array<{ name: string; value: unknown }> {
+	return (schema.options ?? []).map((option) => ({
+		name: option.label,
+		value: option.value
+	}));
+}
+
+function selectSettingValue(
+	record: ContributionRecord<SettingsContribution>,
+	key: string,
+	schema: SettingsPropertySchema
+): unknown {
+	const value = settingValue(record, key, schema);
+	const option = (schema.options ?? []).find(
+		(entry) => Object.is(entry.value, value) || String(entry.value) === String(value)
+	);
+	return option ? option.value : value;
 }
 
 const attemptedCustomFieldPlugins = new Set<string>();
@@ -840,42 +892,37 @@ async function updateSetting(
 function onTextSetting(
 	record: ContributionRecord<SettingsContribution>,
 	key: string,
-	event: Event
+	value: string
 ): void {
-	const target = event.target as HTMLInputElement | null;
-	if (target) void updateSetting(record, key, target.value);
+	void updateSetting(record, key, value);
 }
 
 function onNumberSetting(
 	record: ContributionRecord<SettingsContribution>,
 	key: string,
-	event: Event
+	value: number
 ): void {
-	const target = event.target as HTMLInputElement | null;
-	if (!target) return;
-	if (Number.isFinite(target.valueAsNumber))
-		void updateSetting(record, key, target.valueAsNumber);
+	if (Number.isFinite(value)) void updateSetting(record, key, value);
 }
 
 function onBooleanSetting(
 	record: ContributionRecord<SettingsContribution>,
 	key: string,
-	event: Event
+	value: boolean
 ): void {
-	const target = event.target as HTMLInputElement | null;
-	if (target) void updateSetting(record, key, target.checked);
+	void updateSetting(record, key, value);
 }
 
 function onSelectSetting(
 	record: ContributionRecord<SettingsContribution>,
 	key: string,
 	schema: SettingsPropertySchema,
-	event: Event
+	value: unknown
 ): void {
-	const target = event.target as HTMLSelectElement | null;
-	if (!target) return;
-	const option = schema.options?.find((entry) => String(entry.value) === target.value);
-	void updateSetting(record, key, option ? option.value : target.value);
+	const option = schema.options?.find(
+		(entry) => Object.is(entry.value, value) || String(entry.value) === String(value)
+	);
+	void updateSetting(record, key, option ? option.value : value);
 }
 
 function onCustomSetting(
@@ -1337,15 +1384,26 @@ onBeforeUnmount(() => {
 		color: var(--ym-color-text-unit, #999);
 	}
 
-	.extensions-input {
-		box-sizing: border-box;
+	.extensions-field-control {
+		display: flex;
+		align-items: center;
+		min-width: 0;
 		width: 100%;
-		padding: 3px 6px;
-		border: 1px solid var(--ym-color-border, #555);
-		border-radius: var(--ym-radius-md, 4px);
-		background-color: var(--ym-color-input-bg, #1a1a1a);
-		color: var(--ym-color-text, #ddd);
-		font-size: 12px;
+
+		> * {
+			flex: 1 1 auto;
+			min-width: 0;
+			width: 100%;
+		}
+
+		> .check-box {
+			flex: 0 0 auto;
+			width: auto;
+		}
+	}
+
+	.extensions-field-control-inline {
+		min-height: 20px;
 	}
 }
 </style>

@@ -3,16 +3,16 @@
 		<div v-if="disabled" class="plugin-view-placeholder">
 			<div class="plugin-view-title">{{ title }}</div>
 			<p class="plugin-view-message">{{ t('components.extensions.view-plugin-disabled') }}</p>
-			<button type="button" class="plugin-view-button" @click="onEnable">
+			<YMButton size="sm" @click="onEnable">
 				{{ t('components.extensions.enable') }}
-			</button>
+			</YMButton>
 		</div>
 		<div v-else-if="error" class="plugin-view-placeholder">
 			<div class="plugin-view-title">{{ title }}</div>
 			<p class="plugin-view-message error">{{ error }}</p>
-			<button v-if="!enabled" type="button" class="plugin-view-button" @click="onEnable">
+			<YMButton v-if="!enabled" size="sm" @click="onEnable">
 				{{ t('components.extensions.enable') }}
-			</button>
+			</YMButton>
 		</div>
 		<PluginComponentHost v-else-if="component !== undefined" :component="component" />
 		<div v-else class="plugin-view-placeholder">
@@ -25,6 +25,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { YMButton } from '@yami/ui-kit';
 import type { Disposable } from '@yami/plugin-sdk';
 import type { PluginHost } from '@yami/plugin-host';
 import PluginComponentHost from '@app/components/plugins/PluginComponentHost.vue';
@@ -123,13 +124,6 @@ onBeforeUnmount(() => {
 	width: 100%;
 	height: 100%;
 	min-height: 0;
-
-	button {
-		position: static;
-		width: auto;
-		height: auto;
-		font-family: inherit;
-	}
 }
 
 .plugin-view-placeholder {
@@ -157,20 +151,6 @@ onBeforeUnmount(() => {
 
 		&.error {
 			color: var(--ym-color-text-error, #e05a4d);
-		}
-	}
-
-	.plugin-view-button {
-		padding: 4px 10px;
-		border: 1px solid var(--ym-color-border, #555);
-		border-radius: var(--ym-radius-md, 4px);
-		background-color: var(--ym-color-input-bg, #333);
-		color: var(--ym-color-text, #ddd);
-		font-size: 12px;
-		cursor: pointer;
-
-		&:hover {
-			background-color: var(--ym-color-surface-hover, #3a3a3a);
 		}
 	}
 }
