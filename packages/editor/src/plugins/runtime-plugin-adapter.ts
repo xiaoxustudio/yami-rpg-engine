@@ -139,6 +139,7 @@ export interface RuntimeFieldDescriptor {
 	minimum?: number;
 	maximum?: number;
 	step?: number;
+	decimals?: number;
 	placeholder?: string;
 	fieldType?: string;
 	readonly?: boolean;
@@ -169,6 +170,7 @@ export function parameterToFieldDescriptor(
 			descriptor.step =
 				parameter.step ??
 				(parameter.decimals !== undefined ? 1 / 10 ** parameter.decimals : undefined);
+			descriptor.decimals = parameter.decimals;
 			break;
 		case 'option':
 			descriptor.kind = 'select';

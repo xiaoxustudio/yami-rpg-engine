@@ -51,7 +51,7 @@ async function onRun(): Promise<void> {
 }
 
 function onOpenPlugins(): void {
-	Window.openWith!('plugin');
+	Window.openWith!('extensions');
 }
 </script>
 

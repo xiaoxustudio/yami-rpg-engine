@@ -1,64 +1,67 @@
 <template>
 	<div class="runtime-parameter-field">
 		<span class="runtime-parameter-label">{{ descriptor.title }}</span>
-		<input
-			v-if="descriptor.kind === 'string' || descriptor.kind === 'color'"
-			class="runtime-parameter-input"
-			:class="{ 'runtime-parameter-color': descriptor.kind === 'color' }"
-			type="text"
-			:value="String(modelValue ?? '')"
-			:placeholder="descriptor.placeholder"
-			:readonly="descriptor.readonly"
-			@input="emitText($event)"
-		/>
-		<input
-			v-else-if="descriptor.kind === 'number'"
-			class="runtime-parameter-input"
-			type="number"
-			:value="numericValue"
-			:min="descriptor.minimum"
-			:max="descriptor.maximum"
-			:step="descriptor.step"
-			:readonly="descriptor.readonly"
-			@input="emitNumber($event)"
-		/>
-		<input
-			v-else-if="descriptor.kind === 'boolean'"
-			type="checkbox"
-			:checked="Boolean(modelValue ?? descriptor.default)"
-			:disabled="descriptor.readonly"
-			@change="emitBoolean($event)"
-		/>
-		<select
-			v-else-if="descriptor.kind === 'select'"
-			class="runtime-parameter-input"
-			:value="String(modelValue ?? descriptor.default ?? '')"
-			:disabled="descriptor.readonly"
-			@change="emitOption($event)"
+		<div
+			class="runtime-parameter-control"
+			:class="{ 'runtime-parameter-control-inline': descriptor.kind === 'boolean' }"
 		>
-			<option
-				v-for="option in descriptor.options ?? []"
-				:key="String(option.value)"
-				:value="String(option.value)"
-			>
-				{{ option.label ?? String(option.value) }}
-			</option>
-		</select>
-		<template v-else-if="fieldComponent !== undefined">
-			<PluginFieldRenderer
-				:component="fieldComponent"
-				:model-value="modelValue ?? descriptor.default"
+			<TextBox
+				v-if="descriptor.kind === 'string'"
+				:id="fieldId"
+				:model-value="String(modelValue ?? '')"
+				:placeholder="descriptor.placeholder"
+				:disabled="descriptor.readonly"
 				@update:model-value="emit('update:modelValue', $event)"
 			/>
-		</template>
-		<textarea
-			v-else
-			class="runtime-parameter-input"
-			rows="2"
-			:value="formatValue(modelValue ?? descriptor.default)"
-			:readonly="descriptor.readonly"
-			@change="emitJson($event)"
-		></textarea>
+			<ColorBox
+				v-else-if="descriptor.kind === 'color'"
+				:id="fieldId"
+				:model-value="String(modelValue ?? descriptor.default ?? '')"
+				:disabled="descriptor.readonly"
+				@update:model-value="emit('update:modelValue', $event)"
+			/>
+			<NumberBox
+				v-else-if="descriptor.kind === 'number'"
+				:id="fieldId"
+				:model-value="numericValue"
+				:min="descriptor.minimum ?? -1000000000"
+				:max="descriptor.maximum ?? 1000000000"
+				:step="descriptor.step ?? 1"
+				:decimals="descriptor.decimals ?? 10"
+				:disabled="descriptor.readonly"
+				@update:model-value="emit('update:modelValue', $event)"
+			/>
+			<CheckBox
+				v-else-if="descriptor.kind === 'boolean'"
+				:id="fieldId"
+				standard
+				:model-value="Boolean(modelValue ?? descriptor.default)"
+				:disabled="descriptor.readonly"
+				@update:model-value="emit('update:modelValue', $event)"
+			/>
+			<SelectBox
+				v-else-if="descriptor.kind === 'select'"
+				:id="fieldId"
+				:model-value="selectValue"
+				:items="selectItems"
+				:disabled="descriptor.readonly"
+				@update:model-value="emit('update:modelValue', $event)"
+			/>
+			<template v-else-if="fieldComponent !== undefined">
+				<PluginFieldRenderer
+					:component="fieldComponent"
+					:model-value="modelValue ?? descriptor.default"
+					@update:model-value="emit('update:modelValue', $event)"
+				/>
+			</template>
+			<TextArea
+				v-else
+				:id="fieldId"
+				:model-value="formatValue(modelValue ?? descriptor.default)"
+				:disabled="descriptor.readonly"
+				@update:model-value="emitJson"
+			/>
+		</div>
 		<span v-if="descriptor.description" class="runtime-parameter-desc">
 			{{ descriptor.description }}
 		</span>
@@ -67,6 +70,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import CheckBox from '@app/components/common/CheckBox.vue';
+import ColorBox from '@app/components/common/ColorBox.vue';
+import NumberBox from '@app/components/common/NumberBox.vue';
+import SelectBox from '@app/components/common/SelectBox.vue';
+import TextArea from '@app/components/common/TextArea.vue';
+import TextBox from '@app/components/common/TextBox.vue';
 import PluginFieldRenderer from '@app/components/plugins/PluginFieldRenderer.vue';
 import type { RuntimeFieldDescriptor } from '@app/plugins/runtime-plugin-adapter';
 
@@ -78,29 +87,32 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
 
+const fieldId = computed(() => `runtime-parameter-${props.descriptor.key}`);
+
 const numericValue = computed(() => {
 	const value = props.modelValue ?? props.descriptor.default;
-	return typeof value === 'number' ? value : '';
+	if (typeof value === 'number') return value;
+	if (typeof value === 'string' && value.trim() !== '') {
+		const number = Number(value);
+		if (Number.isFinite(number)) return number;
+	}
+	return 0;
 });
 
-function emitText(event: Event): void {
-	emit('update:modelValue', (event.target as HTMLInputElement).value);
-}
+const selectItems = computed(() =>
+	(props.descriptor.options ?? []).map((option) => ({
+		name: option.label ?? String(option.value),
+		value: option.value
+	}))
+);
 
-function emitNumber(event: Event): void {
-	const raw = (event.target as HTMLInputElement).value;
-	emit('update:modelValue', raw === '' ? undefined : Number(raw));
-}
-
-function emitBoolean(event: Event): void {
-	emit('update:modelValue', (event.target as HTMLInputElement).checked);
-}
-
-function emitOption(event: Event): void {
-	const raw = (event.target as HTMLSelectElement).value;
-	const match = (props.descriptor.options ?? []).find((option) => String(option.value) === raw);
-	emit('update:modelValue', match ? match.value : raw);
-}
+const selectValue = computed(() => {
+	const value = props.modelValue ?? props.descriptor.default;
+	const match = (props.descriptor.options ?? []).find(
+		(option) => Object.is(option.value, value) || String(option.value) === String(value)
+	);
+	return match ? match.value : value;
+});
 
 function formatValue(value: unknown): string {
 	try {
@@ -110,10 +122,13 @@ function formatValue(value: unknown): string {
 	}
 }
 
-function emitJson(event: Event): void {
-	const raw = (event.target as HTMLTextAreaElement).value;
+function emitJson(raw: string): void {
+	if (raw.trim() === '') {
+		emit('update:modelValue', undefined);
+		return;
+	}
 	try {
-		emit('update:modelValue', raw.trim() === '' ? undefined : JSON.parse(raw));
+		emit('update:modelValue', JSON.parse(raw));
 	} catch {
 		emit('update:modelValue', raw);
 	}

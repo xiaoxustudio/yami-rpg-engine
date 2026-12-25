@@ -23,6 +23,7 @@
 - `@yami/export-electron` 的 `dev` 入口改为与 `@yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
 - 各插件的 `tsconfig.json` 纳入 `runtime/**/*.ts` 并引用模板构建生成的 `dist/Script/runtime.d.ts`，修复编辑器打开插件运行时脚本时缺少 `HashMap`、`Actor`、`definePlugin` 等全局类型的问题
 - 插件 `runtime/` 下运行时脚本源文件与 manifest `script` 路径移除 GUID 后缀，改由 `ymext build/pack` 与模板组装按贡献 `id` 注入目标文件名；`ymext create` 为运行时脚本贡献单独生成 16 位脚本 GUID
+- 扩展窗口「运行时」页的插件参数输入改为使用 Yami 表单组件（TextBox / NumberBox / SelectBox / CheckBox / ColorBox / TextArea），插件与指令开关及运行按钮也统一使用 Yami 组件；修复复杂/自定义参数字段的多行输入框高度塌陷，以及欢迎页打开已移除的 `plugin` 窗口的警告
 
 ### Fixed
 

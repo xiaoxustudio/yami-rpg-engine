@@ -11,14 +11,14 @@
 		<div v-else class="runtime-plugin-list">
 			<div v-for="plugin in runtimePlugins" :key="plugin.id" class="runtime-plugin-card">
 				<div class="runtime-plugin-head">
-					<label class="runtime-plugin-toggle">
-						<input
-							type="checkbox"
-							:checked="pluginEnabled(plugin.id)"
-							@change="setPluginEnabled(plugin.id, $event)"
-						/>
+					<CheckBox
+						class="runtime-plugin-toggle"
+						standard
+						:model-value="pluginEnabled(plugin.id)"
+						@update:model-value="setPluginEnabled(plugin.id, $event)"
+					>
 						<span class="runtime-plugin-title">{{ plugin.title ?? plugin.id }}</span>
-					</label>
+					</CheckBox>
 					<span class="runtime-plugin-meta">{{ plugin.id }}</span>
 					<span v-if="plugin.version" class="runtime-plugin-meta"
 						>v{{ plugin.version }}</span
@@ -57,25 +57,24 @@
 					class="runtime-command-row"
 				>
 					<div class="runtime-command-main">
-						<label class="runtime-plugin-toggle">
-							<input
-								type="checkbox"
-								:checked="commandEnabled(command.id)"
-								@change="setCommandEnabled(command.id, $event)"
-							/>
+						<CheckBox
+							class="runtime-plugin-toggle"
+							standard
+							:model-value="commandEnabled(command.id)"
+							@update:model-value="setCommandEnabled(command.id, $event)"
+						>
 							<span class="runtime-plugin-title">{{
 								command.title ?? command.id
 							}}</span>
-						</label>
+						</CheckBox>
 						<div class="runtime-plugin-meta">
 							{{ command.id }} ·
 							{{ plugins[command.pluginId ?? ''] ?? command.pluginId }}
 						</div>
 					</div>
-					<button
+					<YMButton
 						v-if="isEditorRuntimeCommand(command)"
-						type="button"
-						class="runtime-run-button"
+						size="sm"
 						:disabled="runningCommand === command.id"
 						@click="runRuntimeCommand(command)"
 					>
@@ -84,7 +83,7 @@
 								? t('components.extensions.runtime-running')
 								: t('components.extensions.runtime-run')
 						}}
-					</button>
+					</YMButton>
 				</li>
 			</ul>
 			<pre v-if="commandOutput" class="runtime-command-output">{{ commandOutput }}</pre>
@@ -125,6 +124,8 @@ import { computed } from 'vue';
 import type { RuntimeCommandSchema, RuntimePluginSchema } from '@yami/plugin-sdk';
 import type { Disposable } from '@yami/plugin-sdk';
 import type { PluginHost } from '@yami/plugin-host';
+import { YMButton } from '@yami/ui-kit';
+import CheckBox from '@app/components/common/CheckBox.vue';
 import RuntimeParameterField from '@app/components/plugins/RuntimeParameterField.vue';
 import { Toast } from '@app/components/toast';
 import { Data } from '@app/data/data-object.ts';
@@ -233,8 +234,7 @@ function pluginEnabled(pluginId: string): boolean {
 	return enabled[pluginId] ?? true;
 }
 
-function setPluginEnabled(pluginId: string, event: Event): void {
-	const next = (event.target as HTMLInputElement).checked;
+function setPluginEnabled(pluginId: string, next: boolean): void {
 	enabled[pluginId] = next;
 	const item = ensureProjectRuntimePlugin(pluginId);
 	if (item) {
@@ -263,8 +263,7 @@ function commandEnabled(commandId: string): boolean {
 	return commandEnabledState[commandId] ?? true;
 }
 
-function setCommandEnabled(commandId: string, event: Event): void {
-	const next = (event.target as HTMLInputElement).checked;
+function setCommandEnabled(commandId: string, next: boolean): void {
 	commandEnabledState[commandId] = next;
 	if (Array.isArray(Data.commands)) {
 		let item = projectRuntimeCommand(commandId);
@@ -476,16 +475,6 @@ onBeforeUnmount(() => {
 		min-width: 0;
 	}
 
-	.runtime-run-button {
-		flex: 0 0 auto;
-		padding: 4px 10px;
-		border: 1px solid var(--ym-color-border, #555);
-		border-radius: var(--ym-radius-md, 4px);
-		background-color: var(--ym-color-input-bg, #333);
-		color: var(--ym-color-text, #ddd);
-		cursor: pointer;
-	}
-
 	.runtime-command-output {
 		margin: 0;
 		padding: 8px 10px;
@@ -506,14 +495,30 @@ onBeforeUnmount(() => {
 		color: var(--ym-color-text-unit, #aaa);
 	}
 
-	.runtime-parameter-input {
-		box-sizing: border-box;
-		padding: 4px 6px;
-		border: 1px solid var(--ym-color-border, #555);
-		border-radius: var(--ym-radius-md, 4px);
-		background-color: var(--ym-color-input-bg, #151515);
-		color: var(--ym-color-text, #ddd);
-		font-size: 12px;
+	.runtime-parameter-control {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		width: 100%;
+
+		> * {
+			flex: 1 1 auto;
+			min-width: 0;
+			width: 100%;
+		}
+
+		> .check-box {
+			flex: 0 0 auto;
+			width: auto;
+		}
+
+		> .text-area {
+			height: 48px;
+		}
+	}
+
+	.runtime-parameter-control-inline {
+		min-height: 20px;
 	}
 
 	.runtime-parameter-desc {
