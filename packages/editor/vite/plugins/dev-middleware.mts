@@ -43,7 +43,7 @@ export function localFileProxy(): Plugin {
 					const diskPath = (
 						path.startsWith('file://')
 							? fileURLToPath(path)
-							: path.replace(/[#?]ver=\d+$/, '')
+							: path.replace(/[#?]ver=[\d.]+$/, '')
 					).replace(/[\\/]{2,}/g, '/');
 					try {
 						const buf = readFileSync(diskPath);

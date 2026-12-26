@@ -53,6 +53,7 @@
 		<div id="title-app-region" :ref="bind('appRegion')" />
 	</div>
 	<LayoutPanel />
+	<StatusBar />
 	<Teleport to="#project-browser">
 		<FileBrowser />
 	</Teleport>
@@ -92,6 +93,7 @@ import SearchHistoryDropdown from './components/file-browser/SearchHistoryDropdo
 import AssistantPanel from './components/assistant/AssistantPanel.vue';
 import AssistantBall from './components/assistant/AssistantBall.vue';
 import LayoutPanel from './components/layout/LayoutPanel.vue';
+import StatusBar from './components/StatusBar.vue';
 import CommandSuggestions from './components/tools/CommandSuggestions.vue';
 import LogMessage from './components/tools/LogMessage.vue';
 import TextSuggestions from './components/tools/TextSuggestions.vue';

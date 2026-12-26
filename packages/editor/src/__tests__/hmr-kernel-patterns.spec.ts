@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isKernelModule } from '../../vite/plugins/hmr-kernel-reload.mts';
+import { isHostPlatformModule, isKernelModule } from '../../vite/plugins/hmr-kernel-reload.mts';
 
 /**
  * `hmr-kernel-reload` 的口径：**在挂载期给 DOM 元素装方法面的模块**改完必须整页刷新
@@ -27,5 +27,13 @@ describe('HMR 原型级内核模块匹配', () => {
 				'F:\\repo\\packages\\ui-kit\\src\\components\\business\\YMCommandList\\command-api.ts'
 			)
 		).toBe(true);
+	});
+
+	it('plugin-host 与 plugin-sdk 源码命中会话保留刷新', () => {
+		expect(isHostPlatformModule('packages/plugin-host/src/host.ts')).toBe(true);
+		expect(isHostPlatformModule('F:\\repo\\packages\\plugin-sdk\\src\\index.ts')).toBe(true);
+		expect(isHostPlatformModule('packages/editor/src/plugins/editor-plugin-host.ts')).toBe(
+			false
+		);
 	});
 });

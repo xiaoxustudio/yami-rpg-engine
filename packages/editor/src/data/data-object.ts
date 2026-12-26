@@ -11,7 +11,6 @@ import { FSP } from '@app/services/file-system/fs-bridge.ts';
 import { Log } from '@app/log/log-window.ts';
 import { Reference } from '@app/log/related-references.ts';
 
-import { PluginManager } from '@app/plugin/plugin.ts';
 import { dataKeys, getDataStore, type VariableNodeShape } from '@app/stores/data';
 import { computeIndexDigits } from '@app/utils/number';
 import { clone as deepClone } from '@app/utils/object';
@@ -748,7 +747,6 @@ Data.loadScript = async function (this: typeof Data, file: ScriptFile) {
 		})
 			.then((code: string) => {
 				meta.code = code;
-				PluginManager.parseMeta!(meta, code);
 				return (scripts[guid] = meta);
 			})
 			.catch((_error: unknown) => {

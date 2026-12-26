@@ -24,8 +24,13 @@ const KERNEL_PATTERNS: RegExp[] = [
 	/(?:^|[\\/])packages[\\/]editor[\\/]src[\\/]module[\\/]eslints\.ts$/
 ];
 
+const HOST_PLATFORM_PATTERN =
+	/(?:^|[\\/])packages[\\/](?:plugin-host|plugin-sdk)[\\/]src[\\/].*\.ts$/;
+
 export const isKernelModule = (file: string): boolean =>
 	KERNEL_PATTERNS.some((pattern) => pattern.test(file));
+
+export const isHostPlatformModule = (file: string): boolean => HOST_PLATFORM_PATTERN.test(file);
 
 export interface HmrKernelReloadOptions {
 	/** 仅 dev + ui-kit 走源码时启用；用 dist 时改了源码本来就不会进图。 */
@@ -68,6 +73,21 @@ export function hmrKernelReload(options: HmrKernelReloadOptions): Plugin {
 		},
 
 		hotUpdate(context) {
+			if (isHostPlatformModule(context.file)) {
+				context.server.config.logger.info(
+					`[hmr] ${relative(context.server.config.root, context.file)} 属于插件宿主/SDK：会话保留刷新`,
+					{ timestamp: true }
+				);
+				context.server.ws.send({
+					type: 'custom',
+					event: 'yami:preserve-session',
+					data: { reason: relative(context.server.config.root, context.file) }
+				});
+				setTimeout(() => {
+					context.server.ws.send({ type: 'full-reload', path: '*' });
+				}, 200);
+				return [];
+			}
 			if (!enabled) return;
 			if (!isKernelModule(context.file)) return;
 			reload(context.server, context.file);

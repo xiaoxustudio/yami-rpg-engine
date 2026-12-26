@@ -7,6 +7,7 @@ import {
 	type UpdaterDisabledReason,
 	type UpdaterState
 } from '../src/services/ipc/updater-api.ts';
+import { requireEditorSender } from './ipc-security.ts';
 
 let started = false;
 let state: UpdaterState = createUpdaterState();
@@ -106,10 +107,22 @@ function installUpdate(): UpdaterState {
 }
 
 function registerHandlers(): void {
-	ipcMain.handle(CHANNELS.invoke.updaterGetState, () => state);
-	ipcMain.handle(CHANNELS.invoke.updaterCheck, () => checkForUpdates());
-	ipcMain.handle(CHANNELS.invoke.updaterDownload, () => downloadUpdate());
-	ipcMain.handle(CHANNELS.invoke.updaterInstall, () => installUpdate());
+	ipcMain.handle(CHANNELS.invoke.updaterGetState, (event) => {
+		requireEditorSender(event.sender);
+		return state;
+	});
+	ipcMain.handle(CHANNELS.invoke.updaterCheck, (event) => {
+		requireEditorSender(event.sender);
+		return checkForUpdates();
+	});
+	ipcMain.handle(CHANNELS.invoke.updaterDownload, (event) => {
+		requireEditorSender(event.sender);
+		return downloadUpdate();
+	});
+	ipcMain.handle(CHANNELS.invoke.updaterInstall, (event) => {
+		requireEditorSender(event.sender);
+		return installUpdate();
+	});
 }
 
 function wireEvents(): void {

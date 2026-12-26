@@ -3,23 +3,67 @@
 	"version": "1.0.24",
 	"private": true,
 	"description": "ARPG TS 游戏项目模板（多语言）",
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts"
+		},
+		"./runtime": {
+			"types": "./dist/index.d.ts"
+		},
+		"./package.json": "./package.json"
+	},
 	"scripts": {
-		"build": "vite build --mode zh-CN",
-		"build:zh-cn": "vite build --mode zh-CN",
-		"build:en-us": "vite build --mode en-US",
-		"build:all": "vite build --mode zh-CN && vite build --mode en-US",
-		"dev:assemble:zh-cn": "node scripts/dev-assemble.js --lang=zh-CN",
-		"dev:assemble:en-us": "node scripts/dev-assemble.js --lang=en-US",
-		"dev:assemble:watch:zh-cn": "node scripts/dev-assemble.js --lang=zh-CN --watch --compile",
-		"dev:assemble:watch:en-us": "node scripts/dev-assemble.js --lang=en-US --watch --compile"
+		"dev": "vite build --watch",
+		"build": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack",
+		"build:zh-cn": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack",
+		"build:en-us": "vite build && node scripts/assemble-template.mjs --lang=en-US --pack",
+		"build:all": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --pack && node scripts/assemble-template.mjs --lang=en-US --pack",
+		"dev:assemble:zh-cn": "vite build && node scripts/assemble-template.mjs --lang=zh-CN --compile",
+		"dev:assemble:en-us": "vite build && node scripts/assemble-template.mjs --lang=en-US --compile",
+		"dev:assemble:watch:zh-cn": "node scripts/assemble-template.mjs --lang=zh-CN --watch --compile",
+		"dev:assemble:watch:en-us": "node scripts/assemble-template.mjs --lang=en-US --watch --compile",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"axios": "^1.19.0",
+		"exceljs": "^4.4.0"
 	},
 	"devDependencies": {
 		"@types/node": "22.20.1",
+		"@yami/plugin-cli": "workspace:*",
 		"typescript": "catalog:",
 		"vite": "^8.1.5"
 	},
 	"yami": {
 		"minEditorVersion": "1.0.18",
-		"projectVersion": "1.0.147"
+		"projectVersion": "1.0.147",
+		"template": "template-arpg",
+		"plugins": [
+			"steamworks",
+			"damage-number",
+			"map-marker",
+			"dialogue-system",
+			"dev-tools-password",
+			"drop-item",
+			"health-bar",
+			"camera-smooth-follow",
+			"movement-path",
+			"actor-text-display",
+			"actor-lighting-system",
+			"trigger-shape-renderer",
+			"flash-effect",
+			"excel",
+			"create-temp-point-light",
+			"scene-blur",
+			"gamepad-vibration",
+			"set-display-mode",
+			"debug",
+			"exit-game",
+			"scene-object-scripts",
+			"ui-element-scripts",
+			"network"
+		]
 	}
 }

@@ -1,4 +1,13 @@
-import type { DirLocation, ServerConfig, ToExcelBody } from './channels.ts';
+import type {
+	DirLocation,
+	InstalledPluginInfo,
+	InstalledPluginSourceInfo,
+	PluginInstallRequest,
+	PluginInstallResult,
+	PluginUninstallResult,
+	ServerConfig,
+	ToExcelBody
+} from './channels.ts';
 import type { AiChatConfig, AiChatRequest, AiChatTestResult } from './ai-api.ts';
 import type { UpdaterState } from './updater-api.ts';
 
@@ -67,6 +76,10 @@ export interface YamiInvokeApi {
 	updaterCheck(): Promise<UpdaterState>;
 	updaterDownload(): Promise<UpdaterState>;
 	updaterInstall(): Promise<UpdaterState>;
+	pluginInstall(options?: PluginInstallRequest): Promise<PluginInstallResult>;
+	pluginUninstall(id: string): Promise<PluginUninstallResult>;
+	pluginListInstalled(): Promise<InstalledPluginInfo[]>;
+	pluginDiscover(): Promise<InstalledPluginSourceInfo[]>;
 }
 
 export interface YamiSyncApi {
@@ -90,6 +103,7 @@ export interface YamiSendApi {
 	forceCloseWindow(): void;
 	toggleFullScreen(): void;
 	openPath(targetPath: string): void;
+	openWithApplication(command: string, args: string[]): void;
 	openVscode(scriptPath: string, line: number, column: number): void;
 	showItemInFolder(filePath: string): void;
 	createPlayerWindow(projectPath: string): void;

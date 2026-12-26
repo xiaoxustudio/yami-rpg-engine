@@ -557,7 +557,7 @@
       "size": 312
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品获得事件.552ccea726c420e0.event",
+      "path": "Assets/Extensions/drop-item/DropItem_Get.552ccea726c420e0.event",
       "size": 21269
     },
     {
@@ -691,7 +691,7 @@
       "size": 3981
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品_消息窗口.df0588892edaf007.ui",
+      "path": "Assets/Extensions/drop-item/DropItem_MessageBox.df0588892edaf007.ui",
       "size": 13373
     }
   ],
@@ -713,11 +713,11 @@
       "size": 20367
     },
     {
-      "path": "Assets/插件/全局插件/地图标记/地图标记_动画.9870648f11eebb64.anim",
+      "path": "Assets/Extensions/map-marker/MapMarker_Anim.9870648f11eebb64.anim",
       "size": 2669
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品_动画.8dec01bcad1be144.anim",
+      "path": "Assets/Extensions/drop-item/DropItem_Anim.8dec01bcad1be144.anim",
       "size": 20220
     },
     {
@@ -783,7 +783,7 @@
       "size": 2110
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品_粒子.1600ed24ed6e9f72.particle",
+      "path": "Assets/Extensions/drop-item/DropItem_Particle.1600ed24ed6e9f72.particle",
       "size": 2131
     },
     {
@@ -1221,27 +1221,27 @@
       "size": 15461
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_暴击.4a04123cc7bb302f.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_Critical.4a04123cc7bb302f.png",
       "size": 15779
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_未命中.ea604fd77664b4be.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_Miss.ea604fd77664b4be.png",
       "size": 15454
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_生命值减少.78ebb3bb4a63384c.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_HP_Damage.78ebb3bb4a63384c.png",
       "size": 15762
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_生命值增加.080fc8dd5a6fdda8.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_HP_Recovery.080fc8dd5a6fdda8.png",
       "size": 15787
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_魔法值减少.b595179462dc6267.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_MP_Damage.b595179462dc6267.png",
       "size": 15767
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字_魔法值增加.549197775744222a.png",
+      "path": "Assets/Extensions/damage-number/DamageNumber_MP_Recovery.549197775744222a.png",
       "size": 15779
     },
     {
@@ -1265,27 +1265,27 @@
       "size": 182080
     },
     {
-      "path": "Assets/插件/全局插件/地图标记/地图标记_选框.60868f0235927990.png",
+      "path": "Assets/Extensions/map-marker/MapMarker_Pointer.60868f0235927990.png",
       "size": 15437
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品_光芒.0fcd4a92ddf48a12.png",
+      "path": "Assets/Extensions/drop-item/DropItem_Glow.0fcd4a92ddf48a12.png",
       "size": 7853
     },
     {
-      "path": "Assets/插件/全局插件/生命值条/生命值条_友好.7c621804d5559957.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Friendly.7c621804d5559957.png",
       "size": 15680
     },
     {
-      "path": "Assets/插件/全局插件/生命值条/生命值条_敌对.2b481ebc2d529fe4.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Enemy.2b481ebc2d529fe4.png",
       "size": 15694
     },
     {
-      "path": "Assets/插件/全局插件/生命值条/生命值条_特殊.1eb77a9949439cd9.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Special.1eb77a9949439cd9.png",
       "size": 15843
     },
     {
-      "path": "Assets/插件/全局插件/生命值条/生命值条_背景.92144fc3fc32fdbf.png",
+      "path": "Assets/Extensions/health-bar/HealthBar_Background.92144fc3fc32fdbf.png",
       "size": 15559
     },
     {
@@ -6079,1467 +6079,172 @@
   "fonts": [],
   "script": [
     {
-      "path": "Assets/插件/全局插件/Steamworks.2aafc4d56d4590d8.ts",
-      "size": 3277,
-      "parameters": [
-        {
-          "key": "appId",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "verify",
-          "type": "boolean",
-          "value": true
-        }
-      ]
+      "path": "Assets/Extensions/steamworks/Steamworks.2aafc4d56d4590d8.ts",
+      "size": 3277
     },
     {
-      "path": "Assets/插件/场景对象脚本/光源_跟随角色.a078df496c5e52e7.ts",
-      "size": 663,
-      "parameters": [
-        {
-          "key": "actor",
-          "type": "actor",
-          "value": ""
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Light_FollowActor.a078df496c5e52e7.ts",
+      "size": 663
     },
     {
-      "path": "Assets/插件/场景对象脚本/角色_充电宝.f8d98d5c407a7b96.ts",
-      "size": 2392,
-      "parameters": [
-        {
-          "key": "currentKey",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "maximumKey",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "speedKey",
-          "type": "attribute-key",
-          "value": ""
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Actor_Charger.f8d98d5c407a7b96.ts",
+      "size": 2392
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_动画色调.9219becd88ad0d59.ts",
-      "size": 1941,
-      "parameters": [
-        {
-          "key": "minRed",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "maxRed",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "minGreen",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "maxGreen",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "minBlue",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "maxBlue",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "minGray",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "maxGray",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_AnimTint.9219becd88ad0d59.ts",
+      "size": 1941
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_撞墙反弹.1d9044015c233aaf.ts",
-      "size": 3031,
-      "parameters": []
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_ReboundOnHitWalls.1d9044015c233aaf.ts",
+      "size": 3031
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_点光源.4acd97b2c159796f.ts",
-      "size": 9000,
-      "parameters": [
-        {
-          "key": "lightColor",
-          "type": "color",
-          "value": "ffffffff"
-        },
-        {
-          "key": "lightRadius",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "intensity",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "direct",
-          "type": "number",
-          "value": 0.25
-        },
-        {
-          "key": "fadein",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "fadeout",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_PointLight.4acd97b2c159796f.ts",
+      "size": 9000
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_绑定施放角色.c5c6d838fb26afda.ts",
-      "size": 763,
-      "parameters": []
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_BindCasterActor.c5c6d838fb26afda.ts",
+      "size": 763
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_绕施放者旋转.dff6b51e230af1d3.ts",
-      "size": 1594,
-      "parameters": [
-        {
-          "key": "angularSpeed",
-          "type": "number",
-          "value": 90
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_RotateAroundTheCaster.dff6b51e230af1d3.ts",
+      "size": 1594
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_追踪器.720160a78c089a18.ts",
-      "size": 3497,
-      "parameters": [
-        {
-          "key": "range",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "angularSpeed",
-          "type": "number",
-          "value": 90
-        },
-        {
-          "key": "angularSpeedDev",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_Tracker.720160a78c089a18.ts",
+      "size": 3497
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_随机参数.e6bc00a65d2cb60d.ts",
-      "size": 1580,
-      "parameters": [
-        {
-          "key": "speedDev",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "angleDev",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "durationDev",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_RandomParameters.e6bc00a65d2cb60d.ts",
+      "size": 1580
     },
     {
-      "path": "Assets/插件/自定义指令/Steamworks.指令.9129c45f4cab8900.ts",
-      "size": 3643,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "activate-achievement",
-          "options": [
-            "activate-achievement",
-            "clear-achievement",
-            "is-achievement-activated",
-            "is-app-installed",
-            "is-dlc-installed"
-          ]
-        },
-        {
-          "key": "achievementName",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "key": "appId",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "queryResult",
-          "type": "variable-setter",
-          "value": {
-            "getter": "variable",
-            "type": "local",
-            "key": ""
-          }
-        }
-      ]
+      "path": "Assets/Extensions/steamworks/Steamworks.Command.9129c45f4cab8900.ts",
+      "size": 3643
     },
     {
-      "path": "Assets/插件/自定义指令/伤害数字.指令.5fda2218f2770caf.ts",
-      "size": 1026,
-      "parameters": [
-        {
-          "key": "actor",
-          "type": "actor-getter",
-          "value": {
-            "getter": "actor",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "style",
-          "type": "option",
-          "value": 0,
-          "options": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ]
-        },
-        {
-          "key": "damage",
-          "type": "variable-number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/damage-number/DamageNumber.Command.5fda2218f2770caf.ts",
+      "size": 1026
     },
     {
-      "path": "Assets/插件/自定义指令/创建临时点光源.指令.f4b25e9faf168b8d.ts",
-      "size": 4812,
-      "parameters": [
-        {
-          "key": "mode",
-          "type": "option",
-          "value": "position",
-          "options": [
-            "position",
-            "actor"
-          ]
-        },
-        {
-          "key": "position",
-          "type": "position-getter",
-          "value": {
-            "getter": "position",
-            "type": "absolute",
-            "x": 0,
-            "y": 0
-          }
-        },
-        {
-          "key": "actor",
-          "type": "actor-getter",
-          "value": {
-            "getter": "actor",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "lightColor",
-          "type": "color",
-          "value": "ffffffff"
-        },
-        {
-          "key": "lightRadius",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "intensity",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "direct",
-          "type": "number",
-          "value": 0.5
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 1000
-        },
-        {
-          "key": "fadein",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "fadeout",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/create-temp-point-light/CreateTempPointLight.Command.f4b25e9faf168b8d.ts",
+      "size": 4812
     },
     {
-      "path": "Assets/插件/自定义指令/地图标记.指令.416c90ddca8ee448.ts",
-      "size": 705,
-      "parameters": [
-        {
-          "key": "position",
-          "type": "position-getter",
-          "value": {
-            "getter": "position",
-            "type": "absolute",
-            "x": 0,
-            "y": 0
-          }
-        }
-      ]
+      "path": "Assets/Extensions/map-marker/MapMarker.Command.416c90ddca8ee448.ts",
+      "size": 705
     },
     {
-      "path": "Assets/插件/场景对象脚本/触发器_随机参数.e6bc00a65d2cb60d.ts",
-      "size": 1580,
-      "parameters": [
-        {
-          "key": "speedDev",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "angleDev",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "durationDev",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/scene-object-scripts/Trigger_RandomParameters.e6bc00a65d2cb60d.ts",
+      "size": 1580
     },
     {
-      "path": "Assets/插件/自定义指令/场景模糊.指令.78ad4052c278d184.ts",
-      "size": 6327,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "enable",
-          "options": [
-            "enable",
-            "disable"
-          ]
-        },
-        {
-          "key": "blurriness",
-          "type": "number",
-          "value": 20
-        },
-        {
-          "key": "easingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 500
-        }
-      ]
+      "path": "Assets/Extensions/scene-blur/SceneBlur.Command.78ad4052c278d184.ts",
+      "size": 6327
     },
     {
-      "path": "Assets/插件/自定义指令/对话系统.指令.ed78b4463988fe8a.ts",
-      "size": 1855,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "enable",
-          "options": [
-            "enable",
-            "disable",
-            "talk"
-          ]
-        },
-        {
-          "key": "position",
-          "type": "position-getter",
-          "value": {
-            "getter": "position",
-            "type": "absolute",
-            "x": 0,
-            "y": 0
-          }
-        },
-        {
-          "key": "result",
-          "type": "variable-setter",
-          "value": {
-            "getter": "variable",
-            "type": "local",
-            "key": ""
-          }
-        }
-      ]
+      "path": "Assets/Extensions/dialogue-system/DialogueSystem.Command.ed78b4463988fe8a.ts",
+      "size": 1855
     },
     {
-      "path": "Assets/插件/自定义指令/手柄震动.指令.a04c0d2e54c10205.ts",
-      "size": 3965,
-      "parameters": [
-        {
-          "key": "startDelay",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 1000
-        },
-        {
-          "key": "weakMagnitude",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "strongMagnitude",
-          "type": "number",
-          "value": 1
-        }
-      ]
+      "path": "Assets/Extensions/gamepad-vibration/GamepadVibration.Command.a04c0d2e54c10205.ts",
+      "size": 3965
     },
     {
-      "path": "Assets/插件/自定义指令/掉落物品.指令.249c9c9d4de177c9.ts",
-      "size": 3531,
-      "parameters": [
-        {
-          "key": "actor",
-          "type": "option",
-          "value": "trigger",
-          "options": [
-            "trigger",
-            "local",
-            "global"
-          ]
-        },
-        {
-          "key": "localActorKey",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "key": "globalActorKey",
-          "type": "variable",
-          "value": ""
-        },
-        {
-          "key": "type",
-          "type": "option",
-          "value": "item",
-          "options": [
-            "item",
-            "equipment"
-          ]
-        },
-        {
-          "key": "itemId",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "equipmentId",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "min",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "max",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "dropRate",
-          "type": "variable-number",
-          "value": 1
-        }
-      ]
+      "path": "Assets/Extensions/drop-item/DropItem.Command.249c9c9d4de177c9.ts",
+      "size": 3531
     },
     {
-      "path": "Assets/插件/自定义指令/生命值条.指令.70f90f984b009277.ts",
-      "size": 918,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "enable",
-          "options": [
-            "enable",
-            "disable",
-            "switch"
-          ]
-        }
-      ]
+      "path": "Assets/Extensions/health-bar/HealthBar.Command.70f90f984b009277.ts",
+      "size": 918
     },
     {
-      "path": "Assets/插件/自定义指令/移动路径.指令.64fc5a82cef100f5.ts",
-      "size": 916,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "enable",
-          "options": [
-            "enable",
-            "disable",
-            "switch"
-          ]
-        }
-      ]
+      "path": "Assets/Extensions/movement-path/MovementPath.Command.64fc5a82cef100f5.ts",
+      "size": 916
     },
     {
-      "path": "Assets/插件/自定义指令/触发器形状渲染器.指令.24087480f46b320c.ts",
-      "size": 1009,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "enable",
-          "options": [
-            "enable",
-            "disable",
-            "switch"
-          ]
-        }
-      ]
+      "path": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.Command.24087480f46b320c.ts",
+      "size": 1009
     },
     {
-      "path": "Assets/插件/自定义指令/设置显示模式.指令.980f97b3d02a6b0f.ts",
-      "size": 1221,
-      "parameters": [
-        {
-          "key": "display",
-          "type": "option",
-          "value": "windowed",
-          "options": [
-            "windowed",
-            "maximized",
-            "fullscreen"
-          ]
-        }
-      ]
+      "path": "Assets/Extensions/set-display-mode/SetDisplayMode.Command.980f97b3d02a6b0f.ts",
+      "size": 1221
     },
     {
-      "path": "Assets/插件/自定义指令/调试.指令.ab2766d247b75dbf.ts",
-      "size": 7245,
-      "parameters": [
-        {
-          "key": "operation",
-          "type": "option",
-          "value": "output-text",
-          "options": [
-            "output-text",
-            "output-local",
-            "output-variable",
-            "output-actor",
-            "output-skill",
-            "output-state",
-            "output-equipment",
-            "output-item",
-            "output-element"
-          ]
-        },
-        {
-          "key": "text",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "key": "variable",
-          "type": "variable-getter",
-          "value": {
-            "getter": "variable",
-            "type": "local",
-            "key": ""
-          }
-        },
-        {
-          "key": "actor",
-          "type": "actor-getter",
-          "value": {
-            "getter": "actor",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "actorData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "actorAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "skill",
-          "type": "skill-getter",
-          "value": {
-            "getter": "skill",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "skillData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "skillAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "state",
-          "type": "state-getter",
-          "value": {
-            "getter": "state",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "stateData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "stateAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "equipment",
-          "type": "equipment-getter",
-          "value": {
-            "getter": "equipment",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "equipmentData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "equipmentAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "item",
-          "type": "item-getter",
-          "value": {
-            "getter": "item",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "itemData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "itemAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "element",
-          "type": "element-getter",
-          "value": {
-            "getter": "element",
-            "type": "trigger"
-          }
-        },
-        {
-          "key": "elementData",
-          "type": "option",
-          "value": "instance",
-          "options": [
-            "instance",
-            "attributes",
-            "attribute"
-          ]
-        },
-        {
-          "key": "elementAttr",
-          "type": "attribute-key",
-          "value": ""
-        }
-      ]
+      "path": "Assets/Extensions/debug/Debug.Command.ab2766d247b75dbf.ts",
+      "size": 7245
     },
     {
-      "path": "Assets/插件/自定义指令/退出游戏.指令.bc72195fc998f0af.ts",
-      "size": 435,
-      "parameters": []
+      "path": "Assets/Extensions/exit-game/ExitTheGame.Command.bc72195fc998f0af.ts",
+      "size": 435
     },
     {
-      "path": "Assets/插件/自定义指令/闪光效果.指令.d0570fb007a2bef5.ts",
-      "size": 2022,
-      "parameters": [
-        {
-          "key": "actor",
-          "type": "option",
-          "value": "trigger",
-          "options": [
-            "trigger",
-            "caster",
-            "local",
-            "global"
-          ]
-        },
-        {
-          "key": "localActorKey",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "key": "globalActorKey",
-          "type": "variable",
-          "value": ""
-        }
-      ]
+      "path": "Assets/Extensions/flash-effect/FlashEffect.Command.d0570fb007a2bef5.ts",
+      "size": 2022
     },
     {
-      "path": "Assets/插件/界面元素脚本/图像_滚动.ca47167633407b36.ts",
-      "size": 1065,
-      "parameters": [
-        {
-          "key": "velocityX",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "velocityY",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/ui-element-scripts/Image_Scroll.ca47167633407b36.ts",
+      "size": 1065
     },
     {
-      "path": "Assets/插件/界面元素脚本/按钮_选中图片渐变.e0a9d9f1709b2096.ts",
-      "size": 2279,
-      "parameters": [
-        {
-          "key": "period",
-          "type": "number",
-          "value": 640
-        },
-        {
-          "key": "opacity",
-          "type": "number",
-          "value": 0.5
-        }
-      ]
+      "path": "Assets/Extensions/ui-element-scripts/Button_HoverImage_Transition.e0a9d9f1709b2096.ts",
+      "size": 2279
     },
     {
-      "path": "Assets/UI/滚动条组件/垂直滚动条_脚本.04b2af9e637269cc.ts",
-      "size": 5491,
-      "parameters": [
-        {
-          "key": "sensitivity",
-          "type": "number",
-          "value": 64
-        }
-      ]
+      "path": "Assets/Extensions/ui-element-scripts/Vertical Scroll Bar - Script.04b2af9e637269cc.ts",
+      "size": 5491
     },
     {
-      "path": "Assets/插件/全局插件/伤害数字/伤害数字.ad08a4def6200207.ts",
-      "size": 23675,
-      "parameters": [
-        {
-          "key": "startXMean",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "startYMean",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "startXDev",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "startYDev",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "translationXMean",
-          "type": "number",
-          "value": 12
-        },
-        {
-          "key": "translationYMean",
-          "type": "number",
-          "value": -24
-        },
-        {
-          "key": "translationXDev",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "translationYDev",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "startScale",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "endScale",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "startOpacity",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "endOpacity",
-          "type": "number",
-          "value": 0.75
-        },
-        {
-          "key": "xEasingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "yEasingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "scaleEasingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "opacityEasingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 800
-        },
-        {
-          "key": "numberImage0",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "numberImage1",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "numberImage2",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "numberImage3",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "numberImage4",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "numberImage5",
-          "type": "file",
-          "value": ""
-        }
-      ]
+      "path": "Assets/Extensions/damage-number/DamageNumber.ad08a4def6200207.ts",
+      "size": 23675
     },
     {
-      "path": "Assets/插件/全局插件/地图标记/地图标记.bea0a4d7621c5076.ts",
-      "size": 2552,
-      "parameters": [
-        {
-          "key": "animationId",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "motion",
-          "type": "enum",
-          "value": ""
-        },
-        {
-          "key": "priority",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/map-marker/MapMarker.bea0a4d7621c5076.ts",
+      "size": 2552
     },
     {
-      "path": "Assets/插件/全局插件/对话系统.aa20eb36e72e9e90.ts",
-      "size": 12257,
-      "parameters": [
-        {
-          "key": "state",
-          "type": "option",
-          "value": "enabled",
-          "options": [
-            "enabled",
-            "disabled"
-          ]
-        },
-        {
-          "key": "dialogueEvent",
-          "type": "enum-value",
-          "value": ""
-        },
-        {
-          "key": "switchToPreventDialog",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "triggerDistance",
-          "type": "number",
-          "value": 0.1
-        },
-        {
-          "key": "triggerKey",
-          "type": "keycode",
-          "value": "Enter"
-        },
-        {
-          "key": "selectionTop",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "selectionLeft",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "selectionRight",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "selectionBottom",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "outlineColor",
-          "type": "color",
-          "value": "ffff00ff"
-        }
-      ]
+      "path": "Assets/Extensions/dialogue-system/DialogueSystem.aa20eb36e72e9e90.ts",
+      "size": 12257
     },
     {
-      "path": "Assets/插件/全局插件/开发者工具密码.812784b903077a6a.ts",
-      "size": 1364,
-      "parameters": [
-        {
-          "key": "codes",
-          "type": "string",
-          "value": "9527"
-        }
-      ]
+      "path": "Assets/Extensions/dev-tools-password/DevToolsPassword.812784b903077a6a.ts",
+      "size": 1364
     },
     {
-      "path": "Assets/插件/全局插件/掉落物品/掉落物品.180a5e540780b997.ts",
-      "size": 22886,
-      "parameters": [
-        {
-          "key": "eventId",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "animationId",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "showName",
-          "type": "option",
-          "value": true,
-          "options": [
-            true,
-            false
-          ]
-        },
-        {
-          "key": "nameAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "qualityKey",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "motionKey",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "defQuality",
-          "type": "enum-value",
-          "value": ""
-        },
-        {
-          "key": "iconLayer",
-          "type": "string",
-          "value": "icon"
-        },
-        {
-          "key": "formats",
-          "type": "string[]",
-          "value": [
-            "common = <outline:000000><color:0>{name}",
-            "rare = <outline:000000><color:1>{name}",
-            "artifact = <outline:000000><color:2>{name}",
-            "legendary = <outline:000000><color:3>{name}"
-          ]
-        },
-        {
-          "key": "nameOffsetY",
-          "type": "number",
-          "value": -16
-        },
-        {
-          "key": "inventorySize",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "dropRange",
-          "type": "number",
-          "value": 2
-        },
-        {
-          "key": "dropTime",
-          "type": "number",
-          "value": 333
-        },
-        {
-          "key": "attractionDistance",
-          "type": "number",
-          "value": 4
-        },
-        {
-          "key": "initialSpeed",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "acceleration",
-          "type": "number",
-          "value": 20
-        },
-        {
-          "key": "initialDelay",
-          "type": "number",
-          "value": 1000
-        },
-        {
-          "key": "lifeTime",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/drop-item/DropItem.180a5e540780b997.ts",
+      "size": 22886
     },
     {
-      "path": "Assets/插件/全局插件/生命值条/生命值条.f0ee6c16284dcf99.ts",
-      "size": 18837,
-      "parameters": [
-        {
-          "key": "state",
-          "type": "option",
-          "value": "enabled",
-          "options": [
-            "enabled",
-            "disabled"
-          ]
-        },
-        {
-          "key": "display",
-          "type": "option",
-          "value": "auto-except-for-player-team",
-          "options": [
-            "always",
-            "auto",
-            "auto-except-for-player-team",
-            "in-the-visible-range"
-          ]
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 10000
-        },
-        {
-          "key": "range",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "health",
-          "type": "attribute",
-          "value": ""
-        },
-        {
-          "key": "maxHealth",
-          "type": "attribute",
-          "value": ""
-        },
-        {
-          "key": "specialBarEnabled",
-          "type": "option",
-          "value": true,
-          "options": [
-            true,
-            false
-          ]
-        },
-        {
-          "key": "specialAttr",
-          "type": "attribute",
-          "value": ""
-        },
-        {
-          "key": "specialAttrValue",
-          "type": "enum",
-          "value": ""
-        },
-        {
-          "key": "backgroundIdFriendly",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "foregroundIdFriendly",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "backgroundIdEnemy",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "foregroundIdEnemy",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "backgroundIdSpecial",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "foregroundIdSpecial",
-          "type": "file",
-          "value": ""
-        },
-        {
-          "key": "offsetY",
-          "type": "number",
-          "value": -48
-        },
-        {
-          "key": "scale",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "opacity",
-          "type": "number",
-          "value": 1
-        }
-      ]
+      "path": "Assets/Extensions/health-bar/HealthBar.f0ee6c16284dcf99.ts",
+      "size": 18837
     },
     {
-      "path": "Assets/插件/全局插件/相机平滑跟随.9c75586916ab9a5b.ts",
-      "size": 1898,
-      "parameters": [
-        {
-          "key": "smoothFactor",
-          "type": "number",
-          "value": 2
-        }
-      ]
+      "path": "Assets/Extensions/camera-smooth-follow/SmoothCameraFollow.9c75586916ab9a5b.ts",
+      "size": 1898
     },
     {
-      "path": "Assets/插件/全局插件/移动路径.c272524ebdfb8a4f.ts",
-      "size": 13485,
-      "parameters": [
-        {
-          "key": "state",
-          "type": "option",
-          "value": "enabled",
-          "options": [
-            "enabled",
-            "disabled"
-          ]
-        },
-        {
-          "key": "showObstacles",
-          "type": "option",
-          "value": true,
-          "options": [
-            true,
-            false
-          ]
-        },
-        {
-          "key": "obstacleColor",
-          "type": "color",
-          "value": "ffff0040"
-        },
-        {
-          "key": "waterColor",
-          "type": "color",
-          "value": "0000ff40"
-        },
-        {
-          "key": "wallColor",
-          "type": "color",
-          "value": "ff000040"
-        },
-        {
-          "key": "movementPathColor",
-          "type": "color",
-          "value": "00ff00c0"
-        },
-        {
-          "key": "followingPathColor",
-          "type": "color",
-          "value": "ffff00c0"
-        }
-      ]
+      "path": "Assets/Extensions/movement-path/MovementPath.c272524ebdfb8a4f.ts",
+      "size": 13485
     },
     {
-      "path": "Assets/插件/全局插件/角色文本显示.51274497cfdf6459.ts",
-      "size": 9813,
-      "parameters": [
-        {
-          "key": "display",
-          "type": "option",
-          "value": "auto-except-for-player-team",
-          "options": [
-            "always",
-            "auto",
-            "auto-except-for-player-team",
-            "in-the-visible-range"
-          ]
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 10000
-        },
-        {
-          "key": "range",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "key": "textAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "template",
-          "type": "string",
-          "value": "<size:12><outline:000000><content>"
-        },
-        {
-          "key": "offsetY",
-          "type": "number",
-          "value": -24
-        }
-      ]
+      "path": "Assets/Extensions/actor-text-display/ActorTextDisplay.51274497cfdf6459.ts",
+      "size": 9813
     },
     {
-      "path": "Assets/插件/全局插件/角色照明系统.2550bcb8a6e279ae.ts",
-      "size": 7278,
-      "parameters": [
-        {
-          "key": "lightColor",
-          "type": "color",
-          "value": "ffffffff"
-        },
-        {
-          "key": "lightColorAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "lightRadiusAttr",
-          "type": "attribute-key",
-          "value": ""
-        },
-        {
-          "key": "intensity",
-          "type": "number",
-          "value": 0
-        }
-      ]
+      "path": "Assets/Extensions/actor-lighting-system/ActorLightSystem.2550bcb8a6e279ae.ts",
+      "size": 7278
     },
     {
-      "path": "Assets/插件/全局插件/触发器形状渲染器.905fbd1443c9caf5.ts",
-      "size": 11519,
-      "parameters": [
-        {
-          "key": "state",
-          "type": "option",
-          "value": "enabled",
-          "options": [
-            "enabled",
-            "disabled"
-          ]
-        },
-        {
-          "key": "triggerShapeColor",
-          "type": "color",
-          "value": "00ff00c0"
-        },
-        {
-          "key": "actorAnchorColor",
-          "type": "color",
-          "value": "00ff00c0"
-        },
-        {
-          "key": "actorColliderColor",
-          "type": "color",
-          "value": "00ffff40"
-        },
-        {
-          "key": "actorAnchorSize",
-          "type": "number",
-          "value": 1
-        }
-      ]
+      "path": "Assets/Extensions/trigger-shape-renderer/TriggerShapeRenderer.905fbd1443c9caf5.ts",
+      "size": 11519
     },
     {
-      "path": "Assets/插件/全局插件/闪光效果.2f719d2d4b4cc48a.ts",
-      "size": 3110,
-      "parameters": [
-        {
-          "key": "red",
-          "type": "number",
-          "value": 100
-        },
-        {
-          "key": "green",
-          "type": "number",
-          "value": 100
-        },
-        {
-          "key": "blue",
-          "type": "number",
-          "value": 100
-        },
-        {
-          "key": "gray",
-          "type": "number",
-          "value": 0
-        },
-        {
-          "key": "easingId",
-          "type": "easing",
-          "value": ""
-        },
-        {
-          "key": "duration",
-          "type": "number",
-          "value": 200
-        }
-      ]
+      "path": "Assets/Extensions/flash-effect/FlashEffect.2f719d2d4b4cc48a.ts",
+      "size": 3110
     },
     {
-      "path": "Assets/插件/自定义指令/Excel操作.指令.54a6570d8aa52362.ts",
-      "size": 12098,
-      "parameters": []
+      "path": "Assets/Extensions/excel/ExcelCommand.54a6570d8aa52362.ts",
+      "size": 12098
     }
   ],
   "others": [

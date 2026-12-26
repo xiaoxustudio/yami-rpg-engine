@@ -1,6 +1,5 @@
 import { SettingConfig } from '@app/services/project/setting-config';
 import { Path } from '@app/utils/config';
-import { loadCustomCommandList } from '@app/commands/command-custom.ts';
 import { Data } from '@app/data/data-object.ts';
 import { FS } from '@app/services/file-system/fs-bridge.ts';
 import { getDirectoryTree } from '@app/services/file-system/directory-tree.ts';
@@ -16,7 +15,6 @@ import { showBootProgress } from '@app/main/boot-progress';
 const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { Updater } from '@app/services/updater/updater.ts';
-import { getLogStore } from '@app/stores/log';
 import { bootstrapResourceIndex } from '@app/services/ai/resource-index/index.ts';
 
 const loadCluster = () => import('@app/tools/window-cluster');
@@ -163,9 +161,6 @@ async function open(this: typeof Editor, path: string, agreed = false) {
 		await this.checkForProjectUpdates!();
 
 		void Printer.loadDefault();
-		void loadCustomCommandList().catch((error: unknown) => {
-			getLogStore().logThrow(error);
-		});
 		Animation.Player.updateStep();
 		this.loadProject!();
 	} catch (error: unknown) {

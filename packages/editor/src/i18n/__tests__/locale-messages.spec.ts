@@ -164,7 +164,6 @@ describe('语言文件消息可编译 / 不失真（@ | {} 字面量转义）', 
 
 	it('legacy 本地化器仍读原始 JSON（tooltip 文案不被转义污染）', () => {
 		const { data } = locales[0];
-		expect(data.components['downloadFile-callback'].tip).toContain('@code');
 		expect(data.components['setString-operand-parse-timestamp-format'].tip).toContain('{Y}');
 	});
 });

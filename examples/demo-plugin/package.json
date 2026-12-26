@@ -1,0 +1,166 @@
+{
+	"name": "yami-plugin-demo",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 编辑器示例扩展插件（独立前端工程）",
+	"type": "module",
+	"scripts": {
+		"dev": "node ../../packages/plugin-cli/bin/ymext.mjs dev",
+		"build": "node ../../packages/plugin-cli/bin/ymext.mjs build",
+		"verify": "node ../../packages/plugin-cli/bin/ymext.mjs verify"
+	},
+	"yami": {
+		"plugin": {
+			"manifestVersion": 2,
+			"id": "demo.hello",
+			"kind": "editor",
+			"displayName": "Demo: Hello Yami",
+			"description": "示例扩展插件：贡献一个面板、一条命令、一个字段渲染器和一组设置；用于验证插件工程、懒激活与 HMR。",
+			"author": "Yami",
+			"version": "1.0.0",
+			"engines": {
+				"editor": "^1.0.0",
+				"core": "^1.0.0",
+				"pluginApi": "^2.0.0"
+			},
+			"permissions": [
+				"project:read"
+			],
+			"activationEvents": [
+				"onView:demo.hello.panel",
+				"onCommand:demo.hello.greet",
+				"onInspector:fileActor"
+			],
+			"devEntry": "./src/index.ts",
+			"entries": {
+				"editor": "./dist/editor.js"
+			},
+			"contributes": {
+				"commands": [
+					{
+						"id": "demo.hello.greet",
+						"title": "Demo: Say Hello",
+						"category": "Demo",
+						"description": "按当前设置拼出一句问候并弹出通知",
+						"keybindings": [
+							"Mod+Alt+G"
+						]
+					}
+				],
+				"views": [
+					{
+						"id": "demo.hello.panel",
+						"title": "Hello Panel",
+						"location": "panel",
+						"description": "由独立前端工程贡献的可渲染视图"
+					}
+				],
+				"inspector.fields": [
+					{
+						"type": "demo-tone",
+						"title": "Demo Tone"
+					}
+				],
+				"settings": [
+					{
+						"id": "demo.hello",
+						"title": "Demo Settings",
+						"description": "验证 schema 驱动表单与持久化",
+						"scope": "profile",
+						"schema": {
+							"type": "object",
+							"properties": {
+								"greeting": {
+									"type": "string",
+									"title": "Greeting",
+									"default": "Hello",
+									"placeholder": "Hello"
+								},
+								"repeat": {
+									"type": "number",
+									"title": "Repeat",
+									"default": 2,
+									"minimum": 1,
+									"maximum": 5
+								},
+								"loud": {
+									"type": "boolean",
+									"title": "Shout",
+									"default": false
+								},
+								"style": {
+									"type": "select",
+									"title": "Style",
+									"default": "plain",
+									"options": [
+										{
+											"label": "Plain",
+											"value": "plain"
+										},
+										{
+											"label": "Fancy",
+											"value": "fancy"
+										}
+									]
+								},
+								"tone": {
+									"type": "custom",
+									"fieldType": "demo-tone",
+									"title": "Tone",
+									"description": "使用插件注册的 inspector.fields 渲染器",
+									"default": "plain"
+								}
+							}
+						}
+					}
+				],
+				"menus": [
+					{
+						"id": "demo.hello.menu",
+						"slot": "view",
+						"title": "Demo",
+						"submenu": [
+							{
+								"title": "Say Hello",
+								"command": "demo.hello.greet"
+							},
+							{
+								"separator": true
+							},
+							{
+								"title": "Hello Panel",
+								"command": "demo.hello.greet"
+							}
+						]
+					}
+				],
+				"icons": [
+					{
+						"id": "demo.hello.icon",
+						"title": "Demo",
+						"glyph": "★"
+					}
+				],
+				"themes": [
+					{
+						"id": "demo.hello.ocean",
+						"title": "Demo Ocean",
+						"kind": "dark",
+						"tokens": {
+							"--ym-color-primary": "#2e8bc0",
+							"--ym-color-primary-hover": "#3a9bd0",
+							"--ym-color-selected": "#2e8bc0"
+						}
+					}
+				],
+				"runtime.commands": [
+					{
+						"id": "demo.hello.runtime-info",
+						"title": "Demo Runtime Info",
+						"description": "Returns demo plugin runtime state"
+					}
+				]
+			}
+		}
+	}
+}

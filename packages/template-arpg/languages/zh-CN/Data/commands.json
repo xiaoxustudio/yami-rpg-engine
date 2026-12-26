@@ -94,5 +94,47 @@
     "enabled": true,
     "alias": "",
     "keywords": "excel"
+  },
+  {
+    "id": "c921b4b371c3912d",
+    "enabled": true,
+    "alias": "",
+    "keywords": "requestURL,requestLink,http"
+  },
+  {
+    "id": "ff5a0fadb8ceeb4c",
+    "enabled": true,
+    "alias": "",
+    "keywords": "downloadFile,download,http"
+  },
+  {
+    "id": "f2aa278318b52cd9",
+    "enabled": true,
+    "alias": "",
+    "keywords": "uploadFile,upload,http"
+  },
+  {
+    "id": "64b9ab3b8b26f54b",
+    "enabled": true,
+    "alias": "",
+    "keywords": "httpRequest,http,request"
+  },
+  {
+    "id": "2ae772d6a7b01039",
+    "enabled": true,
+    "alias": "",
+    "keywords": "webSocketConnect,websocket,ws"
+  },
+  {
+    "id": "594dba2584c60112",
+    "enabled": true,
+    "alias": "",
+    "keywords": "webSocketSend,websocket,send"
+  },
+  {
+    "id": "e6b2314996c83a9c",
+    "enabled": true,
+    "alias": "",
+    "keywords": "webSocketClose,websocket,close"
   }
 ]

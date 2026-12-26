@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommandSchema } from '@app/commands/schema.ts';
 import { commandCases } from '@app/commands/command-registry.ts';
 import { Command } from '@app/commands/command-object.ts';
-import { Data } from '@app/data/data-object.ts';
 import { Window } from '@app/tools/window-object.ts';
+import { runtimeRegistryState, setRuntimeTemplate } from '@app/plugins/runtime-bridge';
 
 /**
  * 回归：双击编辑链路不得静默吞掉。
@@ -21,6 +21,8 @@ describe('CommandSchema.edit / open：双击编辑链路不得静默吞掉', () 
 		Window.close = vi.fn();
 		Window.setPositionMode = vi.fn();
 		Window.absolutePos = { x: 0, y: 0 };
+		setRuntimeTemplate('');
+		runtimeRegistryState.commands = [];
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 	});
 
@@ -41,9 +43,13 @@ describe('CommandSchema.edit / open：双击编辑链路不得静默吞掉', () 
 
 	it('脚本指令：参数 > 0 但没有指令名表（commandNameMap 为空）时也开窗', () => {
 		const id = 'customProbe';
-		(Data as unknown as { scripts: Record<string, unknown> }).scripts = {
-			[id]: { parameters: [{ type: 'number', key: 'count' }] }
-		};
+		runtimeRegistryState.commands = [
+			{
+				id,
+				title: 'Custom Probe',
+				parameters: [{ key: 'count', type: 'number' }]
+			}
+		] as never;
 		const load = vi.fn();
 		(Command as unknown as { custom: unknown }).custom = { load, commandNameMap: null };
 
@@ -55,9 +61,7 @@ describe('CommandSchema.edit / open：双击编辑链路不得静默吞掉', () 
 
 	it('脚本指令：没有参数 ⇒ 无可编辑内容（不抛错、给出提示）', () => {
 		const id = 'paramlessProbe';
-		(Data as unknown as { scripts: Record<string, unknown> }).scripts = {
-			[id]: { parameters: [] }
-		};
+		runtimeRegistryState.commands = [{ id, title: 'Paramless Probe', parameters: [] }] as never;
 		expect(() =>
 			CommandSchema.edit(makeTarget({ x: 1, y: 2 }) as never, { id, params: {} } as never)
 		).not.toThrow();
@@ -65,7 +69,7 @@ describe('CommandSchema.edit / open：双击编辑链路不得静默吞掉', () 
 	});
 
 	it('未知 id：不抛错、给出提示', () => {
-		(Data as unknown as { scripts: Record<string, unknown> }).scripts = {};
+		runtimeRegistryState.commands = [];
 		expect(() =>
 			CommandSchema.edit(
 				makeTarget({ x: 1, y: 2 }) as never,

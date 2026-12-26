@@ -36,6 +36,7 @@ export interface EditorConfigShape {
 
 export interface EditorProjectShape {
 	version?: string;
+	template?: string;
 	scene?: unknown;
 	uiPrefabs?: string[];
 	openEvents?: Array<{

@@ -1,14 +1,43 @@
 import { app, ipcMain, dialog, shell, clipboard, BrowserWindow, net } from 'electron';
+import {
+	discoverInstalledPluginSources,
+	installPluginPackage,
+	listInstalledPlugins,
+	parseTrustedKeys,
+	uninstallPlugin
+} from './services/plugin-installer.ts';
+import type { PluginInstallRequest } from '../src/services/ipc/channels.ts';
 import type { BrowserWindowExtension } from './types/main.ts';
 import { CHANNELS } from '../src/services/ipc/channels.ts';
 import { promises as FSP, createWriteStream } from 'fs';
 import path from 'path';
+import { spawn } from 'node:child_process';
 import { getServerState, startServer, toQrcode, getLocalIp } from './services/server.ts';
 import { toExcel, fromExcel } from './services/excel.ts';
 import { startTSC, stopTSC, compileTscFile } from './services/tsc.ts';
 import { getWindowFromEvent, createPlayerWindow } from './window-manager.ts';
 import * as apkProcessor from './apk.ts';
 import uglifyJs from 'uglify-js';
+import { isChannelAllowedForSender } from './ipc-security.ts';
+
+type InvokeListener = Parameters<typeof ipcMain.handle>[1];
+type EventListener = Parameters<typeof ipcMain.on>[1];
+
+const handleInvoke = (channel: string, listener: InvokeListener): void => {
+	ipcMain.handle(channel, async (event, ...args) => {
+		if (!isChannelAllowedForSender(channel, event.sender)) {
+			throw new Error(`[yami] IPC channel "${channel}" is not allowed for this window`);
+		}
+		return listener(event, ...args);
+	});
+};
+
+const handleEvent = (channel: string, listener: EventListener): void => {
+	ipcMain.on(channel, (event, ...args) => {
+		if (!isChannelAllowedForSender(channel, event.sender)) return;
+		listener(event, ...args);
+	});
+};
 
 /**
  * `on` 通道路径入参的统一体检：非空字符串、不含 NUL、且**归一化后是绝对路径**。
@@ -44,31 +73,31 @@ const protectPromise = function (promise: Promise<unknown>) {
 	return promise;
 };
 
-ipcMain.on(CHANNELS.on.getServerState, (event) => {
+handleEvent(CHANNELS.on.getServerState, (event) => {
 	event.returnValue = getServerState();
 });
 
-ipcMain.handle(CHANNELS.invoke.startServer, (event, config) => {
+handleInvoke(CHANNELS.invoke.startServer, (event, config) => {
 	return startServer(event, config);
 });
 
-ipcMain.handle(CHANNELS.invoke.toQrcode, (_event, url) => {
+handleInvoke(CHANNELS.invoke.toQrcode, (_event, url) => {
 	return toQrcode(url);
 });
 
-ipcMain.handle(CHANNELS.invoke.getLocalIp, () => {
+handleInvoke(CHANNELS.invoke.getLocalIp, () => {
 	return getLocalIp();
 });
 
-ipcMain.handle(CHANNELS.invoke.toExcel, (event, body) => {
+handleInvoke(CHANNELS.invoke.toExcel, (event, body) => {
 	return toExcel(event, body);
 });
 
-ipcMain.handle(CHANNELS.invoke.fromExcel, (event) => {
+handleInvoke(CHANNELS.invoke.fromExcel, (event) => {
 	return fromExcel(event);
 });
 
-ipcMain.on(CHANNELS.on.getDirPathSync, (event, location) => {
+handleEvent(CHANNELS.on.getDirPathSync, (event, location) => {
 	switch (location) {
 		case 'app-data':
 			event.returnValue = app.getPath('appData');
@@ -85,7 +114,7 @@ ipcMain.on(CHANNELS.on.getDirPathSync, (event, location) => {
 	}
 });
 
-ipcMain.handle(CHANNELS.invoke.getDirPath, (_event, location) => {
+handleInvoke(CHANNELS.invoke.getDirPath, (_event, location) => {
 	switch (location) {
 		case 'app-data':
 			return app.getPath('appData');
@@ -98,19 +127,19 @@ ipcMain.handle(CHANNELS.invoke.getDirPath, (_event, location) => {
 	}
 });
 
-ipcMain.handle(CHANNELS.invoke.writeFile, (_event, filePath, text, check) => {
+handleInvoke(CHANNELS.invoke.writeFile, (_event, filePath, text, check) => {
 	return protectPromise(writeFile(filePath, text, check));
 });
 
-ipcMain.handle(CHANNELS.invoke.waitWriteFile, () => {
+handleInvoke(CHANNELS.invoke.waitWriteFile, () => {
 	return Promise.allSettled(promises);
 });
 
-ipcMain.on(CHANNELS.on.clipboardHas, (event, format: string) => {
+handleEvent(CHANNELS.on.clipboardHas, (event, format: string) => {
 	const buffer = clipboard.readBuffer(format);
 	event.returnValue = buffer.length !== 0;
 });
-ipcMain.on(CHANNELS.on.clipboardRead, (event, format: string) => {
+handleEvent(CHANNELS.on.clipboardRead, (event, format: string) => {
 	const buffer = clipboard.readBuffer(format);
 	const string = buffer.toString();
 	try {
@@ -119,21 +148,21 @@ ipcMain.on(CHANNELS.on.clipboardRead, (event, format: string) => {
 		event.returnValue = null;
 	}
 });
-ipcMain.on(CHANNELS.on.clipboardReadText, (event) => {
+handleEvent(CHANNELS.on.clipboardReadText, (event) => {
 	event.returnValue = clipboard.readText();
 });
-ipcMain.on(CHANNELS.on.clipboardWriteText, (event, text: string) => {
+handleEvent(CHANNELS.on.clipboardWriteText, (event, text: string) => {
 	clipboard.writeText(text);
 	event.returnValue = undefined;
 });
-ipcMain.on(CHANNELS.on.clipboardWrite, (event, format: string, object: unknown) => {
+handleEvent(CHANNELS.on.clipboardWrite, (event, format: string, object: unknown) => {
 	const string = JSON.stringify(object);
 	const buffer = Buffer.from(string);
 	clipboard.writeBuffer(format, buffer);
 	event.returnValue = undefined;
 });
 
-ipcMain.on(CHANNELS.on.minimizeWindow, (event) => {
+handleEvent(CHANNELS.on.minimizeWindow, (event) => {
 	const window = getWindowFromEvent(event);
 	if (window.isMinimized()) {
 		window.restore();
@@ -142,7 +171,7 @@ ipcMain.on(CHANNELS.on.minimizeWindow, (event) => {
 	}
 });
 
-ipcMain.on(CHANNELS.on.maximizeWindow, (event) => {
+handleEvent(CHANNELS.on.maximizeWindow, (event) => {
 	const window = getWindowFromEvent(event);
 	if (!window.isFullScreen()) {
 		if (window.isMaximized()) {
@@ -153,41 +182,52 @@ ipcMain.on(CHANNELS.on.maximizeWindow, (event) => {
 	}
 });
 
-ipcMain.on(CHANNELS.on.closeWindow, (event) => {
+handleEvent(CHANNELS.on.closeWindow, (event) => {
 	const window = getWindowFromEvent(event);
 	window.close();
 });
 
-ipcMain.on(CHANNELS.on.preventCloseWindow, (event) => {
+handleEvent(CHANNELS.on.preventCloseWindow, (event) => {
 	const window = getWindowFromEvent(event);
 	window.cancelForceClose?.();
 });
 
-ipcMain.on(CHANNELS.on.forceCloseWindow, (event) => {
+handleEvent(CHANNELS.on.forceCloseWindow, (event) => {
 	const window = getWindowFromEvent(event);
 	window.stopCloseEvent = true;
 	window.close();
 });
 
-ipcMain.on(CHANNELS.on.toggleFullScreen, (event) => {
+handleEvent(CHANNELS.on.toggleFullScreen, (event) => {
 	const window = getWindowFromEvent(event);
 	window.setFullScreen(!window.isFullScreen());
 });
 
-ipcMain.on(CHANNELS.on.openPath, (_event, targetPath) => {
+handleEvent(CHANNELS.on.openPath, (_event, targetPath) => {
 	const safePath = resolveIpcPath(targetPath);
 	if (safePath === null) return;
 	void shell.openPath(safePath);
 });
 
-ipcMain.on(CHANNELS.on.openVscode, (_event, scriptPath, line, column) => {
+handleEvent(CHANNELS.on.openWithApplication, (_event, command, args) => {
+	if (typeof command !== 'string' || command.length === 0 || command.includes('\0')) return;
+	const list = Array.isArray(args)
+		? args.filter(
+				(entry): entry is string => typeof entry === 'string' && !entry.includes('\0')
+			)
+		: [];
+	const child = spawn(command, list, { detached: true, stdio: 'ignore' });
+	child.unref();
+});
+
+handleEvent(CHANNELS.on.openVscode, (_event, scriptPath, line, column) => {
 	const normalized = resolveIpcPath(scriptPath);
 	if (normalized === null) return;
 	const url = `${normalized}:${Number(line) || 0}:${Number(column) || 0}`.replace(/[?#]/g, '');
 	void shell.openExternal(`vscode://file/${url}`);
 });
 
-ipcMain.on(CHANNELS.on.showItemInFolder, (_event, filePath) => {
+handleEvent(CHANNELS.on.showItemInFolder, (_event, filePath) => {
 	const safePath = resolveIpcPath(filePath);
 	if (safePath === null) return;
 	shell.showItemInFolder(safePath);
@@ -195,13 +235,15 @@ ipcMain.on(CHANNELS.on.showItemInFolder, (_event, filePath) => {
 
 let currentprojectPath = '';
 let currentPlayerWindow: (BrowserWindow & BrowserWindowExtension) | null = null;
-ipcMain.on(CHANNELS.on.createPlayerWindow, (event, projectPath) => {
+handleEvent(CHANNELS.on.createPlayerWindow, (event, projectPath) => {
 	const window = getWindowFromEvent(event);
+	const player = createPlayerWindow(window, projectPath);
+	if (!player) return;
 	currentprojectPath = projectPath;
-	currentPlayerWindow = createPlayerWindow(window, projectPath);
+	currentPlayerWindow = player;
 });
 
-ipcMain.handle(CHANNELS.invoke.updateMaxMinIcon, (event) => {
+handleInvoke(CHANNELS.invoke.updateMaxMinIcon, (event) => {
 	const window = getWindowFromEvent(event);
 	return window.isMaximized()
 		? 'maximize'
@@ -210,12 +252,12 @@ ipcMain.handle(CHANNELS.invoke.updateMaxMinIcon, (event) => {
 			: 'unmaximize';
 });
 
-ipcMain.handle(CHANNELS.invoke.showOpenDialog, (event, options) => {
+handleInvoke(CHANNELS.invoke.showOpenDialog, (event, options) => {
 	const window = getWindowFromEvent(event);
 	return dialog.showOpenDialog(window, options);
 });
 
-ipcMain.handle(CHANNELS.invoke.showSaveDialog, (event, options) => {
+handleInvoke(CHANNELS.invoke.showSaveDialog, (event, options) => {
 	const window = getWindowFromEvent(event);
 	return dialog.showSaveDialog(window, options);
 });
@@ -227,7 +269,7 @@ const trashItem = async (filePath: string) => {
 	return shell.trashItem(safePath);
 };
 
-ipcMain.handle(CHANNELS.invoke.trashItem, (_event, filePath) => {
+handleInvoke(CHANNELS.invoke.trashItem, (_event, filePath) => {
 	return trashItem(filePath);
 });
 
@@ -241,7 +283,7 @@ interface DownloadOptions {
 const activeDownloads = new Map<string, ReturnType<typeof net.request>>();
 const canceledDownloads = new Set<string>();
 
-ipcMain.handle(CHANNELS.invoke.downloadFile, async (event, options: DownloadOptions) => {
+handleInvoke(CHANNELS.invoke.downloadFile, async (event, options: DownloadOptions) => {
 	if (typeof options?.id !== 'string' || options.id.length === 0) {
 		throw new Error('invalid download id');
 	}
@@ -318,7 +360,7 @@ ipcMain.handle(CHANNELS.invoke.downloadFile, async (event, options: DownloadOpti
 	});
 });
 
-ipcMain.handle(CHANNELS.invoke.cancelDownload, (_event, id: string) => {
+handleInvoke(CHANNELS.invoke.cancelDownload, (_event, id: string) => {
 	const request = activeDownloads.get(id);
 	if (!request) return false;
 	canceledDownloads.add(id);
@@ -327,7 +369,7 @@ ipcMain.handle(CHANNELS.invoke.cancelDownload, (_event, id: string) => {
 	return true;
 });
 
-ipcMain.handle(
+handleInvoke(
 	CHANNELS.invoke.fetchJson,
 	(
 		_event,
@@ -381,7 +423,7 @@ ipcMain.handle(
 	}
 );
 
-ipcMain.on(CHANNELS.on.setDevicePixelRatio, (event, ratio) => {
+handleEvent(CHANNELS.on.setDevicePixelRatio, (event, ratio) => {
 	const window = getWindowFromEvent(event);
 	if (process.platform === 'darwin') {
 		if (window.isMaximized() || window.isFullScreen()) {
@@ -401,11 +443,11 @@ ipcMain.on(CHANNELS.on.setDevicePixelRatio, (event, ratio) => {
 	window.setContentBounds({ x, y, width, height });
 });
 
-ipcMain.on(CHANNELS.on.openDevTools, (event) => {
+handleEvent(CHANNELS.on.openDevTools, (event) => {
 	event.sender.openDevTools();
 });
 
-ipcMain.on(CHANNELS.on.setDisplayMode, (event, display) => {
+handleEvent(CHANNELS.on.setDisplayMode, (event, display) => {
 	const window = getWindowFromEvent(event);
 	switch (display) {
 		case 'windowed':
@@ -432,11 +474,11 @@ ipcMain.on(CHANNELS.on.setDisplayMode, (event, display) => {
 	}
 });
 
-ipcMain.on(CHANNELS.on.getCommandLineSwitch, (event, name) => {
+handleEvent(CHANNELS.on.getCommandLineSwitch, (event, name) => {
 	event.returnValue = app.commandLine.getSwitchValue(name);
 });
 
-ipcMain.on(CHANNELS.on.addCommandLineSwitch, (_event, name, value) => {
+handleEvent(CHANNELS.on.addCommandLineSwitch, (_event, name, value) => {
 	if (value) {
 		app.commandLine.appendSwitch(name, value);
 	} else {
@@ -444,35 +486,41 @@ ipcMain.on(CHANNELS.on.addCommandLineSwitch, (_event, name, value) => {
 	}
 });
 
-ipcMain.on(CHANNELS.on.removeCommandLineSwitch, (_event, name) => {
+handleEvent(CHANNELS.on.removeCommandLineSwitch, (_event, name) => {
 	app.commandLine.removeSwitch(name);
 });
 
-ipcMain.on(CHANNELS.on.hasCommandLineSwitch, (event, name) => {
+handleEvent(CHANNELS.on.hasCommandLineSwitch, (event, name) => {
 	event.returnValue = app.commandLine.hasSwitch(name);
 });
 
-ipcMain.handle(CHANNELS.invoke.relaunchApp, async (event) => {
+handleInvoke(CHANNELS.invoke.relaunchApp, async (event) => {
 	try {
 		const window = getWindowFromEvent(event);
 		if (currentPlayerWindow) {
 			const playerWindow = currentPlayerWindow;
 			return await new Promise((resolve) => {
 				playerWindow.once('closed', () => {
-					currentPlayerWindow = createPlayerWindow(window, currentprojectPath);
-					resolve({ success: true });
+					const next = createPlayerWindow(window, currentprojectPath);
+					currentPlayerWindow = next;
+					resolve(
+						next
+							? { success: true }
+							: { success: false, message: 'invalid project directory' }
+					);
 				});
 				playerWindow.destroy();
 			});
 		}
-		currentPlayerWindow = createPlayerWindow(window, currentprojectPath);
-		return { success: true };
+		const next = createPlayerWindow(window, currentprojectPath);
+		currentPlayerWindow = next;
+		return next ? { success: true } : { success: false, message: 'invalid project directory' };
 	} catch (error) {
 		return { success: false, message: (error as Error).message };
 	}
 });
 
-ipcMain.handle(CHANNELS.invoke.buildApk, (event, config) => {
+handleInvoke(CHANNELS.invoke.buildApk, (event, config) => {
 	const send = (data: { done: boolean; msg: string }) => {
 		const sender = event.sender;
 		if (!sender.isDestroyed()) sender.send(CHANNELS.send.apkLog, data);
@@ -513,23 +561,23 @@ ipcMain.handle(CHANNELS.invoke.buildApk, (event, config) => {
 	}
 });
 
-ipcMain.on(CHANNELS.on.isBuildingApk, (event) => {
+handleEvent(CHANNELS.on.isBuildingApk, (event) => {
 	event.returnValue = apkProcessor.isBuilding();
 });
 
-ipcMain.handle(CHANNELS.invoke.stopBuildApk, () => {
+handleInvoke(CHANNELS.invoke.stopBuildApk, () => {
 	apkProcessor.abortBuild();
 });
 
-ipcMain.on(CHANNELS.on.startTsc, (_event, projectDir) => {
+handleEvent(CHANNELS.on.startTsc, (_event, projectDir) => {
 	startTSC(path.normalize(projectDir));
 });
 
-ipcMain.on(CHANNELS.on.stopTsc, () => {
+handleEvent(CHANNELS.on.stopTsc, () => {
 	stopTSC();
 });
 
-ipcMain.handle(CHANNELS.invoke.tscFile, async (_event, code) => {
+handleInvoke(CHANNELS.invoke.tscFile, async (_event, code) => {
 	return compileTscFile(code);
 });
 
@@ -560,12 +608,12 @@ const validateJavaScript = (code: string): { error?: string } => {
 	}
 };
 
-ipcMain.handle(CHANNELS.invoke.validateJavaScript, (_event, code) => {
+handleInvoke(CHANNELS.invoke.validateJavaScript, (_event, code) => {
 	if (typeof code !== 'string') return { error: 'Invalid script.' };
 	return validateJavaScript(code);
 });
 
-ipcMain.handle(CHANNELS.invoke.minifyJavaScript, (_event, code) => {
+handleInvoke(CHANNELS.invoke.minifyJavaScript, (_event, code) => {
 	if (typeof code !== 'string') return { error: 'Invalid script.' };
 	try {
 		const result = uglifyJs.minify(code, {
@@ -593,4 +641,44 @@ ipcMain.handle(CHANNELS.invoke.minifyJavaScript, (_event, code) => {
 	} catch (error) {
 		return { error: (error as Error).message };
 	}
+});
+
+handleInvoke(CHANNELS.invoke.pluginInstall, async (event, rawOptions) => {
+	const options =
+		rawOptions && typeof rawOptions === 'object' ? (rawOptions as PluginInstallRequest) : {};
+	let packagePath = typeof options.path === 'string' ? options.path : '';
+	if (packagePath === '') {
+		const window = getWindowFromEvent(event);
+		const result = await dialog.showOpenDialog(window, {
+			properties: ['openFile'],
+			filters: [{ name: 'Yami Plugin', extensions: ['ymext', 'zip'] }]
+		});
+		if (result.canceled || result.filePaths.length === 0) {
+			return { ok: false, cancelled: true };
+		}
+		packagePath = result.filePaths[0];
+	}
+	return installPluginPackage(packagePath, {
+		editorVersion: app.getVersion(),
+		trustedKeys: parseTrustedKeys(process.env.YAMI_PLUGIN_TRUSTED_KEYS),
+		requireSignature:
+			process.env.YAMI_PLUGIN_REQUIRE_SIGNATURE === '1' || options.requireSignature === true
+	});
+});
+
+handleInvoke(CHANNELS.invoke.pluginUninstall, async (_event, id) => {
+	if (typeof id !== 'string') return { ok: false, error: '插件 id 非法' };
+	return uninstallPlugin(id);
+});
+
+handleInvoke(CHANNELS.invoke.pluginListInstalled, async () => {
+	return listInstalledPlugins();
+});
+
+handleInvoke(CHANNELS.invoke.pluginDiscover, async () => {
+	return discoverInstalledPluginSources({
+		editorVersion: app.getVersion(),
+		trustedKeys: parseTrustedKeys(process.env.YAMI_PLUGIN_TRUSTED_KEYS),
+		requireSignature: process.env.YAMI_PLUGIN_REQUIRE_SIGNATURE === '1'
+	});
 });

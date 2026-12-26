@@ -12,6 +12,9 @@ import type {
 	YamiSendApi,
 	YamiSyncApi
 } from '../src/services/ipc/preload-api.ts';
+import { installPluginSandboxBridge } from './plugin-sandbox-bridge.ts';
+import { installNodeFacade } from './node-facade.ts';
+import { installZipBridge } from './zip-bridge.ts';
 
 const isSendChannel = (channel: string): channel is SendChannel =>
 	SEND_CHANNELS.includes(channel as SendChannel);
@@ -54,7 +57,11 @@ const invoke: YamiInvokeApi = {
 	updaterGetState: () => ipcRenderer.invoke(CHANNELS.invoke.updaterGetState),
 	updaterCheck: () => ipcRenderer.invoke(CHANNELS.invoke.updaterCheck),
 	updaterDownload: () => ipcRenderer.invoke(CHANNELS.invoke.updaterDownload),
-	updaterInstall: () => ipcRenderer.invoke(CHANNELS.invoke.updaterInstall)
+	updaterInstall: () => ipcRenderer.invoke(CHANNELS.invoke.updaterInstall),
+	pluginInstall: (options) => ipcRenderer.invoke(CHANNELS.invoke.pluginInstall, options),
+	pluginUninstall: (id) => ipcRenderer.invoke(CHANNELS.invoke.pluginUninstall, id),
+	pluginListInstalled: () => ipcRenderer.invoke(CHANNELS.invoke.pluginListInstalled),
+	pluginDiscover: () => ipcRenderer.invoke(CHANNELS.invoke.pluginDiscover)
 };
 
 const sync: YamiSyncApi = {
@@ -83,6 +90,8 @@ const send: YamiSendApi = {
 	forceCloseWindow: () => ipcRenderer.send(CHANNELS.on.forceCloseWindow),
 	toggleFullScreen: () => ipcRenderer.send(CHANNELS.on.toggleFullScreen),
 	openPath: (targetPath: string) => ipcRenderer.send(CHANNELS.on.openPath, targetPath),
+	openWithApplication: (command: string, args: string[]) =>
+		ipcRenderer.send(CHANNELS.on.openWithApplication, command, args),
 	openVscode: (scriptPath: string, line: number, column: number) =>
 		ipcRenderer.send(CHANNELS.on.openVscode, scriptPath, line, column),
 	showItemInFolder: (filePath: string) =>
@@ -136,6 +145,9 @@ if (process.contextIsolated) {
 } else {
 	window.yami = api;
 }
+installNodeFacade();
+installZipBridge();
+installPluginSandboxBridge();
 
 /**
  * 未捕获错误 / 未处理 rejection 的兜底上报。

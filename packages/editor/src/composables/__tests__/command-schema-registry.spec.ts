@@ -3,10 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import RegisterEvent from '@app/components/commands/RegisterEvent.vue';
 import Transition from '@app/components/commands/Transition.vue';
-import WebSocketSend from '@app/components/commands/WebSocketSend.vue';
 import { useTransitionCommandSchema } from '@app/composables/commands/useTransitionCommandSchema';
 import { getTransitionBridge } from '@app/composables/transition-bridge';
-import { getWebSocketSendBridge } from '@app/composables/web-socket-send-bridge';
 import { Command } from '@app/commands/command-object.ts';
 import { Enum } from '@app/enum/enum-window.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';
@@ -80,17 +78,6 @@ describe('命令表单 composable 桥接', () => {
 		expect(items?.length).toBeGreaterThan(0);
 
 		wrapper.unmount();
-	});
-
-	it('WebSocketSend：挂载时登记控件桥', async () => {
-		const wrapper = await mountAndSettle(WebSocketSend);
-
-		const bridge = getWebSocketSendBridge();
-		expect(bridge, '窗口挂载后应登记桥').toBeTruthy();
-		expect(typeof bridge?.getId).toBe('function');
-
-		wrapper.unmount();
-		expect(getWebSocketSendBridge(), '卸载后桥应注销').toBeNull();
 	});
 
 	it('窗口未挂载时模块侧安全 no-op', () => {

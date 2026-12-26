@@ -173,6 +173,82 @@ async function main() {
 			return built;
 		});
 
+		let demoPackagePath = '';
+		let playerProjectPath = '';
+		await step('构建并打包示例扩展', async () => {
+			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
+			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/ymext.mjs');
+			const built = spawnSync(process.execPath, [cli, 'build', '--dir', demoDir], {
+				cwd: REPO_ROOT,
+				encoding: 'utf8'
+			});
+			assert(
+				built.status === 0,
+				`示例插件构建失败：${(built.stderr || built.stdout || '').trim()}`
+			);
+			const out = path.join(workspace.root, 'demo.hello-1.0.0.ymext');
+			const packed = spawnSync(
+				process.execPath,
+				[cli, 'pack', '--dir', demoDir, '--out', out],
+				{
+					cwd: REPO_ROOT,
+					encoding: 'utf8'
+				}
+			);
+			assert(
+				packed.status === 0,
+				`示例插件打包失败：${(packed.stderr || packed.stdout || '').trim()}`
+			);
+			assert(await fs.stat(out).then((stat) => stat.isFile()), '示例插件包不存在');
+			demoPackagePath = out;
+			return 'demo.hello@1.0.0 (.ymext)';
+		});
+
+		await step('准备玩家窗口工程', async () => {
+			playerProjectPath = path.join(workspace.root, 'player-project');
+			await fs.mkdir(path.join(playerProjectPath, 'Data'), { recursive: true });
+			await fs.writeFile(
+				path.join(playerProjectPath, 'Data/config.json'),
+				JSON.stringify({
+					window: { title: 'E2E Player', width: 640, height: 480 }
+				})
+			);
+			await fs.writeFile(
+				path.join(playerProjectPath, 'index.html'),
+				`<!doctype html>
+<html>
+<body>
+<script>
+try {
+	const fs = require('fs');
+	const path = require('path');
+	const dir = __dirname;
+	fs.writeFileSync(path.resolve(dir, 'player-ok.txt'), 'ok');
+	let outside = 'blocked';
+	try {
+		fs.readFileSync(path.resolve(dir, '..', 'outside.txt'));
+		outside = 'allowed';
+	} catch {}
+	window.__playerResult = {
+		dir,
+		file: fs.readFileSync(path.resolve(dir, 'player-ok.txt'), 'utf8'),
+		outside,
+		hasYami: typeof window.yami,
+		hasNodeRequire: typeof window.__nodeRequire,
+		hasProcess: typeof process,
+		hasRequire: typeof require,
+		bufferBytes: Buffer.from(new Uint8Array([65, 66])).byteLength
+	};
+} catch (error) {
+	window.__playerResult = { error: String((error && error.stack) || error) };
+}
+</script>
+</body>
+</html>`
+			);
+			return 'player-project';
+		});
+
 		await step('启动 Electron（隔离 HOME）', async () => {
 			editor = await launchEditor({
 				home: workspace.home,
@@ -188,6 +264,37 @@ async function main() {
 			return cdp.page.url.replace(/^.*packages[\\/]editor[\\/]/, '');
 		});
 		if (failed) return;
+
+		await step('编辑器主世界：Node 全局已移除，兼容层可用', async () => {
+			const env = await cdp.evaluate(`({
+				require: typeof window.require,
+				process: typeof window.process,
+				nodeRequire: typeof window.__nodeRequire,
+				yami: typeof window.yami
+			})`);
+			assert(env.require === 'undefined', '编辑器主世界仍存在 require');
+			assert(env.process === 'object', '编辑器主世界缺少 process 兼容层');
+			assert(env.nodeRequire === 'function', '编辑器主世界缺少 __nodeRequire 兼容层');
+			assert(env.yami === 'object', '编辑器主世界缺少 yami 桥');
+			return `require=${env.require} process=${env.process} bridge=ok`;
+		});
+
+		await step('安装插件包（IPC + 完整性/引擎校验）', async () => {
+			const result = await cdp.evaluate(
+				`window.yami.invoke.pluginInstall({ path: ${JSON.stringify(demoPackagePath)} })`
+			);
+			assert(
+				result && result.ok,
+				`插件包安装失败：${result && result.error ? result.error : 'unknown'}`
+			);
+			const installed = await cdp.evaluate(`window.yami.invoke.pluginListInstalled()`);
+			assert(
+				Array.isArray(installed) &&
+					installed.some((item) => item.id === 'demo.hello' && item.version === '1.0.0'),
+				'安装后插件列表中没有 demo.hello@1.0.0'
+			);
+			return `${result.pluginId}@${result.version} updated=${Boolean(result.updated)}`;
+		});
 
 		await step('首页就绪（启动时间线 home-visible）', async () => {
 			const ready = await cdp.waitFor(
@@ -269,6 +376,277 @@ async function main() {
 			return 'editors-ready';
 		});
 
+		await step('玩家窗口：受限 preload 与文件根目录隔离', async () => {
+			await cdp.evaluate(
+				`window.yami.send.createPlayerWindow(${JSON.stringify(playerProjectPath)})`
+			);
+			const player = await connect(port, {
+				timeoutMs: 30000,
+				match: (target) => target.url.includes('player-project')
+			});
+			try {
+				const result = await player.waitFor('window.__playerResult', {
+					timeoutMs: 20000
+				});
+				assert(result && !result.error, `玩家窗口执行失败：${result?.error ?? 'unknown'}`);
+				assert(result.file === 'ok', '玩家窗口 fs 读写不可用');
+				assert(result.outside === 'blocked', '玩家窗口 fs 可以访问允许根目录之外');
+				assert(result.hasYami === 'undefined', '玩家窗口暴露了编辑器 window.yami');
+				assert(result.hasNodeRequire === 'undefined', '玩家窗口暴露了 __nodeRequire');
+				assert(result.hasRequire === 'function', '玩家窗口缺少 require 兼容层');
+				assert(result.hasProcess === 'object', '玩家窗口缺少 process 兼容层');
+				assert(result.bufferBytes === 2, '玩家窗口 Buffer 兼容层异常');
+				await player.evaluate(`window.close()`).catch(() => undefined);
+				return `dir=${result.dir} fs=ok outside=blocked`;
+			} finally {
+				player.close();
+			}
+		});
+
+		await step('扩展宿主窗口：列表已安装插件、懒激活并渲染视图与停靠占位', async () => {
+			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
+			const listed = await cdp.waitFor(
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Demo: Hello Yami')); })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '扩展窗口没有列出已安装插件 Demo: Hello Yami');
+
+			const openedCommandTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedCommandTab, '扩展窗口找不到命令页签');
+			const commandRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.greet'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(commandRowReady, '命令页没有列出 demo.hello.greet');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.greet'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.extensions-output pre'); return !!(pre && pre.textContent.includes('"message"')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '插件命令执行后没有产生输出（懒激活或命令执行失败）');
+			const statusItem = await cdp.waitFor(
+				`(() => { const bar = document.querySelector('.yami-status-bar'); return !!(bar && (bar.textContent || '').includes('Hello')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(statusItem, '状态栏没有渲染插件的 statusBar 贡献');
+
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /设置|Settings?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const customField = await cdp.waitFor(
+				`!!document.querySelector('.extensions-setting .demo-tone-select')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(customField, '设置页没有渲染插件注册的 inspector.fields 自定义字段');
+
+			const openedViewsTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedViewsTab, '扩展窗口找不到视图页签');
+			const viewRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.panel'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const button = [...row.querySelectorAll('button')].find((btn) => /停靠|Dock/i.test(btn.textContent || ''));
+				button.click();
+				return true;
+			})()`);
+			const docked = await cdp.waitFor(
+				`!!document.querySelector('.group .plugin-view-host .demo-panel-message')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(docked, '停靠到布局后插件视图没有渲染');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
+				button.click();
+				return true;
+			})()`);
+			const viewTitle = await cdp.waitFor(
+				`(() => { const title = document.querySelector('.extensions-stage .demo-panel-message'); return title ? (title.textContent || '').trim() : false; })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(viewTitle, '视图没有渲染出 .demo-panel-message');
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /概览|Overview/i.test(el.textContent || ''));
+				if (tab) tab.click();
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Demo: Hello Yami'));
+				if (item) item.click();
+				return true;
+			})()`);
+			const disableReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-actions .extensions-button')].some((btn) => /停用|Disable/i.test(btn.textContent || ''))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(disableReady, '扩展概览没有停用按钮');
+			await cdp.evaluate(`(() => {
+				const btn = [...document.querySelectorAll('.extensions-actions .extensions-button')].find((el) => /停用|Disable/i.test(el.textContent || ''));
+				btn.click();
+				return true;
+			})()`);
+			const placeholder = await cdp.waitFor(
+				`(() => { const host = document.querySelector('.group .plugin-view-host'); return !!(host && host.querySelector('.plugin-view-placeholder .ym-button') && !host.querySelector('.demo-panel-message')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(placeholder, '插件停用后停靠视图没有显示占位');
+			await cdp.evaluate(`(() => {
+				const btn = document.querySelector('.group .plugin-view-placeholder button');
+				btn.click();
+				return true;
+			})()`);
+			const restored = await cdp.waitFor(
+				`!!document.querySelector('.group .plugin-view-host .demo-panel-message')`,
+				{ timeoutMs: 20000 }
+			);
+			assert(restored, '重新启用插件后停靠视图没有恢复');
+			await cdp.evaluate(`window.Window.close('extensions'); true`);
+			return `command=ok + view「${viewTitle}」 + settings + dock placeholder`;
+		});
+
+		await step('命令面板：打开、筛选并执行插件命令', async () => {
+			await cdp.evaluate(
+				`(() => { window.Window.openWith('commandPalette'); return true; })()`
+			);
+			const listed = await cdp.waitFor(
+				`(() => {
+					const input = document.querySelector('#commandPalette .command-palette-input');
+					const items = document.querySelectorAll('#commandPalette .command-palette-item');
+					return !!(input && items.length > 0);
+				})()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '命令面板没有列出任何命令');
+			await cdp.evaluate(`(() => {
+				const input = document.querySelector('#commandPalette .command-palette-input');
+				input.value = 'demo.hello.greet';
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				return true;
+			})()`);
+			const filtered = await cdp.waitFor(
+				`(() => {
+					const items = [...document.querySelectorAll('#commandPalette .command-palette-item')];
+					return items.length === 1 && (items[0].textContent || '').includes('demo.hello.greet');
+				})()`,
+				{ timeoutMs: 10000 }
+			);
+			assert(filtered, '命令面板筛选后没有只剩目标命令');
+			await cdp.evaluate(`(() => {
+				const input = document.querySelector('#commandPalette .command-palette-input');
+				input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => {
+					const out = document.querySelector('#commandPalette .command-palette-output');
+					return !!(out && (out.textContent || '').includes('"message"'));
+				})()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '命令面板执行命令后没有输出');
+			await cdp.evaluate(`window.Window.close('commandPalette'); true`);
+			return 'filtered + executed';
+		});
+
+		await step('已安装扩展：从 profile 加载、激活并渲染', async () => {
+			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
+			const listed = await cdp.waitFor(
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Demo: Hello Yami')); })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(listed, '扩展窗口没有列出已安装插件 Demo: Hello Yami');
+
+			const badge = await cdp.evaluate(`(() => {
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Demo: Hello Yami'));
+				const badgeEl = item && item.querySelector('.extensions-badge');
+				return badgeEl ? (badgeEl.textContent || '').trim() : '';
+			})()`);
+			assert(/已安装|Installed/.test(badge), `已安装插件没有显示已安装标记：${badge}`);
+
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const viewRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.panel'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
+				button.click();
+				return true;
+			})()`);
+			const rendered = await cdp.waitFor(
+				`(() => { const el = document.querySelector('.extensions-stage .demo-panel-message'); return el ? (el.textContent || '').trim() : false; })()`,
+				{ timeoutMs: 30000 }
+			);
+			assert(rendered, '已安装插件的 Hello Panel 没有渲染');
+
+			await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
+				tab.click();
+				return true;
+			})()`);
+			const commandRowReady = await cdp.waitFor(
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.greet'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(commandRowReady, '命令页没有列出 demo.hello.greet');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.greet'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const output = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.extensions-output pre'); return !!(pre && (pre.textContent || '').includes('"message"')); })()`,
+				{ timeoutMs: 20000 }
+			);
+			assert(output, '已安装插件命令执行后没有输出');
+			const openedRuntimeTab = await cdp.evaluate(`(() => {
+				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /运行时|Runtime/i.test(el.textContent || '') && !/扩展|Extension/i.test(el.textContent || ''));
+				if (!tab) return false;
+				tab.click();
+				return true;
+			})()`);
+			assert(openedRuntimeTab, '扩展窗口找不到运行时页签');
+			const runtimeRow = await cdp.waitFor(
+				`[...document.querySelectorAll('.runtime-command-row')].some((el) => (el.textContent || '').includes('demo.hello.runtime-info'))`,
+				{ timeoutMs: 15000 }
+			);
+			assert(runtimeRow, '运行时页没有列出 demo.hello.runtime-info');
+			await cdp.evaluate(`(() => {
+				const row = [...document.querySelectorAll('.runtime-command-row')].find((el) => (el.textContent || '').includes('demo.hello.runtime-info'));
+				row.querySelector('button').click();
+				return true;
+			})()`);
+			const runtimeOutput = await cdp.waitFor(
+				`(() => { const pre = document.querySelector('.runtime-command-output'); return !!(pre && (pre.textContent || '').includes('"source": "runtime"')); })()`,
+				{ timeoutMs: 15000 }
+			);
+			assert(runtimeOutput, '运行时命令执行后没有输出');
+			await cdp.evaluate(`window.Window.close('extensions'); true`);
+			return `installed badge=${badge}, message=${rendered}, runtime=ok`;
+		});
+
 		/**
 		 * 懒挂载窗口：首次打开时控件 API 才接线，这是本仓 2026-10 反复出事的点。
 		 * 断言「窗口开了 + 控件真的挂上了」——只断言 `.open` 类名会被空壳骗过。
@@ -279,7 +657,6 @@ async function main() {
 		 * 否则「注册表依赖删掉了」只能靠肉眼确认。
 		 */
 		const TOOL_WINDOWS = [
-			{ id: 'command', minControls: 1 },
 			{ id: 'attribute', minControls: 1 },
 			{ id: 'variableGetter', minControls: 2 },
 			{ id: 'variableGetter2', minControls: 2 },
@@ -291,7 +668,7 @@ async function main() {
 			{ id: 'objectGetter', minControls: 2, minNodes: 8 }
 		];
 
-		await step('懒挂载工具窗口首次打开（command / attribute / 变量取值 / 条件）', async () => {
+		await step('懒挂载工具窗口首次打开（attribute / 变量取值 / 条件）', async () => {
 			const opened = [];
 			for (const { id, minControls, minNodes = 20 } of TOOL_WINDOWS) {
 				await cdp.evaluate(`window.Window.open(${JSON.stringify(id)}); true`);

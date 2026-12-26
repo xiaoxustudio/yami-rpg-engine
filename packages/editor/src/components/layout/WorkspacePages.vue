@@ -36,6 +36,7 @@
 		<PaletteNode value="inspector" source="page">
 			<InspectorPanel />
 		</PaletteNode>
+		<PluginViewsPages />
 	</PageManager>
 </template>
 
@@ -54,4 +55,5 @@ import AnimationEasingPanel from '@app/components/layout/AnimationEasingPanel.vu
 import ParticlePanel from '@app/components/layout/ParticlePanel.vue';
 import ParticleLayerPanel from '@app/components/layout/ParticleLayerPanel.vue';
 import InspectorPanel from '@app/components/layout/InspectorPanel.vue';
+import PluginViewsPages from '@app/components/layout/PluginViewsPages.ts';
 </script>

@@ -154,6 +154,7 @@ function bindListMethods() {
 				default: {
 					if (
 						keyword.test(item.unspacedName ?? '') ||
+						keyword.test(item.name ?? '') ||
 						keyword.test(item.class) ||
 						keyword.test(item.value) ||
 						keyword.test(item.keywords ?? '')
@@ -185,13 +186,14 @@ function bindListMethods() {
 			for (let i = 0; i < length; i++) {
 				const item = data[i];
 				const key = item.value;
-				const name = get(key);
-				const desc = get(key + '.desc');
+				const isPluginGroup = key.startsWith('group:');
+				const name = isPluginGroup && item.name ? item.name : get(key);
+				const desc = isPluginGroup && item.desc ? item.desc : get(key + '.desc');
 				item.name = name;
 				item.desc = desc;
 				item.unspacedName = compress(name);
 				const children = item.children;
-				if (children instanceof Array && key !== 'custom') {
+				if (children instanceof Array && key !== 'custom' && !isPluginGroup) {
 					update(children, get);
 				}
 			}

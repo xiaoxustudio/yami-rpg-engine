@@ -1,0 +1,42 @@
+{
+	"name": "@yami/plugin-cli",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 插件工程 CLI 与 Vite 预设：create / dev / build / verify / pack，共享依赖外置与 manifest 生成",
+	"bin": {
+		"yami-plugin": "./bin/yami-plugin.mjs",
+		"ymext": "./bin/ymext.mjs"
+	},
+	"files": [
+		"bin",
+		"dist",
+		"template"
+	],
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/preset.d.ts",
+			"import": "./dist/preset.js"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"prepack": "pnpm run build",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@yami/plugin-sdk": "workspace:*",
+		"commander": "^15.1.0",
+		"picocolors": "^1.1.1",
+		"prompts": "^2.4.2"
+	},
+	"devDependencies": {
+		"@types/node": "22.19.19",
+		"@types/prompts": "^2.4.9",
+		"tsdown": "^0.23.11",
+		"typescript": "catalog:"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}

@@ -44,6 +44,9 @@ function close(this: typeof Editor, save = true) {
 		GL.textureManager.clear();
 		WebServer.stop();
 		resetResourceIndex();
+		void import('@app/plugins/editor-plugin-host')
+			.then((module) => module.notifyProjectClosed())
+			.catch(() => undefined);
 	}
 }
 

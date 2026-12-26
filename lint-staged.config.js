@@ -5,7 +5,8 @@ const templateDirs = [
 	'packages/template-arpg/languages/',
 	'packages/template-arpg/out/',
 	'packages/template-arpg/build/',
-	'packages/script/template/'
+	'packages/script/template/',
+	'plugins/'
 ];
 const filterTemplates = (files) =>
 	files.filter((f) => {

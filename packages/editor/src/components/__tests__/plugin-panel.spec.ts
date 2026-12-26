@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import PluginOverview from '@app/components/tools/PluginOverview.vue';
 import ParameterPane from '@app/components/common/ParameterPane.vue';
 import { applyLocaleData, initYamiI18n } from '@app/i18n';
-import type { PluginMetaShape } from '@app/plugin/plugin.ts';
+import type { RuntimeMetaShape } from '@app/plugins/runtime-meta';
 
 const helper = vi.hoisted(() => ({
 	guidMap: {} as Record<string, { overview?: { plugin?: string } }>,
@@ -22,12 +22,14 @@ vi.mock('@app/file/file-system-core.ts', () => ({
 }));
 
 const langMap = {
+	active: '',
 	update: () => ({
-		get: (key: string | undefined): string | undefined => key
+		active: '',
+		get: (key: string | undefined): string => key ?? ''
 	})
-} as PluginMetaShape['langMap'];
+} as RuntimeMetaShape['langMap'];
 
-const makeMeta = (): PluginMetaShape => ({
+const makeMeta = (): RuntimeMetaShape => ({
 	overview: {
 		requires: [],
 		plugin: 'Test Plugin',
@@ -61,7 +63,7 @@ const makeMeta = (): PluginMetaShape => ({
 	langMap
 });
 
-const mountPanel = (meta: PluginMetaShape | null, detailed: boolean) => {
+const mountPanel = (meta: RuntimeMetaShape | null, detailed: boolean) => {
 	setActivePinia(createPinia());
 	return mount(PluginOverview, {
 		props: { meta, detailed },

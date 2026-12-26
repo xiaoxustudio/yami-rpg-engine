@@ -10,7 +10,6 @@ export { Home } from '@app/title/home-page.ts';
 export { Attribute } from '@app/attribute/attribute-window.ts';
 export { AudioManager } from '@app/audio/audio-manager.ts';
 export { Command } from '@app/commands/command-object.ts';
-export { CustomCommand } from '@app/commands/custom-command-window.ts';
 export { EventEditor } from '@app/commands/event-editor.ts';
 export { Project } from '@app/data/project-settings-window.ts';
 export { Team } from '@app/data/team-window.ts';
@@ -23,7 +22,6 @@ export { Log } from '@app/log/log-window.ts';
 export { Reference } from '@app/log/related-references.ts';
 export { UpdateLog } from '@app/log/update-log-window.ts';
 export { SetTileTag } from '@app/module/global.ts';
-export { PluginManager } from '@app/plugin/plugin.ts';
 export { Printer } from '@app/printer/printer.ts';
 export { ArrayList } from '@app/composables/useArrayWindow';
 export { Color } from '@app/tools/color-picker-window.ts';
@@ -41,7 +39,6 @@ export { Sprite } from '@app/engine/sprite/sprite.ts';
 
 import '@app/commands/command-custom.ts';
 import '@app/commands/event-editor-register.ts';
-import '@app/plugin/register.ts';
 
 import { sceneWindowReady } from '@app/scene/scene-window.ts';
 import { uiWindowReady } from '@app/engine/ui/ui-singleton.ts';

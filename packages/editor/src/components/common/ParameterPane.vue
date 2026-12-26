@@ -27,12 +27,17 @@ import KeyboardBox from '@app/components/common/KeyboardBox.vue';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import NumberVar from '@app/components/common/NumberVar.vue';
+import ParamListControl from '@app/components/common/ParamListControl.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';
 import TextBox from '@app/components/common/TextBox.vue';
 import { TypeRegistry } from '@app/components/type-registry';
 import { Select } from '@app/components/select-list';
 import { Data } from '@app/data/data-object';
-import { PluginManager } from '@app/plugin/plugin';
+import {
+	checkValidateRuntimeParameter,
+	reconstructRuntimeScript,
+	runtimeMetaManifest
+} from '@app/plugins/runtime-meta';
 import { measureText as measureTextUtil } from '@app/utils/dom';
 import { setTooltip as setTooltipUtil } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
@@ -53,13 +58,31 @@ const controls = {
 	numberBox: NumberBox,
 	numberVar: NumberVar,
 	selectBox: SelectBox,
-	textBox: TextBox
+	textBox: TextBox,
+	paramList: ParamListControl
 };
 
-const dataManifest = (): { guidMap: Record<string, ManifestEntry> } | null => Data.manifest;
+const dataManifest = (): { guidMap: Record<string, ManifestEntry> } => {
+	const runtime = runtimeMetaManifest();
+	if (!Data.manifest) {
+		return runtime as unknown as { guidMap: Record<string, ManifestEntry> };
+	}
+	return {
+		guidMap: { ...Data.manifest.guidMap, ...runtime.guidMap }
+	} as unknown as { guidMap: Record<string, ManifestEntry> };
+};
 const plugin = computed(
 	() =>
-		PluginManager as {
+		({
+			reconstruct(script: Record<string, unknown>): boolean {
+				return reconstructRuntimeScript(
+					script as { id: string; parameters: Record<string, unknown> }
+				);
+			},
+			checkValidate(param: unknown, val: unknown): boolean {
+				return checkValidateRuntimeParameter(param as never, val);
+			}
+		}) as {
 			reconstruct(script: Record<string, unknown>): boolean;
 			checkValidate(param: unknown, val: unknown): boolean;
 		}

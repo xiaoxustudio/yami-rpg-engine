@@ -36,6 +36,9 @@ ui-kit（独立包的通用 / 业务组件）
 | -------------------------- | ------------------------------------------------------------------------ |
 | `packages/editor`          | 编辑器应用（Electron 主进程 + 渲染进程），主产物（`2D Game Editor`）      |
 | `packages/ui-kit`          | 跨项目通用组件库（纯 Vue 契约，CSS Module + design tokens）               |
+| `packages/plugin-sdk`      | 扩展插件 SDK（manifest / 扩展点契约 / Scope，无框架依赖）                   |
+| `packages/plugin-host`     | 扩展宿主内核（生命周期 / 依赖 / 热重载 / 注册表 / 设置 / 能力门面）         |
+| `packages/plugin-cli`      | 插件工程 CLI 与 Vite 预设（dev / build / verify，共享依赖外置）            |
 | `packages/template-arpg`   | ARPG TS 游戏项目模板（多语言）                                            |
 | `packages/export-electron` | Player 应用壳子包（electron-vite），游戏部署 / 导出用                     |
 | `packages/script`          | 脚本骨架模板                                                             |
@@ -65,6 +68,10 @@ yami-rpg-editor/                        # 仓库根（工作区 monorepo）
 ├── scripts/                            # 门禁与工具（text-integrity / workflows-check …）
 └── .github/workflows/ci.yml            # CI：门禁 / 测试 / 构建 三个 job
 ```
+
+### 1.3.1 扩展插件平台（2026-12）
+
+编辑器只保留「扩展」概念：`@yami/plugin-sdk` + `@yami/plugin-host` + `@yami/plugin-cli` 的 manifest v2 通过 `kind` 支持 `editor` / `runtime` / `command` / `script` 多类型插件，`runtime` / `command` / `script` 必须声明 `template`（如 `template-arpg`）并贡献 `runtime.plugins` / `runtime.commands` / `runtime.scripts`；指令注册沿用 `commands` / `runtime.commands` 现有方式。原「插件」窗口（F9）与「指令」窗口（F10）、`src/plugin` JSDoc 解析与旧插件 manifest 全部移除，旧版插件无法运行。模板插件工程统一为 minimal 模板写法（`src/index.ts` 使用 `definePlugin`，`activate(ctx)` 中通过 `ctx.register` 注册运行时贡献，同时保留 `dist/editor.js` 编辑器入口与单一语言无关的模板负载；插件源码目录为 `src/`（编辑器扩展 + 内置 `i18n.ts`）、`runtime/`（运行时脚本）、`assets/`（模板资源），构建时按 manifest `script` 路径生成 `dist/template/Assets/Extensions/<plugin>/...`，不再使用插件内 `template/Assets/Extensions/...` 多级目录；元数据本地化使用扩展内置 i18n：`src/i18n.ts` 消息表经 `ctx.i18n.addMessages` 注入并在注册贡献时用 `ctx.i18n.t` 取词，键名由 manifest 贡献声明的 `i18nKey` 命名空间或 `titleKey` / `descriptionKey` / 参数/选项键名显式确定（不携带 GUID），插件仓库不再按 `zh-CN` / `en-US` 拆分）；模板运行时脚本也统一为扩展写法 `export default definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })`，运行时 `Data.loadScripts` 通过全局 `definePlugin`/脚本适配器实例化并拒绝旧 `class implements Script<T>` 脚本；模板构建生成 `Data/runtime-plugins.json`，模板运行时据此注入脚本参数与指令/脚本元数据，编辑器「扩展 → 运行时」页的启停与参数修改写回 `Data/plugins.json` / `Data/commands.json`，形成扩展驱动的统一运行时行为。编辑器入口为菜单「窗口 → 扩展」与「窗口 → 命令面板」，支持声明式贡献、懒激活、运行时停用/移除与开发态 HMR；扩展窗口各贡献页签按当前选中的插件筛选展示。`template-arpg` 的插件已作为根 pnpm workspace 的 `plugins/*` monorepo 成员维护，模板构建按 `yami.plugins` 注入；`packages/template-arpg` 不再内置插件脚本。示例工程见 `examples/demo-plugin`。
 
 ---
 

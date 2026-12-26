@@ -28,7 +28,11 @@ export const CHANNELS = {
 		updaterGetState: 'updater-get-state',
 		updaterCheck: 'updater-check',
 		updaterDownload: 'updater-download',
-		updaterInstall: 'updater-install'
+		updaterInstall: 'updater-install',
+		pluginInstall: 'plugin-install',
+		pluginUninstall: 'plugin-uninstall',
+		pluginListInstalled: 'plugin-list-installed',
+		pluginDiscover: 'plugin-discover'
 	},
 	on: {
 		getServerState: 'get-server-state',
@@ -48,6 +52,7 @@ export const CHANNELS = {
 		forceCloseWindow: 'force-close-window',
 		toggleFullScreen: 'toggle-full-screen',
 		openPath: 'open-path',
+		openWithApplication: 'open-with-application',
 		openVscode: 'open-vscode',
 		showItemInFolder: 'show-item-in-folder',
 		createPlayerWindow: 'create-player-window',
@@ -93,3 +98,44 @@ export type WriteFileCheck = boolean | undefined;
 export type TscFileCode = string;
 
 export type StartTscProjectDir = string;
+
+export interface PluginInstallRequest {
+	path?: string;
+	requireSignature?: boolean;
+}
+
+export interface PluginInstallResult {
+	ok: boolean;
+	pluginId?: string;
+	version?: string;
+	dir?: string;
+	updated?: boolean;
+	cancelled?: boolean;
+	error?: string;
+	code?: string;
+}
+
+export interface InstalledPluginInfo {
+	id: string;
+	version: string;
+	displayName: string;
+	dir: string;
+}
+
+export interface PluginUninstallResult {
+	ok: boolean;
+	removed?: boolean;
+	error?: string;
+	code?: string;
+}
+
+export interface InstalledPluginSourceInfo {
+	id: string;
+	version: string;
+	displayName: string;
+	dir: string;
+	dirName: string;
+	entry?: string;
+	style?: string;
+	manifest: Record<string, unknown>;
+}

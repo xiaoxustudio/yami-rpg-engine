@@ -13,7 +13,7 @@ function makeDataSource() {
 describe('type-registry', () => {
 	it('registers types and exposes get/has', () => {
 		const registry = createTypeRegistry(makeDataSource());
-		expect(Object.keys(registry.types).length).toBe(38);
+		expect(Object.keys(registry.types).length).toBe(39);
 		expect(registry.has('boolean')).toBe(true);
 		expect(registry.has('color')).toBe(true);
 		expect(registry.has('unknown')).toBe(false);
@@ -111,5 +111,6 @@ describe('type-registry', () => {
 		expect(registry.get('repeatable-group').create(null, { filter: '' })).toEqual({
 			tag: 'repeatable-group'
 		});
+		expect(registry.get('param-list').create(null)).toEqual({ tag: 'param-list' });
 	});
 });

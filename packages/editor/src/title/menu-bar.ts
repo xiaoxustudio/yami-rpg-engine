@@ -12,7 +12,6 @@ import { h, reactive, render, watch } from 'vue';
 import { Path } from '@app/utils/config';
 import { Animation } from '@app/animation/animation-window.ts';
 import { Attribute } from '@app/attribute/attribute-window.ts';
-import { CustomCommand } from '@app/commands/custom-command-window.ts';
 import { Menu } from '@app/components/menu-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { Project } from '@app/data/project-settings-window.ts';
@@ -35,7 +34,12 @@ import { Resources } from '@app/module/resource.ts';
 import { WebServer } from '@app/services/ipc/webserver.ts';
 import { Palette } from '@app/palette/palette.ts';
 import { Particle } from '@app/particle/particle-window.ts';
-import { PluginManager } from '@app/plugin/plugin.ts';
+import { appendPluginMenuItems } from '@app/plugins/menu-bridge';
+import {
+	applyPluginTheme,
+	getActivePluginThemeId,
+	getPluginThemeEntries
+} from '@app/plugins/theme-bridge';
 import { Scene } from '@app/scene/scene-window.ts';
 import { Title } from './title-bar.ts';
 import { Color } from '@app/tools/color-picker-window.ts';
@@ -153,86 +157,89 @@ Menubar.popupFileMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('newProject'),
-					accelerator: ctrl('N'),
-					click: () => {
-						Title.newProject!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('newProject'),
+						accelerator: ctrl('N'),
+						click: () => {
+							Title.newProject!();
+						}
+					},
+					{
+						label: get('openProject'),
+						accelerator: ctrl('O'),
+						click: () => {
+							Title.openProject!();
+						}
+					},
+					{
+						label: get('revealProject'),
+						enabled: open,
+						click: () => {
+							File.openPath!(Path.dirname!(Editor.config!.project!));
+						}
+					},
+					{
+						label: get('revealSaveDirectory'),
+						enabled: open,
+						click: () => {
+							Menubar.revealSaveDirectory!();
+						}
+					},
+					{
+						label: get('openRecent'),
+						enabled: open,
+						submenu: this.createRecentItems!()
+					},
+					{
+						label: get('exportLanguage'),
+						enabled: open && Data.config.localization.languages.length !== 0,
+						click: () => {
+							ExportLanguage.open!();
+						}
+					},
+					{
+						label: get('importLanguage'),
+						enabled: open && Data.config.localization.languages.length !== 0,
+						click: () => {
+							ImportLanguage.open!();
+						}
+					},
+					{
+						label: get('saveProject'),
+						accelerator: ctrl('S'),
+						enabled: open,
+						click: () => {
+							void File.save!();
+						}
+					},
+					{
+						label: get('closeProject'),
+						enabled: open,
+						click: () => {
+							Title.closeProject!();
+						}
+					},
+					{
+						label: get('deployment'),
+						enabled: open,
+						click: () => {
+							Title.deployment!();
+						}
+					},
+					{
+						type: 'separator'
+					},
+					{
+						label: get('exit'),
+						click: () => {
+							Title.closeClick!();
+						}
 					}
-				},
-				{
-					label: get('openProject'),
-					accelerator: ctrl('O'),
-					click: () => {
-						Title.openProject!();
-					}
-				},
-				{
-					label: get('revealProject'),
-					enabled: open,
-					click: () => {
-						File.openPath!(Path.dirname!(Editor.config!.project!));
-					}
-				},
-				{
-					label: get('revealSaveDirectory'),
-					enabled: open,
-					click: () => {
-						Menubar.revealSaveDirectory!();
-					}
-				},
-				{
-					label: get('openRecent'),
-					enabled: open,
-					submenu: this.createRecentItems!()
-				},
-				{
-					label: get('exportLanguage'),
-					enabled: open && Data.config.localization.languages.length !== 0,
-					click: () => {
-						ExportLanguage.open!();
-					}
-				},
-				{
-					label: get('importLanguage'),
-					enabled: open && Data.config.localization.languages.length !== 0,
-					click: () => {
-						ImportLanguage.open!();
-					}
-				},
-				{
-					label: get('saveProject'),
-					accelerator: ctrl('S'),
-					enabled: open,
-					click: () => {
-						void File.save!();
-					}
-				},
-				{
-					label: get('closeProject'),
-					enabled: open,
-					click: () => {
-						Title.closeProject!();
-					}
-				},
-				{
-					label: get('deployment'),
-					enabled: open,
-					click: () => {
-						Title.deployment!();
-					}
-				},
-				{
-					type: 'separator'
-				},
-				{
-					label: get('exit'),
-					click: () => {
-						Title.closeClick!();
-					}
-				}
-			]
+				],
+				'file'
+			)
 		);
 	}
 };
@@ -366,7 +373,17 @@ Menubar.popupEditMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[items.cut, items.copy, items.paste, items.delete, items.undo, items.redo] as MenuItem[]
+			appendPluginMenuItems(
+				[
+					items.cut,
+					items.copy,
+					items.paste,
+					items.delete,
+					items.undo,
+					items.redo
+				] as MenuItem[],
+				'edit'
+			)
 		);
 	}
 };
@@ -382,6 +399,8 @@ Menubar.popupViewMenu = function (this: typeof Menubar, target: HTMLElement) {
 		const isAnimationOpen = Scene.showAnimation;
 		const isDarkTheme = hasClass(document.documentElement, 'dark');
 		const isLightTheme = !isDarkTheme;
+		const activePluginTheme = getActivePluginThemeId();
+		const pluginThemes = getPluginThemeEntries();
 		const get = (key: string) => t('menuView.' + key);
 		Menu.popup!(
 			{
@@ -391,137 +410,147 @@ Menubar.popupViewMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('fullscreen'),
-					accelerator: process.platform === 'darwin' ? '' : 'F11',
-					checked: isFullScreen,
-					click: () => {
-						Menubar.toggleFullScreen!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('fullscreen'),
+						accelerator: process.platform === 'darwin' ? '' : 'F11',
+						checked: isFullScreen,
+						click: () => {
+							Menubar.toggleFullScreen!();
+						}
+					},
+					{
+						label: get('scene'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('scene.grid'),
+								checked: isGridOpen,
+								click: () => {
+									Scene.switchGrid!();
+								}
+							},
+							{
+								label: get('scene.light'),
+								checked: isLightOpen,
+								click: () => {
+									Scene.switchLight!();
+								}
+							},
+							{
+								label: get('scene.animation'),
+								checked: isAnimationOpen,
+								click: () => {
+									Scene.switchAnimation!();
+								}
+							},
+							{
+								label: get('scene.background'),
+								icon: this.createColorIcon!(Scene.background.hex),
+								click: () => {
+									Color.open(Scene.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('ui'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('ui.background'),
+								icon: this.createColorIcon!(getUIStore().background!.hex),
+								click: () => {
+									Color.open(getUIStore().background!);
+								}
+							},
+							{
+								label: get('ui.foreground'),
+								icon: this.createColorIcon!(getUIStore().foreground!.hex),
+								click: () => {
+									Color.open(getUIStore().foreground!);
+								}
+							}
+						]
+					},
+					{
+						label: get('animation'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('animation.background'),
+								icon: this.createColorIcon!(Animation.background.hex),
+								click: () => {
+									Color.open(Animation.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('particle'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('particle.background'),
+								icon: this.createColorIcon!(Particle.background.hex),
+								click: () => {
+									Color.open(Particle.background);
+								}
+							}
+						]
+					},
+					{
+						label: get('layout'),
+						enabled: open,
+						submenu: [
+							{
+								label: get('layout.default'),
+								click: () => {
+									Layout.switchLayout(Layout.default);
+								}
+							},
+							{
+								label: `${get('layout.zoom')}: ${Zoom.getFactor()}`,
+								click: () => {
+									Zoom.open();
+								}
+							}
+						]
+					},
+					{
+						label: get('theme'),
+						submenu: [
+							{
+								label: get('theme.light'),
+								checked: !activePluginTheme && isLightTheme,
+								click: () => {
+									Title.switchTheme!('light');
+								}
+							},
+							{
+								label: get('theme.dark'),
+								checked: !activePluginTheme && isDarkTheme,
+								click: () => {
+									Title.switchTheme!('dark');
+								}
+							},
+							...pluginThemes.map((theme) => ({
+								label: theme.title,
+								checked: activePluginTheme === theme.id,
+								click: () => {
+									applyPluginTheme(theme.id);
+								}
+							}))
+						]
+					},
+					{
+						label: get('language'),
+						submenu: this.createLanguageItems!()
 					}
-				},
-				{
-					label: get('scene'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('scene.grid'),
-							checked: isGridOpen,
-							click: () => {
-								Scene.switchGrid!();
-							}
-						},
-						{
-							label: get('scene.light'),
-							checked: isLightOpen,
-							click: () => {
-								Scene.switchLight!();
-							}
-						},
-						{
-							label: get('scene.animation'),
-							checked: isAnimationOpen,
-							click: () => {
-								Scene.switchAnimation!();
-							}
-						},
-						{
-							label: get('scene.background'),
-							icon: this.createColorIcon!(Scene.background.hex),
-							click: () => {
-								Color.open(Scene.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('ui'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('ui.background'),
-							icon: this.createColorIcon!(getUIStore().background!.hex),
-							click: () => {
-								Color.open(getUIStore().background!);
-							}
-						},
-						{
-							label: get('ui.foreground'),
-							icon: this.createColorIcon!(getUIStore().foreground!.hex),
-							click: () => {
-								Color.open(getUIStore().foreground!);
-							}
-						}
-					]
-				},
-				{
-					label: get('animation'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('animation.background'),
-							icon: this.createColorIcon!(Animation.background.hex),
-							click: () => {
-								Color.open(Animation.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('particle'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('particle.background'),
-							icon: this.createColorIcon!(Particle.background.hex),
-							click: () => {
-								Color.open(Particle.background);
-							}
-						}
-					]
-				},
-				{
-					label: get('layout'),
-					enabled: open,
-					submenu: [
-						{
-							label: get('layout.default'),
-							click: () => {
-								Layout.switchLayout(Layout.default);
-							}
-						},
-						{
-							label: `${get('layout.zoom')}: ${Zoom.getFactor()}`,
-							click: () => {
-								Zoom.open();
-							}
-						}
-					]
-				},
-				{
-					label: get('theme'),
-					submenu: [
-						{
-							label: get('theme.light'),
-							checked: isLightTheme,
-							click: () => {
-								Title.switchTheme!('light');
-							}
-						},
-						{
-							label: get('theme.dark'),
-							checked: isDarkTheme,
-							click: () => {
-								Title.switchTheme!('dark');
-							}
-						}
-					]
-				},
-				{
-					label: get('language'),
-					submenu: this.createLanguageItems!()
-				}
-			]
+				],
+				'view'
+			)
 		);
 	}
 };
@@ -540,96 +569,95 @@ Menubar.popupWindowMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('assistant'),
-					accelerator: process.platform === 'darwin' ? 'Cmd+Shift+A' : 'Ctrl+Shift+A',
-					enabled: open,
-					checked: getAssistantUiStore().open,
-					click: () => {
-						Menubar.toggleAssistant!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('assistant'),
+						accelerator: process.platform === 'darwin' ? 'Cmd+Shift+A' : 'Ctrl+Shift+A',
+						enabled: open,
+						checked: getAssistantUiStore().open,
+						click: () => {
+							Menubar.toggleAssistant!();
+						}
+					},
+					{ type: 'separator' },
+					{
+						label: get('project'),
+						accelerator: 'F1',
+						enabled: open,
+						click: () => {
+							Project.open!();
+						}
+					},
+					{
+						label: get('variable'),
+						accelerator: 'F3',
+						enabled: open,
+						click: () => {
+							Variable.open!();
+						}
+					},
+					{
+						label: get('attribute'),
+						accelerator: 'F6',
+						enabled: open,
+						click: () => {
+							Attribute.open!();
+						}
+					},
+					{
+						label: get('enum'),
+						accelerator: 'F7',
+						enabled: open,
+						click: () => {
+							Enum.open!();
+						}
+					},
+					{
+						label: get('local'),
+						accelerator: 'F8',
+						enabled: open,
+						click: () => {
+							Localization.open();
+						}
+					},
+					{
+						label: get('easing'),
+						enabled: open,
+						click: () => {
+							Easing.open!();
+						}
+					},
+					{
+						label: get('team'),
+						enabled: open,
+						click: () => {
+							Team.open();
+						}
+					},
+					{
+						label: get('extensions'),
+						click: () => {
+							Window.openWith!('extensions');
+						}
+					},
+					{
+						label: get('commandPalette'),
+						click: () => {
+							Window.openWith!('commandPalette');
+						}
+					},
+					{
+						label: get('run'),
+						accelerator: 'F4',
+						enabled: open,
+						click: () => {
+							Title.playGame!();
+						}
 					}
-				},
-				{ type: 'separator' },
-				{
-					label: get('project'),
-					accelerator: 'F1',
-					enabled: open,
-					click: () => {
-						Project.open!();
-					}
-				},
-				{
-					label: get('variable'),
-					accelerator: 'F3',
-					enabled: open,
-					click: () => {
-						Variable.open!();
-					}
-				},
-				{
-					label: get('attribute'),
-					accelerator: 'F6',
-					enabled: open,
-					click: () => {
-						Attribute.open!();
-					}
-				},
-				{
-					label: get('enum'),
-					accelerator: 'F7',
-					enabled: open,
-					click: () => {
-						Enum.open!();
-					}
-				},
-				{
-					label: get('local'),
-					accelerator: 'F8',
-					enabled: open,
-					click: () => {
-						Localization.open();
-					}
-				},
-				{
-					label: get('easing'),
-					enabled: open,
-					click: () => {
-						Easing.open!();
-					}
-				},
-				{
-					label: get('team'),
-					enabled: open,
-					click: () => {
-						Team.open();
-					}
-				},
-				{
-					label: get('plugin'),
-					accelerator: 'F9',
-					enabled: open,
-					click: () => {
-						PluginManager.open!();
-					}
-				},
-				{
-					label: get('command'),
-					accelerator: 'F10',
-					enabled: open,
-					click: () => {
-						CustomCommand.open!();
-					}
-				},
-				{
-					label: get('run'),
-					accelerator: 'F4',
-					enabled: open,
-					click: () => {
-						Title.playGame!();
-					}
-				}
-			]
+				],
+				'window'
+			)
 		);
 	}
 };
@@ -647,68 +675,73 @@ Menubar.popupHelpMenu = function (this: typeof Menubar, target: HTMLElement) {
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('documentation'),
-					click: () => {
-						File.openURL!(
-							getLocalStore().language.slice(0, 2) === 'zh'
-								? 'https://open-yami-community.github.io/open-yami-doc/'
-								: 'https://open-yami-community.github.io/open-yami-doc/'
-						);
-					}
-				},
-				{
-					label: get('about'),
-					click: () => {
-						let osversion = '';
-						const macos = navigator.userAgent.match(/Macintosh/);
-						const winos = navigator.userAgent.match(/Windows NT [0-9.]+/);
-						const bits = navigator.userAgent.match(/(?<!\w)x64|x86(?!\w)/);
-						if (macos) osversion += 'Macintosh';
-						if (winos) osversion += winos;
-						if (winos && bits) osversion += ' ' + bits;
-						if (!osversion) osversion = 'unknown';
-						Window.open!('about');
-						writeTitleText('editor-version', Updater.latestEditorVersion);
-						writeTitleText('electron-version', process.versions.electron);
-						writeTitleText('chrome-version', process.versions.chrome);
-						writeTitleText('node-version', process.versions.node);
-						writeTitleText('v8-version', process.versions.v8);
-						writeTitleText('os-version', osversion);
-					}
-				},
-				{
-					label: get('checkUpdate'),
-					click: () => {
-						Window.open!('updater');
-						void checkForUpdates();
-					}
-				},
-				{
-					label: get('updateLog'),
-					click: () => {
-						UpdateLog.open!();
-					}
-				},
-				{
-					label: 'GitHub',
-					submenu: [
-						{
-							label: 'Yami RPG Editor',
-							click: () => {
-								File.openURL!('https://github.com/xiaoxustudio/yami-rpg-engine');
-							}
-						},
-						{
-							label: 'Open Yami Community',
-							click: () => {
-								File.openURL!('https://github.com/Open-Yami-Community');
-							}
+			appendPluginMenuItems(
+				[
+					{
+						label: get('documentation'),
+						click: () => {
+							File.openURL!(
+								getLocalStore().language.slice(0, 2) === 'zh'
+									? 'https://open-yami-community.github.io/open-yami-doc/'
+									: 'https://open-yami-community.github.io/open-yami-doc/'
+							);
 						}
-					]
-				}
-			]
+					},
+					{
+						label: get('about'),
+						click: () => {
+							let osversion = '';
+							const macos = navigator.userAgent.match(/Macintosh/);
+							const winos = navigator.userAgent.match(/Windows NT [0-9.]+/);
+							const bits = navigator.userAgent.match(/(?<!\w)x64|x86(?!\w)/);
+							if (macos) osversion += 'Macintosh';
+							if (winos) osversion += winos;
+							if (winos && bits) osversion += ' ' + bits;
+							if (!osversion) osversion = 'unknown';
+							Window.open!('about');
+							writeTitleText('editor-version', Updater.latestEditorVersion);
+							writeTitleText('electron-version', process.versions.electron);
+							writeTitleText('chrome-version', process.versions.chrome);
+							writeTitleText('node-version', process.versions.node);
+							writeTitleText('v8-version', process.versions.v8);
+							writeTitleText('os-version', osversion);
+						}
+					},
+					{
+						label: get('checkUpdate'),
+						click: () => {
+							Window.open!('updater');
+							void checkForUpdates();
+						}
+					},
+					{
+						label: get('updateLog'),
+						click: () => {
+							UpdateLog.open!();
+						}
+					},
+					{
+						label: 'GitHub',
+						submenu: [
+							{
+								label: 'Yami RPG Editor',
+								click: () => {
+									File.openURL!(
+										'https://github.com/xiaoxustudio/yami-rpg-engine'
+									);
+								}
+							},
+							{
+								label: 'Open Yami Community',
+								click: () => {
+									File.openURL!('https://github.com/Open-Yami-Community');
+								}
+							}
+						]
+					}
+				],
+				'help'
+			)
 		);
 	}
 };
@@ -726,119 +759,122 @@ Menubar.popupOpenYamiMenu = function (this: typeof Menubar, target: HTMLElement)
 					removeClass(target, 'selected');
 				}
 			},
-			[
-				{
-					label: get('setting'),
-					click: () => {
-						Window.open!('setting');
-					}
-				},
-				{
-					label: get('resource'),
-					click: () => {
-						void Resources.open();
-					}
-				},
-				{
-					label: get('qr'),
-					enabled: open,
-					click: () => {
-						void WebServer.open!();
-					}
-				},
-				{
-					label: get('export_apk'),
-					enabled: open,
-					click: async () => {
-						Window.open!('windowProgress');
-						getWindowProgress()?.setInfo('加载中...');
-						// 导出 APK 窗口是懒挂载的：控件可用后再挂 closed（首次打开也不丢）
-						Window.openWith!('export-apk', () => {
-							getExportApk()?.onClosed(() => {
-								if (stopExportApkFormWatch) {
-									stopExportApkFormWatch();
-									stopExportApkFormWatch = null;
-								}
-								ApkBuilder.reset!();
+			appendPluginMenuItems(
+				[
+					{
+						label: get('setting'),
+						click: () => {
+							Window.open!('setting');
+						}
+					},
+					{
+						label: get('resource'),
+						click: () => {
+							void Resources.open();
+						}
+					},
+					{
+						label: get('qr'),
+						enabled: open,
+						click: () => {
+							void WebServer.open!();
+						}
+					},
+					{
+						label: get('export_apk'),
+						enabled: open,
+						click: async () => {
+							Window.open!('windowProgress');
+							getWindowProgress()?.setInfo('加载中...');
+							// 导出 APK 窗口是懒挂载的：控件可用后再挂 closed（首次打开也不丢）
+							Window.openWith!('export-apk', () => {
+								getExportApk()?.onClosed(() => {
+									if (stopExportApkFormWatch) {
+										stopExportApkFormWatch();
+										stopExportApkFormWatch = null;
+									}
+									ApkBuilder.reset!();
+								});
 							});
-						});
-						const pConfig = Path.resolve!(
-							Path.dirname!(Editor.config!.project!),
-							'apk',
-							'./config.json'
-						);
-						let config = {
-							packageName: 'com.xuran.newapp',
-							appName: 'New App Name',
-							iconPath: '~/Icon/icon.png',
-							versionName: '1.0.0',
-							versionCode: 1
-						};
-						const apkConfigSave = () => {
-							if (!FS.existsSync!(Path.dirname!(pConfig))) {
-								FS.mkdirSync!(Path.dirname!(pConfig));
-							}
-							void FSP.writeFile(pConfig, JSON.stringify(config), true);
-						};
-						await (async () => {
-							if (FS.existsSync!(pConfig)) {
-								config = JSON.parse((await FSP.readFile!(pConfig)).toString());
-							} else {
+							const pConfig = Path.resolve!(
+								Path.dirname!(Editor.config!.project!),
+								'apk',
+								'./config.json'
+							);
+							let config = {
+								packageName: 'com.xuran.newapp',
+								appName: 'New App Name',
+								iconPath: '~/Icon/icon.png',
+								versionName: '1.0.0',
+								versionCode: 1
+							};
+							const apkConfigSave = () => {
 								if (!FS.existsSync!(Path.dirname!(pConfig))) {
 									FS.mkdirSync!(Path.dirname!(pConfig));
 								}
-								await FSP.writeFile!(pConfig, JSON.stringify(config));
-							}
-						})().then(() => {
-							Object.assign(exportApkForm, {
-								apkName: config.appName,
-								apkIcon: config.iconPath,
-								apkPackageName: config.packageName,
-								apkVersionName: config.versionName,
-								apkVersionCode: String(config.versionCode)
-							});
-							if (stopExportApkFormWatch) {
-								stopExportApkFormWatch();
-							}
-							stopExportApkFormWatch = watch(exportApkForm, () => {
-								Object.assign(config, {
-									appName: exportApkForm.apkName,
-									iconPath: exportApkForm.apkIcon,
-									packageName: exportApkForm.apkPackageName,
-									versionName: exportApkForm.apkVersionName,
-									versionCode: Number(exportApkForm.apkVersionCode)
+								void FSP.writeFile(pConfig, JSON.stringify(config), true);
+							};
+							await (async () => {
+								if (FS.existsSync!(pConfig)) {
+									config = JSON.parse(await FSP.readFile!(pConfig, 'utf8'));
+								} else {
+									if (!FS.existsSync!(Path.dirname!(pConfig))) {
+										FS.mkdirSync!(Path.dirname!(pConfig));
+									}
+									await FSP.writeFile!(pConfig, JSON.stringify(config));
+								}
+							})().then(() => {
+								Object.assign(exportApkForm, {
+									apkName: config.appName,
+									apkIcon: config.iconPath,
+									apkPackageName: config.packageName,
+									apkVersionName: config.versionName,
+									apkVersionCode: String(config.versionCode)
 								});
-								apkConfigSave();
-							});
-							getExportApk()?.onIconHover(() => {
-								// 提示文案由窗口侧提供元素；这里只给内容
-								getExportApk()?.setIconTooltip?.(
-									ApkBuilder.processPathOnly!(config.iconPath)
-								);
-							});
-							getExportApk()?.onBuildClick(() => {
-								getExportApk()?.setButtonEnabled(false);
-								apkConfigSave();
-								SettingConfig.load();
-								ApkBuilder.build!({
-									...config,
-									...SettingConfig.config.apkbuild,
-									...SettingConfig.config.signed
+								if (stopExportApkFormWatch) {
+									stopExportApkFormWatch();
+								}
+								stopExportApkFormWatch = watch(exportApkForm, () => {
+									Object.assign(config, {
+										appName: exportApkForm.apkName,
+										iconPath: exportApkForm.apkIcon,
+										packageName: exportApkForm.apkPackageName,
+										versionName: exportApkForm.apkVersionName,
+										versionCode: Number(exportApkForm.apkVersionCode)
+									});
+									apkConfigSave();
 								});
-							});
-							if (ApkBuilder.isBuilding!()) {
-								getExportApk()?.setButtonEnabled(false);
-								ApkBuilder.logs.forEach((log) => {
-									ApkBuilder.apkLog!(log);
+								getExportApk()?.onIconHover(() => {
+									// 提示文案由窗口侧提供元素；这里只给内容
+									getExportApk()?.setIconTooltip?.(
+										ApkBuilder.processPathOnly!(config.iconPath)
+									);
 								});
-							} else {
-								getExportApk()?.setButtonEnabled(true);
-							}
-							Window.closeById!('windowProgress');
-						});
+								getExportApk()?.onBuildClick(() => {
+									getExportApk()?.setButtonEnabled(false);
+									apkConfigSave();
+									SettingConfig.load();
+									ApkBuilder.build!({
+										...config,
+										...SettingConfig.config.apkbuild,
+										...SettingConfig.config.signed
+									});
+								});
+								if (ApkBuilder.isBuilding!()) {
+									getExportApk()?.setButtonEnabled(false);
+									ApkBuilder.logs.forEach((log) => {
+										ApkBuilder.apkLog!(log);
+									});
+								} else {
+									getExportApk()?.setButtonEnabled(true);
+								}
+								Window.closeById!('windowProgress');
+							});
+						}
 					}
-				}
-			]
+				],
+				'openYami'
+			)
 		);
 	}
 };
@@ -1046,14 +1082,8 @@ Menubar.keydown = function (this: typeof Menubar, event: KeyboardEvent) {
 			case 'F8':
 				Localization.open();
 				break;
-			case 'F9':
-				PluginManager.open!();
-				break;
 			case 'F4':
 				Title.playGame!();
-				break;
-			case 'F10':
-				CustomCommand.open!();
 				break;
 			case 'KeyF':
 				Palette.flipTiles!();

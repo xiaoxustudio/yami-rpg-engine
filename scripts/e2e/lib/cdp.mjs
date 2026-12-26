@@ -14,7 +14,7 @@
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** 等一个 TCP 端口上的 CDP 端点就绪，并返回渲染进程的 page target。 */
-export async function waitForPageTarget(port, timeoutMs = 60000) {
+export async function waitForPageTarget(port, timeoutMs = 60000, match = null) {
 	const deadline = Date.now() + timeoutMs;
 	let lastError = null;
 	while (Date.now() < deadline) {
@@ -22,7 +22,10 @@ export async function waitForPageTarget(port, timeoutMs = 60000) {
 			const response = await fetch(`http://127.0.0.1:${port}/json/list`);
 			const targets = await response.json();
 			const page = targets.find(
-				(target) => target.type === 'page' && target.webSocketDebuggerUrl
+				(target) =>
+					target.type === 'page' &&
+					target.webSocketDebuggerUrl &&
+					(!match || match(target))
 			);
 			if (page) return page;
 		} catch (error) {
@@ -41,8 +44,8 @@ export async function waitForPageTarget(port, timeoutMs = 60000) {
  * 所有等待都走 Node 侧轮询：Chromium 会节流隐藏窗口里的 setTimeout，
  * 页内轮询会假超时（2026-09-09 踩过）。
  */
-export async function connect(port, { timeoutMs = 60000 } = {}) {
-	const page = await waitForPageTarget(port, timeoutMs);
+export async function connect(port, { timeoutMs = 60000, match = null } = {}) {
+	const page = await waitForPageTarget(port, timeoutMs, match);
 	const socket = new WebSocket(page.webSocketDebuggerUrl);
 	await new Promise((resolve, reject) => {
 		socket.addEventListener('open', resolve, { once: true });

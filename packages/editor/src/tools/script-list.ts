@@ -8,7 +8,6 @@ import { collect } from '@app/utils/event-scope';
 import { Command } from '@app/commands/command-object.ts';
 import { FileItem } from '@app/services/file-system/file-item.ts';
 import { ParamHistory } from '@app/composables/useParamHistory';
-import { PluginManager } from '@app/plugin/plugin.ts';
 import { h } from 'vue';
 import { renderDetached } from '@app/utils/dom';
 
@@ -20,6 +19,12 @@ interface ScriptData {
 	enabled?: boolean;
 	parameters?: Record<string, unknown>;
 }
+
+const createScriptData = (id = ''): ScriptData => ({
+	id,
+	enabled: true,
+	parameters: {}
+});
 
 interface ScriptListItem {
 	id: string;
@@ -121,7 +126,7 @@ export class ScriptListInterface implements IScriptListInterface {
 		}
 	}
 
-	open(script: ScriptData = PluginManager.createData()) {
+	open(script: ScriptData = createScriptData()) {
 		this.script = script;
 		getSelectorInstance()?.open?.(this, false);
 	}
@@ -187,7 +192,7 @@ export class ScriptListInterface implements IScriptListInterface {
 	static listDrop(this: ScriptListElement, _event: Event) {
 		const file = getBrowserInstance()?.body?.activeFile;
 		if (file instanceof FileItem) {
-			const script = PluginManager.createData();
+			const script = createScriptData();
 			script.id = file.meta!.guid;
 			this.object.script = script;
 			this.inserting = true;

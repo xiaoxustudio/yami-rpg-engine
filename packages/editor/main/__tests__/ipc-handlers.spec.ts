@@ -91,10 +91,31 @@ vi.mock('../apk.ts', () => ({
 }));
 
 import '../ipc-handlers.ts';
+import { registerPlayerWindow, setEditorWindow } from '../window-registry.ts';
+
+const editorSender = { id: 1 };
+setEditorWindow({
+	webContents: editorSender,
+	isDestroyed: () => false
+} as never);
+
+const playerSender = { id: 2 };
+registerPlayerWindow({
+	webContents: playerSender,
+	isDestroyed: () => false,
+	once: () => undefined
+} as never);
+
+const invokeWriteFileFrom = (sender: unknown, filePath: unknown, text: unknown): Promise<unknown> =>
+	(electronMocks.handlers[CHANNELS.invoke.writeFile] as (...args: unknown[]) => Promise<unknown>)(
+		{ sender },
+		filePath,
+		text
+	);
 
 const invokeWriteFile = (filePath: unknown, text: unknown, check?: unknown): Promise<unknown> =>
 	(electronMocks.handlers[CHANNELS.invoke.writeFile] as (...args: unknown[]) => Promise<unknown>)(
-		{},
+		{ sender: editorSender },
 		filePath,
 		text,
 		check
@@ -102,24 +123,27 @@ const invokeWriteFile = (filePath: unknown, text: unknown, check?: unknown): Pro
 
 const emitOpenVscode = (scriptPath: unknown, line?: unknown, column?: unknown): void =>
 	(electronMocks.listeners[CHANNELS.on.openVscode] as (...args: unknown[]) => void)(
-		{},
+		{ sender: editorSender },
 		scriptPath,
 		line,
 		column
 	);
 
 const emitOpenPath = (targetPath: unknown): void =>
-	(electronMocks.listeners[CHANNELS.on.openPath] as (...args: unknown[]) => void)({}, targetPath);
+	(electronMocks.listeners[CHANNELS.on.openPath] as (...args: unknown[]) => void)(
+		{ sender: editorSender },
+		targetPath
+	);
 
 const emitShowItemInFolder = (filePath: unknown): void =>
 	(electronMocks.listeners[CHANNELS.on.showItemInFolder] as (...args: unknown[]) => void)(
-		{},
+		{ sender: editorSender },
 		filePath
 	);
 
 const invokeTrashItem = (filePath: unknown): Promise<unknown> =>
 	(electronMocks.handlers[CHANNELS.invoke.trashItem] as (...args: unknown[]) => Promise<unknown>)(
-		{},
+		{ sender: editorSender },
 		filePath
 	);
 
@@ -310,5 +334,33 @@ describe('ipc-handlers 安全校验', () => {
 			await invokeTrashItem(absPath);
 			expect(electronMocks.shell.trashItem).toHaveBeenCalledWith(path.normalize(absPath));
 		});
+	});
+});
+
+describe('ipc sender policy', () => {
+	it('rejects unknown renderer senders', async () => {
+		await expect(invokeWriteFileFrom({ id: 99 }, '/tmp/x', 'x')).rejects.toThrow(
+			'not allowed for this window'
+		);
+	});
+
+	it('allows the player window to write files', async () => {
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'yami-ipc-player-'));
+		try {
+			const target = path.join(dir, 'save.txt');
+			await invokeWriteFileFrom(playerSender, target, 'ok');
+			expect(await fs.readFile(target, 'utf8')).toBe('ok');
+		} finally {
+			await fs.rm(dir, { recursive: true, force: true });
+		}
+	});
+
+	it('blocks editor-only channels for the player window', () => {
+		const absPath = path.join(path.parse(process.cwd()).root, 'folder');
+		(electronMocks.listeners[CHANNELS.on.openPath] as (...args: unknown[]) => void)(
+			{ sender: playerSender },
+			absPath
+		);
+		expect(electronMocks.shell.openPath).not.toHaveBeenCalled();
 	});
 });

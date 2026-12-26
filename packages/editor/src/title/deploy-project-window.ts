@@ -24,6 +24,13 @@ const t = (key: string, named?: Record<string, unknown>) =>
 	getYamiI18n().global.t(key, named ?? {});
 import { fileURLToPath } from 'node:url';
 import { clone as deepClone } from '@app/utils/object';
+import {
+	activeRuntimeCommandGroups,
+	activeRuntimeCommands,
+	activeRuntimePlugins,
+	activeRuntimeScripts
+} from '@app/plugins/runtime-bridge';
+import { buildRuntimePluginPackage } from '@app/plugins/runtime-plugin-package';
 
 /** 弹窗警告文案：窗口自己渲染，单例经桥写（不再按 id 摸元素）。 */
 const setWarning = (text: string): void => {
@@ -32,7 +39,7 @@ const setWarning = (text: string): void => {
 const _moduleURL = new URL(import.meta.url);
 const _modulePath =
 	typeof fileURLToPath === 'function' && _moduleURL.protocol === 'file:'
-		? fileURLToPath(_moduleURL)
+		? fileURLToPath(_moduleURL.href)
 		: typeof process !== 'undefined' &&
 			  typeof process.cwd === 'function' &&
 			  typeof Path.resolve === 'function'
@@ -284,10 +291,6 @@ Deployment.readFileList = async function (this: typeof Deployment, platform: Dep
 		},
 		{
 			folder: true,
-			path: 'Module'
-		},
-		{
-			folder: true,
 			path: 'Icon'
 		},
 		{
@@ -397,47 +400,23 @@ Deployment.readFileList = async function (this: typeof Deployment, platform: Dep
 			path: 'Data/plugins.json'
 		},
 		{
+			data: buildRuntimePluginPackage({
+				plugins: activeRuntimePlugins(),
+				commands: activeRuntimeCommands(),
+				commandGroups: activeRuntimeCommandGroups(),
+				scripts: activeRuntimeScripts()
+			}),
+			path: 'Data/runtime-plugins.json'
+		},
+		{
 			data: Data.commands,
 			path: 'Data/commands.json'
 		}
 	);
-	fileList.push(
-		{
-			path: 'Module/axios.min.js'
-		},
-		{
-			path: 'Module/exceljs.min.js'
-		}
-	);
-	fileList.push(
-		{ path: 'index.html' },
-		{ path: 'Icon/icon.png', encrypt: false },
-		{ path: `${tsOutDir}Script/util.js` },
-		{ path: `${tsOutDir}Script/loader.js` },
-		{ path: `${tsOutDir}Script/codec.js` },
-		{ path: `${tsOutDir}Script/webgl.js` },
-		{ path: `${tsOutDir}Script/audio.js` },
-		{ path: `${tsOutDir}Script/printer.js` },
-		{ path: `${tsOutDir}Script/variable.js` },
-		{ path: `${tsOutDir}Script/animation.js` },
-		{ path: `${tsOutDir}Script/data.js` },
-		{ path: `${tsOutDir}Script/local.js` },
-		{ path: `${tsOutDir}Script/stage.js` },
-		{ path: `${tsOutDir}Script/camera.js` },
-		{ path: `${tsOutDir}Script/scene.js` },
-		{ path: `${tsOutDir}Script/actor.js` },
-		{ path: `${tsOutDir}Script/trigger.js` },
-		{ path: `${tsOutDir}Script/filter.js` },
-		{ path: `${tsOutDir}Script/input.js` },
-		{ path: `${tsOutDir}Script/ui.js` },
-		{ path: `${tsOutDir}Script/time.js` },
-		{ path: `${tsOutDir}Script/event.js` },
-		{ path: `${tsOutDir}Script/command.js` },
-		{ path: `${tsOutDir}Script/flow.js` },
-		{ path: `${tsOutDir}Script/yami.js` },
-		{ path: `${tsOutDir}Script/main.js` }
-	);
+	fileList.push({ path: 'index.html' }, { path: 'Icon/icon.png', encrypt: false });
+	fileList.push({ path: `${tsOutDir}Script/yami.js` }, { path: `${tsOutDir}Script/runtime.js` });
 	const tsExtname = /\.ts$/;
+
 	for (let { guid, path, parameters } of Data.manifest.script) {
 		if (!fileIdMap[guid]) continue;
 		if (tsExtname.test(path)) {

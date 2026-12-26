@@ -1,0 +1,14 @@
+{
+	"name": "@yami/plugin-host",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 插件宿主内核：发现、校验、依赖解析、生命周期、热重载、贡献注册表与能力门面",
+	"type": "module",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@yami/plugin-sdk": "workspace:*"
+	}
+}

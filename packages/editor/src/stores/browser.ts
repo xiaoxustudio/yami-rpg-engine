@@ -31,7 +31,7 @@ import type {
 	FileBrowserNavHandle
 } from '@app/types/file-browser-links.ts';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import child_process from 'node:child_process';
+import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { fileItemElementOf } from '@app/utils/dom';
 
 /** 宿主写在根元素上的目录数据（`Browser.el.directory = [Directory.assets]`，nav 从 `parentNode.directory` 读） */
@@ -404,7 +404,7 @@ export const useBrowserStore = defineStore('browser', () => {
 			case 'specified-application':
 				if (path) {
 					const args = [File.path!(filePath)];
-					child_process.spawn(path, args);
+					YamiIpc.send.openWithApplication(path, args);
 				}
 				break;
 			default:

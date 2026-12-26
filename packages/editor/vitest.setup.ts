@@ -3,6 +3,27 @@ import { vi } from 'vitest';
 import { config } from '@vue/test-utils';
 import { vFocus } from '@app/directives/focus';
 
+if (typeof window.localStorage === 'undefined') {
+	const store = new Map<string, string>();
+	Object.defineProperty(window, 'localStorage', {
+		configurable: true,
+		value: {
+			get length() {
+				return store.size;
+			},
+			clear: () => store.clear(),
+			getItem: (key: string) => store.get(key) ?? null,
+			key: (index: number) => Array.from(store.keys())[index] ?? null,
+			removeItem: (key: string) => {
+				store.delete(key);
+			},
+			setItem: (key: string, value: string) => {
+				store.set(key, String(value));
+			}
+		}
+	});
+}
+
 // preload 桥 mock：测试环境无 preload，提供 window.yami 全量 vi.fn 占位
 window.yami = {
 	invoke: {
@@ -34,7 +55,11 @@ window.yami = {
 		updaterGetState: vi.fn(),
 		updaterCheck: vi.fn(),
 		updaterDownload: vi.fn(),
-		updaterInstall: vi.fn()
+		updaterInstall: vi.fn(),
+		pluginInstall: vi.fn(),
+		pluginUninstall: vi.fn(),
+		pluginListInstalled: vi.fn(),
+		pluginDiscover: vi.fn()
 	},
 	sync: {
 		getServerState: vi.fn(),
@@ -56,6 +81,7 @@ window.yami = {
 		forceCloseWindow: vi.fn(),
 		toggleFullScreen: vi.fn(),
 		openPath: vi.fn(),
+		openWithApplication: vi.fn(),
 		openVscode: vi.fn(),
 		showItemInFolder: vi.fn(),
 		createPlayerWindow: vi.fn(),

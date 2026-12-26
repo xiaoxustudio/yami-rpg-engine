@@ -31,17 +31,19 @@ import { useEventListener } from '@app/composables/useEventListener';
 import DetailBox from '@app/components/common/DetailBox.vue';
 import DetailSummary from '@app/components/common/DetailSummary.vue';
 import { Inspector } from '@app/inspector/inspector.ts';
-import type { PluginMetaShape } from '@app/plugin/plugin.ts';
+import type { RuntimeMetaShape } from '@app/plugins/runtime-meta';
+import { lookupRuntimeMeta } from '@app/plugins/runtime-meta';
 import PluginOverview from '@app/components/tools/PluginOverview.vue';
 
 const { t } = useI18n();
 
 const { form, sync } = useFileScriptPage();
 
-const overviewMeta = ref<PluginMetaShape | null>(null);
+const overviewMeta = ref<RuntimeMetaShape | null>(null);
 
 const syncOverview = (): void => {
-	overviewMeta.value = Inspector.fileScript?.meta ?? null;
+	const guid = Inspector.fileScript?.meta?.guid;
+	overviewMeta.value = guid ? (lookupRuntimeMeta(guid) ?? null) : null;
 };
 
 const localizeHandler = ref<((event: Event) => void) | null>(null);

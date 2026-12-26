@@ -11,5 +11,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node"]
   },
-  "include": ["vite.config.mts", "src/**/*"]
+  "include": ["vite.config.mts", "src/**/*", "types/**/*.d.ts"]
 }

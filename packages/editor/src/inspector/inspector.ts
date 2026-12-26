@@ -13,6 +13,7 @@ import { ParamHistory, registerParamHistoryProcessors } from '@app/composables/u
 
 import { Animation } from '@app/animation/animation-window.ts';
 import { Log } from '@app/log/log-window.ts';
+import { setActiveInspectorType } from '@app/plugins/inspector-bridge';
 import { History } from '@app/tools/history.ts';
 import { Cursor } from '@app/composables/usePointerObjectWindow';
 import { DynamicShape } from '@app/types/shapes.ts';
@@ -315,6 +316,7 @@ Inspector.open = function (this: typeof Inspector, type: string, target: unknown
 		this.type = type;
 		this.manager.switch(type);
 	}
+	setActiveInspectorType(type);
 	if (target) {
 		this.meta = meta || null;
 		try {
@@ -350,6 +352,7 @@ Inspector.close = function (this: typeof Inspector, type?: string) {
 		this.type = null;
 		this.meta = null;
 		this.manager.switch(null);
+		setActiveInspectorType(null);
 	}
 };
 

@@ -42,7 +42,11 @@ export const YamiIpc: YamiBridgeApi = {
 		updaterGetState: () => bridge.invoke.updaterGetState(),
 		updaterCheck: () => bridge.invoke.updaterCheck(),
 		updaterDownload: () => bridge.invoke.updaterDownload(),
-		updaterInstall: () => bridge.invoke.updaterInstall()
+		updaterInstall: () => bridge.invoke.updaterInstall(),
+		pluginInstall: (options) => bridge.invoke.pluginInstall(options),
+		pluginUninstall: (id: string) => bridge.invoke.pluginUninstall(id),
+		pluginListInstalled: () => bridge.invoke.pluginListInstalled(),
+		pluginDiscover: () => bridge.invoke.pluginDiscover()
 	},
 	sync: {
 		getServerState: () => bridge.sync.getServerState(),
@@ -65,6 +69,8 @@ export const YamiIpc: YamiBridgeApi = {
 		forceCloseWindow: () => bridge.send.forceCloseWindow(),
 		toggleFullScreen: () => bridge.send.toggleFullScreen(),
 		openPath: (targetPath: string) => bridge.send.openPath(targetPath),
+		openWithApplication: (command: string, args: string[]) =>
+			bridge.send.openWithApplication(command, args),
 		openVscode: (scriptPath: string, line: number, column: number) =>
 			bridge.send.openVscode(scriptPath, line, column),
 		showItemInFolder: (filePath: string) => bridge.send.showItemInFolder(filePath),

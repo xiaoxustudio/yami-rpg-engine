@@ -2,7 +2,7 @@ import { Data } from './data-object.ts';
 import { FileItem } from '@app/services/file-system/file-item.ts';
 import { File } from '@app/file/file-system-core.ts';
 import { Updater } from '@app/services/updater/updater.ts';
-import type { ParameterShape } from '@app/plugin/plugin.ts';
+import type { RuntimeMetaParameterShape } from '@app/plugins/runtime-meta';
 
 export const Meta = (function IIFE() {
 	const typeMapToGroupName = () => ({
@@ -38,7 +38,7 @@ export const Meta = (function IIFE() {
 		declare dataMap: Record<string, object> | null;
 		x: number | null = null;
 		y: number | null = null;
-		parameters: ParameterShape[] | null = null;
+		parameters: RuntimeMetaParameterShape[] | null = null;
 		declare langMap: {
 			active: string;
 			update(): { active: string; get(key: string | undefined): string };

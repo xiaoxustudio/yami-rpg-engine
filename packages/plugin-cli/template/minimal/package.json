@@ -1,0 +1,15 @@
+{
+	"name": "yami-plugin-__PLUGIN_SLUG__",
+	"version": "0.1.0",
+	"private": true,
+	"description": "__PLUGIN_DESCRIPTION__",
+	"type": "module",
+	"scripts": {
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {}
+}
