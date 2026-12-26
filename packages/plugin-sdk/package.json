@@ -2,21 +2,21 @@
 	"name": "@yami/plugin-sdk",
 	"version": "1.0.0",
 	"description": "Yami 编辑器扩展插件 SDK：manifest、扩展点契约、权限与生命周期类型（无框架依赖）",
-	"type": "module",
-	"types": "./src/index.ts",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/xiaoxustudio/yami-rpg-engine.git",
+		"directory": "packages/plugin-sdk"
+	},
 	"files": [
 		"src"
 	],
+	"type": "module",
+	"types": "./src/index.ts",
 	"exports": {
 		".": "./src/index.ts",
 		"./vue": "./src/vue.ts"
 	},
 	"publishConfig": {
 		"access": "public"
-	},
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/xiaoxustudio/yami-rpg-engine.git",
-		"directory": "packages/plugin-sdk"
 	}
 }
