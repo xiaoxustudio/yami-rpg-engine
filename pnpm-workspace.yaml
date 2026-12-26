@@ -1,6 +1,7 @@
 packages:
     - "packages/*"
     - "plugins/*"
+    - "examples/basic-plugin"
 
 allowBuilds:
     "@parcel/watcher": false

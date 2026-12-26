@@ -8,7 +8,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { yamiDevPlugins } from '../../vite/plugins/yami-dev-plugins.mts';
 
 const editorRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const demoDir = path.resolve(editorRoot, '../../examples/demo-plugin');
+const demoDir = path.resolve(editorRoot, '../../examples/basic-plugin');
 const demoEntry = path.join(demoDir, 'src', 'index.ts');
 
 function toFsUrl(file: string): string {
@@ -50,7 +50,7 @@ describe('yami-dev-plugins vite plugin', () => {
 
 	it('discovers plugin projects and exposes them through the virtual module', async () => {
 		const result = await server.transformRequest('virtual:yami-dev-plugins');
-		expect(result?.code).toContain('"demo.hello"');
+		expect(result?.code).toContain('"example.basic"');
 		expect(result?.code).toContain(JSON.stringify(toFsUrl(demoEntry)).slice(1, -1));
 		expect(result?.code).toContain('"entryUrl"');
 	});
@@ -124,14 +124,14 @@ describe('yami-dev-plugins vite plugin', () => {
 		const result = await server.transformRequest(toFsUrl(demoEntry));
 		expect(result?.code).toContain('import.meta.hot.accept');
 		expect(result?.code).toContain('yami:plugin-hot');
-		expect(result?.code).toContain('"demo.hello"');
+		expect(result?.code).toContain('"example.basic"');
 	});
 
 	it('resolves plugin imports of the SDK and local modules', async () => {
 		const result = await server.transformRequest(toFsUrl(demoEntry));
 		expect(result?.code).toContain('plugin-sdk/src/index.ts');
 		expect(result?.code).toContain('state.ts');
-		expect(result?.code).toContain('HelloPanel.vue');
+		expect(result?.code).toContain('BasicPanel.vue');
 	});
 
 	it('emits a manifest update event when package.json changes', async () => {
@@ -144,7 +144,7 @@ describe('yami-dev-plugins vite plugin', () => {
 		});
 		expect(call).toBeTruthy();
 		const payload = call?.[0] as { data?: { id?: string } } | undefined;
-		expect(payload?.data?.id).toBe('demo.hello');
+		expect(payload?.data?.id).toBe('example.basic');
 		send.mockRestore();
 	});
 

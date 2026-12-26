@@ -100,12 +100,12 @@ pnpm debug:template --inspect
 
 ```shell
 # 启动编辑器并挂载扩展（改插件源码即热更新）；菜单「窗口 → 扩展」查看
-pnpm dev:plugin --dir examples/demo-plugin
+pnpm dev:plugin --dir examples/basic-plugin
 
 # 仓库根 plugins/ 下的模板插件在开发态自动加载
 ```
 
-示例工程见 [`examples/demo-plugin`](./examples/demo-plugin)；TypeScript CLI 源码位于 `packages/plugin-cli/src`，由 `tsdown` 构建到 `dist`，首次使用或修改后执行 `pnpm run build:cli`。交互式脚手架：
+示例工程见 [`examples/basic-plugin`](./examples/basic-plugin)（新增面板与命令的基础扩展）；TypeScript CLI 源码位于 `packages/plugin-cli/src`，由 `tsdown` 构建到 `dist`，首次使用或修改后执行 `pnpm run build:cli`。交互式脚手架：
 
 ```shell
 pnpm ymext create --id acme.hello --name "Acme Hello" --dir examples/acme-hello --yes
@@ -115,13 +115,15 @@ pnpm ymext create --id template-arpg.damage-number --kind command --template-id 
 构建、校验、打包与仓库索引：
 
 ```shell
-pnpm ymext build --dir examples/demo-plugin
-pnpm ymext verify --dir examples/demo-plugin
-pnpm ymext pack --dir examples/demo-plugin
+pnpm ymext build --dir examples/basic-plugin
+pnpm ymext verify --dir examples/basic-plugin
+pnpm ymext pack --dir examples/basic-plugin
 pnpm ymext index --dir packages
 ```
 
 打包产物（`.ymext`，含完整性清单与可选 Ed25519 签名）可在编辑器「窗口 → 扩展 → 安装插件包…」中安装/更新，卸载会移除对应 profile 目录并清理偏好。插件作者指南与扩展点参考可用 `ymext docs` 生成；生产态经 `yami-plugin://` 协议与共享 import map 加载。
+
+`@yami/plugin-sdk` 与 `@yami/plugin-cli` 通过 GitHub Actions（`.github/workflows/release-plugin.yml`）发布到 npm：推送 `plugin-vX.Y.Z` tag（两个包版本号保持一致）或手动触发该 workflow 并填写 tag。
 
 ## 自行更新资源
 

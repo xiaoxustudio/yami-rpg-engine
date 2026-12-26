@@ -1,0 +1,22 @@
+{
+	"name": "yami-plugin-basic",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Yami 编辑器基础扩展插件示例：新增一个面板与一条命令",
+	"type": "module",
+	"scripts": {
+		"dev": "ymext dev",
+		"build": "ymext build",
+		"verify": "ymext verify",
+		"pack": "ymext pack",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@vitejs/plugin-vue": "^6.0.8",
+		"@yami/plugin-cli": "workspace:^",
+		"@yami/plugin-sdk": "workspace:^",
+		"typescript": "^6.0.3",
+		"vite": "^8.1.5",
+		"vue": "^3.6.0-rc.19"
+	}
+}

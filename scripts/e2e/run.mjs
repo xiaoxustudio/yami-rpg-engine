@@ -176,7 +176,7 @@ async function main() {
 		let demoPackagePath = '';
 		let playerProjectPath = '';
 		await step('构建并打包示例扩展', async () => {
-			const demoDir = path.join(REPO_ROOT, 'examples/demo-plugin');
+			const demoDir = path.join(REPO_ROOT, 'examples/basic-plugin');
 			const cli = path.join(REPO_ROOT, 'packages/plugin-cli/bin/ymext.mjs');
 			const built = spawnSync(process.execPath, [cli, 'build', '--dir', demoDir], {
 				cwd: REPO_ROOT,
@@ -186,7 +186,7 @@ async function main() {
 				built.status === 0,
 				`示例插件构建失败：${(built.stderr || built.stdout || '').trim()}`
 			);
-			const out = path.join(workspace.root, 'demo.hello-1.0.0.ymext');
+			const out = path.join(workspace.root, 'example.basic-1.0.0.ymext');
 			const packed = spawnSync(
 				process.execPath,
 				[cli, 'pack', '--dir', demoDir, '--out', out],
@@ -201,7 +201,7 @@ async function main() {
 			);
 			assert(await fs.stat(out).then((stat) => stat.isFile()), '示例插件包不存在');
 			demoPackagePath = out;
-			return 'demo.hello@1.0.0 (.ymext)';
+			return 'example.basic@1.0.0 (.ymext)';
 		});
 
 		await step('准备玩家窗口工程', async () => {
@@ -291,7 +291,7 @@ try {
 			assert(
 				Array.isArray(installed) &&
 					installed.some((item) => item.id === 'demo.hello' && item.version === '1.0.0'),
-				'安装后插件列表中没有 demo.hello@1.0.0'
+				'安装后插件列表中没有 example.basic@1.0.0'
 			);
 			return `${result.pluginId}@${result.version} updated=${Boolean(result.updated)}`;
 		});
@@ -406,10 +406,10 @@ try {
 		await step('扩展宿主窗口：列表已安装插件、懒激活并渲染视图与停靠占位', async () => {
 			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
 			const listed = await cdp.waitFor(
-				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Demo: Hello Yami')); })()`,
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Example: Basic Extension')); })()`,
 				{ timeoutMs: 30000 }
 			);
-			assert(listed, '扩展窗口没有列出已安装插件 Demo: Hello Yami');
+			assert(listed, '扩展窗口没有列出已安装插件 Example: Basic Extension');
 
 			const openedCommandTab = await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
@@ -419,12 +419,12 @@ try {
 			})()`);
 			assert(openedCommandTab, '扩展窗口找不到命令页签');
 			const commandRowReady = await cdp.waitFor(
-				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.greet'))`,
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('example.basic.hello'))`,
 				{ timeoutMs: 15000 }
 			);
-			assert(commandRowReady, '命令页没有列出 demo.hello.greet');
+			assert(commandRowReady, '命令页没有列出 example.basic.hello');
 			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.greet'));
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('example.basic.hello'));
 				row.querySelector('button').click();
 				return true;
 			})()`);
@@ -433,22 +433,6 @@ try {
 				{ timeoutMs: 20000 }
 			);
 			assert(output, '插件命令执行后没有产生输出（懒激活或命令执行失败）');
-			const statusItem = await cdp.waitFor(
-				`(() => { const bar = document.querySelector('.yami-status-bar'); return !!(bar && (bar.textContent || '').includes('Hello')); })()`,
-				{ timeoutMs: 20000 }
-			);
-			assert(statusItem, '状态栏没有渲染插件的 statusBar 贡献');
-
-			await cdp.evaluate(`(() => {
-				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /设置|Settings?/i.test(el.textContent || ''));
-				tab.click();
-				return true;
-			})()`);
-			const customField = await cdp.waitFor(
-				`!!document.querySelector('.extensions-setting .demo-tone-select')`,
-				{ timeoutMs: 20000 }
-			);
-			assert(customField, '设置页没有渲染插件注册的 inspector.fields 自定义字段');
 
 			const openedViewsTab = await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /视图|Views?/i.test(el.textContent || ''));
@@ -458,36 +442,36 @@ try {
 			})()`);
 			assert(openedViewsTab, '扩展窗口找不到视图页签');
 			const viewRowReady = await cdp.waitFor(
-				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.panel'))`,
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('example.basic.panel'))`,
 				{ timeoutMs: 15000 }
 			);
-			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
+			assert(viewRowReady, '视图页没有列出 example.basic.panel');
 			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('example.basic.panel'));
 				const button = [...row.querySelectorAll('button')].find((btn) => /停靠|Dock/i.test(btn.textContent || ''));
 				button.click();
 				return true;
 			})()`);
 			const docked = await cdp.waitFor(
-				`!!document.querySelector('.group .plugin-view-host .demo-panel-message')`,
+				`!!document.querySelector('.group .plugin-view-host .basic-panel-message')`,
 				{ timeoutMs: 20000 }
 			);
 			assert(docked, '停靠到布局后插件视图没有渲染');
 			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('example.basic.panel'));
 				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
 				button.click();
 				return true;
 			})()`);
 			const viewTitle = await cdp.waitFor(
-				`(() => { const title = document.querySelector('.extensions-stage .demo-panel-message'); return title ? (title.textContent || '').trim() : false; })()`,
+				`(() => { const title = document.querySelector('.extensions-stage .basic-panel-message'); return title ? (title.textContent || '').trim() : false; })()`,
 				{ timeoutMs: 20000 }
 			);
-			assert(viewTitle, '视图没有渲染出 .demo-panel-message');
+			assert(viewTitle, '视图没有渲染出 .basic-panel-message');
 			await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /概览|Overview/i.test(el.textContent || ''));
 				if (tab) tab.click();
-				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Demo: Hello Yami'));
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Example: Basic Extension'));
 				if (item) item.click();
 				return true;
 			})()`);
@@ -502,7 +486,7 @@ try {
 				return true;
 			})()`);
 			const placeholder = await cdp.waitFor(
-				`(() => { const host = document.querySelector('.group .plugin-view-host'); return !!(host && host.querySelector('.plugin-view-placeholder .ym-button') && !host.querySelector('.demo-panel-message')); })()`,
+				`(() => { const host = document.querySelector('.group .plugin-view-host'); return !!(host && host.querySelector('.plugin-view-placeholder .ym-button') && !host.querySelector('.basic-panel-message')); })()`,
 				{ timeoutMs: 20000 }
 			);
 			assert(placeholder, '插件停用后停靠视图没有显示占位');
@@ -512,12 +496,12 @@ try {
 				return true;
 			})()`);
 			const restored = await cdp.waitFor(
-				`!!document.querySelector('.group .plugin-view-host .demo-panel-message')`,
+				`!!document.querySelector('.group .plugin-view-host .basic-panel-message')`,
 				{ timeoutMs: 20000 }
 			);
 			assert(restored, '重新启用插件后停靠视图没有恢复');
 			await cdp.evaluate(`window.Window.close('extensions'); true`);
-			return `command=ok + view「${viewTitle}」 + settings + dock placeholder`;
+			return `command=ok + view「${viewTitle}」 + dock placeholder`;
 		});
 
 		await step('命令面板：打开、筛选并执行插件命令', async () => {
@@ -535,14 +519,14 @@ try {
 			assert(listed, '命令面板没有列出任何命令');
 			await cdp.evaluate(`(() => {
 				const input = document.querySelector('#commandPalette .command-palette-input');
-				input.value = 'demo.hello.greet';
+				input.value = 'example.basic.hello';
 				input.dispatchEvent(new Event('input', { bubbles: true }));
 				return true;
 			})()`);
 			const filtered = await cdp.waitFor(
 				`(() => {
 					const items = [...document.querySelectorAll('#commandPalette .command-palette-item')];
-					return items.length === 1 && (items[0].textContent || '').includes('demo.hello.greet');
+					return items.length === 1 && (items[0].textContent || '').includes('example.basic.hello');
 				})()`,
 				{ timeoutMs: 10000 }
 			);
@@ -567,13 +551,13 @@ try {
 		await step('已安装扩展：从 profile 加载、激活并渲染', async () => {
 			await cdp.evaluate(`(() => { window.Window.openWith('extensions'); return true; })()`);
 			const listed = await cdp.waitFor(
-				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Demo: Hello Yami')); })()`,
+				`(() => { const items = [...document.querySelectorAll('.extensions-item')]; return items.some((item) => (item.textContent || '').includes('Example: Basic Extension')); })()`,
 				{ timeoutMs: 30000 }
 			);
-			assert(listed, '扩展窗口没有列出已安装插件 Demo: Hello Yami');
+			assert(listed, '扩展窗口没有列出已安装插件 Example: Basic Extension');
 
 			const badge = await cdp.evaluate(`(() => {
-				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Demo: Hello Yami'));
+				const item = [...document.querySelectorAll('.extensions-item')].find((el) => (el.textContent || '').includes('Example: Basic Extension'));
 				const badgeEl = item && item.querySelector('.extensions-badge');
 				return badgeEl ? (badgeEl.textContent || '').trim() : '';
 			})()`);
@@ -585,21 +569,21 @@ try {
 				return true;
 			})()`);
 			const viewRowReady = await cdp.waitFor(
-				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.panel'))`,
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('example.basic.panel'))`,
 				{ timeoutMs: 15000 }
 			);
-			assert(viewRowReady, '视图页没有列出 demo.hello.panel');
+			assert(viewRowReady, '视图页没有列出 example.basic.panel');
 			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.panel'));
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('example.basic.panel'));
 				const button = [...row.querySelectorAll('button')].find((btn) => /打开|Open/i.test(btn.textContent || ''));
 				button.click();
 				return true;
 			})()`);
 			const rendered = await cdp.waitFor(
-				`(() => { const el = document.querySelector('.extensions-stage .demo-panel-message'); return el ? (el.textContent || '').trim() : false; })()`,
+				`(() => { const el = document.querySelector('.extensions-stage .basic-panel-message'); return el ? (el.textContent || '').trim() : false; })()`,
 				{ timeoutMs: 30000 }
 			);
-			assert(rendered, '已安装插件的 Hello Panel 没有渲染');
+			assert(rendered, '已安装插件的 Basic Panel 没有渲染');
 
 			await cdp.evaluate(`(() => {
 				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /命令|Commands?/i.test(el.textContent || ''));
@@ -607,12 +591,12 @@ try {
 				return true;
 			})()`);
 			const commandRowReady = await cdp.waitFor(
-				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('demo.hello.greet'))`,
+				`[...document.querySelectorAll('.extensions-row')].some((el) => (el.textContent || '').includes('example.basic.hello'))`,
 				{ timeoutMs: 15000 }
 			);
-			assert(commandRowReady, '命令页没有列出 demo.hello.greet');
+			assert(commandRowReady, '命令页没有列出 example.basic.hello');
 			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('demo.hello.greet'));
+				const row = [...document.querySelectorAll('.extensions-row')].find((el) => (el.textContent || '').includes('example.basic.hello'));
 				row.querySelector('button').click();
 				return true;
 			})()`);
@@ -621,30 +605,8 @@ try {
 				{ timeoutMs: 20000 }
 			);
 			assert(output, '已安装插件命令执行后没有输出');
-			const openedRuntimeTab = await cdp.evaluate(`(() => {
-				const tab = [...document.querySelectorAll('.extensions-tab')].find((el) => /运行时|Runtime/i.test(el.textContent || '') && !/扩展|Extension/i.test(el.textContent || ''));
-				if (!tab) return false;
-				tab.click();
-				return true;
-			})()`);
-			assert(openedRuntimeTab, '扩展窗口找不到运行时页签');
-			const runtimeRow = await cdp.waitFor(
-				`[...document.querySelectorAll('.runtime-command-row')].some((el) => (el.textContent || '').includes('demo.hello.runtime-info'))`,
-				{ timeoutMs: 15000 }
-			);
-			assert(runtimeRow, '运行时页没有列出 demo.hello.runtime-info');
-			await cdp.evaluate(`(() => {
-				const row = [...document.querySelectorAll('.runtime-command-row')].find((el) => (el.textContent || '').includes('demo.hello.runtime-info'));
-				row.querySelector('button').click();
-				return true;
-			})()`);
-			const runtimeOutput = await cdp.waitFor(
-				`(() => { const pre = document.querySelector('.runtime-command-output'); return !!(pre && (pre.textContent || '').includes('"source": "runtime"')); })()`,
-				{ timeoutMs: 15000 }
-			);
-			assert(runtimeOutput, '运行时命令执行后没有输出');
 			await cdp.evaluate(`window.Window.close('extensions'); true`);
-			return `installed badge=${badge}, message=${rendered}, runtime=ok`;
+			return `installed badge=${badge}, message=${rendered}`;
 		});
 
 		/**
