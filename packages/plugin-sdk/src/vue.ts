@@ -4,7 +4,7 @@ import type {
 	InspectorSectionContribution,
 	ViewContribution,
 	ViewLocation
-} from './index';
+} from './index.js';
 
 export type VueComponentLoader = () => Promise<Component | { default: Component }>;
 

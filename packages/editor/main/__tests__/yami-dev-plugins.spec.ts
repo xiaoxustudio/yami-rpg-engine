@@ -112,7 +112,9 @@ describe('yami-dev-plugins vite plugin', () => {
 			send.mockRestore();
 		} finally {
 			await configServer?.close();
-			fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+			await fs.promises
+				.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+				.catch(() => undefined);
 			if (previous === undefined) delete process.env.YAMI_PLUGIN_DIRS;
 			else process.env.YAMI_PLUGIN_DIRS = previous;
 		}
