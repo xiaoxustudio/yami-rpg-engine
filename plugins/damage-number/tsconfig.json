@@ -19,6 +19,7 @@
 		"src/**/*.ts",
 		"runtime/**/*.ts",
 		"vite.config.ts",
-		"../../packages/template-arpg/dist/Script/runtime.d.ts"
+		"../../packages/template-arpg/dist/Script/runtime.d.ts",
+		"ymext.config.ts"
 	]
 }

@@ -311,6 +311,9 @@ importers:
       '@vue/test-utils':
         specifier: ^2.4.11
         version: 2.6.0(@vue/compiler-dom@3.6.0-rc.19)(vue@3.6.0-rc.19(typescript@6.0.3))
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../plugin-cli
       '@yami/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit
@@ -390,6 +393,9 @@ importers:
 
   packages/plugin-cli:
     dependencies:
+      '@yami/plugin-sdk':
+        specifier: workspace:*
+        version: link:../plugin-sdk
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -435,6 +441,9 @@ importers:
       '@types/node':
         specifier: 22.20.1
         version: 22.20.1
+      '@yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../plugin-cli
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

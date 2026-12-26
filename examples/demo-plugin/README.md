@@ -50,4 +50,4 @@ export default defineConfig({
 });
 ```
 
-`yamiPlugin()` 会从 `package.json` 的 `yami.plugin` 读取入口（`devEntry`，默认 `src/index.ts`）与共享依赖清单，完成库模式构建、共享依赖外置到 `@yami-shared/*` 并生成 `dist/manifest.json`。
+`yamiPlugin()` 会从 `ymext.config.{ts,mts,cts,js,mjs,cjs,json}` 或 `package.json` 的 `yami.plugin` 读取入口（`devEntry`，默认 `src/index.ts`）与共享依赖清单，完成库模式构建、共享依赖外置到 `@yami-shared/*` 并生成 `dist/manifest.json`。

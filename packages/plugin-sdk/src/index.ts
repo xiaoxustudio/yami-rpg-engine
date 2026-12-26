@@ -148,7 +148,14 @@ export type ActivationEvent =
 	| `onCommand:${string}`
 	| (string & {});
 
-export interface CommandContribution {
+export interface LocalizableContribution {
+	i18nKey?: string;
+	titleKey?: string;
+	descriptionKey?: string;
+	labelKey?: string;
+}
+
+export interface CommandContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	category?: string;
@@ -169,7 +176,7 @@ export type ViewLocation =
 	| 'mainArea'
 	| (string & {});
 
-export interface ViewContribution {
+export interface ViewContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	description?: string;
@@ -181,7 +188,7 @@ export interface ViewContribution {
 	[key: string]: unknown;
 }
 
-export interface MenuContribution {
+export interface MenuContribution extends LocalizableContribution {
 	id?: string;
 	slot?: string;
 	command?: string;
@@ -194,19 +201,21 @@ export interface MenuContribution {
 	[key: string]: unknown;
 }
 
-export interface StatusBarContribution {
+export interface StatusBarContribution extends LocalizableContribution {
 	id?: string;
 	position?: 'left' | 'right';
 	text?: string;
 	icon?: string;
 	tooltip?: string;
+	textKey?: string;
+	tooltipKey?: string;
 	command?: string;
 	order?: number;
 	component?: unknown;
 	[key: string]: unknown;
 }
 
-export interface IconContribution {
+export interface IconContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	glyph?: string;
@@ -214,7 +223,7 @@ export interface IconContribution {
 	[key: string]: unknown;
 }
 
-export interface InspectorField {
+export interface InspectorField extends LocalizableContribution {
 	type: string;
 	id?: string;
 	title?: string;
@@ -224,7 +233,7 @@ export interface InspectorField {
 	[key: string]: unknown;
 }
 
-export interface InspectorSectionContribution {
+export interface InspectorSectionContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	target?: string;
@@ -259,7 +268,7 @@ export interface SettingsSchema {
 	required?: string[];
 }
 
-export interface SettingsContribution {
+export interface SettingsContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	description?: string;
@@ -268,7 +277,7 @@ export interface SettingsContribution {
 	[key: string]: unknown;
 }
 
-export interface ThemeContribution {
+export interface ThemeContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	kind?: 'dark' | 'light';
@@ -276,7 +285,7 @@ export interface ThemeContribution {
 	[key: string]: unknown;
 }
 
-export interface IdentifiedContribution {
+export interface IdentifiedContribution extends LocalizableContribution {
 	id: string;
 	title?: string;
 	description?: string;
@@ -289,9 +298,26 @@ export interface RuntimeParameterOption {
 	value: string | number | boolean;
 }
 
+export type RuntimeParameterType =
+	| 'string'
+	| 'number'
+	| 'boolean'
+	| 'option'
+	| 'file'
+	| 'color'
+	| 'variable'
+	| 'variable-getter'
+	| 'keycode'
+	| 'number[]'
+	| 'string[]'
+	| 'option[]'
+	| 'repeatable-group'
+	| 'param-list'
+	| (string & {});
+
 export interface RuntimeParameterSchema {
 	key: string;
-	type: string;
+	type: RuntimeParameterType;
 	title?: string;
 	titleKey?: string;
 	description?: string;
@@ -314,6 +340,11 @@ export interface RuntimeParameterSchema {
 	readonly?: boolean;
 	hidden?: boolean;
 	placeholder?: string;
+	label?: string;
+	filter?: string;
+	prefix?: string;
+	suffix?: string;
+	wrap?: boolean;
 	[k: string]: unknown;
 }
 
@@ -485,6 +516,9 @@ export interface PluginManifest {
 	engines?: PluginEngines;
 	permissions?: PluginPermission[];
 	activationEvents?: ActivationEvent[];
+	devEntry?: string;
+	displayNameKey?: string;
+	descriptionKey?: string;
 	dependencies?: Record<string, string>;
 	optionalDependencies?: Record<string, string>;
 	entries?: Record<string, string | undefined>;

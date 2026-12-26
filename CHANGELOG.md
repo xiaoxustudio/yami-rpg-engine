@@ -10,6 +10,7 @@
 
 ### Changed
 
+- 插件支持在项目根目录使用 `ymext.config.ts`（优先）及 `.mts`/`.cts`/`.js`/`.mjs`/`.cjs`/`.json` 定义 manifest（直接默认导出对象并用 `satisfies PluginManifest` 获得完整 `PluginManifest` 与扩展点贡献类型提示，也支持 `definePluginConfig` / `{ manifest }` / `{ plugin }`），配置文件优先于 `package.json` 的 `yami.plugin`；`ymext build`/`dev`/`verify`/`pack`、编辑器开发插件发现与模板插件组装统一读取配置并支持配置变更热更新；`ymext create` 各模板及仓库 `plugins/` 下全部插件统一改为类型化的 `ymext.config.ts`，插件源码直接导入配置 manifest
 - 移除内置示例插件 `yami.builtin.welcome` 及其欢迎页、示例设置/检查器字段、状态栏与主题贡献；原来的「网络」指令组迁移到独立插件 `plugins/network`（`runtime.commandGroups` + 7 个运行时脚本指令），核心引擎与编辑器移除网络指令实现、命令窗口、表单 composable 与默认命令组，并支持插件指令组在指令建议列表中显示为分组、`repeatable-group` 参数字段；修复插件指令组文件夹与组内指令被命令建议列表本地化逻辑覆盖成 `command.group:*` / `command.<guid>` 键名的问题
 - 编辑器扩展系统融合重构：manifest v2 引入 `kind`（editor / runtime / command / script）与 `template` 联动，模板插件可贡献 `runtime.plugins` / `runtime.commands` / `runtime.commandGroups` / `runtime.scripts`；新增运行时指令组贡献点，支持组内嵌套指令或 `groupId` 归组，并在编辑器运行时页、命令面板、模板组装与部署导出中统一管理
 - 移除旧版插件窗口（F9）、自定义指令窗口（F10）、JSDoc 插件元数据解析与旧版 `manifestVersion: 1` 插件兼容

@@ -32,6 +32,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "22.20.1",
+		"@yami/plugin-cli": "workspace:*",
 		"typescript": "catalog:",
 		"vite": "^8.1.5"
 	},

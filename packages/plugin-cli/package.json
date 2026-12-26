@@ -25,6 +25,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@yami/plugin-sdk": "workspace:*",
 		"commander": "^15.1.0",
 		"picocolors": "^1.1.1",
 		"prompts": "^2.4.2"

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { EXTENSION_POINTS } from '../../../plugin-sdk/src/index.ts';
+import { readPluginManifest } from '@yami/plugin-cli';
 
 const editorRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repoRoot = path.resolve(editorRoot, '../..');
@@ -29,7 +30,7 @@ describe('plugin tooling', () => {
 		expect(metadata.points.map((point) => point.id)).toEqual([...EXTENSION_POINTS]);
 	});
 
-	it('scaffolds a buildable plugin project with ymext create', () => {
+	it('scaffolds a buildable plugin project with ymext create', async () => {
 		const directory = path.join(repoRoot, `.tmp-scaffold-${Date.now()}`);
 		pendingCleanup.push(directory);
 		const created = spawnSync(
@@ -53,7 +54,9 @@ describe('plugin tooling', () => {
 		);
 		expect(created.status, created.stderr || created.stdout).toBe(0);
 		const pkg = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
-		expect(pkg.yami.plugin).toMatchObject({
+		expect(pkg.yami).toBeUndefined();
+		expect(fs.existsSync(path.join(directory, 'ymext.config.ts'))).toBe(true);
+		expect(await readPluginManifest(directory)).toMatchObject({
 			id: 'test.scaffold',
 			displayName: 'Test Scaffold',
 			version: '0.1.0'
@@ -67,6 +70,119 @@ describe('plugin tooling', () => {
 			encoding: 'utf8'
 		});
 		expect(built.status, built.stderr || built.stdout).toBe(0);
+		const verified = spawnSync(process.execPath, [pluginCli, 'verify', '--dir', directory], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(verified.status, verified.stderr || verified.stdout).toBe(0);
+	});
+
+	it('loads plugin manifests from ymex.config files and prefers config over package.json', async () => {
+		const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-plugin-config-'));
+		pendingCleanup.push(directory);
+		fs.writeFileSync(
+			path.join(directory, 'package.json'),
+			JSON.stringify({
+				name: 'config-plugin',
+				type: 'module',
+				yami: { plugin: { manifestVersion: 2, id: 'pkg.id', kind: 'editor' } }
+			})
+		);
+		const cases: Array<[string, string, string]> = [
+			[
+				'ymext.config.js',
+				"export default { manifestVersion: 2, id: 'cfg.js', kind: 'editor' };\n",
+				'cfg.js'
+			],
+			[
+				'ymext.config.mjs',
+				"export default { manifest: { manifestVersion: 2, id: 'cfg.mjs', kind: 'editor' } };\n",
+				'cfg.mjs'
+			],
+			[
+				'ymext.config.cjs',
+				"module.exports = { plugin: { manifestVersion: 2, id: 'cfg.cjs', kind: 'editor' } };\n",
+				'cfg.cjs'
+			],
+			[
+				'ymext.config.ts',
+				"export default () => ({ manifestVersion: 2, id: 'cfg.ts', kind: 'editor' });\n",
+				'cfg.ts'
+			],
+			[
+				'ymext.config.mts',
+				"export default { manifestVersion: 2, id: 'cfg.mts', kind: 'editor' } satisfies Record<string, unknown>;\n",
+				'cfg.mts'
+			],
+			[
+				'ymext.config.cts',
+				"module.exports = { yami: { plugin: { manifestVersion: 2, id: 'cfg.cts', kind: 'editor' } } };\n",
+				'cfg.cts'
+			],
+			[
+				'ymext.config.json',
+				JSON.stringify({
+					manifestVersion: 2,
+					id: 'cfg.json',
+					kind: 'editor'
+				}),
+				'cfg.json'
+			]
+		];
+		await cases.reduce(async (previous, [name, source, expected]) => {
+			await previous;
+			const file = path.join(directory, name);
+			fs.writeFileSync(file, source);
+			expect((await readPluginManifest(directory)).id, name).toBe(expected);
+			fs.rmSync(file);
+		}, Promise.resolve());
+		const jsFile = path.join(directory, 'ymext.config.js');
+		const tsFile = path.join(directory, 'ymext.config.ts');
+		fs.writeFileSync(
+			jsFile,
+			"export default { manifestVersion: 2, id: 'cfg.js', kind: 'editor' };\n"
+		);
+		fs.writeFileSync(
+			tsFile,
+			"export default { manifestVersion: 2, id: 'cfg.ts', kind: 'editor' };\n"
+		);
+		expect((await readPluginManifest(directory)).id).toBe('cfg.ts');
+		fs.rmSync(jsFile);
+		fs.rmSync(tsFile);
+	});
+
+	it('builds and verifies a plugin whose manifest is defined in ymex.config.ts', () => {
+		const directory = path.join(repoRoot, `.tmp-config-plugin-${Date.now()}`);
+		pendingCleanup.push(directory);
+		fs.mkdirSync(path.join(directory, 'src'), { recursive: true });
+		fs.writeFileSync(
+			path.join(directory, 'package.json'),
+			JSON.stringify({ name: 'config-plugin', type: 'module' })
+		);
+		fs.writeFileSync(path.join(directory, 'src/index.ts'), 'export default {};\n');
+		fs.writeFileSync(
+			path.join(directory, 'ymext.config.ts'),
+			`export default {
+	manifestVersion: 2,
+	id: 'test.config',
+	kind: 'editor',
+	displayName: 'Config Plugin',
+	version: '1.0.0',
+	engines: { editor: '^1.0.0', core: '^1.0.0', pluginApi: '^2.0.0' },
+	devEntry: './src/index.ts',
+	entries: { editor: './dist/editor.js' }
+};
+`
+		);
+		const built = spawnSync(process.execPath, [pluginCli, 'build', '--dir', directory], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+		expect(built.status, built.stderr || built.stdout).toBe(0);
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(directory, 'dist/manifest.json'), 'utf8')
+		) as { id?: string };
+		expect(manifest.id).toBe('test.config');
 		const verified = spawnSync(process.execPath, [pluginCli, 'verify', '--dir', directory], {
 			cwd: repoRoot,
 			encoding: 'utf8'

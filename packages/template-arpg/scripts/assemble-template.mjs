@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { readPluginManifest } from '@yami/plugin-cli';
 import { hashFile, zipFolder } from '../../../scripts/lib/resource-pack.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,14 +60,12 @@ function createRuntimeExtensions(templateId) {
 	};
 }
 
-function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
+async function collectTemplatePlugin(extensions, name, templateId, assembleDir) {
 	const pluginDir = path.join(REPO_ROOT, 'plugins', name);
-	const manifestPath = path.join(pluginDir, 'package.json');
-	if (!fs.existsSync(manifestPath)) {
-		throw new Error(`template plugin "${name}" is missing (${manifestPath})`);
+	if (!fs.existsSync(pluginDir)) {
+		throw new Error(`template plugin "${name}" is missing (${pluginDir})`);
 	}
-	const pluginPkg = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-	const manifest = pluginPkg?.yami?.plugin;
+	const manifest = await readPluginManifest(pluginDir);
 	if (
 		!manifest ||
 		typeof manifest !== 'object' ||
@@ -170,7 +169,10 @@ async function assemble() {
 	const plugins = Array.isArray(pkg.yami?.plugins) ? pkg.yami.plugins : [];
 	const templateId = typeof pkg.yami?.template === 'string' ? pkg.yami.template : '';
 	const extensions = createRuntimeExtensions(templateId);
-	for (const name of plugins) collectTemplatePlugin(extensions, name, templateId, assembleDir);
+	await plugins.reduce(async (previous, name) => {
+		await previous;
+		await collectTemplatePlugin(extensions, name, templateId, assembleDir);
+	}, Promise.resolve());
 	const dataDir = path.join(assembleDir, 'Data');
 	fs.mkdirSync(dataDir, { recursive: true });
 	fs.writeFileSync(

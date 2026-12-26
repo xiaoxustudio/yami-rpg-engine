@@ -59,6 +59,7 @@
 		"@vitejs/plugin-vue": "^6.0.8",
 		"@vitest/coverage-v8": "4.1.12",
 		"@vue/test-utils": "^2.4.11",
+		"@yami/plugin-cli": "workspace:*",
 		"@yami/ui-kit": "workspace:*",
 		"concurrently": "^10.0.3",
 		"cross-env": "^10.1.0",

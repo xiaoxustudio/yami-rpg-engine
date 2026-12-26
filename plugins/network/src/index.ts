@@ -1,9 +1,8 @@
 import { definePlugin, type PluginI18n, type PluginManifest } from '@yami/plugin-sdk';
-import pkg from '../package.json';
+import manifest from '../ymext.config';
 import { messages } from './i18n';
 
-const manifest = (pkg as { yami?: { plugin?: PluginManifest } }).yami?.plugin;
-const contributes = manifest?.contributes ?? {};
+const contributes: NonNullable<PluginManifest['contributes']> = manifest.contributes ?? {};
 
 interface LocalizedOption {
 	label?: string;

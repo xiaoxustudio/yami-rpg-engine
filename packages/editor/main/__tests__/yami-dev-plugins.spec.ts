@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
@@ -51,6 +53,69 @@ describe('yami-dev-plugins vite plugin', () => {
 		expect(result?.code).toContain('"demo.hello"');
 		expect(result?.code).toContain(JSON.stringify(toFsUrl(demoEntry)).slice(1, -1));
 		expect(result?.code).toContain('"entryUrl"');
+	});
+
+	it('discovers plugins whose manifest lives in ymex.config.ts and reloads on config change', async () => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yami-dev-plugin-config-'));
+		const previous = process.env.YAMI_PLUGIN_DIRS;
+		let configServer: ViteDevServer | null = null;
+		try {
+			fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+			fs.writeFileSync(
+				path.join(dir, 'package.json'),
+				JSON.stringify({ name: 'config-plugin', type: 'module' })
+			);
+			fs.writeFileSync(path.join(dir, 'src/index.ts'), 'export default {};\n');
+			const writeConfig = (id: string): void => {
+				fs.writeFileSync(
+					path.join(dir, 'ymext.config.ts'),
+					`export default { manifestVersion: 2, id: '${id}', kind: 'editor', devEntry: './src/index.ts', entries: { editor: './dist/editor.js' } };\n`
+				);
+			};
+			writeConfig('config.hello');
+			process.env.YAMI_PLUGIN_DIRS = dir;
+			configServer = await createServer({
+				root: editorRoot,
+				configFile: false,
+				logLevel: 'silent',
+				plugins: [vue(), yamiDevPlugins()],
+				resolve: {
+					alias: {
+						'@yami/plugin-sdk/vue': path.join(editorRoot, '../plugin-sdk/src/vue.ts'),
+						'@yami/plugin-sdk': path.join(editorRoot, '../plugin-sdk/src/index.ts')
+					}
+				},
+				server: {
+					middlewareMode: true,
+					hmr: false,
+					fs: { strict: false }
+				},
+				appType: 'custom'
+			});
+			const result = await configServer.transformRequest('virtual:yami-dev-plugins');
+			expect(result?.code).toContain('"config.hello"');
+			expect(result?.code).toContain('"entryUrl"');
+			const send = vi.spyOn(configServer.ws, 'send');
+			writeConfig('config.updated');
+			configServer.watcher.emit('change', path.join(dir, 'ymext.config.ts'));
+			await vi.waitFor(
+				() => {
+					const call = send.mock.calls.find(
+						(args) => (args[0] as { event?: string })?.event === 'yami:plugin-manifest'
+					);
+					expect((call?.[0] as { data?: { id?: string } } | undefined)?.data?.id).toBe(
+						'config.updated'
+					);
+				},
+				{ timeout: 10000 }
+			);
+			send.mockRestore();
+		} finally {
+			await configServer?.close();
+			fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+			if (previous === undefined) delete process.env.YAMI_PLUGIN_DIRS;
+			else process.env.YAMI_PLUGIN_DIRS = previous;
+		}
 	});
 
 	it('injects a self-accepting HMR boundary into the plugin entry', async () => {

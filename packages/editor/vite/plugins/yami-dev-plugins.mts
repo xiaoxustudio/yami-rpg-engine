@@ -1,6 +1,7 @@
 import type { Plugin, ResolvedConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PLUGIN_CONFIG_FILES, hasPluginManifestSource, readPluginManifest } from '@yami/plugin-cli';
 
 const VIRTUAL_ID = 'virtual:yami-dev-plugins';
 const RESOLVED_ID = '\0virtual:yami-dev-plugins';
@@ -10,24 +11,6 @@ interface DevPluginInfo {
 	dir: string;
 	entryFile?: string;
 	manifest: Record<string, unknown>;
-}
-
-function readJson(file: string): unknown {
-	try {
-		return JSON.parse(fs.readFileSync(file, 'utf8'));
-	} catch {
-		return undefined;
-	}
-}
-
-function readPluginManifest(dir: string): Record<string, unknown> | null {
-	const pkg = readJson(path.join(dir, 'package.json'));
-	if (!pkg || typeof pkg !== 'object') return null;
-	const yami = (pkg as { yami?: unknown }).yami;
-	if (!yami || typeof yami !== 'object') return null;
-	const plugin = (yami as { plugin?: unknown }).plugin;
-	if (!plugin || typeof plugin !== 'object') return null;
-	return plugin as Record<string, unknown>;
 }
 
 function resolveEntry(dir: string, manifest: Record<string, unknown>): string | null {
@@ -78,14 +61,14 @@ function collectPluginDirs(spec: string | undefined, roots: string[]): string[] 
 		if (!entryText) continue;
 		const dir = resolveInputDir(entryText, roots);
 		if (!dir) continue;
-		if (readPluginManifest(dir)) {
+		if (hasPluginManifestSource(dir)) {
 			push(dir);
 			continue;
 		}
 		for (const child of fs.readdirSync(dir, { withFileTypes: true })) {
 			if (!child.isDirectory()) continue;
 			const childDir = path.join(dir, child.name);
-			if (readPluginManifest(childDir)) push(childDir);
+			if (hasPluginManifestSource(childDir)) push(childDir);
 		}
 	}
 	return dirs;
@@ -95,11 +78,11 @@ function toFsUrl(file: string): string {
 	return '/@fs/' + file.replace(/\\/g, '/').replace(/^\/+/, '');
 }
 
-function discover(
+async function discover(
 	rawSpec: string | undefined,
 	roots: string[],
 	defaultDirs: string[] = []
-): DevPluginInfo[] {
+): Promise<DevPluginInfo[]> {
 	const result: DevPluginInfo[] = [];
 	const ids = new Set<string>();
 	const dirs = [...collectPluginDirs(rawSpec, roots)];
@@ -110,9 +93,23 @@ function discover(
 		seen.add(normalized);
 		dirs.push(normalized);
 	}
-	for (const dir of dirs) {
-		const manifest = readPluginManifest(dir);
-		if (!manifest) continue;
+	const loaded = await Promise.all(
+		dirs.map(async (dir) => {
+			if (!hasPluginManifestSource(dir)) return null;
+			try {
+				return { dir, manifest: await readPluginManifest(dir) };
+			} catch (error) {
+				console.warn(
+					`[yami] 无法读取插件配置，已跳过：${dir}`,
+					error instanceof Error ? error.message : error
+				);
+				return null;
+			}
+		})
+	);
+	for (const entry of loaded) {
+		if (!entry) continue;
+		const { dir, manifest } = entry;
 		const id = typeof manifest.id === 'string' ? manifest.id : '';
 		if (!id) {
 			console.warn(`[yami] 插件目录缺少 manifest.id，已跳过：${dir}`);
@@ -147,11 +144,11 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 	return {
 		name: 'yami-dev-plugins',
 
-		configResolved(resolved) {
+		async configResolved(resolved) {
 			config = resolved;
 			const repoRoot = path.resolve(resolved.root, '../..');
 			const defaults = collectPluginDirs(path.join(repoRoot, 'plugins'), [repoRoot]);
-			plugins = discover(
+			plugins = await discover(
 				process.env[envVar],
 				[process.cwd(), resolved.root, repoRoot],
 				defaults
@@ -176,14 +173,23 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 					server.config.server.fs.allow.push(plugin.dir);
 				}
 			}
-			const refreshManifest = (file: string): void => {
-				if (path.basename(file) !== 'package.json') return;
+			const refreshManifest = async (file: string): Promise<void> => {
+				const base = path.basename(file);
+				if (base !== 'package.json' && !PLUGIN_CONFIG_FILES.includes(base)) return;
 				const dir = path.resolve(path.dirname(file));
 				const index = plugins.findIndex((entry) => path.resolve(entry.dir) === dir);
 				if (index === -1) return;
 				const previous = plugins[index];
-				const manifest = readPluginManifest(dir);
-				if (!manifest) return;
+				let manifest: Record<string, unknown>;
+				try {
+					manifest = await readPluginManifest(dir);
+				} catch (error) {
+					console.warn(
+						`[yami] 插件 manifest 更新失败：${dir}`,
+						error instanceof Error ? error.message : error
+					);
+					return;
+				}
 				const id = typeof manifest.id === 'string' ? manifest.id : '';
 				if (!id) return;
 				const entryFile = resolveEntry(dir, manifest) ?? undefined;
@@ -206,7 +212,9 @@ export function yamiDevPlugins(options: YamiDevPluginsOptions = {}): Plugin {
 					timestamp: true
 				});
 			};
-			server.watcher.on('change', refreshManifest);
+			server.watcher.on('change', (file) => {
+				void refreshManifest(file);
+			});
 		},
 
 		resolveId(id) {

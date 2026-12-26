@@ -100,6 +100,8 @@ pnpm debug:template --inspect
 
 非 `editor` 插件必须声明 `template`（如 `template-arpg`），并可沿用现有指令注册方式（`ctx.commands.register` / `contributes.commands`、`ctx.register('runtime.commands', ...)` / `contributes['runtime.commands']`）。旧版 `manifestVersion: 1` 插件不兼容，会被直接拒绝。编辑器只在「窗口 → 扩展」中管理扩展，原「插件」「指令」独立窗口与 JSDoc 插件解析已移除；运行时页里编辑的模板插件参数与指令启停写回工程 `Data/plugins.json` / `Data/commands.json`，与模板运行时共用同一份配置。
 
+插件 manifest 优先放在项目根目录的 `ymext.config.ts`（也支持 `.mts`/`.cts`/`.js`/`.mjs`/`.cjs`/`.json`，同时存在时按此顺序取第一个），直接默认导出对象并用 `satisfies PluginManifest`（来自 `@yami/plugin-sdk`）即可获得完整的 manifest 与扩展点贡献类型提示；也支持 `definePluginConfig` 包裹、`{ manifest }` 或 `{ plugin }` 形式。配置文件存在时优先于 `package.json` 的 `yami.plugin`，旧写法继续兼容；`ymext create` 模板默认生成 `ymext.config.ts`，仓库 `plugins/` 下全部插件已统一使用 `ymext.config.ts`。
+
 `template-arpg` 的插件已迁移到仓库根目录 [`plugins/`](./plugins)（根 pnpm workspace 的 monorepo 成员）下按独立包维护，编写格式与 `ymext create --template minimal` 一致：`src/index.ts` 用 `definePlugin` 注册编辑器扩展与运行时元数据，`src/i18n.ts` 通过扩展内置 i18n（`ctx.i18n.addMessages` / `ctx.i18n.t`）手动注册语义化键名，contributions 在 manifest 中通过 `i18nKey` / `titleKey` / `descriptionKey` / `labelKey` 声明对应的 i18n 字段，不再生成带 GUID 的消息键，`runtime/` 下的模板运行时脚本同样采用 `definePlugin({ name, activate(ctx) { ctx.register('script', { ... }) } })` 写法，`assets/` 存放模板资源；构建时按 manifest 贡献路径生成 `dist/template/Assets/Extensions/<plugin>/...`，模板组装注入负载并生成 `Data/runtime-plugins.json` 供模板运行时加载脚本参数定义与指令/脚本元数据。
 
 ```shell
