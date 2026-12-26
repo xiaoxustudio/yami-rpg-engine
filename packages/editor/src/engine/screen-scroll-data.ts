@@ -1,4 +1,4 @@
-import { elementDataOf } from '@yami/ui-kit';
+import { elementDataOf } from '@open-yami/ui-kit';
 
 export interface ScreenScrollData {
 	rawScrollLeft: number;

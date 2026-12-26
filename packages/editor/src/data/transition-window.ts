@@ -4,7 +4,7 @@ import {
 	radioProxyMap,
 	type RadioProxyElement,
 	type TreeListHost
-} from '@yami/ui-kit';
+} from '@open-yami/ui-kit';
 import { getEasingPointsHandles, getEasingWindowHandles } from '@app/composables/easing-handles';
 import { getRelativeCoords, relate } from '@app/utils/element-utils';
 import { Window } from '@app/tools/window-object.ts';

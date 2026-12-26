@@ -1,4 +1,4 @@
-import type { PageManagerApi } from '@yami/ui-kit';
+import type { PageManagerApi } from '@open-yami/ui-kit';
 import {
 	Layout,
 	setItemPage,

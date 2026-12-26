@@ -25,7 +25,7 @@ import TextBox from '@app/components/common/TextBox.vue';
 import { sceneNodes } from '@app/composables/scene-nodes';
 import TreeList from '@app/components/common/TreeList.vue';
 import { treeListOf } from '@app/components/tree-list.ts';
-import { getListConfig } from '@yami/ui-kit';
+import { getListConfig } from '@open-yami/ui-kit';
 import { objectDragRef, writeObjectDrag } from '@app/services/ai/object-drag.ts';
 import {
 	callSetRecursiveStates,

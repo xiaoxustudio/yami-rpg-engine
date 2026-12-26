@@ -1,1 +1,1 @@
-export * from '@yami/plugin-sdk/vue';
+export * from '@open-yami/plugin-sdk/vue';

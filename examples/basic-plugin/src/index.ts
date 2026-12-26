@@ -1,4 +1,4 @@
-import { definePlugin } from '@yami/plugin-sdk';
+import { definePlugin } from '@open-yami/plugin-sdk';
 import { basicState, resetBasicState } from './state';
 
 const COMMAND_ID = 'example.basic.hello';

@@ -1,4 +1,4 @@
-import type { PluginManifest } from '@yami/plugin-sdk';
+import type { PluginManifest } from '@open-yami/plugin-sdk';
 
 export default {
 	manifestVersion: 2,

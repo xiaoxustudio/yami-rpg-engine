@@ -1,5 +1,5 @@
 {
-	"name": "@yami/export-electron",
+	"name": "@open-yami/export-electron",
 	"version": "1.0.0",
 	"description": "Yami RPG Player 应用壳子包（electron-vite）",
 	"author": "Yami",
@@ -22,8 +22,8 @@
 		"steamworks.js": "^0.4.0"
 	},
 	"devDependencies": {
+		"@open-yami/template-arpg": "workspace:*",
 		"@types/node": "^22.19.19",
-		"@yami/template-arpg": "workspace:*",
 		"electron": "catalog:",
 		"electron-builder": "^25.1.8",
 		"electron-vite": "^5.0.0",

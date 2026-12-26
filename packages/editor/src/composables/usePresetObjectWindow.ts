@@ -1,11 +1,11 @@
-import { treeRowCount, treeRowItemAt } from '@yami/ui-kit';
+import { treeRowCount, treeRowItemAt } from '@open-yami/ui-kit';
 import { presetObjectNodes } from '@app/composables/window-nodes';
 import type { ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';
 import { getFocus, on, read, write } from '@app/utils/element-utils';
 import { controlApiOfElement } from '@app/utils/control-instance';
 import { treeListOf } from '@app/components/tree-list.ts';
-import type { TreeListHost } from '@yami/ui-kit';
+import type { TreeListHost } from '@open-yami/ui-kit';
 import { Data } from '@app/data/data-object.ts';
 import { Scene } from '@app/scene/scene-window.ts';
 

@@ -22,7 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TARGETS = [
 	{
 		name: 'editor',
-		package: '@yami/editor',
+		package: '@open-yami/editor',
 		args: [
 			'exec',
 			'vitest',
@@ -39,7 +39,7 @@ const TARGETS = [
 	},
 	{
 		name: 'ui-kit',
-		package: '@yami/ui-kit',
+		package: '@open-yami/ui-kit',
 		args: ['exec', 'vitest', 'run', '--coverage'],
 		summary: join(ROOT, 'packages/ui-kit/coverage/coverage-summary.json')
 	}

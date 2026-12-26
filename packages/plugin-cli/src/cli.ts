@@ -247,7 +247,7 @@ function devCommand(pluginDir: string, editorDir = EDITOR_DIR): void {
 	if (!previous.includes(pluginDir)) previous.unshift(pluginDir);
 	env.YAMI_PLUGIN_DIRS = previous.filter(Boolean).join(path.delimiter);
 	const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
-	const child = spawn(pnpm, ['-F', '@yami/editor', 'dev'], {
+	const child = spawn(pnpm, ['-F', '@open-yami/editor', 'dev'], {
 		cwd: editorDir,
 		env,
 		stdio: 'inherit',
@@ -360,12 +360,12 @@ pnpm dev
 }
 \`\`\`
 
-首选在项目根目录创建 \`ymext.config.ts\`（也支持 \`.mts\`/\`.cts\`/\`.js\`/\`.mjs\`/\`.cjs\`/\`.json\`，同时存在时按此顺序取第一个），直接默认导出 manifest 对象并用 \`satisfies PluginManifest\`（来自 \`@yami/plugin-sdk\`）获得完整 manifest 与扩展点贡献类型提示；也支持 \`definePluginConfig\` 包裹及 \`{ manifest }\` / \`{ plugin }\` / \`{ yami: { plugin } }\`。配置文件存在时优先于 \`package.json\` 的 \`yami.plugin\`。\n\n\`kind\` 支持 \`editor\`（编辑器扩展）、\`runtime\`（模板运行时插件）、\`command\`（模板指令）、\`script\`（模板场景/界面脚本）。后三者必须声明 \`template\`（例如 \`template-arpg\`），负载通过 \`entries.template\` 指向 \`template/<lang>/...\`。旧版 \`manifestVersion: 1\` 插件会被直接拒绝。
+首选在项目根目录创建 \`ymext.config.ts\`（也支持 \`.mts\`/\`.cts\`/\`.js\`/\`.mjs\`/\`.cjs\`/\`.json\`，同时存在时按此顺序取第一个），直接默认导出 manifest 对象并用 \`satisfies PluginManifest\`（来自 \`@open-yami/plugin-sdk\`）获得完整 manifest 与扩展点贡献类型提示；也支持 \`definePluginConfig\` 包裹及 \`{ manifest }\` / \`{ plugin }\` / \`{ yami: { plugin } }\`。配置文件存在时优先于 \`package.json\` 的 \`yami.plugin\`。\n\n\`kind\` 支持 \`editor\`（编辑器扩展）、\`runtime\`（模板运行时插件）、\`command\`（模板指令）、\`script\`（模板场景/界面脚本）。后三者必须声明 \`template\`（例如 \`template-arpg\`），负载通过 \`entries.template\` 指向 \`template/<lang>/...\`。旧版 \`manifestVersion: 1\` 插件会被直接拒绝。
 
 ## 入口
 
 \`\`\`ts
-import { definePlugin } from '@yami/plugin-sdk';
+import { definePlugin } from '@open-yami/plugin-sdk';
 
 export default definePlugin({
   activate(ctx) {
@@ -453,7 +453,7 @@ pnpm dev</pre>
   "entries": { "editor": "./dist/editor.js" }
 }</pre>
 <h2>入口</h2>
-<pre>import { definePlugin } from '@yami/plugin-sdk';
+<pre>import { definePlugin } from '@open-yami/plugin-sdk';
 
 export default definePlugin({
   activate(ctx) {
@@ -463,7 +463,7 @@ export default definePlugin({
 });</pre>
 <p>每次激活创建独立 <code>Scope</code>；停用依次 abort → deactivate → 释放作用域 → 回退声明式贡献。状态机：inactive / activating / active / deactivating / failed / incompatible。</p>
 <p><code>kind</code> 支持 <code>editor</code>（编辑器扩展）、<code>runtime</code>（模板运行时插件）、<code>command</code>（模板指令）、<code>script</code>（模板场景/界面脚本）。后三者必须声明 <code>template</code>（例如 <code>template-arpg</code>），负载通过 <code>entries.template</code> 指向 <code>template/&lt;lang&gt;/...</code>，通过 <code>runtime.plugins</code> / <code>runtime.commands</code> / <code>runtime.commandGroups</code> / <code>runtime.scripts</code> 注册；旧版 manifestVersion: 1 插件不兼容。模板仓库在 <code>template-arpg</code> 的 <code>yami.plugins</code> 中声明插件仓库列表，组装时从仓库根 <code>plugins/</code> 注入对应语言负载。</p>
-<p>插件 manifest 优先放在项目根目录的 <code>ymext.config.ts</code>（也支持 <code>.mts</code>/<code>.cts</code>/<code>.js</code>/<code>.mjs</code>/<code>.cjs</code>/<code>.json</code>），直接默认导出对象并用 <code>satisfies PluginManifest</code>（来自 <code>@yami/plugin-sdk</code>）获得完整类型提示；也仍支持 <code>package.json</code> 的 <code>yami.plugin</code>，两者同时存在时以配置文件为准。</p>
+<p>插件 manifest 优先放在项目根目录的 <code>ymext.config.ts</code>（也支持 <code>.mts</code>/<code>.cts</code>/<code>.js</code>/<code>.mjs</code>/<code>.cjs</code>/<code>.json</code>），直接默认导出对象并用 <code>satisfies PluginManifest</code>（来自 <code>@open-yami/plugin-sdk</code>）获得完整类型提示；也仍支持 <code>package.json</code> 的 <code>yami.plugin</code>，两者同时存在时以配置文件为准。</p>
 <h2>扩展点</h2>
 <p>共 ${points.length} 个扩展点，详见 <a href="extension-points.html">扩展点参考</a> 或 <a href="extension-points.md">Markdown 版本</a>。</p>
 <h2>HMR</h2>

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { readPluginManifest } from '@yami/plugin-cli';
+import { readPluginManifest } from '@open-yami/plugin-cli';
 import { hashFile, zipFolder } from '../../../scripts/lib/resource-pack.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

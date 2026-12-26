@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMDetailSummary } from '@yami/ui-kit';
+import { YMDetailSummary } from '@open-yami/ui-kit';
 
 interface Props {
 	id?: string;

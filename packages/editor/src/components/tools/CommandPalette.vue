@@ -55,8 +55,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { CommandContribution, Disposable, RuntimeCommandSchema } from '@yami/plugin-sdk';
-import type { ContributionRecord, PluginHost, PluginRecordSnapshot } from '@yami/plugin-host';
+import type { CommandContribution, Disposable, RuntimeCommandSchema } from '@open-yami/plugin-sdk';
+import type { ContributionRecord, PluginHost, PluginRecordSnapshot } from '@open-yami/plugin-host';
 import TitleBar from '@app/components/common/TitleBar.vue';
 import WindowFrame from '@app/components/common/WindowFrame.vue';
 import { Toast } from '@app/components/toast';

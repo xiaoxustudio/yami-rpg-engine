@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { defineComponent, h, provide } from 'vue';
 import { mount } from '@vue/test-utils';
-import { WINDOW_LOCALIZE_KEY } from '@yami/ui-kit';
+import { WINDOW_LOCALIZE_KEY } from '@open-yami/ui-kit';
 import Font from '@app/components/tools/Font.vue';
 import FontSize from '@app/components/tools/FontSize.vue';
 import TextPosition from '@app/components/tools/TextPosition.vue';

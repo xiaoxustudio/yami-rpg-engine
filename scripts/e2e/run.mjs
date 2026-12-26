@@ -88,7 +88,7 @@ function assert(condition, message) {
 async function ensureBuild() {
 	if (!options.build) return '跳过（--no-build）';
 	const started = Date.now();
-	const run = spawnSync('pnpm', ['-F', '@yami/editor', 'build:vite'], {
+	const run = spawnSync('pnpm', ['-F', '@open-yami/editor', 'build:vite'], {
 		cwd: REPO_ROOT,
 		stdio: 'inherit',
 		shell: process.platform === 'win32'
@@ -106,7 +106,7 @@ async function ensureArtifacts() {
 		const target = path.join(EDITOR_DIR, relative);
 		await fs.access(target).catch(() => {
 			throw new Error(
-				`缺少构建产物 packages/editor/${relative}；先跑 \`pnpm -F @yami/editor build:vite\` 或去掉 --no-build`
+				`缺少构建产物 packages/editor/${relative}；先跑 \`pnpm -F @open-yami/editor build:vite\` 或去掉 --no-build`
 			);
 		});
 	}

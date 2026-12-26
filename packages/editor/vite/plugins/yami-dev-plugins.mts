@@ -1,7 +1,11 @@
 import type { Plugin, ResolvedConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLUGIN_CONFIG_FILES, hasPluginManifestSource, readPluginManifest } from '@yami/plugin-cli';
+import {
+	PLUGIN_CONFIG_FILES,
+	hasPluginManifestSource,
+	readPluginManifest
+} from '@open-yami/plugin-cli';
 
 const VIRTUAL_ID = 'virtual:yami-dev-plugins';
 const RESOLVED_ID = '\0virtual:yami-dev-plugins';

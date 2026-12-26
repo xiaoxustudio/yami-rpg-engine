@@ -1,1 +1,1 @@
-export * from '@yami/plugin-host';
+export * from '@open-yami/plugin-host';

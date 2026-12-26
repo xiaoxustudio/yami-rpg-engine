@@ -1,4 +1,4 @@
-import { treeRowCount, treeRowItemAt, type TreeListHost } from '@yami/ui-kit';
+import { treeRowCount, treeRowItemAt, type TreeListHost } from '@open-yami/ui-kit';
 import { presetElementNodes } from '@app/composables/window-nodes';
 import type { ControlApi } from '@app/composables/control-refs';
 import { getWindowStore } from '@app/stores/window';

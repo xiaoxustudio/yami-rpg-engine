@@ -1,4 +1,4 @@
-import type { PluginInfo, ProjectSummary } from '@yami/plugin-sdk';
+import type { PluginInfo, ProjectSummary } from '@open-yami/plugin-sdk';
 
 export interface SandboxCoreInfo {
 	editor: string;

@@ -1,5 +1,5 @@
-import type { Disposable, ThemeContribution } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import type { Disposable, ThemeContribution } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 import { getTitleStore } from '@app/stores/title';
 
 export interface PluginThemeEntry {

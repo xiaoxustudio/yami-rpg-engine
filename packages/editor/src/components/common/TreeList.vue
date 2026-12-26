@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
 import type { VNode } from 'vue';
-import { YMTreeList, type TreeRowClassChange } from '@yami/ui-kit';
+import { YMTreeList, type TreeRowClassChange } from '@open-yami/ui-kit';
 import { on } from '@app/utils/element-utils';
 import { treeListOf, type TreeListElement } from '@app/components/tree-list.ts';
 

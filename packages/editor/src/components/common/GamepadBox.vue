@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { YMGamepadBox } from '@yami/ui-kit';
+import { YMGamepadBox } from '@open-yami/ui-kit';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 interface Props {

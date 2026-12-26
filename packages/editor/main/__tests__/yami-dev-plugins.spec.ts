@@ -29,8 +29,8 @@ describe('yami-dev-plugins vite plugin', () => {
 			plugins: [vue(), yamiDevPlugins()],
 			resolve: {
 				alias: {
-					'@yami/plugin-sdk/vue': path.join(editorRoot, '../plugin-sdk/src/vue.ts'),
-					'@yami/plugin-sdk': path.join(editorRoot, '../plugin-sdk/src/index.ts')
+					'@open-yami/plugin-sdk/vue': path.join(editorRoot, '../plugin-sdk/src/vue.ts'),
+					'@open-yami/plugin-sdk': path.join(editorRoot, '../plugin-sdk/src/index.ts')
 				}
 			},
 			server: {
@@ -81,8 +81,11 @@ describe('yami-dev-plugins vite plugin', () => {
 				plugins: [vue(), yamiDevPlugins()],
 				resolve: {
 					alias: {
-						'@yami/plugin-sdk/vue': path.join(editorRoot, '../plugin-sdk/src/vue.ts'),
-						'@yami/plugin-sdk': path.join(editorRoot, '../plugin-sdk/src/index.ts')
+						'@open-yami/plugin-sdk/vue': path.join(
+							editorRoot,
+							'../plugin-sdk/src/vue.ts'
+						),
+						'@open-yami/plugin-sdk': path.join(editorRoot, '../plugin-sdk/src/index.ts')
 					}
 				},
 				server: {

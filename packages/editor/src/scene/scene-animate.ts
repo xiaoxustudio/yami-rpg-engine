@@ -1,4 +1,4 @@
-import { elementDataOf } from '@yami/ui-kit';
+import { elementDataOf } from '@open-yami/ui-kit';
 import { sceneNodes } from '@app/composables/scene-nodes';
 import { addClass, removeClass, hasClass } from '@app/utils/element-utils.ts';
 import { Inspector } from '@app/inspector/inspector.ts';

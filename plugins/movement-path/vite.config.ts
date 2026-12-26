@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { yamiPlugin } from '@yami/plugin-cli';
+import { yamiPlugin } from '@open-yami/plugin-cli';
 
 export default defineConfig({
 	plugins: [yamiPlugin()]

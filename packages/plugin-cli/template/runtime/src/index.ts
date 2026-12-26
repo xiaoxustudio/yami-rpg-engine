@@ -1,4 +1,4 @@
-import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
+import { definePlugin, type PluginManifest } from '@open-yami/plugin-sdk';
 import pkg from '../package.json';
 
 const manifest = (pkg as { yami?: { plugin?: PluginManifest } }).yami?.plugin;

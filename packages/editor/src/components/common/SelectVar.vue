@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { defVar, elementDataOf, YMSelectVar, setElementCapabilities } from '@yami/ui-kit';
+import { defVar, elementDataOf, YMSelectVar, setElementCapabilities } from '@open-yami/ui-kit';
 import { Select } from '@app/components/select-list.ts';
 import CustomBox from '@app/components/common/CustomBox.vue';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';

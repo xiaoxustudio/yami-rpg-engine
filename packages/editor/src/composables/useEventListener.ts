@@ -12,7 +12,7 @@ export interface UseEventListenerOptions {
  * **只在组件的 setup 期调用**：内部用了 `onMounted` / `onBeforeUnmount`，脱离组件作用域调用
  * 会静默什么都不挂，因此不要放进异步回调或事件处理器里。
  *
- * 与 `@yami/ui-kit` 的同名 composable 是两份实现，口径与测试必须同步。
+ * 与 `@open-yami/ui-kit` 的同名 composable 是两份实现，口径与测试必须同步。
  *
  * @param target 监听目标。支持 `MaybeRefOrGetter`——绑定尚为 `null` 的模板 ref 时必须这么传。
  * @param type 事件名。

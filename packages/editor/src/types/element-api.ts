@@ -1,1 +1,1 @@
-export type { YamiElement, YamiElementApi, YamiListElement } from '@yami/ui-kit';
+export type { YamiElement, YamiElementApi, YamiListElement } from '@open-yami/ui-kit';

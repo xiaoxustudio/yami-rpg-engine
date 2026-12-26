@@ -200,14 +200,14 @@ const templateSpecifiers = (directory: string): TemplateSpecifiers => {
 		return {
 			vite: 'vite',
 			pluginVue: '@vitejs/plugin-vue',
-			pluginCli: '@yami/plugin-cli'
+			pluginCli: '@open-yami/plugin-cli'
 		};
 	}
 	if (isPluginWorkspaceTarget(directory)) {
 		return {
 			vite: 'vite',
 			pluginVue: '@vitejs/plugin-vue',
-			pluginCli: '@yami/plugin-cli'
+			pluginCli: '@open-yami/plugin-cli'
 		};
 	}
 	return {
@@ -230,12 +230,12 @@ const devDependencies = (directory: string, template: TemplateName): Record<stri
 	const insideRepo = isInsideRepo(directory);
 	const workspaceTarget = isPluginWorkspaceTarget(directory);
 	const dependencies: Record<string, string> = {
-		'@yami/plugin-cli': workspaceTarget
+		'@open-yami/plugin-cli': workspaceTarget
 			? 'workspace:*'
 			: insideRepo
 				? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-cli')))}`
 				: '^1.0.0',
-		'@yami/plugin-sdk': workspaceTarget
+		'@open-yami/plugin-sdk': workspaceTarget
 			? 'workspace:*'
 			: insideRepo
 				? `file:${toPosix(path.relative(directory, path.join(PACKAGES_DIR, 'plugin-sdk')))}`

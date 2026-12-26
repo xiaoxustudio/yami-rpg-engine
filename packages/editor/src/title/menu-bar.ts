@@ -6,7 +6,7 @@ import { Window } from '@app/tools/window-object.ts';
 import { registerWindowKeydown } from '@app/tools/window-keydown-registry';
 import { YamiIpc } from '@app/services/ipc/bridge.ts';
 import { SettingConfig } from '@app/services/project/setting-config';
-import type { MenuItem } from '@yami/ui-kit';
+import type { MenuItem } from '@open-yami/ui-kit';
 import { addClass, hasClass, rect, removeClass } from '@app/utils/element-utils';
 import { h, reactive, render, watch } from 'vue';
 import { Path } from '@app/utils/config';

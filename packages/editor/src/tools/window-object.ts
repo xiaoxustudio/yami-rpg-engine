@@ -8,7 +8,7 @@ import { getConfirmationStore } from '@app/stores/confirmation';
 import { getWindowStore } from '@app/stores/window';
 import { getWindowHandle } from '@app/composables/window-handles';
 import type { YamiElement } from '@app/types/element-api';
-import { setWindowFramesLengthProvider } from '@yami/ui-kit';
+import { setWindowFramesLengthProvider } from '@open-yami/ui-kit';
 import { nextTick } from 'vue';
 import {
 	ensureToolWindow,

@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useSetQuantityWindow } from '@app/composables/useSetQuantityWindow';
-import { YMSetQuantity } from '@yami/ui-kit';
+import { YMSetQuantity } from '@open-yami/ui-kit';
 
 const { t } = useI18n();
 

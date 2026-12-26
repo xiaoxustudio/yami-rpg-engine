@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
+import { definePlugin, type PluginManifest } from '@open-yami/plugin-sdk';
 import {
 	ensureEditorPluginHost,
 	notifyProjectClosed,

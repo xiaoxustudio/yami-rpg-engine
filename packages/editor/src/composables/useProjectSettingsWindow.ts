@@ -33,7 +33,7 @@ import { requestFocus } from '@app/directives/focus';
 import '@app/utils/object';
 import { getProjectStore } from '@app/stores/project';
 import { watch } from 'vue';
-import { createPayloadEvent } from '@yami/ui-kit';
+import { createPayloadEvent } from '@open-yami/ui-kit';
 import { clone as deepClone } from '@app/utils/object';
 
 type ImportedFonts = {

@@ -1,4 +1,4 @@
-import { createPayloadEvent, readPayload } from '@yami/ui-kit';
+import { createPayloadEvent, readPayload } from '@open-yami/ui-kit';
 
 export interface CustomEventPayloads {
 	localizationchange: undefined;

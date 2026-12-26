@@ -1,5 +1,5 @@
 import { createApp } from 'vue';
-import { WINDOW_LOCALIZE_KEY } from '@yami/ui-kit';
+import { WINDOW_LOCALIZE_KEY } from '@open-yami/ui-kit';
 import App from './App.vue';
 import { pinia } from '@app/stores/pinia';
 import { initYamiI18n } from '@app/i18n';

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { EXTENSION_POINTS } from '../../../plugin-sdk/src/index.ts';
-import { readPluginManifest } from '@yami/plugin-cli';
+import { readPluginManifest } from '@open-yami/plugin-cli';
 
 const editorRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repoRoot = path.resolve(editorRoot, '../..');

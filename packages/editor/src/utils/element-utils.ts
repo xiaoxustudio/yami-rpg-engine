@@ -1,7 +1,7 @@
 import { $, renderDetached } from '@app/utils/dom';
 import { Timer } from '@app/utils/timer';
 import { Cursor } from '../composables/usePointerObjectWindow';
-import { YMScrollBar, elementDataOf, elementDataValueOf } from '@yami/ui-kit';
+import { YMScrollBar, elementDataOf, elementDataValueOf } from '@open-yami/ui-kit';
 import { attachDoubleclick, detachDoubleclick } from '@app/utils/doubleclick';
 import { controlApiOfElement } from './control-instance';
 import { Fragment, h, render, type VNode } from 'vue';

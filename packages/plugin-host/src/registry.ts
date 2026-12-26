@@ -1,5 +1,5 @@
-import type { ContributionOf, Disposable, ExtensionPointId } from '@yami/plugin-sdk';
-import { OPTIONAL_ID_POINTS, contributionKey } from '@yami/plugin-sdk';
+import type { ContributionOf, Disposable, ExtensionPointId } from '@open-yami/plugin-sdk';
+import { OPTIONAL_ID_POINTS, contributionKey } from '@open-yami/plugin-sdk';
 
 export class DuplicateContributionError extends Error {
 	readonly point: ExtensionPointId;

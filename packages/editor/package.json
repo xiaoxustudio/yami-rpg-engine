@@ -1,5 +1,5 @@
 {
-	"name": "@yami/editor",
+	"name": "@open-yami/editor",
 	"version": "1.0.21",
 	"description": "2D Game Editor",
 	"author": {
@@ -25,7 +25,7 @@
 		"build:universal": "pnpm run build:all && electron-builder --dir --mac --universal",
 		"build:universalexe": "pnpm run build:all && electron-builder --mac --universal --publish never",
 		"dev": "cross-env VITE_SERVE=true vite",
-		"build:vite": "cross-env VITE_SERVE=false pnpm -F @yami/ui-kit build && cross-env VITE_SERVE=false vite build",
+		"build:vite": "cross-env VITE_SERVE=false pnpm -F @open-yami/ui-kit build && cross-env VITE_SERVE=false vite build",
 		"build:all": "pnpm run build:vite",
 		"start:prod": "pnpm run build:all && electron . --dirname=.",
 		"typecheck": "tsc --noEmit -p tsconfig.strict.json",
@@ -52,6 +52,8 @@
 		"yauzl": "^3.3.1"
 	},
 	"devDependencies": {
+		"@open-yami/plugin-cli": "workspace:*",
+		"@open-yami/ui-kit": "workspace:*",
 		"@types/fs-extra": "^11.0.4",
 		"@types/node": "^22.19.19",
 		"@types/uglify-js": "^3.17.5",
@@ -59,8 +61,6 @@
 		"@vitejs/plugin-vue": "^6.0.8",
 		"@vitest/coverage-v8": "4.1.12",
 		"@vue/test-utils": "^2.4.11",
-		"@yami/plugin-cli": "workspace:*",
-		"@yami/ui-kit": "workspace:*",
 		"concurrently": "^10.0.3",
 		"cross-env": "^10.1.0",
 		"electron": "catalog:",

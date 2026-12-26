@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { YMWindowFrame } from '@yami/ui-kit';
+import { YMWindowFrame } from '@open-yami/ui-kit';
 import { Layout } from '@app/engine/layout/layout';
 import { getLocalStore } from '@app/stores/local';
 import {

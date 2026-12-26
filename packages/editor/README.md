@@ -1,5 +1,5 @@
 # Name
-### @yami/editor
+### @open-yami/editor
 
 # Synopsis
 2D Game Editor

@@ -12,8 +12,8 @@
 		"isolatedModules": true,
 		"allowImportingTsExtensions": true,
 		"paths": {
-			"@yami/plugin-sdk": ["../plugin-sdk/src/index.ts"],
-			"@yami/plugin-sdk/vue": ["../plugin-sdk/src/vue.ts"]
+			"@open-yami/plugin-sdk": ["../plugin-sdk/src/index.ts"],
+			"@open-yami/plugin-sdk/vue": ["../plugin-sdk/src/vue.ts"]
 		}
 	},
 	"include": ["src/**/*.ts"]

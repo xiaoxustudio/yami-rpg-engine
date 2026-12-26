@@ -58,10 +58,10 @@ jobs:
                   git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
             - name: 构建模板
-              run: pnpm -F @yami/export-electron run ${{ matrix.script }}
+              run: pnpm -F @open-yami/export-electron run ${{ matrix.script }}
 
             - name: 打包导出模板
-              run: pnpm -F @yami/export-electron run pack:templates -- --platform=${{ matrix.platform }}
+              run: pnpm -F @open-yami/export-electron run pack:templates -- --platform=${{ matrix.platform }}
 
             - name: 上传导出模板
               uses: actions/upload-artifact@v4

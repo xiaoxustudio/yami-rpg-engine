@@ -1,4 +1,4 @@
-import { getListConfig, type TreeListHost } from '@yami/ui-kit';
+import { getListConfig, type TreeListHost } from '@open-yami/ui-kit';
 import { treeListOf } from '@app/components/tree-list.ts';
 import { getAutoTileHandles, type AutoTileListHandle } from '@app/composables/auto-tile-handles';
 import { Window } from '@app/tools/window-object.ts';

@@ -6,14 +6,14 @@ import {
 	type PluginDefinition,
 	type PluginManifest,
 	type SettingsContribution
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 import {
 	MemoryStorageBackend,
 	PluginHost,
 	PluginHostError,
 	type PluginHostOptions,
 	type PluginSource
-} from '@yami/plugin-host';
+} from '@open-yami/plugin-host';
 
 function manifest(id: string, overrides: Partial<PluginManifest> = {}): PluginManifest {
 	return {

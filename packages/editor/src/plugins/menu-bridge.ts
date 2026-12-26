@@ -1,6 +1,6 @@
-import type { PluginHost } from '@yami/plugin-host';
-import type { CommandContribution, Disposable, MenuContribution } from '@yami/plugin-sdk';
-import type { MenuItem } from '@yami/ui-kit';
+import type { PluginHost } from '@open-yami/plugin-host';
+import type { CommandContribution, Disposable, MenuContribution } from '@open-yami/plugin-sdk';
+import type { MenuItem } from '@open-yami/ui-kit';
 
 export interface PluginMenuEntry {
 	readonly id: string;

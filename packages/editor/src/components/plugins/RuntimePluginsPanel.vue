@@ -136,10 +136,10 @@
 import { onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
-import type { RuntimeCommandSchema, RuntimePluginSchema } from '@yami/plugin-sdk';
-import type { Disposable } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
-import { YMButton } from '@yami/ui-kit';
+import type { RuntimeCommandSchema, RuntimePluginSchema } from '@open-yami/plugin-sdk';
+import type { Disposable } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
+import { YMButton } from '@open-yami/ui-kit';
 import CheckBox from '@app/components/common/CheckBox.vue';
 import RuntimeParameterField from '@app/components/plugins/RuntimeParameterField.vue';
 import { Toast } from '@app/components/toast';

@@ -235,15 +235,15 @@ importers:
 
   examples/basic-plugin:
     devDependencies:
+      '@open-yami/plugin-cli':
+        specifier: workspace:^
+        version: link:../../packages/plugin-cli
+      '@open-yami/plugin-sdk':
+        specifier: workspace:^
+        version: link:../../packages/plugin-sdk
       '@vitejs/plugin-vue':
         specifier: ^6.0.8
         version: 6.0.11(vite@8.3.8(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.6.0-rc.19(typescript@6.0.3))
-      '@yami/plugin-cli':
-        specifier: workspace:^
-        version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
-        specifier: workspace:^
-        version: link:../../packages/plugin-sdk
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -311,6 +311,12 @@ importers:
         specifier: ^3.3.1
         version: 3.4.0
     devDependencies:
+      '@open-yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../plugin-cli
+      '@open-yami/ui-kit':
+        specifier: workspace:*
+        version: link:../ui-kit
       '@types/fs-extra':
         specifier: ^11.0.4
         version: 11.0.4
@@ -332,12 +338,6 @@ importers:
       '@vue/test-utils':
         specifier: ^2.4.11
         version: 2.6.0(@vue/compiler-dom@3.6.0-rc.19)(vue@3.6.0-rc.19(typescript@6.0.3))
-      '@yami/plugin-cli':
-        specifier: workspace:*
-        version: link:../plugin-cli
-      '@yami/ui-kit':
-        specifier: workspace:*
-        version: link:../ui-kit
       concurrently:
         specifier: ^10.0.3
         version: 10.0.7
@@ -390,12 +390,12 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
     devDependencies:
+      '@open-yami/template-arpg':
+        specifier: workspace:*
+        version: link:../template-arpg
       '@types/node':
         specifier: ^22.19.19
         version: 22.20.1
-      '@yami/template-arpg':
-        specifier: workspace:*
-        version: link:../template-arpg
       electron:
         specifier: 'catalog:'
         version: 43.2.0(supports-color@10.2.2)
@@ -414,7 +414,7 @@ importers:
 
   packages/plugin-cli:
     dependencies:
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
       commander:
@@ -442,7 +442,7 @@ importers:
 
   packages/plugin-host:
     dependencies:
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
 
@@ -459,12 +459,12 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
     devDependencies:
+      '@open-yami/plugin-cli':
+        specifier: workspace:*
+        version: link:../plugin-cli
       '@types/node':
         specifier: 22.20.1
         version: 22.20.1
-      '@yami/plugin-cli':
-        specifier: workspace:*
-        version: link:../plugin-cli
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -507,10 +507,10 @@ importers:
 
   plugins/actor-lighting-system:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -522,10 +522,10 @@ importers:
 
   plugins/actor-text-display:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -537,10 +537,10 @@ importers:
 
   plugins/camera-smooth-follow:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -552,10 +552,10 @@ importers:
 
   plugins/create-temp-point-light:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -567,10 +567,10 @@ importers:
 
   plugins/damage-number:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -582,10 +582,10 @@ importers:
 
   plugins/debug:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -597,10 +597,10 @@ importers:
 
   plugins/dev-tools-password:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -612,10 +612,10 @@ importers:
 
   plugins/dialogue-system:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -627,10 +627,10 @@ importers:
 
   plugins/drop-item:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -642,10 +642,10 @@ importers:
 
   plugins/excel:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -657,10 +657,10 @@ importers:
 
   plugins/exit-game:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -672,10 +672,10 @@ importers:
 
   plugins/flash-effect:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -687,10 +687,10 @@ importers:
 
   plugins/gamepad-vibration:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -702,10 +702,10 @@ importers:
 
   plugins/health-bar:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -717,10 +717,10 @@ importers:
 
   plugins/map-marker:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -732,10 +732,10 @@ importers:
 
   plugins/movement-path:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -747,10 +747,10 @@ importers:
 
   plugins/network:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -762,10 +762,10 @@ importers:
 
   plugins/scene-blur:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -777,10 +777,10 @@ importers:
 
   plugins/scene-object-scripts:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -792,10 +792,10 @@ importers:
 
   plugins/set-display-mode:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -807,10 +807,10 @@ importers:
 
   plugins/steamworks:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -822,10 +822,10 @@ importers:
 
   plugins/trigger-shape-renderer:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:
@@ -837,10 +837,10 @@ importers:
 
   plugins/ui-element-scripts:
     devDependencies:
-      '@yami/plugin-cli':
+      '@open-yami/plugin-cli':
         specifier: workspace:*
         version: link:../../packages/plugin-cli
-      '@yami/plugin-sdk':
+      '@open-yami/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typescript:

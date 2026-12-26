@@ -2,7 +2,7 @@ import type {
 	RuntimeParameterOption,
 	RuntimeParameterSchema,
 	RuntimePluginSchema
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 
 export interface RuntimeParameterSource {
 	key: string;

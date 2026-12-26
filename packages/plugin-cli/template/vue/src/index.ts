@@ -1,4 +1,4 @@
-import { definePlugin } from '@yami/plugin-sdk';
+import { definePlugin } from '@open-yami/plugin-sdk';
 
 export default definePlugin({
 	activate(ctx) {

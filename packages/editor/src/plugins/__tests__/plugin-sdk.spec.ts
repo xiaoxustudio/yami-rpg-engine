@@ -8,7 +8,7 @@ import {
 	validateEngines,
 	validateManifest,
 	type PluginManifest
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 
 function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
 	return {

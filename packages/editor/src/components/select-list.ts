@@ -1,4 +1,4 @@
-import type { SelectTarget } from '@yami/ui-kit';
+import type { SelectTarget } from '@open-yami/ui-kit';
 
 interface SelectListManager {
 	open(target: SelectTarget): void;

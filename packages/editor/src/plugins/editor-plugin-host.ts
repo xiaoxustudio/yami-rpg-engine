@@ -1,6 +1,6 @@
 /* oxlint-disable eslint/no-await-in-loop -- 插件注册与激活需要保持声明顺序 */
-import { PluginHost } from '@yami/plugin-host';
-import type { PluginManifest } from '@yami/plugin-sdk';
+import { PluginHost } from '@open-yami/plugin-host';
+import type { PluginManifest } from '@open-yami/plugin-sdk';
 import { Toast } from '@app/components/toast';
 import { getYamiI18n } from '@app/i18n';
 import { loadDevPluginSources } from './dev-plugin-sources';

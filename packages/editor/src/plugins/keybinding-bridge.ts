@@ -1,5 +1,5 @@
-import type { CommandContribution, Disposable } from '@yami/plugin-sdk';
-import type { ContributionRecord, PluginHost } from '@yami/plugin-host';
+import type { CommandContribution, Disposable } from '@open-yami/plugin-sdk';
+import type { ContributionRecord, PluginHost } from '@open-yami/plugin-host';
 import { Toast } from '@app/components/toast';
 
 export interface ParsedKeybinding {

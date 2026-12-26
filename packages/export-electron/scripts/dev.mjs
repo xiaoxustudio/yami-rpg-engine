@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const requireFromExport = createRequire(import.meta.url);
-const templateRoot = path.dirname(requireFromExport.resolve('@yami/template-arpg/package.json'));
+const templateRoot = path.dirname(
+	requireFromExport.resolve('@open-yami/template-arpg/package.json')
+);
 const languages = JSON.parse(
 	fs.readFileSync(path.join(templateRoot, 'languages.json'), 'utf8')
 ).languages;

@@ -31,8 +31,8 @@ pnpm dev:ui           # 组件库 playground（只调 ui-kit 时用它）
 
 | 目的             | 命令                              |
 | ---------------- | --------------------------------- |
-| 编辑器单元测试   | `pnpm -F @yami/editor test`       |
-| 组件库单元测试   | `pnpm -F @yami/ui-kit test`       |
+| 编辑器单元测试   | `pnpm -F @open-yami/editor test`       |
+| 组件库单元测试   | `pnpm -F @open-yami/ui-kit test`       |
 | 类型检查         | `pnpm typecheck`                  |
 | 生产构建（不打包）| `pnpm build:vite`                 |
 | 先构建再以生产模式启动 | `pnpm start:prod`          |
@@ -73,7 +73,7 @@ fix(resources): gate installs on the resource's minEditorVersion
 
 三条边界规则：
 
-- **依赖是单向的**：编辑器依赖 `@yami/ui-kit`；不要把编辑器专属逻辑塞进组件库。
+- **依赖是单向的**：编辑器依赖 `@open-yami/ui-kit`；不要把编辑器专属逻辑塞进组件库。
 - **改公共导出要全仓确认**：重命名或删除 `ui-kit` 的导出后，先 `grep` 所有调用方再动手。
 - **构建版本不能随手统一**：`export-electron` 固定 Vite 7（`electron-vite@5` 的 peer 上限是 `^7`），
   其余包用 Vite 8。**不要把 Vite 收进 catalog**，统一即 peer 冲突。
@@ -83,7 +83,7 @@ fix(resources): gate installs on the resource's minEditorVersion
 ```
 yami-rpg-editor/
 ├── packages/
-│   ├── editor/              # @yami/editor 编辑器
+│   ├── editor/              # @open-yami/editor 编辑器
 │   │   ├── src/             #   渲染进程（Vue 3 + Pinia + TS）
 │   │   ├── main/            #   Electron 主进程（main / preload / apk / IPC / services）
 │   │   ├── Project/         #   运行期资源：Locales 多语言 / Fonts / Images / scss + index.scss / commands.json / default.json / global.d.ts
@@ -91,9 +91,9 @@ yami-rpg-editor/
 │   │   ├── vite/plugins/    #   构建插件（静态资源拷贝、dev middleware、electron 解析、monaco 懒加载修复）
 │   │   ├── vitest.setup.ts  #   渲染进程测试的全局环境（含 electron stub）
 │   │   └── extension/       #   外部 Browser 插件目录（运行时扫描）
-│   ├── ui-kit/              # @yami/ui-kit 通用组件库（components/basic + business、theme tokens、playground）
+│   ├── ui-kit/              # @open-yami/ui-kit 通用组件库（components/basic + business、theme tokens、playground）
 │   ├── template-arpg/       # 游戏模板（runtime 运行时 + languages/{zh-CN,en-US}）
-│   ├── export-electron/     # @yami/export-electron 播放器壳子（游戏部署依赖）
+│   ├── export-electron/     # @open-yami/export-electron 播放器壳子（游戏部署依赖）
 │   └── script/              # 游戏侧脚本模板
 ├── scripts/                 # 门禁与工具（见第 6 节）
 ├── .github/workflows/       # ci.yml（门禁 / 测试 / 构建）+ release*.yml（tag 触发的发布线）
@@ -119,8 +119,8 @@ yami-rpg-editor/
   `:global(:where(…))`（特异性归零，编辑器 CSS 永远胜出）。
 - 配色必须同时支持**亮色**与**暗色**：优先用 design token（ui-kit 的 `--ym-*`、
   `Project/scss/` 里已有的变量），不要写死颜色值。
-- 外部工程消费 `@yami/ui-kit` 时，除了 `import { YMButton } from '@yami/ui-kit'`，
-  还必须**单独** `import '@yami/ui-kit/style.css'`——tokens、基础样式与组件 SFC 样式都在这个文件里，
+- 外部工程消费 `@open-yami/ui-kit` 时，除了 `import { YMButton } from '@open-yami/ui-kit'`，
+  还必须**单独** `import '@open-yami/ui-kit/style.css'`——tokens、基础样式与组件 SFC 样式都在这个文件里，
   漏引会「有结构没样式」。
 
 ### 5.3 多语言
@@ -193,8 +193,8 @@ node scripts/element-host-inventory.mjs [--json]     # 宿主类型 / 工厂 / Y
 | 你改了什么         | 本地至少跑                                                                 |
 | ------------------ | -------------------------------------------------------------------------- |
 | 任意代码           | `pnpm lint && pnpm format:check && pnpm typecheck`                          |
-| 编辑器逻辑         | `pnpm -F @yami/editor test`                                                 |
-| 组件库             | `pnpm -F @yami/ui-kit test && pnpm -F @yami/ui-kit run typecheck`           |
+| 编辑器逻辑         | `pnpm -F @open-yami/editor test`                                                 |
+| 组件库             | `pnpm -F @open-yami/ui-kit test && pnpm -F @open-yami/ui-kit run typecheck`           |
 | 文案 / 语言包      | `pnpm i18n:guard`（改过 SFC 静态用法再加 `node scripts/i18n-skip-list.mjs`） |
 | 样式               | `pnpm style:scope`                                                          |
 | 依赖 / 构建配置    | `pnpm install --frozen-lockfile && pnpm deps:guard`                          |

@@ -85,7 +85,7 @@ describe('plugin protocol', () => {
 
 	it('rewrites shared module specifiers for isolated worlds', () => {
 		const rewritten = rewriteSharedModuleImports(
-			"import { createApp } from '@yami-shared/vue';\nexport * from '@yami-shared/plugin-sdk';",
+			"import { createApp } from '@open-yami-shared/vue';\nexport * from '@open-yami-shared/plugin-sdk';",
 			(name) => `yami-app://app/assets/shared/${name}.js`
 		);
 		expect(rewritten).toContain('yami-app://app/assets/shared/vue.js');
@@ -96,7 +96,7 @@ describe('plugin protocol', () => {
 		const pluginDir = path.join(pluginsRoot, 'test.plugin', '1.0.0');
 		fs.writeFileSync(
 			path.join(pluginDir, 'shared.js'),
-			"import { createApp } from '@yami-shared/vue';\n"
+			"import { createApp } from '@open-yami-shared/vue';\n"
 		);
 		const response = pluginProtocolResponse(
 			pluginsRoot,

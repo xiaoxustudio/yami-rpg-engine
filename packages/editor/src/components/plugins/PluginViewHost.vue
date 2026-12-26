@@ -25,9 +25,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { YMButton } from '@yami/ui-kit';
-import type { Disposable } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import { YMButton } from '@open-yami/ui-kit';
+import type { Disposable } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 import PluginComponentHost from '@app/components/plugins/PluginComponentHost.vue';
 import { ensureEditorPluginHost } from '@app/plugins/editor-plugin-host';
 

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { selectorNodes } from '@app/composables/page-shell-nodes';
 import { GlobalClipboard } from '@app/utils/clipboard';
-import type { MenuItem } from '@yami/ui-kit';
+import type { MenuItem } from '@open-yami/ui-kit';
 import { getWindowStore } from '@app/stores/window';
 import { shallowRef } from 'vue';
 import { clear, hasClass, on as onElement } from '@app/utils/element-utils';

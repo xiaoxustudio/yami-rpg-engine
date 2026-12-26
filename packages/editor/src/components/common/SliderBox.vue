@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { YMSliderBox, elementDataOf } from '@yami/ui-kit';
+import { YMSliderBox, elementDataOf } from '@open-yami/ui-kit';
 import { addClass, removeClass, hideChildNodes, showChildNodes } from '@app/utils/element-utils';
 
 interface Props {

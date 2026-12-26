@@ -3,7 +3,7 @@ import type {
 	RuntimeParameterSchema,
 	RuntimePluginSchema,
 	RuntimeScriptSchema
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 import {
 	activeRuntimeCommands,
 	activeRuntimePlugins,

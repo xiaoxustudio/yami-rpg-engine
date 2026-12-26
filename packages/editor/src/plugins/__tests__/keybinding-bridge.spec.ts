@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
-import { PluginHost } from '@yami/plugin-host';
+import { definePlugin, type PluginManifest } from '@open-yami/plugin-sdk';
+import { PluginHost } from '@open-yami/plugin-host';
 import {
 	installKeybindings,
 	matchesKeybinding,

@@ -12,8 +12,8 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@yami/plugin-cli": "workspace:*",
-		"@yami/plugin-sdk": "workspace:*",
+		"@open-yami/plugin-cli": "workspace:*",
+		"@open-yami/plugin-sdk": "workspace:*",
 		"typescript": "catalog:",
 		"vite": "^8.1.5"
 	}

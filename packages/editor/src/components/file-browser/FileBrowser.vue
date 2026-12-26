@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { YMFileBrowser, type MenuItem, type MenuOptions } from '@yami/ui-kit';
+import { YMFileBrowser, type MenuItem, type MenuOptions } from '@open-yami/ui-kit';
 import { Menu } from '@app/components/menu-list.ts';
 import { Data } from '@app/data/data-object.ts';
 import { getWindowStore } from '@app/stores/window';
@@ -53,7 +53,7 @@ import type {
 	PathHost,
 	ReferenceHost,
 	WindowHost
-} from '@yami/ui-kit';
+} from '@open-yami/ui-kit';
 import { setIconClip } from '@app/utils/icon-clip';
 import { getBrowserStore, type FileBrowserInstance } from '@app/stores/browser.ts';
 import { getSelectorStore, type SelectorInstance } from '@app/stores/selector.ts';

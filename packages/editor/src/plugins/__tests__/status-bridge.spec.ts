@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { definePlugin, type PluginManifest } from '@yami/plugin-sdk';
-import { PluginHost } from '@yami/plugin-host';
+import { definePlugin, type PluginManifest } from '@open-yami/plugin-sdk';
+import { PluginHost } from '@open-yami/plugin-host';
 import { attachStatusBarBridge, statusBarState } from '@app/plugins/status-bridge';
 
 const manifest: PluginManifest = {

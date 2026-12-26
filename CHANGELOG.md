@@ -23,10 +23,10 @@
 - `ymext create` 支持创建 runtime / command / script 类型模板插件
 - `template-arpg` 改为标准 Vite 工程：原 `runtime/Script` 源码迁入 `src/`，静态文件迁入 `public/`，根 `index.html` 作为模板页面；Vite 将运行时引擎与依赖打包为单一 ESM 文件 `dist/Dist/Script/runtime.js`（页面以 `<script type="module">` 加载），模板组装脚本合并 `dist`、语言包与插件负载；编辑器部署只复制打包后的运行时文件
 - 模板产物移除 `Script` 下的引擎 `.ts` 源码与 `yami` / `electron` / `node.js` 类型目录，改为 Vite 构建生成单个 `Script/runtime.d.ts` 与 `Script/yami.ts`；移除模板包内 vendored 的 `node.js` / `electron` 类型，节点类型改由 `@types/node` 提供，插件与引擎运行时统一通过 `window.require` / `window.process` / `window.__dirname` 访问宿主能力
-- 原 `yami.xxx.d.ts` 声明全部删除并合并进引擎 `src/types.ts`，构建生成自包含的 `dist/index.d.ts` 与 `dist/Script/runtime.d.ts`；`@yami/template-arpg` 及 `@yami/template-arpg/runtime` 导出全部原有类型，其他包无需再引入或复制 yami 类型声明
+- 原 `yami.xxx.d.ts` 声明全部删除并合并进引擎 `src/types.ts`，构建生成自包含的 `dist/index.d.ts` 与 `dist/Script/runtime.d.ts`；`@open-yami/template-arpg` 及 `@open-yami/template-arpg/runtime` 导出全部原有类型，其他包无需再引入或复制 yami 类型声明
 - 模板运行时依赖 `axios`、`exceljs` 改由 pnpm 安装并随 Vite 打包进单一 ESM 运行时文件，移除 `public/Module`、部署时的手动脚本复制及 `index.html` 中的手动脚本标签；引擎与插件共享运行时注入的全局对象
 - 模板运行时引擎全局对象改为实时 getter/setter 映射，修复 WebGL 初始化后才赋值的 `GL`、事件执行中更新的 `CurrentEvent` 等可变绑定在插件脚本中读到旧值的问题；`dev:assemble:*` 脚本补充执行工程 `tsc` 编译，保证组装产物可直接运行
-- `@yami/export-electron` 的 `dev` 入口改为与 `@yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
+- `@open-yami/export-electron` 的 `dev` 入口改为与 `@open-yami/template-arpg` 联动：自动监听并组装/编译模板、加载 `out/<resource>`，模板产物变化后自动热更刷新播放器窗口；现有 `pnpm debug:template` 统一委托该入口，保留 `--lang`/`--inspect`/`--player-only`/`--watch` 兼容参数
 - 各插件的 `tsconfig.json` 纳入 `runtime/**/*.ts` 并引用模板构建生成的 `dist/Script/runtime.d.ts`，修复编辑器打开插件运行时脚本时缺少 `HashMap`、`Actor`、`definePlugin` 等全局类型的问题
 - 插件 `runtime/` 下运行时脚本源文件与 manifest `script` 路径移除 GUID 后缀，改由 `ymext build/pack` 与模板组装按贡献 `id` 注入目标文件名；`ymext create` 为运行时脚本贡献单独生成 16 位脚本 GUID
 - 扩展窗口「运行时」页的插件参数输入改为使用 Yami 表单组件（TextBox / NumberBox / SelectBox / CheckBox / ColorBox / TextArea），插件与指令开关及运行按钮也统一使用 Yami 组件；修复复杂/自定义参数字段的多行输入框高度塌陷，以及欢迎页打开已移除的 `plugin` 窗口的警告；修复欢迎页按钮被全局按钮样式设为绝对定位导致的错位；扩展窗口「设置」页的 string / number / boolean / select 设置项以及 `BuiltinAccentField` 自定义字段、欢迎页与插件视图占位按钮均改用 Yami 组件

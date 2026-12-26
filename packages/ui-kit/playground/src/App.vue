@@ -114,7 +114,7 @@ onUnmounted(() => {
 <template>
 	<ThemeProvider>
 		<div class="page">
-			<h1>@yami/ui-kit Playground</h1>
+			<h1>@open-yami/ui-kit Playground</h1>
 			<YMButtonDemo />
 			<YMCheckBoxDemo />
 			<YMRadioBoxDemo />

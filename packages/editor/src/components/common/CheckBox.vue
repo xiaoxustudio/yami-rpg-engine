@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useAttrs, watch } from 'vue';
-import { YMCheckBox, setElementCapabilities } from '@yami/ui-kit';
+import { YMCheckBox, setElementCapabilities } from '@open-yami/ui-kit';
 import { enable as enableElement, disable as disableElement } from '@app/utils/element-utils';
 
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';

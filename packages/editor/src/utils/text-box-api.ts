@@ -1,4 +1,4 @@
-import type { TextBoxApi } from '@yami/ui-kit';
+import type { TextBoxApi } from '@open-yami/ui-kit';
 import { controlApiOfElement } from './control-instance';
 
 /**

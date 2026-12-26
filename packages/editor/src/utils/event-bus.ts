@@ -1,1 +1,1 @@
-export { EventBus } from '@yami/ui-kit';
+export { EventBus } from '@open-yami/ui-kit';

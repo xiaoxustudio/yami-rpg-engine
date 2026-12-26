@@ -1,6 +1,6 @@
 import { setTooltip } from '@app/utils/element-utils';
 import { getLocalStore } from '@app/stores/local';
-import type { WindowLocalizeAdapter } from '@yami/ui-kit';
+import type { WindowLocalizeAdapter } from '@open-yami/ui-kit';
 import { requestLocalize } from './localize-event';
 import { templateLocalizedKeys } from './template-localized.ts';
 

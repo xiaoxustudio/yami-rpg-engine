@@ -4,7 +4,7 @@ import {
 	type CoreFacade,
 	type PluginInfo,
 	type ProjectSummary
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 import { Editor } from '@app/services/project/editor.ts';
 
 declare const __YAMI_EDITOR_VERSION__: string | undefined;

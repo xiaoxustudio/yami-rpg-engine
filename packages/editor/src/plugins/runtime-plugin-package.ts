@@ -3,7 +3,7 @@ import type {
 	RuntimeCommandSchema,
 	RuntimePluginSchema,
 	RuntimeScriptSchema
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 
 export interface RuntimePluginPackage {
 	schemaVersion: 2;

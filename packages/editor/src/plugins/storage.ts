@@ -1,4 +1,4 @@
-import type { PluginStorageBackend } from '@yami/plugin-host';
+import type { PluginStorageBackend } from '@open-yami/plugin-host';
 
 const STORAGE_PREFIX = 'yami.plugins.v1.';
 const ENABLED_KEY = 'yami.plugins.v1.enabled';

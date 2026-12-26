@@ -1,4 +1,4 @@
-import { definePlugin, type PluginI18n, type PluginManifest } from '@yami/plugin-sdk';
+import { definePlugin, type PluginI18n, type PluginManifest } from '@open-yami/plugin-sdk';
 import manifest from '../ymext.config';
 import { messages } from './i18n';
 

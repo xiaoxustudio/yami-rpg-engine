@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { YMColorBox, setElementCapabilities } from '@yami/ui-kit';
+import { YMColorBox, setElementCapabilities } from '@open-yami/ui-kit';
 import { Color } from '@app/tools/color-picker-window';
 import { useRelatedVisibility } from '@app/composables/useRelatedVisibility';
 

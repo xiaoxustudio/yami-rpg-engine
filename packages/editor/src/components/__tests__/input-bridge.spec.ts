@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { YMCheckBox, YMColorBox, YMSelectBox, YMSliderBox } from '@yami/ui-kit';
+import { YMCheckBox, YMColorBox, YMSelectBox, YMSliderBox } from '@open-yami/ui-kit';
 import TextBox from '@app/components/common/TextBox.vue';
 import SliderBox from '@app/components/common/SliderBox.vue';
 import RadioBox from '@app/components/common/RadioBox.vue';

@@ -1,4 +1,4 @@
-import type { Disposable, PluginContext, PluginDefinition } from '@yami/plugin-sdk';
+import type { Disposable, PluginContext, PluginDefinition } from '@open-yami/plugin-sdk';
 import { getYamiI18n } from '@app/i18n';
 import type { InstalledPluginSource } from './installed-plugin-sources.ts';
 import { createSandboxComponentMarker } from './sandbox/marker.ts';

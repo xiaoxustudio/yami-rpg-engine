@@ -152,7 +152,7 @@ function selftest() {
 		'        steps:',
 		'            - run: pnpm run lint',
 		'            - run: node scripts/ok.mjs',
-		'            - run: pnpm -F @yami/editor test'
+		'            - run: pnpm -F @open-yami/editor test'
 	].join('\n');
 	if (checkWorkflow('good.yml', good, rootScripts, exists).length !== 0) {
 		console.error('✗ 自证失败：合法 workflow 被判红');

@@ -12,7 +12,7 @@ const pending = new Map<string, Promise<unknown>>();
  * 实测症状：`stores/__tests__/ui-state.spec.ts` 写 `store.zoom = 2` ⇒ 懒代理 `get`/`set`
  * trap 取不到实例 ⇒ 触发 `loadUI()` 动态 `import('window-cluster')` ⇒ 环境在 import 完成前
  * 拆除 ⇒ `EnvironmentTeardownError: Cannot load '…/useZoomWindow.ts' … after the environment
- * was torn down`，整个 `@yami/editor` 套件因此红。
+ * was torn down`，整个 `@open-yami/editor` 套件因此红。
  *
  * 注意与逻辑无关：handler 体是**空的**，这里只把「本来就是静默失败」这一既有语义写成显式代码，
  * 不改变任何成功路径，也不改变 `loadWindow()` 对**调用方**的返回行为（返回的仍是原 promise）。

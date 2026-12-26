@@ -1,5 +1,5 @@
 {
-	"name": "@yami/template-arpg",
+	"name": "@open-yami/template-arpg",
 	"version": "1.0.24",
 	"private": true,
 	"description": "ARPG TS 游戏项目模板（多语言）",
@@ -31,8 +31,8 @@
 		"exceljs": "^4.4.0"
 	},
 	"devDependencies": {
+		"@open-yami/plugin-cli": "workspace:*",
 		"@types/node": "22.20.1",
-		"@yami/plugin-cli": "workspace:*",
 		"typescript": "catalog:",
 		"vite": "^8.1.5"
 	},

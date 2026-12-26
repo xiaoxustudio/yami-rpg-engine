@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
-import type { Disposable, StatusBarContribution } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import type { Disposable, StatusBarContribution } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 
 export interface StatusBarEntry extends StatusBarContribution {
 	readonly id: string;

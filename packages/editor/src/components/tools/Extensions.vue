@@ -464,13 +464,13 @@ import type {
 	SettingsContribution,
 	SettingsPropertySchema,
 	ViewContribution
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 import type {
 	ContributionRecord,
 	HostChange,
 	PluginHost,
 	PluginRecordSnapshot
-} from '@yami/plugin-host';
+} from '@open-yami/plugin-host';
 import CheckBox from '@app/components/common/CheckBox.vue';
 import NumberBox from '@app/components/common/NumberBox.vue';
 import SelectBox from '@app/components/common/SelectBox.vue';

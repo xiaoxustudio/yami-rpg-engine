@@ -3,16 +3,16 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { PluginManifest } from '@yami/plugin-sdk';
+import type { PluginManifest } from '@open-yami/plugin-sdk';
 
 export const SHARED_MODULES: Record<string, string> = {
-	vue: '@yami-shared/vue',
-	pinia: '@yami-shared/pinia',
-	'vue-i18n': '@yami-shared/vue-i18n',
-	'@yami/plugin-sdk': '@yami-shared/plugin-sdk',
-	'@yami/plugin-sdk/vue': '@yami-shared/plugin-sdk-vue',
-	'@yami/plugin-host': '@yami-shared/plugin-host',
-	'@yami/ui-kit': '@yami-shared/ui-kit'
+	vue: '@open-yami-shared/vue',
+	pinia: '@open-yami-shared/pinia',
+	'vue-i18n': '@open-yami-shared/vue-i18n',
+	'@open-yami/plugin-sdk': '@open-yami-shared/plugin-sdk',
+	'@open-yami/plugin-sdk/vue': '@open-yami-shared/plugin-sdk-vue',
+	'@open-yami/plugin-host': '@open-yami-shared/plugin-host',
+	'@open-yami/ui-kit': '@open-yami-shared/ui-kit'
 };
 
 const RUNTIME_SCRIPT_GUID_RE = /^[0-9a-f]{16}$/;

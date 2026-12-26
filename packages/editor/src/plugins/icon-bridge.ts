@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
-import type { Disposable, IconContribution } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import type { Disposable, IconContribution } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 
 export const iconState = reactive<{ icons: Record<string, IconContribution> }>({
 	icons: {}

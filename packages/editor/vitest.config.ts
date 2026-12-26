@@ -34,11 +34,11 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@app': resolve(__dirname, 'src'),
-			'@yami/ui-kit': resolve(__dirname, '../ui-kit/src/index.ts'),
+			'@open-yami/ui-kit': resolve(__dirname, '../ui-kit/src/index.ts'),
 			'@ui-kit': resolve(__dirname, '../ui-kit/src'),
-			'@yami/plugin-sdk/vue': resolve(__dirname, '../plugin-sdk/src/vue.ts'),
-			'@yami/plugin-sdk': resolve(__dirname, '../plugin-sdk/src/index.ts'),
-			'@yami/plugin-host': resolve(__dirname, '../plugin-host/src/index.ts')
+			'@open-yami/plugin-sdk/vue': resolve(__dirname, '../plugin-sdk/src/vue.ts'),
+			'@open-yami/plugin-sdk': resolve(__dirname, '../plugin-sdk/src/index.ts'),
+			'@open-yami/plugin-host': resolve(__dirname, '../plugin-host/src/index.ts')
 		}
 	},
 	test: {

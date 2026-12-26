@@ -26,7 +26,7 @@ import {
 	type SettingsContribution,
 	type StatusBarContribution,
 	type ViewContribution
-} from '@yami/plugin-sdk';
+} from '@open-yami/plugin-sdk';
 import { ExtensionRegistry, type ContributionRecord } from './registry';
 
 export type PluginState =

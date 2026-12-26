@@ -6,8 +6,8 @@ import type {
 	RuntimePluginSchema,
 	RuntimeScriptSchema,
 	RuntimeSystemSchema
-} from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+} from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 
 export type RuntimeContribution<T> = T & {
 	template?: string;

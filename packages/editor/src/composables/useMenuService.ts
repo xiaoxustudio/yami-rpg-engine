@@ -3,4 +3,4 @@ export {
 	provideMenuService,
 	MENU_SERVICE_KEY,
 	type MenuService
-} from '@yami/ui-kit';
+} from '@open-yami/ui-kit';

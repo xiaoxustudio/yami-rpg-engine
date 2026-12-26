@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue';
-import type { Disposable, ViewContribution } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import type { Disposable, ViewContribution } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 
 export interface PluginViewEntry {
 	readonly id: string;

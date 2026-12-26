@@ -1,5 +1,5 @@
 {
-	"name": "@yami/ui-kit",
+	"name": "@open-yami/ui-kit",
 	"version": "0.1.0",
 	"description": "Yami RPG Editor 通用组件库（纯 Vue 契约，CSS Module + design tokens）",
 	"files": [

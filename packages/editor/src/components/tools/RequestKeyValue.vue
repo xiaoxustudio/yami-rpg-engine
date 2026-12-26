@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { ParamKeyValueBind, paramKeyValueForm } from '@app/commands/param-list';
-import { YMRequestKeyValue } from '@yami/ui-kit';
+import { YMRequestKeyValue } from '@open-yami/ui-kit';
 import { useControlRefs } from '@app/composables/control-refs';
 
 type Id = 'request-keyValue';

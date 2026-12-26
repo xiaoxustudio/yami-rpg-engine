@@ -1,4 +1,9 @@
-import { getListConfig, setTreeItemClass, treeOwnerListOf, type ListConfig } from '@yami/ui-kit';
+import {
+	getListConfig,
+	setTreeItemClass,
+	treeOwnerListOf,
+	type ListConfig
+} from '@open-yami/ui-kit';
 import { Command } from '@app/commands/command-object.ts';
 import { Data } from '@app/data/data-object.ts';
 import { EventEditor } from '@app/commands/event-editor.ts';

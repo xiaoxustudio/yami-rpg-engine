@@ -31,7 +31,7 @@ export function rewriteSharedModuleImports(
 	resolve: (name: string) => string | undefined
 ): string {
 	return code.replace(
-		/(['"])@yami-shared\/([a-z0-9-]+)\1/g,
+		/(['"])@open-yami-shared\/([a-z0-9-]+)\1/g,
 		(match, quote: string, name: string) => {
 			const url = resolve(name);
 			return url ? `${quote}${url}${quote}` : match;

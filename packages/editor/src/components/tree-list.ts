@@ -4,7 +4,7 @@ import {
 	treeListPrototype,
 	treeListStatics,
 	type TreeListHost
-} from '@yami/ui-kit';
+} from '@open-yami/ui-kit';
 import { Menu } from './menu-list.ts';
 import { createDetachedElement } from '@app/utils/dom';
 

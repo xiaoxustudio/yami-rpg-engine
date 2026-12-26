@@ -1,7 +1,7 @@
 import { animationNodes, getAnimationDirList } from '@app/composables/animation-nodes';
 import { textBoxApiOf } from '@app/utils/text-box-api';
 import { treeListOf } from '@app/components/tree-list.ts';
-import { elementDataOf } from '@yami/ui-kit';
+import { elementDataOf } from '@open-yami/ui-kit';
 import type { AnimationElement } from '@app/animation/animation-window.ts';
 import { Animation } from './animation-window.ts';
 import type {
@@ -20,7 +20,7 @@ import type {
 	AnimationHistoryTargetRotate,
 	AnimationHistoryTargetIndex
 } from './animation-window.ts';
-import { getListConfig } from '@yami/ui-kit';
+import { getListConfig } from '@open-yami/ui-kit';
 import { addSetScrollMethod, hide, on, write } from '@app/utils/element-utils.ts';
 import { Timer } from '@app/utils/timer';
 import { Curve } from './curve-window.ts';

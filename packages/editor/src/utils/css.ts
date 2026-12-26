@@ -1,4 +1,4 @@
-export { rasterize } from '@yami/ui-kit';
+export { rasterize } from '@open-yami/ui-kit';
 
 export const encodeURL = (function IIFE() {
 	const regexp = /([()])/g;

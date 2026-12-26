@@ -1,5 +1,5 @@
 declare module 'virtual:yami-dev-plugins' {
-	import type { PluginManifest } from '@yami/plugin-sdk';
+	import type { PluginManifest } from '@open-yami/plugin-sdk';
 
 	export interface DevPluginSource {
 		id: string;

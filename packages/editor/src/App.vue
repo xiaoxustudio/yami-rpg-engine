@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { YMMenuList, YMSelectList, YMToastManager, type SelectTarget } from '@yami/ui-kit';
+import { YMMenuList, YMSelectList, YMToastManager, type SelectTarget } from '@open-yami/ui-kit';
 import AppShell from './AppShell.vue';
 import { registerToastManager } from '@app/components/toast';
 import { registerSelectListManager } from '@app/components/select-list';
@@ -33,8 +33,8 @@ type SelectListInstance = {
 interface MenuListInstance {
 	readonly state: string;
 	popup(
-		options: import('@yami/ui-kit').MenuOptions,
-		items: import('@yami/ui-kit').MenuItem[]
+		options: import('@open-yami/ui-kit').MenuOptions,
+		items: import('@open-yami/ui-kit').MenuItem[]
 	): void;
 	close(): void;
 }

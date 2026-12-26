@@ -29,8 +29,8 @@ const useUiKitDist = process.env.VITE_UI_KIT === 'dist' || !isServe;
 const uiKitAliases: Record<string, string> = useUiKitDist
 	? {}
 	: {
-			'@yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.scss'),
-			'@yami/ui-kit': fileToPath('../ui-kit/src/index.ts'),
+			'@open-yami/ui-kit/style.css': fileToPath('../ui-kit/src/styles/index.scss'),
+			'@open-yami/ui-kit': fileToPath('../ui-kit/src/index.ts'),
 			'@ui-kit': fileToPath('../ui-kit/src')
 		};
 
@@ -56,7 +56,7 @@ function assertUiKitDistFresh() {
 	if (missing.length === 0 && stale.length === 0) return;
 	throw new Error(
 		`ui-kit 构建产物缺失或早于源码：${[...missing, ...stale].join(', ')}\n` +
-			'编辑器以 dist 方式引用 @yami/ui-kit，请先运行 pnpm -F @yami/ui-kit build'
+			'编辑器以 dist 方式引用 @open-yami/ui-kit，请先运行 pnpm -F @open-yami/ui-kit build'
 	);
 }
 
@@ -270,9 +270,9 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@app': fileToPath('src'),
-			'@yami/plugin-sdk/vue': fileToPath('../plugin-sdk/src/vue.ts'),
-			'@yami/plugin-sdk': fileToPath('../plugin-sdk/src/index.ts'),
-			'@yami/plugin-host': fileToPath('../plugin-host/src/index.ts'),
+			'@open-yami/plugin-sdk/vue': fileToPath('../plugin-sdk/src/vue.ts'),
+			'@open-yami/plugin-sdk': fileToPath('../plugin-sdk/src/index.ts'),
+			'@open-yami/plugin-host': fileToPath('../plugin-host/src/index.ts'),
 			...uiKitAliases
 		},
 		dedupe: ['vue', 'pinia', 'vue-i18n']

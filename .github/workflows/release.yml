@@ -60,10 +60,10 @@ jobs:
                   pnpm run lint
                   pnpm run format:check
                   pnpm run typecheck
-                  pnpm -F @yami/editor run typecheck:vue
-                  pnpm -F @yami/ui-kit run build:types
-                  pnpm -F @yami/ui-kit test
-                  pnpm -F @yami/editor test
+                  pnpm -F @open-yami/editor run typecheck:vue
+                  pnpm -F @open-yami/ui-kit run build:types
+                  pnpm -F @open-yami/ui-kit test
+                  pnpm -F @open-yami/editor test
 
             - name: 构建（验证产物）
               run: pnpm run build:vite
@@ -104,7 +104,7 @@ jobs:
               run: pnpm install --frozen-lockfile
 
             - name: 打包安装包
-              run: pnpm -F @yami/editor run ${{ matrix.script }}
+              run: pnpm -F @open-yami/editor run ${{ matrix.script }}
 
             - name: 生成校验和
               run: node scripts/release-checksums.mjs packages/editor/build

@@ -1,1 +1,1 @@
-export * from '@yami/plugin-sdk';
+export * from '@open-yami/plugin-sdk';

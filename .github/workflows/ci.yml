@@ -73,19 +73,19 @@ jobs:
               run: pnpm run typecheck
 
             - name: 类型检查（vue-tsc，编辑器）
-              run: pnpm -F @yami/editor run typecheck:vue
+              run: pnpm -F @open-yami/editor run typecheck:vue
 
             - name: 类型检查（ui-kit 声明）
-              run: pnpm -F @yami/ui-kit run build:types
+              run: pnpm -F @open-yami/ui-kit run build:types
 
             - name: 类型检查（ui-kit 全量）
-              run: pnpm -F @yami/ui-kit run typecheck
+              run: pnpm -F @open-yami/ui-kit run typecheck
 
             - name: 类型检查（export-electron）
-              run: pnpm -F @yami/export-electron run typecheck
+              run: pnpm -F @open-yami/export-electron run typecheck
 
             - name: 资源包打包（script）
-              run: pnpm -F @yami/script run pack
+              run: pnpm -F @open-yami/script run pack
 
             - name: 样式作用域守卫（自测）
               run: pnpm run style:scope:selftest
@@ -115,10 +115,10 @@ jobs:
 
             - name: ui-kit 单元测试
               if: matrix.shard == 1
-              run: pnpm -F @yami/ui-kit test
+              run: pnpm -F @open-yami/ui-kit test
 
             - name: editor 单元测试（分片 ${{ matrix.shard }}/3）
-              run: pnpm -F @yami/editor test -- --shard=${{ matrix.shard }}/3
+              run: pnpm -F @open-yami/editor test -- --shard=${{ matrix.shard }}/3
 
     build:
         name: 构建
@@ -138,4 +138,4 @@ jobs:
               run: pnpm run build:vite
 
             - name: 构建（游戏模板资源包）
-              run: pnpm -F @yami/template-arpg run build:zh-cn
+              run: pnpm -F @open-yami/template-arpg run build:zh-cn

@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue';
-import type { Disposable, InspectorSectionContribution } from '@yami/plugin-sdk';
-import type { PluginHost } from '@yami/plugin-host';
+import type { Disposable, InspectorSectionContribution } from '@open-yami/plugin-sdk';
+import type { PluginHost } from '@open-yami/plugin-host';
 
 export interface InspectorSectionEntry {
 	readonly id: string;

@@ -1,4 +1,4 @@
-import type { MenuItem, MenuOptions } from '@yami/ui-kit';
+import type { MenuItem, MenuOptions } from '@open-yami/ui-kit';
 
 interface MenuManager {
 	readonly state: string;

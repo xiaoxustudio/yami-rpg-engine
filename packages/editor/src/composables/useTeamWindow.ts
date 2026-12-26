@@ -4,7 +4,7 @@ import {
 	setTreeItemText,
 	treeItemOf,
 	type TreeListHost
-} from '@yami/ui-kit';
+} from '@open-yami/ui-kit';
 import { getWindowStore } from '@app/stores/window';
 import { getTeamHandles } from '@app/composables/team-handles';
 import { getFocus, hasClass, on } from '@app/utils/element-utils.ts';

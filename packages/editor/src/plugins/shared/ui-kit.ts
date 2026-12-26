@@ -1,1 +1,1 @@
-export * from '@yami/ui-kit';
+export * from '@open-yami/ui-kit';

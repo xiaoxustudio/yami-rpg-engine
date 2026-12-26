@@ -53,7 +53,7 @@ jobs:
 
             - name: 类型检查与构建
               run: |
-                  pnpm -F @yami/plugin-cli typecheck
+                  pnpm -F @open-yami/plugin-cli typecheck
                   pnpm run build:cli
 
             - name: 发布 npm 包
@@ -67,16 +67,16 @@ jobs:
                   VER="${TAG#plugin-v}"
                   DIST_TAG=latest
                   case "$VER" in *-*) DIST_TAG=next ;; esac
-                  pnpm -F @yami/plugin-sdk publish --registry https://registry.npmjs.org --access public --provenance --no-git-checks --tag "$DIST_TAG"
-                  pnpm -F @yami/plugin-cli publish --registry https://registry.npmjs.org --access public --provenance --no-git-checks --tag "$DIST_TAG"
+                  pnpm -F @open-yami/plugin-sdk publish --registry https://registry.npmjs.org --access public --provenance --no-git-checks --tag "$DIST_TAG"
+                  pnpm -F @open-yami/plugin-cli publish --registry https://registry.npmjs.org --access public --provenance --no-git-checks --tag "$DIST_TAG"
 
             - name: 生成 tgz 与校验和
               shell: bash
               run: |
                   set -euo pipefail
                   mkdir -p "$RUNNER_TEMP/plugin-release"
-                  pnpm -F @yami/plugin-sdk pack --pack-destination "$RUNNER_TEMP/plugin-release"
-                  pnpm -F @yami/plugin-cli pack --pack-destination "$RUNNER_TEMP/plugin-release"
+                  pnpm -F @open-yami/plugin-sdk pack --pack-destination "$RUNNER_TEMP/plugin-release"
+                  pnpm -F @open-yami/plugin-cli pack --pack-destination "$RUNNER_TEMP/plugin-release"
                   node scripts/release-checksums.mjs "$RUNNER_TEMP/plugin-release"
 
             - name: 创建草稿 Release
